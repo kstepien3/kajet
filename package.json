@@ -1,0 +1,15 @@
+{
+  "name": "@kajet/source",
+  "version": "0.0.0",
+  "license": "MIT",
+  "scripts": {},
+  "private": true,
+  "dependencies": {},
+  "devDependencies": {
+    "@nx/js": "24.1.0",
+    "@nx/workspace": "24.1.0",
+    "nx": "24.1.0",
+    "typescript": "~6.0.3"
+  },
+  "packageManager": "pnpm@10.18.3"
+}
