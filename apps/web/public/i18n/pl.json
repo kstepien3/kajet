@@ -1,0 +1,20 @@
+{
+  "COMMON": {
+    "CANCEL": "Anuluj",
+    "SAVE": "Zapisz"
+  },
+  "NAV": {
+    "MAIN_NAVIGATION": "Główna nawigacja"
+  },
+  "SITE": {
+    "NAME": "Kajet"
+  },
+  "THEME": {
+    "DARK": "Ciemny",
+    "LIGHT": "Jasny",
+    "SWITCH_TO_DARK": "Przełącz na ciemny motyw",
+    "SWITCH_TO_LIGHT": "Przełącz na jasny motyw",
+    "SYSTEM": "Systemowy",
+    "TOGGLE": "Zmień motyw"
+  }
+}

@@ -1,0 +1,10 @@
+%paper-surface {
+  background-color: var(--card);
+  border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+  border-radius: var(--radius-2xl, 1rem);
+  box-shadow: var(--zen-card-shadow);
+}
+
+%quiet-divider {
+  border-color: color-mix(in srgb, var(--border) 72%, transparent);
+}

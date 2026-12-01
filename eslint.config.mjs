@@ -78,7 +78,9 @@ export default defineConfig([
     },
     languageOptions: {
       parserOptions: {
-        projectService: true,
+        projectService: {
+          allowDefaultProject: ['transloco.config.ts'],
+        },
       },
     },
     rules: {

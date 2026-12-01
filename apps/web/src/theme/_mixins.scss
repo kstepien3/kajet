@@ -1,0 +1,20 @@
+@mixin paper-surface {
+  background-color: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--zen-card-shadow);
+}
+
+@mixin quiet-divider {
+  border-color: color-mix(in srgb, var(--border) 72%, transparent);
+}
+
+@mixin focus-ring($offset: 2px) {
+  outline: 2px solid var(--ring);
+  outline-offset: $offset;
+}
+
+@mixin touch-target($min: 3rem) {
+  min-width: $min;
+  min-height: $min;
+}
