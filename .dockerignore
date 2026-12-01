@@ -1,0 +1,17 @@
+node_modules
+dist
+tmp
+out-tsc
+.nx
+.angular
+.git
+.idea
+.vscode
+.husky
+coverage
+playwright-report
+test-results
+.env
+.env.*
+!.env.example
+apps/api/src/generated

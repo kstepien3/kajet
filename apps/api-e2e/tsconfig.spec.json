@@ -3,10 +3,8 @@
   "compilerOptions": {
     "outDir": "../../dist/out-tsc",
     "module": "commonjs",
-    "types": ["jest", "node"]
+    "moduleResolution": "bundler",
+    "types": ["vitest/globals", "node"]
   },
-  "include": [
-    "jest.config.ts",
-    "src/**/*.ts"
-  ]
+  "include": ["vitest.config.mts", "src/**/*.ts", "src/**/*.d.ts"]
 }

@@ -1,8 +1,10 @@
+import swc from 'unplugin-swc';
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig(() => ({
   root: import.meta.dirname,
   cacheDir: '../../node_modules/.vite/apps/api',
+  plugins: [swc.vite()],
   resolve: {
     tsconfigPaths: true,
   },
@@ -12,11 +14,14 @@ export default defineConfig(() => ({
     globals: true,
     environment: 'node',
     include: ['{src,tests}/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}'],
+    setupFiles: ['./test/setup-vitest.ts'],
+    clearMocks: true,
+    restoreMocks: true,
     passWithNoTests: true,
     reporters: ['default'],
     coverage: {
       reportsDirectory: '../../coverage/apps/api',
       provider: 'v8' as const,
-    }
+    },
   },
 }));

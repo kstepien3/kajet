@@ -11,6 +11,14 @@
     }
   ],
   "compilerOptions": {
-    "esModuleInterop": true
+    "esModuleInterop": true,
+    "isolatedModules": true,
+    "paths": {
+      "@/*": ["./src/*"],
+      "@core/*": ["./src/core/*"],
+      "@modules/*": ["./src/modules/*"],
+      "@kajet/shared-contracts": ["../../libs/shared-contracts/src/index.ts"],
+      "@kajet/nutrition-engine": ["../../libs/nutrition-engine/src/index.ts"]
+    }
   }
 }
