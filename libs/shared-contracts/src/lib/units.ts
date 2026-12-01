@@ -12,14 +12,7 @@ export type AppMode = z.infer<typeof AppModeSchema>;
 export const EatUnitSchema = z.enum(['portion', 'piece', 'g', 'ml']);
 export type EatUnit = z.infer<typeof EatUnitSchema>;
 
-export const IngredientUnitSchema = z.enum([
-  'g',
-  'ml',
-  'pcs',
-  'tbsp',
-  'tsp',
-  'pinch',
-]);
+export const IngredientUnitSchema = z.enum(['g', 'ml', 'pcs', 'tbsp', 'tsp', 'pinch']);
 export type IngredientUnit = z.infer<typeof IngredientUnitSchema>;
 
 export const SupermarketAisleSchema = z.enum([
@@ -39,6 +32,6 @@ export type SupermarketAisle = z.infer<typeof SupermarketAisleSchema>;
 export const HalfStepPositiveNumberSchema = z
   .number()
   .positive()
-  .refine((val) => Math.abs(val * 2 - Math.round(val * 2)) < 1e-6, {
+  .refine(val => Math.abs(val * 2 - Math.round(val * 2)) < 1e-6, {
     message: 'Value must be in 0.5 increments',
   });

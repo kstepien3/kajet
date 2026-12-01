@@ -1,4 +1,5 @@
 import { z } from 'zod';
+
 import { MacroProfileSchema, UnitConversionsSchema } from './nutrition';
 import { IngredientUnitSchema, SupermarketAisleSchema } from './units';
 
@@ -17,7 +18,7 @@ export const RecipeIngredientSchema = z
     macrosPer100: MacroProfileSchema.optional(),
     notes: z.string().trim().max(240).optional(),
   })
-  .refine((item) => Boolean(item.productId || item.customName), {
+  .refine(item => Boolean(item.productId) || Boolean(item.customName), {
     message: 'Ingredient requires either productId or customName',
   });
 export type RecipeIngredient = z.infer<typeof RecipeIngredientSchema>;
@@ -86,7 +87,7 @@ export const CreateRecipeSchema = z
         message: 'totalTimeMinutes cannot be less than activeTimeMinutes',
       });
     }
-    const ingredientIds = new Set(recipe.ingredients.map((i) => i.id));
+    const ingredientIds = new Set(recipe.ingredients.map(i => i.id));
     for (const step of recipe.steps) {
       for (const ingId of step.ingredientIds) {
         if (!ingredientIds.has(ingId)) {

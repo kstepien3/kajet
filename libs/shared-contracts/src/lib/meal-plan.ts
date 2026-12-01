@@ -1,13 +1,9 @@
 import { z } from 'zod';
+
 import { MacroProfileSchema } from './nutrition';
 import { EatUnitSchema, HalfStepPositiveNumberSchema } from './units';
 
-export const MealSlotSchema = z.enum([
-  'breakfast',
-  'lunch_dinner',
-  'supper',
-  'snack_other',
-]);
+export const MealSlotSchema = z.enum(['breakfast', 'lunch_dinner', 'supper', 'snack_other']);
 export type MealSlot = z.infer<typeof MealSlotSchema>;
 
 export const CompoundMealComponentSchema = z
@@ -19,9 +15,8 @@ export const CompoundMealComponentSchema = z
     eatGrams: z.number().positive(),
     macrosPer100g: MacroProfileSchema.optional(),
   })
-  .refine((c) => Boolean(c.recipeId || c.productId || c.macrosPer100g), {
-    message:
-      'Compound meal component requires recipeId, productId, or macrosPer100g',
+  .refine(c => Boolean(c.recipeId) || Boolean(c.productId) || Boolean(c.macrosPer100g), {
+    message: 'Compound meal component requires recipeId, productId, or macrosPer100g',
   });
 export type CompoundMealComponent = z.infer<typeof CompoundMealComponentSchema>;
 
@@ -39,18 +34,7 @@ export const CreateMealPlanEntrySchema = z
     saveQuickAsProduct: z.boolean().default(false),
     components: z.array(CompoundMealComponentSchema).optional(),
   })
-  .refine(
-    (entry) =>
-      Boolean(
-        entry.recipeId ||
-          (entry.components && entry.components.length > 0) ||
-          entry.quickMacros,
-      ),
-    {
-      message:
-        'MealPlanEntry requires recipeId, compound components, or quickMacros',
-    },
-  );
-export type CreateMealPlanEntryInput = z.infer<
-  typeof CreateMealPlanEntrySchema
->;
+  .refine(entry => Boolean(entry.recipeId) || Boolean(entry.components?.length) || Boolean(entry.quickMacros), {
+    message: 'MealPlanEntry requires recipeId, compound components, or quickMacros',
+  });
+export type CreateMealPlanEntryInput = z.infer<typeof CreateMealPlanEntrySchema>;

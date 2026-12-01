@@ -20,10 +20,5 @@ export const UnitConversionsSchema = z.object({
 });
 export type UnitConversions = z.infer<typeof UnitConversionsSchema>;
 
-export const ProductSourceSchema = z.enum([
-  'open_food_facts',
-  'usda',
-  'personal',
-  'household',
-]);
+export const ProductSourceSchema = z.enum(['open_food_facts', 'usda', 'personal', 'household']);
 export type ProductSource = z.infer<typeof ProductSourceSchema>;

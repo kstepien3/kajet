@@ -1,4 +1,5 @@
 import { z } from 'zod';
+
 import { IngredientUnitSchema, SupermarketAisleSchema } from './units';
 
 export const ShoppingListItemSchema = z.object({
@@ -21,9 +22,7 @@ export const CreateManualShoppingItemSchema = z.object({
   unit: IngredientUnitSchema.default('pcs'),
   aisle: SupermarketAisleSchema.default('other'),
 });
-export type CreateManualShoppingItemInput = z.infer<
-  typeof CreateManualShoppingItemSchema
->;
+export type CreateManualShoppingItemInput = z.infer<typeof CreateManualShoppingItemSchema>;
 
 export const PantryStapleSchema = z.object({
   id: z.string().uuid(),

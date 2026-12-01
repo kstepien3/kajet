@@ -47,6 +47,10 @@ Thumbs.db
 .angular
 
 __screenshots__/
+playwright-report/
+test-results/
+playwright/.cache/
+.stylelintcache
 vitest.config.*.timestamp*
 .vitest
 

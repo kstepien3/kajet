@@ -16,6 +16,6 @@ export default defineConfig(() => ({
     coverage: {
       reportsDirectory: '../../coverage/libs/shared-contracts',
       provider: 'v8' as const,
-    }
+    },
   },
 }));

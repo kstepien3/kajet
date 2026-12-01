@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+
 import {
   aggregateShoppingIngredients,
   calculateMacrosFromPer100,
@@ -28,7 +29,7 @@ describe('nutrition-engine', () => {
         },
       ],
       2,
-      2.5,
+      2.5
     );
 
     expect(scaled[0]?.scaledQuantity).toBe(125);
@@ -50,12 +51,9 @@ describe('nutrition-engine', () => {
 
   it('calculates personal macros separately from household cookPortions', () => {
     // Example: user eats 2 out of 8 puff pastry pinwheels (2 pcs = 1 portion)
-    const macros = calculateRecipeMealMacros(
-      { kcal: 320, proteinG: 8.5, carbsG: 34, fatG: 16.5 },
-      2,
-      'piece',
-      { piecesPerPortion: 2 },
-    );
+    const macros = calculateRecipeMealMacros({ kcal: 320, proteinG: 8.5, carbsG: 34, fatG: 16.5 }, 2, 'piece', {
+      piecesPerPortion: 2,
+    });
 
     expect(macros).toEqual({
       kcal: 320,
@@ -66,14 +64,8 @@ describe('nutrition-engine', () => {
   });
 
   it('computes compound meal component macros and daily sum', () => {
-    const stew = calculateMacrosFromPer100(
-      { kcal: 140, proteinG: 14, carbsG: 6, fatG: 6.5 },
-      200,
-    );
-    const potatoes = calculateMacrosFromPer100(
-      { kcal: 77, proteinG: 2, carbsG: 17, fatG: 0.1 },
-      200,
-    );
+    const stew = calculateMacrosFromPer100({ kcal: 140, proteinG: 14, carbsG: 6, fatG: 6.5 }, 200);
+    const potatoes = calculateMacrosFromPer100({ kcal: 77, proteinG: 2, carbsG: 17, fatG: 0.1 }, 200);
 
     expect(sumMacros([stew, potatoes])).toEqual({
       kcal: 434,

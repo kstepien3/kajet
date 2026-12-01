@@ -25,7 +25,7 @@ export function roundToHalfStep(value: number): number {
 export function scaleIngredientsForCookPortions(
   ingredients: readonly ScalableIngredient[],
   baseServings: number,
-  cookPortions: number,
+  cookPortions: number
 ): ScaledIngredient[] {
   if (!Number.isFinite(baseServings) || baseServings <= 0) {
     throw new RangeError('baseServings must be positive');
@@ -35,7 +35,7 @@ export function scaleIngredientsForCookPortions(
   }
 
   const ratio = cookPortions / baseServings;
-  return ingredients.map((ingredient) => ({
+  return ingredients.map(ingredient => ({
     ...ingredient,
     scaledQuantity: roundTo(ingredient.quantity * ratio, 2),
   }));
@@ -48,7 +48,7 @@ export function scaleIngredientsForCookPortions(
 export function resolveEatPortionMultiplier(
   eatAmount: number,
   eatUnit: EatUnit,
-  conversions: UnitConversionTable,
+  conversions: UnitConversionTable
 ): number {
   if (!Number.isFinite(eatAmount) || eatAmount <= 0) {
     throw new RangeError('eatAmount must be positive');
@@ -90,10 +90,7 @@ export function resolveEatPortionMultiplier(
 }
 
 /** Calculates macros for a given gram or ml quantity based on per-100g/100ml values. */
-export function calculateMacrosFromPer100(
-  per100: MacroTotals,
-  amountGramsOrMl: number,
-): MacroTotals {
+export function calculateMacrosFromPer100(per100: MacroTotals, amountGramsOrMl: number): MacroTotals {
   if (!Number.isFinite(amountGramsOrMl) || amountGramsOrMl < 0) {
     throw new RangeError('amountGramsOrMl must be non-negative');
   }
@@ -111,7 +108,7 @@ export function calculateRecipeMealMacros(
   perPortion: MacroTotals,
   eatAmount: number,
   eatUnit: EatUnit,
-  conversions: UnitConversionTable,
+  conversions: UnitConversionTable
 ): MacroTotals {
   const multiplier = resolveEatPortionMultiplier(eatAmount, eatUnit, conversions);
   return {
@@ -131,7 +128,7 @@ export function sumMacros(entries: readonly MacroTotals[]): MacroTotals {
       carbsG: acc.carbsG + item.carbsG,
       fatG: acc.fatG + item.fatG,
     }),
-    { kcal: 0, proteinG: 0, carbsG: 0, fatG: 0 },
+    { kcal: 0, proteinG: 0, carbsG: 0, fatG: 0 }
   );
 
   return {
@@ -146,9 +143,7 @@ export function sumMacros(entries: readonly MacroTotals[]): MacroTotals {
  * Aggregates ingredients across household meal plan entries for Shopping List generation.
  * Skips entries marked `eatingOut` and tracks contributing `memberIds` per item.
  */
-export function aggregateShoppingIngredients(
-  sources: readonly PlannedShoppingSource[],
-): AggregatedShoppingItem[] {
+export function aggregateShoppingIngredients(sources: readonly PlannedShoppingSource[]): AggregatedShoppingItem[] {
   const map = new Map<string, AggregatedShoppingItem>();
 
   for (const source of sources) {
@@ -156,16 +151,10 @@ export function aggregateShoppingIngredients(
       continue;
     }
 
-    const scaled = scaleIngredientsForCookPortions(
-      source.ingredients,
-      source.baseServings,
-      source.cookPortions,
-    );
+    const scaled = scaleIngredientsForCookPortions(source.ingredients, source.baseServings, source.cookPortions);
 
     for (const item of scaled) {
-      const identity = item.productId
-        ? `product:${item.productId}`
-        : `name:${item.name.trim().toLowerCase()}`;
+      const identity = item.productId ? `product:${item.productId}` : `name:${item.name.trim().toLowerCase()}`;
       const key = `${identity}|${item.unit}`;
 
       const existing = map.get(key);

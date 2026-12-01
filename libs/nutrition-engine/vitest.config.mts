@@ -16,6 +16,6 @@ export default defineConfig(() => ({
     coverage: {
       reportsDirectory: '../../coverage/libs/nutrition-engine',
       provider: 'v8' as const,
-    }
+    },
   },
 }));

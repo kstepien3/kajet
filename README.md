@@ -1,6 +1,6 @@
 # Kajet
 
-**Kajet** (*Polish for a classic paper kitchen notebook*) is an open-source **family cookbook, Thermomix-style step-by-step cooking assistant, flexible weekly meal planner, and smart shared shopping list** with optional calorie/macro tracking.
+**Kajet** (_Polish for a classic paper kitchen notebook_) is an open-source **family cookbook, Thermomix-style step-by-step cooking assistant, flexible weekly meal planner, and smart shared shopping list** with optional calorie/macro tracking.
 
 ## Philosophy & Core UX
 
@@ -12,11 +12,11 @@
 
 ## Workspace Architecture
 
-| Project | Package / Path | Role |
-| --- | --- | --- |
-| `web` | `apps/web` | Angular standalone SPA + PWA (Signals, Reactive Forms, `esbuild`, no SSR) |
-| `api` | `apps/api` | NestJS modular monolith (REST, WebSockets, BullMQ, Prisma ORM + `@nestjs/config`) |
-| `shared-contracts` | `@kajet/shared-contracts` (`libs/shared-contracts`) | Shared Zod validation schemas & TypeScript DTOs |
+| Project            | Package / Path                                      | Role                                                                                               |
+| ------------------ | --------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `web`              | `apps/web`                                          | Angular standalone SPA + PWA (Signals, Reactive Forms, `esbuild`, no SSR)                          |
+| `api`              | `apps/api`                                          | NestJS modular monolith (REST, WebSockets, BullMQ, Prisma ORM + `@nestjs/config`)                  |
+| `shared-contracts` | `@kajet/shared-contracts` (`libs/shared-contracts`) | Shared Zod validation schemas & TypeScript DTOs                                                    |
 | `nutrition-engine` | `@kajet/nutrition-engine` (`libs/nutrition-engine`) | Pure TypeScript, zero-dependency portion scaling, unit conversion, and shopping aggregation engine |
 
 Nx module boundaries are enforced in `eslint.config.mjs` using `scope:web`, `scope:api`, `scope:shared`, `type:contracts`, and `type:domain` tags.
