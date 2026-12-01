@@ -1,0 +1,53 @@
+# Testing Guide (Vitest, Supertest & Playwright)
+
+Test observable behavior, public contracts, and HTTP boundaries over internal implementation details.
+
+## 1. Testing Pyramid
+
+| Layer         | Tooling                                    | Scope                                                                                                        |
+| :------------ | :----------------------------------------- | :----------------------------------------------------------------------------------------------------------- |
+| **Unit**      | **Vitest**                                 | Pure domain logic (`@kajet/nutrition-engine`, `@kajet/shared-contracts`), pipes, guards, stores, services.   |
+| **Component** | **Vitest + TestBed + CDK Harnesses**       | Standalone Angular components, signal inputs/outputs, DOM rendering (`HttpTestingController` at boundary).   |
+| **API E2E**   | **Vitest + `@nestjs/testing` + Supertest** | Full NestJS HTTP lifecycle (`apps/api-e2e`), `ZodValidationPipe`, serialization, auth guards, error filters. |
+| **Web E2E**   | **Playwright (`apps/web-e2e`, Chromium)**  | Critical multi-page user journeys, `Simple Mode` / `Macro Mode`, Cooking Mode wake/timer flows, a11y.        |
+
+---
+
+## 2. Universal Vitest Rules (Web, API & Libs)
+
+- **Globals & Imports:** Use Vitest globals (`describe`, `it`, `expect`, `vi`, `beforeAll`, `afterAll`) configured via `vitest/globals`.
+- **Universal `setup()` Factory:** Use a local `setup()` (or `async setup()`) factory inside each `describe` block instead of mutable `beforeEach`/`let` state.
+- **Zero Comment Clutter:** Omit `// Arrange`, `// Act`, `// Assert`, `// Given`, `// When`, `// Then`, and step narration; separate logical phases with single blank lines.
+- **No Private Escape Hatches:** Test public APIs, signals, and rendered DOM; avoid `(instance as any).privateMethod()`.
+- **Naming:** Phrase cases as `it('should <behavior> when <condition>')`.
+
+---
+
+## 3. Angular + Vitest (`apps/web`)
+
+- **Zoneless & Signals:** Include `provideZonelessChangeDetection()` (default via `apps/web/src/test-providers.ts`), assert `signal()` / `computed()` synchronously, flush side effects with `TestBed.flushEffects()`, and execute `toSignal()` / `inject()` helpers inside `TestBed.runInInjectionContext(() => ...)`.
+- **Component Inputs & Rendering:** Set inputs via `fixture.componentRef.setInput('key', value)` followed by `await fixture.whenStable()`. Never use `NO_ERRORS_SCHEMA` or `CUSTOM_ELEMENTS_SCHEMA`.
+- **Test Helpers:** Use `provideTestAppEnv()` and `provideTestTranslations()` from `@/core/testing` / `@/core/translations`.
+- **HTTP Boundary:** Keep feature services/stores real in component tests; stub HTTP with `provideHttpClientTesting()` and `HttpTestingController`.
+
+---
+
+## 4. NestJS + Vitest + Supertest (`apps/api` & `apps/api-e2e`)
+
+- **Unit vs Integration:** Instantiate services/guards directly (`new RecipesService(mockPrisma)`) for pure unit tests; use `Test.createTestingModule()` for module slices and DB constraints.
+- **Production Parity in E2E:** Mount the exact global `ZodValidationPipe`, `ClassSerializerInterceptor`, and `HttpExceptionFilter` on `INestApplication` inside `setup()`.
+- **Cleanup:** Always return and invoke `cleanup: () => app.close()` inside `try ... finally` so DB pools and Vitest workers exit cleanly.
+- **Auth in E2E:** Authenticate with real signed test JWTs returned from `setup()` rather than disabling guards globally.
+
+---
+
+## 5. Playwright E2E (`apps/web-e2e`)
+
+- **Browser & Isolation:** Run against Chromium (`reuseExistingServer: false`, `fullyParallel: true`, `forbidOnly: !!process.env['CI']`, `trace: 'on-first-retry'`).
+- **Hybrid Locator Hierarchy:**
+  1. `page.getByRole()`, `page.getByLabel()`, `page.getByPlaceholder()` for standard accessible controls.
+  2. `page.getByTestId('<feature>-<element>')` (kebab-case) for custom interactive surfaces (e.g., Cooking Mode timers, portion steppers).
+  3. `page.getByText()` for exact non-interactive copy.
+  - Ban CSS class/structure selectors (`.btn > span`) and XPath.
+- **Zero Arbitrary Waits:** `page.waitForTimeout()` is banned; rely on web-first assertions (`await expect(locator).toBeVisible()`, `toHaveURL()`, `toHaveText()`).
+- **POMs & Network Stubs:** Keep locators and user actions in Page Object Models (`*.page.ts`), keep `expect()` assertions in `*.spec.ts`, and register `await page.route(...)` before navigation.
