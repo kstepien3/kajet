@@ -70,6 +70,7 @@
       },
       "dependsOn": ["api:serve"],
       "options": {
+        "host": "0.0.0.0",
         "proxyConfig": "apps/web/proxy.conf.json"
       }
     },
