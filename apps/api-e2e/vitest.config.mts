@@ -20,6 +20,10 @@ export default defineConfig(() => ({
     watch: false,
     globals: true,
     environment: 'node',
+    env: {
+      DATABASE_URL: process.env['DATABASE_URL'] ?? 'postgresql://kajet:pass@localhost:5432/kajet',
+      REDIS_URL: process.env['REDIS_URL'] ?? 'redis://localhost:6379',
+    },
     include: ['src/**/*.spec.ts'],
     setupFiles: ['../api/test/setup-vitest.ts'],
     clearMocks: true,
