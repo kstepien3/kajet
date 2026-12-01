@@ -90,14 +90,29 @@
         "default",
         "^production"
       ]
+    },
+    "@nx/js:tsc": {
+      "cache": true,
+      "dependsOn": [
+        "^build"
+      ],
+      "inputs": [
+        "production",
+        "^production"
+      ]
     }
   },
   "generators": {
     "@nx/angular:application": {
       "e2eTestRunner": "playwright",
       "linter": "eslint",
-      "style": "css",
+      "style": "scss",
       "unitTestRunner": "vitest-angular"
+    }
+  },
+  "release": {
+    "version": {
+      "preVersionCommand": "pnpm exec nx run-many -t build"
     }
   }
 }

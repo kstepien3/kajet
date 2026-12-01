@@ -1,11 +1,14 @@
 {
   "name": "@kajet/source",
   "version": "0.0.0",
-  "license": "MIT",
+  "license": "AGPL-3.0-only",
   "scripts": {
     "dev": "docker compose up -d --wait && npx nx run-many -t serve -p api,web",
     "services:up": "docker compose up -d --wait",
-    "services:down": "docker compose down"
+    "services:down": "docker compose down",
+    "db:generate": "prisma generate --config apps/api/prisma7.config.ts",
+    "db:migrate": "prisma migrate dev --config apps/api/prisma7.config.ts",
+    "db:migrate:deploy": "prisma migrate deploy --config apps/api/prisma7.config.ts"
   },
   "private": true,
   "devDependencies": {
@@ -15,9 +18,11 @@
     "@angular/cli": "~22.2.0",
     "@angular/compiler-cli": "~22.2.0",
     "@angular/language-service": "~22.2.0",
+    "@angular/pwa": "~22.2.8",
     "@eslint/js": "^10.0.0",
     "@nestjs/schematics": "^12.0.0",
     "@nestjs/testing": "^12.0.0",
+    "@ng-zen/cli": "^22.12.0",
     "@nx/angular": "24.1.0",
     "@nx/devkit": "24.1.0",
     "@nx/eslint": "24.1.0",
@@ -38,6 +43,7 @@
     "@swc/jest": "~0.2.38",
     "@types/jest": "~30.0.0",
     "@types/node": "^22.0.0",
+    "@types/pg": "^8.23.1",
     "@typescript-eslint/utils": "^8.58.0",
     "@vitest/coverage-v8": "^4.0.0",
     "angular-eslint": "^22.5.0",
@@ -48,7 +54,9 @@
     "jest-environment-node": "~30.3.0",
     "jest-util": "~30.3.0",
     "jsdom": "^27.1.0",
+    "jsonc-eslint-parser": "^2.1.0",
     "nx": "24.1.0",
+    "prisma": "7.10.1",
     "ts-jest": "^29.4.7",
     "ts-node": "10.9.1",
     "tslib": "^2.3.0",
@@ -68,11 +76,20 @@
     "@angular/forms": "~22.2.0",
     "@angular/platform-browser": "~22.2.0",
     "@angular/router": "~22.2.0",
+    "@angular/service-worker": "~22.2.7",
     "@nestjs/common": "^12.0.0",
+    "@nestjs/config": "^12.1.1",
     "@nestjs/core": "^12.0.0",
     "@nestjs/platform-express": "^12.0.0",
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "^7.10.1",
     "axios": "^1.6.0",
+    "pg": "^8.23.1",
     "reflect-metadata": "^0.2.0",
-    "rxjs": "~7.8.0"
+    "rxjs": "~7.8.0",
+    "zod": "^4.6.7"
+  },
+  "nx": {
+    "includedScripts": []
   }
 }

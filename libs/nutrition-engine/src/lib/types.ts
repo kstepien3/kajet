@@ -1,0 +1,49 @@
+export type EatUnit = 'portion' | 'piece' | 'g' | 'ml';
+
+export type IngredientUnit = 'g' | 'ml' | 'pcs' | 'tbsp' | 'tsp' | 'pinch';
+
+export interface MacroTotals {
+  kcal: number;
+  proteinG: number;
+  carbsG: number;
+  fatG: number;
+}
+
+export interface UnitConversionTable {
+  gramsPerPortion?: number;
+  gramsPerPiece?: number;
+  mlPerPortion?: number;
+  piecesPerPortion?: number;
+}
+
+export interface ScalableIngredient {
+  id: string;
+  productId?: string;
+  name: string;
+  quantity: number;
+  unit: IngredientUnit;
+  aisle: string;
+  optional?: boolean;
+}
+
+export interface ScaledIngredient extends ScalableIngredient {
+  scaledQuantity: number;
+}
+
+export interface PlannedShoppingSource {
+  memberId: string;
+  eatingOut: boolean;
+  baseServings: number;
+  cookPortions: number;
+  ingredients: ScalableIngredient[];
+}
+
+export interface AggregatedShoppingItem {
+  key: string;
+  productId?: string;
+  name: string;
+  quantity: number;
+  unit: IngredientUnit;
+  aisle: string;
+  memberIds: string[];
+}

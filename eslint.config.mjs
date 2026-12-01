@@ -28,9 +28,43 @@ const eslintConfig = [
                     ],
                     depConstraints: [
                         {
-                            sourceTag: "*",
+                            sourceTag: "scope:web",
                             onlyDependOnLibsWithTags: [
-                                "*"
+                                "scope:shared",
+                                "scope:web"
+                            ]
+                        },
+                        {
+                            sourceTag: "scope:api",
+                            onlyDependOnLibsWithTags: [
+                                "scope:shared",
+                                "scope:api"
+                            ]
+                        },
+                        {
+                            sourceTag: "scope:shared",
+                            onlyDependOnLibsWithTags: [
+                                "scope:shared"
+                            ]
+                        },
+                        {
+                            sourceTag: "scope:e2e",
+                            onlyDependOnLibsWithTags: [
+                                "scope:shared",
+                                "scope:web",
+                                "scope:api"
+                            ]
+                        },
+                        {
+                            sourceTag: "type:domain",
+                            onlyDependOnLibsWithTags: [
+                                "type:domain"
+                            ]
+                        },
+                        {
+                            sourceTag: "type:contracts",
+                            onlyDependOnLibsWithTags: [
+                                "type:contracts"
                             ]
                         }
                     ]

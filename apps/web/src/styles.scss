@@ -1,0 +1,14 @@
+:root {
+  --kajet-bg: #faf8f4;
+  --kajet-surface: #ffffff;
+  --kajet-accent: #c85a32;
+  --kajet-sage: #3d6b52;
+  --kajet-text: #2b2622;
+}
+
+body {
+  margin: 0;
+  background-color: var(--kajet-bg);
+  color: var(--kajet-text);
+  font-family: system-ui, -apple-system, sans-serif;
+}
