@@ -2,7 +2,11 @@
   "name": "@kajet/source",
   "version": "0.0.0",
   "license": "MIT",
-  "scripts": {},
+  "scripts": {
+    "dev": "docker compose up -d --wait && npx nx run-many -t serve -p api,web",
+    "services:up": "docker compose up -d --wait",
+    "services:down": "docker compose down"
+  },
   "private": true,
   "devDependencies": {
     "@angular-devkit/core": "~22.2.0",
