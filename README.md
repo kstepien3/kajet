@@ -40,9 +40,9 @@ pnpm install
 # 3. Start PostgreSQL & Redis containers
 pnpm services:up
 
-# 4. Generate Prisma Client and apply migrations
+# 4. Generate Prisma Client and sync schema (pre-MVP; single `0_init` migration before first Docker release)
 pnpm db:generate
-pnpm db:migrate
+pnpm db:push
 
 # 5. Start API + Web dev servers (with Postgres & Redis)
 pnpm dev

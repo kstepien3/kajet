@@ -18,6 +18,7 @@ Open-source family cookbook, step-by-step cooking assistant, weekly meal planner
 - **Frontend vs. SSR boundary:** `apps/web` is a client-only Angular SPA + PWA (no SSR). Keep `@kajet/nutrition-engine` pure ESM TypeScript with zero framework or Node dependencies so the separate private Angular SSR landing-page repo can consume it directly.
 - **Open-Core edition split:** Keep all core features unlocked when `KAJET_EDITION=self-hosted` (default). Isolate Cloud-only SaaS features (billing, quotas, multi-tenancy) inside `apps/api/src/cloud/`, loaded only via `CloudModule.forEdition()` when `KAJET_EDITION=cloud`.
 - **Single-container target:** Self-hosted production builds serve the compiled `apps/web` bundle from `apps/api` (`@nestjs/serve-static`).
+- **Pre-MVP Prisma workflow:** Use `pnpm db:push` (`prisma db push --config apps/api/prisma7.config.ts`) for local schema sync while the schema evolves; do not commit incremental Prisma migrations yet. Generate a single clean initial migration (`0_init`) once the MVP schema stabilizes before the first Docker release.
 
 ## Non-Negotiable Domain & UX Invariants
 
