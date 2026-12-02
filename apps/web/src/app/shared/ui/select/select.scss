@@ -1,0 +1,75 @@
+:host {
+  --zen-select-height: var(--kajet-touch-target, 3rem);
+  --zen-select-border-radius: var(--zen-input-border-radius, var(--radius-xl, 0.875rem));
+  --zen-select-border: var(--zen-input-border, 1px solid color-mix(in srgb, var(--border) 80%, transparent));
+  --zen-select-bg: var(--zen-input-bg, var(--card));
+  --zen-select-color: var(--zen-text-main, var(--foreground));
+
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  width: 100%;
+}
+
+.zen-select-wrapper {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+
+  &.is-disabled {
+    opacity: var(--zen-disabled-opacity, 0.5);
+    cursor: not-allowed;
+  }
+
+  &.is-invalid select {
+    border-color: var(--zen-error, var(--destructive));
+  }
+}
+
+select {
+  appearance: none;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: var(--zen-select-height);
+  padding: 0 2.5rem 0 0.875rem;
+  border-radius: var(--zen-select-border-radius);
+  border: var(--zen-select-border);
+  background: var(--zen-select-bg);
+  color: var(--zen-select-color);
+  font: inherit;
+  font-size: 0.9375rem;
+  outline: none;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+
+  &:hover:not(:disabled) {
+    border-color: var(--zen-border-hover, var(--border));
+  }
+
+  &:focus-visible {
+    border-color: var(--ring);
+    box-shadow: var(--zen-input-focus-shadow, 0 0 0 2px color-mix(in srgb, var(--ring) 25%, transparent));
+  }
+
+  &:disabled {
+    background: var(--zen-muted-bg, var(--muted));
+    color: var(--zen-text-muted, var(--muted-foreground));
+    cursor: not-allowed;
+  }
+}
+
+.zen-select-arrow {
+  position: absolute;
+  inset-inline-end: 0.875rem;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--zen-text-muted, var(--muted-foreground));
+  line-height: 0;
+}

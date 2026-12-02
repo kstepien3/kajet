@@ -1,0 +1,113 @@
+$outline: var(--zen-outline, 2px solid var(--ring));
+$transition-duration: var(--zen-transition-duration-quick, 0.12s);
+$focus-shadow: var(--zen-focus-shadow, 0 0 0 2px var(--ring));
+$appearance: var(--zen-appearance, var(--primary));
+$disabled-opacity: var(--zen-disabled-opacity, 0.5);
+$thumb-x-center-position: calc(var(--zen-switch-height) / 2 - var(--zen-switch-thumb-size) / 2);
+
+:host {
+  --zen-switch-thumb-size: 1.25rem;
+  --zen-switch-height: 1.625rem;
+  --zen-switch-width: 2.875rem;
+  --zen-switch-apperance: #{$appearance};
+  --zen-switch-background: var(--zen-switch-background, var(--secondary));
+}
+
+/* stylelint-disable-next-line no-duplicate-selectors -- separate variables and styles */
+:host {
+  display: inline-grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.25rem 0.625rem;
+  align-items: center;
+  min-height: var(--kajet-touch-target, 3rem);
+
+  &:has(button:disabled) {
+    opacity: $disabled-opacity;
+
+    &,
+    button,
+    zen-label {
+      cursor: not-allowed;
+    }
+  }
+}
+
+button[role='switch'] {
+  grid-column: 1;
+  grid-row: 1;
+  min-height: var(--kajet-touch-target, 3rem);
+  min-width: var(--kajet-touch-target, 3rem);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-lg, 0.625rem);
+  cursor: pointer;
+  user-select: none;
+
+  &:focus-visible {
+    outline: $outline;
+    outline-offset: 2px;
+  }
+
+  &[data-disabled='true'],
+  &:disabled {
+    cursor: not-allowed;
+    opacity: $disabled-opacity;
+  }
+}
+
+.zen-switch-track {
+  background: var(--zen-switch-background);
+  height: var(--zen-switch-height);
+  width: var(--zen-switch-width);
+  border-radius: var(--radius-full, 9999px);
+  border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
+  position: relative;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  transition:
+    background-color $transition-duration ease,
+    border-color $transition-duration ease;
+
+  .thumb {
+    height: var(--zen-switch-thumb-size);
+    width: var(--zen-switch-thumb-size);
+    position: absolute;
+    background-color: var(--card);
+    box-shadow: var(--shadow-xs);
+    border-radius: var(--radius-full, 9999px);
+    left: $thumb-x-center-position;
+    transform: translateX(0);
+    transition:
+      left $transition-duration ease,
+      transform $transition-duration ease,
+      width $transition-duration ease;
+  }
+}
+
+button[role='switch'][data-checked='true'] .zen-switch-track {
+  background-color: var(--zen-switch-apperance);
+  border-color: var(--zen-switch-apperance);
+
+  .thumb {
+    left: 100%;
+    transform: translateX(calc(-100% - #{$thumb-x-center-position}));
+  }
+}
+
+zen-label {
+  grid-column: 2;
+  grid-row: 1;
+  min-height: var(--kajet-touch-target, 3rem);
+  display: inline-flex;
+  align-items: center;
+}
+
+zen-form-feedback {
+  grid-column: 1 / -1;
+}

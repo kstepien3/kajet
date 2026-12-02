@@ -1,18 +1,34 @@
 // Canonical icon module: the only place that imports icon artwork from lucide-static.
 
+export { default as AlertCircleIcon } from 'lucide-static/icons/alert-circle.svg';
 export { default as BookOpenIcon } from 'lucide-static/icons/book-open.svg';
 export { default as CalendarDaysIcon } from 'lucide-static/icons/calendar-days.svg';
 export { default as CheckIcon } from 'lucide-static/icons/check.svg';
+export { default as CheckCircle2Icon } from 'lucide-static/icons/check-circle.svg';
+export { default as ChefHatIcon } from 'lucide-static/icons/chef-hat.svg';
 export { default as ChevronDownIcon } from 'lucide-static/icons/chevron-down.svg';
 export { default as ChevronLeftIcon } from 'lucide-static/icons/chevron-left.svg';
 export { default as ChevronRightIcon } from 'lucide-static/icons/chevron-right.svg';
+export { default as CircleIcon } from 'lucide-static/icons/circle.svg';
+export { default as CircleAlertIcon } from 'lucide-static/icons/circle-alert.svg';
 export { default as ClockIcon } from 'lucide-static/icons/clock.svg';
+export { default as FlameIcon } from 'lucide-static/icons/flame.svg';
+export { default as GlobeIcon } from 'lucide-static/icons/globe.svg';
+export { default as HomeIcon } from 'lucide-static/icons/home.svg';
+export { default as InfoIcon } from 'lucide-static/icons/info.svg';
+export { default as LeafIcon } from 'lucide-static/icons/leaf.svg';
+export { default as LogOutIcon } from 'lucide-static/icons/log-out.svg';
+export { default as MonitorSmartphoneIcon } from 'lucide-static/icons/monitor-smartphone.svg';
 export { default as MoonIcon } from 'lucide-static/icons/moon.svg';
+export { default as PanelLeftIcon } from 'lucide-static/icons/panel-left.svg';
+export { default as PanelLeftOpenIcon } from 'lucide-static/icons/panel-left-open.svg';
 export { default as PlusIcon } from 'lucide-static/icons/plus.svg';
+export { default as ScaleIcon } from 'lucide-static/icons/scale.svg';
 export { default as SearchIcon } from 'lucide-static/icons/search.svg';
 export { default as SettingsIcon } from 'lucide-static/icons/settings.svg';
 export { default as ShoppingBasketIcon } from 'lucide-static/icons/shopping-basket.svg';
 export { default as SunIcon } from 'lucide-static/icons/sun.svg';
 export { default as Trash2Icon } from 'lucide-static/icons/trash-2.svg';
+export { default as UserRoundIcon } from 'lucide-static/icons/user-round.svg';
 export { default as UtensilsCrossedIcon } from 'lucide-static/icons/utensils-crossed.svg';
 export { default as XIcon } from 'lucide-static/icons/x.svg';

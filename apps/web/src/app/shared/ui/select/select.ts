@@ -1,0 +1,67 @@
+import { ChangeDetectionStrategy, Component, computed, model } from '@angular/core';
+
+import { ZenFormControl, ZenFormFeedback } from '../form-control';
+import { ZenIcon } from '../icon';
+import { ChevronDownIcon } from '../icon/icons';
+import { ZenLabel } from '../label';
+
+@Component({
+  selector: 'zen-select',
+  template: `
+    @if (label()) {
+      <zen-label [disabled]="disabled()" [for]="id()" [required]="required()">{{ label() }}</zen-label>
+    }
+    <div class="zen-select-wrapper" [class.is-disabled]="disabled()" [class.is-invalid]="shouldShowError()">
+      <select
+        #selectRef
+        [attr.aria-describedby]="describedBy() || null"
+        [attr.aria-invalid]="shouldShowError() || null"
+        [disabled]="disabled()"
+        [id]="id()"
+        [required]="required()"
+        [value]="selectValue()"
+        (change)="onSelectChange(selectRef.value)"
+      >
+        <ng-content />
+      </select>
+      <span aria-hidden="true" class="zen-select-arrow">
+        <zen-icon [icon]="chevronDownIcon" [size]="16" />
+      </span>
+    </div>
+    <zen-form-feedback
+      [errorTemplate]="errorTemplate()"
+      [errors]="errors()"
+      [hint]="hint()"
+      [shouldShowError]="shouldShowError()"
+      [warn]="warn()"
+    />
+  `,
+  styleUrl: './select.scss',
+  imports: [ZenFormFeedback, ZenIcon, ZenLabel],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class ZenSelect extends ZenFormControl<string | number> {
+  readonly value = model<string | number>('');
+
+  protected readonly selectValue = computed(() => {
+    const v = this.value();
+    return v !== null && v !== undefined ? String(v) : '';
+  });
+
+  protected readonly chevronDownIcon = ChevronDownIcon;
+
+  protected onSelectChange(rawValue: string): void {
+    if (this.disabled()) return;
+    if (rawValue === '') {
+      this.onInput('');
+      return;
+    }
+    const current = this.value();
+    if (typeof current === 'number') {
+      const num = Number(rawValue);
+      this.onInput(Number.isNaN(num) ? rawValue : num);
+      return;
+    }
+    this.onInput(rawValue);
+  }
+}

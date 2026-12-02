@@ -1,4 +1,4 @@
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import {
   ApplicationConfig,
   isDevMode,
@@ -9,7 +9,13 @@ import {
 import { provideRouter } from '@angular/router';
 import { provideServiceWorker } from '@angular/service-worker';
 
-import { appEnvProvider, initializeTheme, translationsProvider } from '@/core';
+import {
+  appEnvProvider,
+  initializeAuth,
+  initializeTheme,
+  translationsProvider,
+  withCredentialsInterceptor,
+} from '@/core';
 
 import { appRoutes } from './app.routes';
 
@@ -18,8 +24,9 @@ export const appConfig: ApplicationConfig = {
     provideZonelessChangeDetection(),
     provideBrowserGlobalErrorListeners(),
     provideRouter(appRoutes),
-    provideHttpClient(),
+    provideHttpClient(withInterceptors([withCredentialsInterceptor])),
     translationsProvider,
+    provideAppInitializer(initializeAuth()),
     provideAppInitializer(initializeTheme()),
     appEnvProvider,
     provideServiceWorker('ngsw-worker.js', {

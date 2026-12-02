@@ -1,0 +1,122 @@
+:host {
+  --zen-toast-bg: var(--popover);
+  --zen-toast-color: var(--popover-foreground);
+  --zen-toast-border: 1px solid var(--border);
+  --zen-toast-radius: var(--radius-xl, 0.875rem);
+  --zen-toast-shadow: var(--zen-card-shadow);
+
+  position: fixed;
+  inset-block-end: 1.25rem;
+  inset-inline-end: 1.25rem;
+  z-index: 1200;
+  pointer-events: none;
+  max-width: calc(100vw - 2.5rem);
+}
+
+.zen-toast-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  align-items: flex-end;
+}
+
+.zen-toast-item {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: var(--kajet-touch-target, 3rem);
+  min-width: 16rem;
+  max-width: 26rem;
+  padding: 0.375rem 0.5rem 0.375rem 1rem;
+  background: var(--zen-toast-bg);
+  color: var(--zen-toast-color);
+  border: var(--zen-toast-border);
+  border-inline-start-width: 4px;
+  border-radius: var(--zen-toast-radius);
+  box-shadow: var(--zen-toast-shadow);
+  font-size: 0.9375rem;
+  line-height: 1.35;
+
+  &[data-variant='success'] {
+    border-inline-start-color: var(--sage);
+
+    .zen-toast-icon {
+      color: var(--sage);
+    }
+  }
+
+  &[data-variant='danger'] {
+    border-inline-start-color: var(--destructive);
+
+    .zen-toast-icon {
+      color: var(--destructive);
+    }
+  }
+
+  &[data-variant='warning'] {
+    border-inline-start-color: var(--warning);
+
+    .zen-toast-icon {
+      color: var(--warning);
+    }
+  }
+
+  &[data-variant='info'] {
+    border-inline-start-color: var(--info);
+
+    .zen-toast-icon {
+      color: var(--info);
+    }
+  }
+}
+
+.zen-toast-icon {
+  flex-shrink: 0;
+}
+
+.zen-toast-message {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.zen-toast-dismiss {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--kajet-touch-target, 3rem);
+  min-height: var(--kajet-touch-target, 3rem);
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-md, 0.5rem);
+  background: transparent;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  flex-shrink: 0;
+
+  &:hover {
+    background: var(--accent);
+    color: var(--foreground);
+  }
+
+  &:focus-visible {
+    outline: var(--zen-outline, 2px solid var(--ring));
+    outline-offset: 2px;
+  }
+}
+
+@media (width <= 48rem) {
+  :host {
+    inset-block-end: 5.5rem;
+    inset-inline: 1rem;
+    max-width: none;
+  }
+
+  .zen-toast-stack {
+    align-items: stretch;
+  }
+
+  .zen-toast-item {
+    max-width: none;
+  }
+}
