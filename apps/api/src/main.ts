@@ -1,11 +1,10 @@
-import { HttpExceptionFilter, isSwaggerEnabled, parseFrontendUrls } from '@core/index';
+import { buildSwaggerDocument, HttpExceptionFilter, isSwaggerEnabled, parseFrontendUrls } from '@core/index';
 import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
-import { DocumentBuilder, type OpenAPIObject, SwaggerModule } from '@nestjs/swagger';
+import { type OpenAPIObject, SwaggerModule } from '@nestjs/swagger';
 import cookieParser from 'cookie-parser';
 import type { NextFunction, Request, Response } from 'express';
-import { cleanupOpenApiDoc } from 'nestjs-zod';
 
 import { AppModule } from './app.module';
 
@@ -38,18 +37,7 @@ async function bootstrap(): Promise<void> {
   app.useGlobalFilters(new HttpExceptionFilter());
 
   if (isSwaggerEnabled()) {
-    const config = new DocumentBuilder()
-      .setTitle('Kajet API')
-      .setDescription('REST API for Kajet family cookbook, cooking assistant, meal planner, and shopping list.')
-      .setVersion('1.0')
-      .addBearerAuth({ type: 'http', scheme: 'bearer', bearerFormat: 'JWT', in: 'header' }, 'user-jwt')
-      .build();
-
-    const documentFactory = (): OpenAPIObject => {
-      const document = cleanupOpenApiDoc(SwaggerModule.createDocument(app, config));
-      document.tags = [{ name: 'system', description: 'Service metadata and health checks' }];
-      return document;
-    };
+    const documentFactory = (): OpenAPIObject => buildSwaggerDocument(app);
 
     SwaggerModule.setup('api/docs', app, documentFactory, {
       swaggerOptions: { persistAuthorization: true },

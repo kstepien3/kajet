@@ -2,7 +2,9 @@ import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 import { PrismaModule, validateEnv } from '@core/index';
+import { AuthModule } from '@modules/auth';
 import { SystemModule } from '@modules/system';
+import { UsersModule } from '@modules/users';
 import { DynamicModule, Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { APP_INTERCEPTOR, APP_PIPE } from '@nestjs/core';
@@ -38,6 +40,8 @@ function resolveWebStaticModule(): DynamicModule[] {
       validate: validateEnv,
     }),
     PrismaModule,
+    AuthModule,
+    UsersModule,
     SystemModule,
     CloudModule.forEdition(),
     ...resolveWebStaticModule(),
