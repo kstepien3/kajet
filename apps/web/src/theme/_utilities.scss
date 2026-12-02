@@ -1,0 +1,134 @@
+$spacers: (
+  0: 0,
+  0-5: 0.125rem,
+  1: 0.25rem,
+  1-5: 0.375rem,
+  2: 0.5rem,
+  3: 0.75rem,
+  4: 1rem,
+  5: 1.25rem,
+  6: 1.5rem,
+  8: 2rem,
+  10: 2.5rem,
+  12: 3rem,
+);
+
+@each $name, $value in $spacers {
+  .gap-#{$name} {
+    gap: $value;
+  }
+
+  .m-#{$name} {
+    margin: $value;
+  }
+
+  .mx-#{$name} {
+    margin-inline: $value;
+  }
+
+  .my-#{$name} {
+    margin-block: $value;
+  }
+
+  .mt-#{$name} {
+    margin-top: $value;
+  }
+
+  .mb-#{$name} {
+    margin-bottom: $value;
+  }
+
+  .p-#{$name} {
+    padding: $value;
+  }
+
+  .px-#{$name} {
+    padding-inline: $value;
+  }
+
+  .py-#{$name} {
+    padding-block: $value;
+  }
+
+  .pt-#{$name} {
+    padding-top: $value;
+  }
+
+  .pb-#{$name} {
+    padding-bottom: $value;
+  }
+}
+
+.m-auto {
+  margin: auto;
+}
+
+$displays: (block, inline-block, inline, flex, inline-flex, grid, none);
+
+@each $d in $displays {
+  .d-#{$d} {
+    display: $d;
+  }
+}
+
+$flex-directions: (
+  row: row,
+  col: column,
+  row-reverse: row-reverse,
+  col-reverse: column-reverse,
+);
+
+@each $name, $dir in $flex-directions {
+  .flex-#{$name} {
+    flex-direction: $dir;
+  }
+}
+
+$align-items: (
+  start: flex-start,
+  center: center,
+  end: flex-end,
+  stretch: stretch,
+  baseline: baseline,
+);
+
+@each $name, $align in $align-items {
+  .items-#{$name} {
+    align-items: $align;
+  }
+}
+
+$justify-contents: (
+  start: flex-start,
+  center: center,
+  end: flex-end,
+  between: space-between,
+  around: space-around,
+  evenly: space-evenly,
+);
+
+@each $name, $justify in $justify-contents {
+  .justify-#{$name} {
+    justify-content: $justify;
+  }
+}
+
+.col-span-full {
+  grid-column: 1 / -1;
+}
+
+.w-full {
+  width: 100%;
+}
+
+.h-full {
+  height: 100%;
+}
+
+$text-aligns: (left, center, right);
+
+@each $align in $text-aligns {
+  .text-#{$align} {
+    text-align: $align;
+  }
+}

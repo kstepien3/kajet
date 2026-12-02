@@ -1,0 +1,35 @@
+// Radius scale
+$radius: 0.625rem !default;
+$radius-sm: calc(#{$radius} * 0.6) !default;
+$radius-md: calc(#{$radius} * 0.8) !default;
+$radius-lg: $radius !default;
+$radius-xl: calc(#{$radius} * 1.4) !default;
+$radius-2xl: calc(#{$radius} * 1.8) !default;
+$radius-3xl: calc(#{$radius} * 2.2) !default;
+$radius-4xl: calc(#{$radius} * 2.6) !default;
+$radius-full: 9999px !default;
+
+// Spacing scale
+$spacing-0: 0 !default;
+$spacing-1: 0.25rem !default;
+$spacing-2: 0.5rem !default;
+$spacing-3: 0.75rem !default;
+$spacing-4: 1rem !default;
+$spacing-5: 1.25rem !default;
+$spacing-6: 1.5rem !default;
+$spacing-8: 2rem !default;
+$spacing-10: 2.5rem !default;
+$spacing-12: 3rem !default;
+$spacing-16: 4rem !default;
+
+// Parents Test touch target floor (48px)
+$touch-target-min: 3rem !default;
+
+// Transition helpers
+$transition-duration-fast: 0.15s !default;
+$transition-duration: 0.2s !default;
+$transition-duration-slow: 0.3s !default;
+$transition-timing-default: ease !default;
+$transition-ease: cubic-bezier(0.4, 0, 0.2, 1) !default;
+$transition-ease-in: cubic-bezier(0.4, 0, 1, 1) !default;
+$transition-ease-out: cubic-bezier(0, 0, 0.2, 1) !default;

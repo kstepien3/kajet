@@ -1,3 +1,5 @@
 autoInstallPeers: true
 onlyBuiltDependencies:
+  - '@prisma/engines'
   - nx
+  - prisma

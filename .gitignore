@@ -19,9 +19,6 @@ node_modules
 
 # IDE - VSCode
 .vscode/*
-!.vscode/settings.json
-!.vscode/tasks.json
-!.vscode/launch.json
 !.vscode/extensions.json
 
 # misc
@@ -47,6 +44,10 @@ Thumbs.db
 .angular
 
 __screenshots__/
+playwright-report/
+test-results/
+playwright/.cache/
+.stylelintcache
 vitest.config.*.timestamp*
 .vitest
 

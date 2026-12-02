@@ -1,0 +1,160 @@
+:root {
+  // Brand & Core tokens
+  --zen-primary: var(--primary);
+  --zen-primary-subtle: color-mix(in srgb, var(--primary) 12%, transparent);
+  --zen-neutral: var(--foreground);
+  --zen-muted-bg: var(--muted);
+  --zen-border: var(--border);
+  --zen-border-hover: color-mix(in srgb, var(--border) 80%, var(--foreground));
+  --zen-outline: 2px solid var(--ring);
+  --zen-danger: var(--destructive);
+  --zen-text-main: var(--foreground);
+  --zen-text-muted: var(--muted-foreground);
+  --zen-text-faint: var(--faint);
+  --zen-disabled-opacity: 0.5;
+
+  // Semantic & Feedback states
+  --zen-error: var(--destructive);
+  --zen-error-bg: color-mix(in srgb, var(--destructive) 10%, transparent);
+  --zen-error-border: color-mix(in srgb, var(--destructive) 30%, transparent);
+  --zen-error-text: var(--destructive);
+  --zen-success: var(--sage);
+  --zen-success-bg: color-mix(in srgb, var(--sage) 12%, transparent);
+  --zen-success-border: color-mix(in srgb, var(--sage) 30%, transparent);
+  --zen-success-text: var(--sage);
+  --zen-warning: var(--warning);
+  --zen-warning-bg: color-mix(in srgb, var(--warning) 12%, transparent);
+  --zen-warning-border: color-mix(in srgb, var(--warning) 30%, transparent);
+  --zen-warning-text: var(--warning);
+  --zen-info: var(--info);
+  --zen-info-bg: color-mix(in srgb, var(--info) 12%, transparent);
+  --zen-info-border: color-mix(in srgb, var(--info) 30%, transparent);
+  --zen-info-text: var(--info);
+  --zen-neutral-bg: var(--muted);
+  --zen-neutral-text: var(--muted-foreground);
+
+  // Cards
+  --zen-card-bg: var(--card);
+  --zen-card-color: var(--card-foreground);
+  --zen-card-border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+  --zen-card-border-radius: var(--radius-2xl, 1rem);
+  --zen-card-padding: 1rem;
+  --zen-card-body-padding: var(--zen-card-padding);
+  --zen-card-body-flex: 1;
+  --zen-card-gap: 1rem;
+  --zen-card-title-font-weight: 600;
+  --zen-card-subtitle-font-size: 0.9375rem;
+  --zen-card-subtitle-color: var(--muted-foreground);
+  --zen-card-ring: 0 0 0 1px color-mix(in srgb, var(--border) 70%, transparent);
+  --zen-card-shadow-color-1: light-dark(rgb(43 38 34 / 4%), rgb(0 0 0 / 25%));
+  --zen-card-shadow-color-2: light-dark(rgb(43 38 34 / 4%), rgb(0 0 0 / 35%));
+  --zen-card-shadow: 0 1px 2px var(--zen-card-shadow-color-1), 0 8px 24px var(--zen-card-shadow-color-2);
+  --zen-card-footer-padding: var(--zen-card-padding);
+  --zen-card-footer-border: var(--zen-card-border);
+  --zen-card-footer-bg: color-mix(in srgb, var(--card) 94%, var(--muted));
+
+  // Sidebar
+  --zen-sidebar-background: var(--sidebar);
+  --zen-sidebar-border: var(--sidebar-border);
+  --zen-sidebar-text: var(--muted-foreground);
+  --zen-sidebar-active-background: var(--sidebar-accent);
+  --zen-sidebar-active-text: var(--sidebar-accent-foreground);
+  --zen-sidebar-hover-background: color-mix(in srgb, var(--sidebar-accent) 60%, transparent);
+  --zen-sidebar-focus-color: var(--ring);
+
+  // Buttons (enforces >= 48px Parents Test touch target)
+  --zen-button-primary: var(--primary);
+  --zen-button-neutral: var(--secondary);
+  --zen-button-danger: var(--destructive);
+  --zen-button-success: var(--sage);
+  --zen-button-warning: var(--warning);
+  --zen-button-info: var(--info);
+  --zen-button-height: var(--kajet-touch-target, 3rem);
+  --zen-button-border-radius: var(--radius-lg);
+  --zen-button-shadow: var(--shadow-xs);
+
+  // Inputs & Form Controls (>= 48px Parents Test touch target)
+  --zen-input-border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
+  --zen-input-border-radius: var(--radius-xl, 0.875rem);
+  --zen-input-height: var(--kajet-touch-target, 3rem);
+  --zen-input-padding: 0.5rem 0.875rem;
+  --zen-input-focus-shadow: 0 0 0 2px color-mix(in srgb, var(--ring) 25%, transparent);
+  --zen-input-placeholder-color: var(--muted-foreground);
+  --zen-placeholder-color: var(--muted-foreground);
+  --zen-focus-shadow: 0 0 0 2px var(--ring);
+  --zen-label-color: var(--foreground);
+  --zen-appearance: var(--primary);
+  --zen-input-bg: var(--card);
+  --zen-input-clear-btn-color: var(--muted-foreground);
+  --zen-input-clear-btn-hover-color: var(--foreground);
+
+  // Search input (>= 48px height)
+  --zen-search-input-bg: color-mix(in srgb, var(--secondary) 60%, transparent);
+  --zen-search-input-bg-focus: var(--card);
+  --zen-search-input-border: 1px solid color-mix(in srgb, var(--border) 50%, transparent);
+  --zen-search-input-border-focus: var(--ring);
+  --zen-search-input-icon-color: var(--faint);
+  --zen-search-input-placeholder-color: var(--muted-foreground);
+  --zen-search-input-height: var(--kajet-touch-target, 3rem);
+  --zen-search-input-width: 16rem;
+  --zen-search-input-radius: var(--radius-xl, 0.875rem);
+  --zen-search-input-ring: 0 0 0 2px color-mix(in srgb, var(--ring) 20%, transparent);
+
+  // Segmented controls & tabs
+  --zen-segmented-radius: var(--radius-lg);
+  --zen-segmented-item-radius: var(--radius-md);
+
+  // Dialogs & Drawers
+  --zen-dialog-bg: var(--card);
+  --zen-dialog-color: var(--card-foreground);
+  --zen-dialog-border-radius: var(--radius-xl, 0.875rem);
+  --zen-dialog-border: 1px solid var(--border);
+  --zen-dialog-header-border: 1px solid var(--border);
+  --zen-dialog-shadow-color: light-dark(rgb(0 0 0 / 12%), rgb(0 0 0 / 50%));
+  --zen-dialog-shadow: 0 8px 32px var(--zen-dialog-shadow-color);
+  --zen-dialog-backdrop-bg: light-dark(rgb(0 0 0 / 45%), rgb(0 0 0 / 70%));
+  --zen-dialog-close-btn-color: var(--muted-foreground);
+  --zen-dialog-close-btn-hover-color: var(--foreground);
+  --zen-dialog-close-btn-hover-bg: var(--accent);
+  --zen-drawer-bg: var(--card);
+  --zen-drawer-color: var(--card-foreground);
+  --zen-drawer-leading-border-radius: var(--radius-xl, 0.875rem);
+  --zen-drawer-shadow: 0 8px 32px var(--zen-dialog-shadow-color);
+  --zen-drawer-backdrop-bg: light-dark(rgb(0 0 0 / 45%), rgb(0 0 0 / 70%));
+  --zen-drawer-border: 1px solid var(--border);
+  --zen-drawer-footer-border: 1px solid var(--border);
+  --zen-drawer-handle-bg: var(--faint);
+
+  // Switch, Checkbox, Badge
+  --zen-switch-background: var(--secondary);
+  --zen-switch-apperance: var(--primary);
+  --zen-badge-height: 1.5rem;
+  --zen-badge-font-family: var(--font-mono, monospace);
+  --zen-badge-neutral: var(--secondary);
+  --zen-badge-primary: var(--primary);
+  --zen-badge-danger: var(--destructive);
+  --zen-badge-success: var(--sage);
+  --zen-badge-warning: var(--warning);
+  --zen-badge-info: var(--info);
+
+  // Transitions & Shadows
+  --zen-transition-duration: 0.2s;
+  --zen-transition-duration-quick: 0.1s;
+  --zen-transition-fast: var(--transition-fast, 150ms ease);
+  --zen-transition-normal: var(--transition-normal, 200ms ease);
+  --zen-shadow-xs: var(--shadow-xs);
+  --zen-shadow-sm: var(--shadow-sm);
+}
+
+[card-title] {
+  margin: 0;
+  font-weight: var(--zen-card-title-font-weight, 600);
+  line-height: 1.4;
+}
+
+[card-subtitle] {
+  margin: 0;
+  font-size: var(--zen-card-subtitle-font-size, 0.9375rem);
+  color: var(--zen-card-subtitle-color, var(--muted-foreground));
+  line-height: 1.5;
+}

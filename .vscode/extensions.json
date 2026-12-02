@@ -1,7 +1,10 @@
 {
   "recommendations": [
     "nrwl.angular-console",
+    "angular.ng-template",
     "dbaeumer.vscode-eslint",
+    "esbenp.prettier-vscode",
+    "stylelint.vscode-stylelint",
     "ms-playwright.playwright"
   ]
 }

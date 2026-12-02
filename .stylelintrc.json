@@ -1,0 +1,9 @@
+{
+  "extends": ["stylelint-config-standard-scss"],
+  "rules": {
+    "no-empty-source": null,
+    "selector-pseudo-element-no-unknown": null,
+    "selector-pseudo-element-disallowed-list": ["ng-deep"],
+    "scss/at-use-no-unnamespaced": true
+  }
+}

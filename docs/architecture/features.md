@@ -1,0 +1,41 @@
+# Frontend Feature Architecture (`apps/web`)
+
+## Directory Layout (`apps/web/src/app/`)
+
+- `core/`: Global config, `ThemeService`, `LocalStorageService`, `TranslocoHttpLoader`, `APP_ENV`, `signalStoreDevtools`, interceptors, initializers, auth store/guards, test providers (`@/*`).
+- `shared/ui/`: Tier 1 domain-agnostic design system primitives (`@ui/*`, `zen-` prefix). No core service injections or domain knowledge.
+- `shared/layouts/`: Tier 2 dumb layout shells and navigation structures (`@shared/layouts/*`).
+- `shared/components/`: Tier 3 cross-cutting Kajet domain components shared across multiple features (`@shared/components/*`, e.g., `Simple Mode` / `Macro Mode` indicators, `Member` avatar badges).
+- `features/`: Tier 4 vertical slices (`@/features/<feature>`).
+
+---
+
+## Angular & State Conventions
+
+- **Standalone & Zoneless:** Omit `standalone: true` (default in Angular v22). Use `ChangeDetectionStrategy.OnPush` and `provideZonelessChangeDetection()`.
+- **Signals & Effects:** Use `input()`, `model()`, `output()`, `computed()`, `signal()`, and constructor `effect()`. Declare host bindings in the `@Component`/`@Directive` `host` property.
+- **Forms:** Use Signal Forms (`@angular/forms/signals`: `form()`, `required()`, `[formRoot]`, `[formField]`).
+- **State Management:** Use `@ngrx/signals` `signalStore` with `withState`, `withComputed`, `withMethods` (`rxMethod` + `tapResponse`), and call `signalStoreDevtools('<StoreName>', store)` inside `withHooks({ onInit })`.
+- **Templates:** Use native `@if`, `@for (...; track ...)`, `@switch`, `[class]`, `[style]`, `NgOptimizedImage`, and `AsyncPipe`. Never add `<!-- eslint-disable-next-line -->` in HTML templates.
+- **TypeScript:** Use `#field` ECMAScript private fields over `private` in frontend classes; use `unknown` instead of `any` and avoid `as` assertions in production code.
+
+---
+
+## Vertical Feature Layout & Routing
+
+A feature root (`apps/web/src/app/features/<feature>/`) contains:
+
+- `<feature>.ts` / `.html` / `.scss` / `.spec.ts` (shell component for single-view features)
+- `<feature>.paths.ts` exporting `const enum <Feature>Paths`
+- `<feature>.routes.ts` (for multi-view features or guards)
+- `index.ts` public barrel (sole cross-feature import entrypoint)
+- Subdirectories as needed: `views/`, `components/`, `services/`, `store/`, `models/`, `guards/`
+
+Always lazy-load features via `loadComponent` or `loadChildren`. `core/` may only import `<Feature>Paths` from `@/features/<feature>`.
+
+---
+
+## i18n (`@jsverse/transloco`)
+
+- Supported languages: `en` (default) and `pl`, stored in `apps/web/public/i18n/{en,pl}.json` using nested `UPPER_SNAKE` keys (`THEME.LIGHT`).
+- Keep templates free of hardcoded user-facing copy; run `pnpm run i18n:extract` / `pnpm run i18n:find` when adding keys.

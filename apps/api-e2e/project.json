@@ -2,22 +2,12 @@
   "name": "api-e2e",
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "projectType": "application",
-  "implicitDependencies": [
-    "api"
-  ],
+  "tags": ["scope:e2e", "type:e2e"],
+  "implicitDependencies": ["api"],
   "targets": {
     "e2e": {
-      "command": "jest --passWithNoTests",
-      "outputs": [
-        "{workspaceRoot}/coverage/{e2eProjectRoot}"
-      ],
-      "dependsOn": [
-        "api:build",
-        "api:serve"
-      ],
-      "options": {
-        "cwd": "apps/api-e2e"
-      }
+      "command": "vitest run --config apps/api-e2e/vitest.config.mts",
+      "dependsOn": ["api:build"]
     }
   }
 }

@@ -1,0 +1,6 @@
+{
+  "apps/web/public/i18n/*.json": "node scripts/i18n-sort.mjs",
+  "*.{ts,html}": ["eslint --fix"],
+  "*.{js,cjs,mjs,ts,mts,css,scss,html,json,md}": "prettier --write",
+  "apps/web/**/*.{scss,css}": ["stylelint --fix"]
+}

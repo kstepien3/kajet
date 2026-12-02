@@ -1,13 +1,33 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>web</title>
+    <title>Kajet</title>
     <base href="/" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="icon" type="image/x-icon" href="favicon.ico" />
+    <meta content="width=device-width, initial-scale=1" name="viewport" />
+    <meta content="#FAF8F4" name="theme-color" />
+    <link href="favicon.ico" rel="icon" type="image/x-icon" />
+    <link href="manifest.webmanifest" rel="manifest" />
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('kajet_theme');
+          var theme = stored === 'light' || stored === 'dark' || stored === 'system' ? stored : 'system';
+          var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var effective = theme === 'dark' || (theme === 'system' && prefersDark) ? 'dark' : 'light';
+          document.documentElement.setAttribute('data-theme', effective);
+          document.documentElement.style.colorScheme = effective;
+          if (effective === 'dark') {
+            document.documentElement.classList.add('dark');
+            var meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.setAttribute('content', '#1C1B18');
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <app-root></app-root>
+    <noscript>Please enable JavaScript to continue using Kajet.</noscript>
   </body>
 </html>

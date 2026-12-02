@@ -9,7 +9,15 @@
     "isolatedModules": true,
     "target": "es2022",
     "emitDecoratorMetadata": false,
-    "module": "preserve"
+    "module": "preserve",
+    "paths": {
+      "@/*": ["./src/app/*"],
+      "@ui/*": ["./src/app/shared/ui/*"],
+      "@shared/*": ["./src/app/shared/*"],
+      "@env/*": ["./src/environments/*"],
+      "@kajet/shared-contracts": ["../../libs/shared-contracts/src/index.ts"],
+      "@kajet/nutrition-engine": ["../../libs/nutrition-engine/src/index.ts"]
+    }
   },
   "angularCompilerOptions": {
     "enableI18nLegacyMessageIdFormat": false,

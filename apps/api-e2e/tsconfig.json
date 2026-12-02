@@ -8,6 +8,13 @@
     }
   ],
   "compilerOptions": {
-    "esModuleInterop": true
+    "esModuleInterop": true,
+    "paths": {
+      "@api/*": ["../api/src/*"],
+      "@core/*": ["../api/src/core/*"],
+      "@modules/*": ["../api/src/modules/*"],
+      "@kajet/shared-contracts": ["../../libs/shared-contracts/src/index.ts"],
+      "@kajet/nutrition-engine": ["../../libs/nutrition-engine/src/index.ts"]
+    }
   }
 }
