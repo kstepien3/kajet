@@ -1,0 +1,223 @@
+<div class="profile-view">
+  <zen-page-header
+    [rootSegment]="'SITE.NAME' | transloco"
+    [subtitle]="'PROFILE.SUBTITLE' | transloco"
+    [title]="'PROFILE.TITLE' | transloco"
+  />
+
+  <div class="profile-grid">
+    <zen-card class="profile-card">
+      <div class="member-banner">
+        <zen-avatar class="profile-avatar">{{ initials() || 'K' }}</zen-avatar>
+        <div class="member-banner-info">
+          <h2 class="member-banner-name">{{ displayName() }}</h2>
+          <p class="member-banner-email">{{ userEmail() }}</p>
+        </div>
+        <zen-badge variant="subtle" [color]="isMacroMode() ? 'primary' : 'success'">
+          {{ (isMacroMode() ? 'SHELL.MACRO_MODE' : 'SHELL.SIMPLE_MODE') | transloco }}
+        </zen-badge>
+      </div>
+
+      <form class="profile-form" [formRoot]="profileForm" (submit)="save(); $event.preventDefault()">
+        <section class="form-section">
+          <h3 class="section-heading">{{ 'PROFILE.IDENTITY_TITLE' | transloco }}</h3>
+          <div class="fields-grid">
+            <zen-input
+              id="profile-display-name"
+              [formField]="profileForm.displayName"
+              [label]="'PROFILE.DISPLAY_NAME' | transloco"
+            >
+              <ng-template #error let-err>
+                {{ err | zenError: 'DISPLAY_NAME' | transloco }}
+              </ng-template>
+            </zen-input>
+
+            <zen-input
+              id="profile-initials"
+              [formField]="profileForm.initials"
+              [hint]="'AUTH.INITIALS_HINT' | transloco"
+              [label]="'PROFILE.INITIALS' | transloco"
+            >
+              <ng-template #error let-err>
+                {{ err | zenError: 'INITIALS' | transloco }}
+              </ng-template>
+            </zen-input>
+          </div>
+        </section>
+
+        <section class="form-section">
+          <h3 class="section-heading">{{ 'PROFILE.PREFERENCES_TITLE' | transloco }}</h3>
+          <div class="fields-grid">
+            <zen-select
+              id="profile-language"
+              [formField]="profileForm.language"
+              [label]="'PROFILE.LANGUAGE' | transloco"
+            >
+              <option value="en">{{ 'PROFILE.LANG_EN' | transloco }}</option>
+              <option value="pl">{{ 'PROFILE.LANG_PL' | transloco }}</option>
+            </zen-select>
+
+            <zen-select
+              id="profile-unit-system"
+              [formField]="profileForm.unitSystem"
+              [label]="'PROFILE.UNIT_SYSTEM' | transloco"
+            >
+              <option value="metric">{{ 'PROFILE.UNIT_METRIC' | transloco }}</option>
+              <option value="imperial">{{ 'PROFILE.UNIT_IMPERIAL' | transloco }}</option>
+            </zen-select>
+          </div>
+        </section>
+
+        <section class="form-section">
+          <div class="mode-toggle-row" data-testid="profile-macro-mode-switch">
+            <div class="mode-copy">
+              <h3 class="section-heading">{{ 'PROFILE.APP_MODE_TITLE' | transloco }}</h3>
+              <p class="section-subtitle">{{ 'PROFILE.APP_MODE_SUBTITLE' | transloco }}</p>
+            </div>
+            <zen-switch
+              id="profile-macro-mode-toggle"
+              [disabled]="isSaving()"
+              [label]="'SHELL.MACRO_MODE' | transloco"
+              [value]="isMacroMode()"
+              (valueChange)="toggleAppMode()"
+            />
+          </div>
+        </section>
+
+        @if (isMacroMode()) {
+          <section class="form-section macro-goals-section" data-testid="profile-macro-goals-card">
+            <h3 class="section-heading">{{ 'PROFILE.MACRO_GOALS_TITLE' | transloco }}</h3>
+            <p class="section-subtitle">{{ 'PROFILE.MACRO_GOALS_SUBTITLE' | transloco }}</p>
+
+            <div class="macro-goals-grid">
+              <zen-input
+                id="profile-kcal-goal"
+                type="number"
+                [formField]="profileForm.dailyKcalGoal"
+                [label]="'PROFILE.KCAL_GOAL' | transloco"
+                [step]="50"
+              >
+                <ng-template #error let-err>
+                  {{ err | zenError | transloco }}
+                </ng-template>
+              </zen-input>
+              <zen-input
+                id="profile-protein-goal"
+                type="number"
+                [formField]="profileForm.dailyProteinGoal"
+                [label]="'PROFILE.PROTEIN_GOAL' | transloco"
+                [step]="5"
+              >
+                <ng-template #error let-err>
+                  {{ err | zenError | transloco }}
+                </ng-template>
+              </zen-input>
+              <zen-input
+                id="profile-carbs-goal"
+                type="number"
+                [formField]="profileForm.dailyCarbsGoal"
+                [label]="'PROFILE.CARBS_GOAL' | transloco"
+                [step]="5"
+              >
+                <ng-template #error let-err>
+                  {{ err | zenError | transloco }}
+                </ng-template>
+              </zen-input>
+              <zen-input
+                id="profile-fat-goal"
+                type="number"
+                [formField]="profileForm.dailyFatGoal"
+                [label]="'PROFILE.FAT_GOAL' | transloco"
+                [step]="5"
+              >
+                <ng-template #error let-err>
+                  {{ err | zenError | transloco }}
+                </ng-template>
+              </zen-input>
+            </div>
+          </section>
+        }
+
+        <div class="profile-actions">
+          <button
+            color="primary"
+            data-testid="profile-save-button"
+            type="submit"
+            zen-button
+            [disabled]="isSaving() || !isDirty() || profileForm().invalid()"
+          >
+            {{ (isSaving() ? 'PROFILE.SAVING' : 'COMMON.SAVE') | transloco }}
+          </button>
+        </div>
+      </form>
+    </zen-card>
+
+    <div class="profile-side-column">
+      <zen-card class="profile-card">
+        <h2 card-title>{{ 'PROFILE.APPEARANCE_TITLE' | transloco }}</h2>
+        <p card-subtitle>{{ 'PROFILE.APPEARANCE_SUBTITLE' | transloco }}</p>
+
+        <div class="theme-segmented" role="radiogroup" [attr.aria-label]="'PROFILE.APPEARANCE_TITLE' | transloco">
+          @for (option of themeOptions; track option.value) {
+            <button
+              class="theme-segment-btn"
+              role="radio"
+              type="button"
+              zen-button
+              [attr.aria-checked]="themeService.theme() === option.value"
+              [attr.data-theme-option]="option.value"
+              [class.is-active]="themeService.theme() === option.value"
+              [color]="themeService.theme() === option.value ? 'primary' : 'neutral'"
+              [variant]="themeService.theme() === option.value ? 'filled' : 'ghost'"
+              (click)="setTheme(option.value, $event)"
+            >
+              <zen-icon [icon]="option.icon" [size]="18" />
+              <span>{{ option.labelKey | transloco }}</span>
+            </button>
+          }
+        </div>
+      </zen-card>
+
+      <zen-card class="profile-card">
+        <h2 card-title>{{ 'PROFILE.HOUSEHOLD_TITLE' | transloco }}</h2>
+        <p card-subtitle>{{ 'PROFILE.HOUSEHOLD_SUBTITLE' | transloco }}</p>
+
+        @if (activeHousehold(); as household) {
+          <div class="household-summary">
+            <span class="household-icon">
+              <zen-icon [icon]="homeIcon" [size]="20" />
+            </span>
+            <div class="household-meta">
+              <strong class="household-title" data-testid="profile-household-name">{{ household.name }}</strong>
+              <span class="household-role-row">
+                <span>{{ 'PROFILE.HOUSEHOLD_ROLE' | transloco }}</span>
+                <zen-badge color="success" data-testid="profile-household-role" size="sm" variant="subtle">
+                  {{ (household.role === 'owner' ? 'PROFILE.ROLE_OWNER' : 'PROFILE.ROLE_MEMBER') | transloco }}
+                </zen-badge>
+              </span>
+            </div>
+          </div>
+        } @else {
+          <p class="section-subtitle">{{ 'PROFILE.NO_HOUSEHOLD' | transloco }}</p>
+        }
+      </zen-card>
+
+      <zen-card class="profile-card">
+        <h2 card-title>{{ 'PROFILE.SESSION_TITLE' | transloco }}</h2>
+        <p card-subtitle>{{ 'PROFILE.SESSION_SUBTITLE' | transloco }}</p>
+        <button
+          class="logout-action-btn"
+          color="danger"
+          data-testid="profile-logout-button"
+          type="button"
+          variant="outline"
+          zen-button
+          (click)="logout()"
+        >
+          <zen-icon [icon]="logoutIcon" [size]="18" />
+          <span>{{ 'COMMON.LOGOUT' | transloco }}</span>
+        </button>
+      </zen-card>
+    </div>
+  </div>
+</div>

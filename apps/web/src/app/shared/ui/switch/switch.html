@@ -1,0 +1,26 @@
+<button
+  role="switch"
+  type="button"
+  [attr.aria-checked]="value()"
+  [attr.aria-describedby]="describedBy() || null"
+  [attr.data-checked]="value()"
+  [attr.data-disabled]="disabled()"
+  [disabled]="disabled()"
+  [id]="id()"
+  (click)="onInput(!value())"
+  (keydown)="onKeyDown($event)"
+>
+  <span class="zen-switch-track">
+    <span class="thumb"></span>
+  </span>
+</button>
+@if (label()) {
+  <zen-label [disabled]="disabled()" [for]="id()" [required]="required()">{{ label() }}</zen-label>
+}
+<zen-form-feedback
+  [errorTemplate]="errorTemplate()"
+  [errors]="errors()"
+  [hint]="hint()"
+  [shouldShowError]="shouldShowError()"
+  [warn]="warn()"
+/>

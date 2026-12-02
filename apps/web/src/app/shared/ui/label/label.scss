@@ -1,0 +1,52 @@
+$disabled-opacity: var(--zen-disabled-opacity, 0.5);
+
+:host {
+  --zen-label-font-size: 0.9375rem;
+  --zen-label-font-weight: 500;
+  --zen-label-color: var(--zen-label-color, var(--foreground));
+  --zen-label-required-color: var(--zen-danger, var(--destructive));
+}
+
+/* stylelint-disable-next-line no-duplicate-selectors -- separate variables and styles */
+:host {
+  display: inline-flex;
+  align-items: center;
+  font-size: var(--zen-label-font-size);
+  font-weight: var(--zen-label-font-weight);
+  color: var(--zen-label-color);
+  line-height: 1.35;
+  user-select: none;
+
+  &[data-size='sm'] {
+    --zen-label-font-size: 0.8125rem;
+  }
+
+  &[data-size='md'] {
+    --zen-label-font-size: 0.9375rem;
+  }
+
+  &[data-size='lg'] {
+    --zen-label-font-size: 1rem;
+  }
+
+  &[data-disabled] {
+    opacity: $disabled-opacity;
+    cursor: not-allowed;
+
+    label {
+      cursor: not-allowed;
+    }
+  }
+}
+
+label {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+}
+
+.required {
+  color: var(--zen-label-required-color);
+  margin-inline-start: 0.25rem;
+  font-weight: 600;
+}

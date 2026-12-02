@@ -1,0 +1,73 @@
+:host {
+  display: block;
+}
+
+.page-header-container {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+
+  @media (width >= 48rem) {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+.page-header-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.page-header-title {
+  margin: 0;
+  font-size: 1.5rem;
+  line-height: 1.25;
+  font-weight: 700;
+  color: var(--foreground);
+}
+
+.page-header-subtitle {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  color: var(--muted-foreground);
+}
+
+.breadcrumbs-list {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+}
+
+.crumb-item {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.crumb-separator {
+  color: var(--faint);
+  user-select: none;
+}
+
+.crumb-active {
+  font-weight: 500;
+  color: var(--foreground);
+}
+
+.page-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+
+  &:empty {
+    display: none;
+  }
+}

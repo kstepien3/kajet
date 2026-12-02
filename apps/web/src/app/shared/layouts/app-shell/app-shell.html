@@ -1,0 +1,120 @@
+<div class="app-shell">
+  <aside class="desktop-sidebar" data-testid="app-shell-sidebar">
+    <div class="sidebar-header">
+      <a class="brand-link" routerLink="/">
+        <app-brand-logo [link]="null" [size]="32" />
+        <span class="brand-name">{{ 'SITE.NAME' | transloco }}</span>
+      </a>
+      <zen-badge class="mode-badge" size="sm" variant="subtle" [color]="isMacroMode() ? 'primary' : 'success'">
+        {{ (isMacroMode() ? 'SHELL.MACRO_MODE' : 'SHELL.SIMPLE_MODE') | transloco }}
+      </zen-badge>
+    </div>
+
+    <a
+      class="add-recipe-cta"
+      color="primary"
+      data-testid="app-shell-add-recipe"
+      variant="solid"
+      zen-button
+      [routerLink]="addRecipePath()"
+    >
+      <zen-icon [icon]="plusIcon" [size]="20" />
+      <span>{{ 'NAV.ADD_RECIPE' | transloco }}</span>
+    </a>
+
+    <nav class="sidebar-nav" [attr.aria-label]="'NAV.MAIN_NAVIGATION' | transloco">
+      @for (item of desktopNavItems(); track item.key) {
+        <a
+          class="sidebar-nav-link"
+          routerLinkActive="is-active"
+          [attr.data-testid]="'desktop-nav-' + item.key"
+          [routerLink]="item.path"
+          [routerLinkActiveOptions]="{ exact: !!item.exact }"
+        >
+          <zen-icon [icon]="item.icon" [size]="20" />
+          <span class="nav-link-label">{{ item.labelKey | transloco }}</span>
+        </a>
+      }
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="mode-toggle-panel" data-testid="desktop-macro-mode-toggle">
+        <zen-switch
+          id="desktop-macro-mode-switch"
+          [disabled]="isUpdatingMode()"
+          [label]="'SHELL.MACRO_MODE' | transloco"
+          [value]="isMacroMode()"
+          (valueChange)="toggleMode.emit()"
+        />
+        <span class="mode-toggle-caption">
+          {{ (isMacroMode() ? 'SHELL.MACRO_MODE_HINT' : 'SHELL.SIMPLE_MODE_HINT') | transloco }}
+        </span>
+      </div>
+
+      <a class="member-card-link" [routerLink]="profilePath()">
+        <zen-avatar>{{ initials() || 'K' }}</zen-avatar>
+        <div class="member-meta">
+          <span class="member-name">{{ displayName() }}</span>
+          @if (householdName(); as household) {
+            <span class="household-name">{{ household }}</span>
+          }
+        </div>
+      </a>
+
+      <button
+        class="logout-button"
+        data-testid="desktop-logout-button"
+        type="button"
+        variant="ghost"
+        zen-button
+        (click)="signOut.emit()"
+      >
+        <zen-icon [icon]="logoutIcon" [size]="20" />
+        <span>{{ 'COMMON.LOGOUT' | transloco }}</span>
+      </button>
+    </div>
+  </aside>
+
+  <div class="shell-main-column">
+    <header class="mobile-topbar" data-testid="app-shell-mobile-topbar">
+      <a class="brand-link" routerLink="/">
+        <app-brand-logo [link]="null" [size]="28" />
+        <span class="brand-name">{{ 'SITE.NAME' | transloco }}</span>
+      </a>
+
+      <div class="mobile-mode-toggle" data-testid="mobile-macro-mode-toggle">
+        <zen-switch
+          id="mobile-macro-mode-switch"
+          [disabled]="isUpdatingMode()"
+          [label]="'SHELL.MACRO_MODE' | transloco"
+          [value]="isMacroMode()"
+          (valueChange)="toggleMode.emit()"
+        />
+      </div>
+    </header>
+
+    <main class="shell-content">
+      <router-outlet />
+    </main>
+
+    <nav
+      class="mobile-bottom-nav"
+      data-testid="app-shell-mobile-bottom-nav"
+      [attr.aria-label]="'NAV.MAIN_NAVIGATION' | transloco"
+    >
+      @for (item of mobileNavItems(); track item.key) {
+        <a
+          class="bottom-nav-link"
+          routerLinkActive="is-active"
+          [attr.data-testid]="'mobile-nav-' + item.key"
+          [class.is-primary-action]="!!item.isPrimaryAction"
+          [routerLink]="item.path"
+          [routerLinkActiveOptions]="{ exact: !!item.exact }"
+        >
+          <zen-icon [icon]="item.icon" [size]="20" />
+          <span class="bottom-nav-label">{{ item.shortLabelKey | transloco }}</span>
+        </a>
+      }
+    </nav>
+  </div>
+</div>
