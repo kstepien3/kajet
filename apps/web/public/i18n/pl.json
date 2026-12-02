@@ -30,7 +30,6 @@
   "ERRORS": {
     "DISPLAY_NAME_MAXLENGTH": "Nazwa może mieć maksymalnie 80 znaków",
     "DISPLAY_NAME_REQUIRED": "Nazwa użytkownika jest wymagana",
-    "EMAIL": "Podaj poprawny adres e-mail",
     "EMAIL_INVALID": "Podaj poprawny adres e-mail",
     "EMAIL_REQUIRED": "Adres e-mail jest wymagany",
     "INITIALS_MAXLENGTH": "Inicjały mogą mieć maksymalnie 4 znaki",
@@ -38,13 +37,10 @@
     "INTEGER": "Podaj liczbę całkowitą",
     "LOGIN_FAILED": "Nie udało się zalogować. Sprawdź dane.",
     "MAX": "Wartość przekracza dozwolone maksimum",
-    "MAX_LENGTH": "Wartość jest za długa",
     "MIN": "Wartość nie może być ujemna",
-    "MIN_LENGTH": "Wartość jest za krótka",
     "PASSWORD_MINLENGTH": "Hasło musi mieć co najmniej 8 znaków",
     "PASSWORD_REQUIRED": "Hasło jest wymagane",
     "REGISTRATION_FAILED": "Nie udało się utworzyć konta. Spróbuj ponownie.",
-    "REQUIRED": "To pole jest wymagane",
     "UPDATE_FAILED": "Nie udało się zapisać ustawień."
   },
   "NAV": {

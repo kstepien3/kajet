@@ -5,7 +5,7 @@ import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angul
 import type { UserProfile } from '@kajet/shared-contracts';
 import { vi } from 'vitest';
 
-import { AuthStore, provideTestAppEnv, provideTestTranslations } from '@/core';
+import { AuthStore, provideTestAppEnv } from '@/core';
 
 import RegisterView from './register';
 
@@ -40,7 +40,6 @@ describe('RegisterView', () => {
         provideHttpClientTesting(),
         provideRouter([]),
         provideTestAppEnv(),
-        provideTestTranslations(),
         {
           provide: ActivatedRoute,
           useValue: {
@@ -112,6 +111,38 @@ describe('RegisterView', () => {
     expect(authStore.isAuthenticated()).toBe(true);
     expect(authStore.appMode()).toBe('simple');
     expect(navigateByUrlSpy).toHaveBeenCalledWith('/');
+    httpTesting.verify();
+  });
+
+  it('should display translated Signal Forms validation errors when controls are invalid', async () => {
+    const { fixture, el, httpTesting } = await setup();
+
+    const displayNameInput = el.querySelector<HTMLInputElement>('#register-display-name');
+    const initialsInput = el.querySelector<HTMLInputElement>('#register-initials');
+    const emailInput = el.querySelector<HTMLInputElement>('#register-email');
+    const passwordInput = el.querySelector<HTMLInputElement>('#register-password');
+    if (!displayNameInput || !initialsInput || !emailInput || !passwordInput) {
+      throw new Error('Expected register form controls');
+    }
+
+    displayNameInput.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+    initialsInput.value = 'ABCDE';
+    initialsInput.dispatchEvent(new Event('input'));
+    emailInput.value = 'bad-email';
+    emailInput.dispatchEvent(new Event('input'));
+    passwordInput.value = 'short';
+    passwordInput.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+
+    const errorTexts = Array.from(el.querySelectorAll('zen-hint[data-severity="error"]')).map(hint =>
+      hint.textContent?.trim()
+    );
+    expect(errorTexts).toEqual([
+      'Display name is required',
+      'Initials can be at most 4 characters',
+      'Enter a valid email address',
+      'Password must be at least 8 characters',
+    ]);
     httpTesting.verify();
   });
 });

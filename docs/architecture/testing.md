@@ -27,7 +27,7 @@ Test observable behavior, public contracts, and HTTP boundaries over internal im
 
 - **Zoneless & Signals:** Include `provideZonelessChangeDetection()` (default via `apps/web/src/test-providers.ts`), assert `signal()` / `computed()` synchronously, flush side effects with `TestBed.flushEffects()`, and execute `toSignal()` / `inject()` helpers inside `TestBed.runInInjectionContext(() => ...)`.
 - **Component Inputs & Rendering:** Set inputs via `fixture.componentRef.setInput('key', value)` followed by `await fixture.whenStable()`. Never use `NO_ERRORS_SCHEMA` or `CUSTOM_ELEMENTS_SCHEMA`.
-- **Test Helpers:** Use `provideTestAppEnv()` and `provideTestTranslations()` from `@/core/testing` / `@/core/translations`.
+- **Test Helpers:** Use `provideTestAppEnv()` from `@/core/testing`; global `en`/`pl` translations from `apps/web/public/i18n/` and `provideZonelessChangeDetection()` are wired via `apps/web/src/test-providers.ts`.
 - **HTTP Boundary:** Keep feature services/stores real in component tests; stub HTTP with `provideHttpClientTesting()` and `HttpTestingController`.
 
 ---

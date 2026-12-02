@@ -13,12 +13,13 @@ import {
 import { ZenIcon } from '@ui/icon';
 import { XIcon } from '@ui/icon/icons';
 
-import { ZenFormControl, ZenFormFeedback } from '../form-control';
+import { ZenFormControl } from '../form-control';
+import { ZenHint } from '../hint';
 import { ZenLabel } from '../label';
 
 @Component({
   selector: 'zen-input',
-  imports: [ZenFormFeedback, ZenLabel, ZenIcon],
+  imports: [ZenHint, ZenLabel, ZenIcon],
   templateUrl: './input.html',
   styleUrl: './input.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

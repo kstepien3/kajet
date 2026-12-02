@@ -1,15 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
-import { provideTestTranslations } from '@/core';
-
 import { KajetBrandLogo } from './brand-logo';
 
 describe('KajetBrandLogo', () => {
   async function setup() {
     await TestBed.configureTestingModule({
       imports: [KajetBrandLogo],
-      providers: [provideRouter([]), provideTestTranslations()],
+      providers: [provideRouter([])],
     }).compileComponents();
 
     const fixture = TestBed.createComponent(KajetBrandLogo);

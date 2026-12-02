@@ -1,13 +1,12 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { email, form, FormField, FormRoot, required } from '@angular/forms/signals';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { TranslocoPipe } from '@jsverse/transloco';
+import { translateSignal, TranslocoPipe } from '@jsverse/transloco';
 import { KajetBrandLogo } from '@shared/components/brand-logo';
 import { ZenFocus } from '@shared/layouts/focus';
 import { ZenAlert } from '@ui/alert';
 import { ZenButton } from '@ui/button';
 import { ZenCard } from '@ui/card';
-import { ZenErrorPipe } from '@ui/form-control';
 import { ZenInput } from '@ui/input';
 
 import { AuthStore } from '@/core/auth';
@@ -23,7 +22,6 @@ import { AuthPaths } from '../../auth.paths';
     ZenAlert,
     ZenInput,
     ZenButton,
-    ZenErrorPipe,
     TranslocoPipe,
     FormRoot,
     FormField,
@@ -40,9 +38,9 @@ export default class LoginView {
 
   readonly model = signal({ email: '', password: '' });
   readonly form = form(this.model, schemaPath => {
-    required(schemaPath.email);
-    email(schemaPath.email);
-    required(schemaPath.password);
+    required(schemaPath.email, { message: translateSignal('ERRORS.EMAIL_REQUIRED') });
+    email(schemaPath.email, { message: translateSignal('ERRORS.EMAIL_INVALID') });
+    required(schemaPath.password, { message: translateSignal('ERRORS.PASSWORD_REQUIRED') });
   });
 
   readonly isLoading = this.#authStore.isLoading;

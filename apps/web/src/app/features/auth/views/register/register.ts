@@ -1,14 +1,13 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { email, form, FormField, FormRoot, maxLength, minLength, required } from '@angular/forms/signals';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { translateSignal, TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import type { Language, UnitSystem } from '@kajet/shared-contracts';
 import { KajetBrandLogo } from '@shared/components/brand-logo';
 import { ZenFocus } from '@shared/layouts/focus';
 import { ZenAlert } from '@ui/alert';
 import { ZenButton } from '@ui/button';
 import { ZenCard } from '@ui/card';
-import { ZenErrorPipe } from '@ui/form-control';
 import { ZenInput } from '@ui/input';
 import { ZenSelect } from '@ui/select';
 
@@ -35,7 +34,6 @@ interface RegisterModel {
     ZenInput,
     ZenSelect,
     ZenButton,
-    ZenErrorPipe,
     TranslocoPipe,
     FormRoot,
     FormField,
@@ -61,13 +59,13 @@ export default class RegisterView {
   });
 
   readonly form = form(this.model, schemaPath => {
-    required(schemaPath.displayName);
-    maxLength(schemaPath.displayName, 80);
-    maxLength(schemaPath.initials, 4);
-    required(schemaPath.email);
-    email(schemaPath.email);
-    required(schemaPath.password);
-    minLength(schemaPath.password, 8);
+    required(schemaPath.displayName, { message: translateSignal('ERRORS.DISPLAY_NAME_REQUIRED') });
+    maxLength(schemaPath.displayName, 80, { message: translateSignal('ERRORS.DISPLAY_NAME_MAXLENGTH') });
+    maxLength(schemaPath.initials, 4, { message: translateSignal('ERRORS.INITIALS_MAXLENGTH') });
+    required(schemaPath.email, { message: translateSignal('ERRORS.EMAIL_REQUIRED') });
+    email(schemaPath.email, { message: translateSignal('ERRORS.EMAIL_INVALID') });
+    required(schemaPath.password, { message: translateSignal('ERRORS.PASSWORD_REQUIRED') });
+    minLength(schemaPath.password, 8, { message: translateSignal('ERRORS.PASSWORD_MINLENGTH') });
   });
 
   readonly isLoading = this.#authStore.isLoading;

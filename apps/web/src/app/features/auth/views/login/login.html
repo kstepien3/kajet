@@ -19,11 +19,7 @@
         [formField]="form.email"
         [label]="'AUTH.EMAIL' | transloco"
         [placeholder]="'AUTH.EMAIL_PLACEHOLDER' | transloco"
-      >
-        <ng-template #error let-err>
-          {{ err | zenError: 'EMAIL' | transloco }}
-        </ng-template>
-      </zen-input>
+      />
 
       <zen-input
         id="login-password"
@@ -31,11 +27,7 @@
         [formField]="form.password"
         [label]="'AUTH.PASSWORD' | transloco"
         [placeholder]="'AUTH.PASSWORD_PLACEHOLDER' | transloco"
-      >
-        <ng-template #error let-err>
-          {{ err | zenError: 'PASSWORD' | transloco }}
-        </ng-template>
-      </zen-input>
+      />
 
       <div class="form-actions">
         <button color="primary" type="submit" zen-button [disabled]="isLoading() || form().invalid()">

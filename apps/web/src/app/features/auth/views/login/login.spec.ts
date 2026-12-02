@@ -5,7 +5,7 @@ import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angul
 import type { UserProfile } from '@kajet/shared-contracts';
 import { vi } from 'vitest';
 
-import { AuthStore, provideTestAppEnv, provideTestTranslations } from '@/core';
+import { AuthStore, provideTestAppEnv } from '@/core';
 
 import LoginView from './login';
 
@@ -40,7 +40,6 @@ describe('LoginView', () => {
         provideHttpClientTesting(),
         provideRouter([]),
         provideTestAppEnv(),
-        provideTestTranslations(),
         {
           provide: ActivatedRoute,
           useValue: {
@@ -127,6 +126,35 @@ describe('LoginView', () => {
 
     const alert = el.querySelector('zen-alert[data-variant="danger"]');
     expect(alert?.textContent).toContain('Invalid email or password');
+    httpTesting.verify();
+  });
+
+  it('should display translated Signal Forms validation errors when touched or invalid', async () => {
+    const { fixture, el, httpTesting } = await setup();
+
+    const emailInput = el.querySelector<HTMLInputElement>('#login-email');
+    const passwordInput = el.querySelector<HTMLInputElement>('#login-password');
+    if (!emailInput || !passwordInput) {
+      throw new Error('Expected login form controls');
+    }
+
+    emailInput.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+    passwordInput.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+    await fixture.whenStable();
+
+    const requiredErrors = Array.from(el.querySelectorAll('zen-hint[data-severity="error"]')).map(hint =>
+      hint.textContent?.trim()
+    );
+    expect(requiredErrors).toEqual(['Email is required', 'Password is required']);
+
+    emailInput.value = 'not-an-email';
+    emailInput.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+
+    const invalidEmailErrors = Array.from(el.querySelectorAll('zen-hint[data-severity="error"]')).map(hint =>
+      hint.textContent?.trim()
+    );
+    expect(invalidEmailErrors).toContain('Enter a valid email address');
     httpTesting.verify();
   });
 });

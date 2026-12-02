@@ -1,13 +1,4 @@
-import {
-  booleanAttribute,
-  computed,
-  contentChild,
-  Directive,
-  input,
-  ModelSignal,
-  output,
-  TemplateRef,
-} from '@angular/core';
+import { booleanAttribute, computed, Directive, input, ModelSignal, output } from '@angular/core';
 import type { ValidationError } from '@angular/forms/signals';
 import { FormValueControl } from '@angular/forms/signals';
 
@@ -23,10 +14,7 @@ export abstract class ZenFormControl<Value> implements FormValueControl<Value> {
   readonly id = input<string>(`zen-control-${nextUniqueId++}`);
   readonly label = input<string>('');
   readonly hint = input<string>('');
-  readonly warn = input<string>('');
   readonly describedBy = input<string | null>(null);
-
-  readonly errorTemplate = contentChild<TemplateRef<{ $implicit: ValidationError.WithOptionalFieldTree }>>('error');
 
   readonly errors = input<readonly ValidationError.WithOptionalFieldTree[]>([]);
   readonly disabled = input(false);

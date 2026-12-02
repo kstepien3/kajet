@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, model } from '@angular/core';
 
-import { ZenFormControl, ZenFormFeedback } from '../form-control';
+import { ZenFormControl } from '../form-control';
+import { ZenHint } from '../hint';
 import { ZenIcon } from '../icon';
 import { ChevronDownIcon } from '../icon/icons';
 import { ZenLabel } from '../label';
@@ -28,16 +29,16 @@ import { ZenLabel } from '../label';
         <zen-icon [icon]="chevronDownIcon" [size]="16" />
       </span>
     </div>
-    <zen-form-feedback
-      [errorTemplate]="errorTemplate()"
-      [errors]="errors()"
-      [hint]="hint()"
-      [shouldShowError]="shouldShowError()"
-      [warn]="warn()"
-    />
+    @if (shouldShowError()) {
+      @for (error of errors(); track $index) {
+        <zen-hint severity="error">{{ error.message }}</zen-hint>
+      }
+    } @else if (hint()) {
+      <zen-hint>{{ hint() }}</zen-hint>
+    }
   `,
   styleUrl: './select.scss',
-  imports: [ZenFormFeedback, ZenIcon, ZenLabel],
+  imports: [ZenHint, ZenIcon, ZenLabel],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ZenSelect extends ZenFormControl<string | number> {

@@ -3,8 +3,6 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { BookOpenIcon, CalendarDaysIcon, PlusIcon, ShoppingBasketIcon, UserRoundIcon } from '@ui/icon/icons';
 
-import { provideTestTranslations } from '@/core';
-
 import { AppShell, type ShellNavItem } from './app-shell';
 
 describe('AppShell', () => {
@@ -81,7 +79,7 @@ describe('AppShell', () => {
   async function setup() {
     await TestBed.configureTestingModule({
       imports: [HostComponent],
-      providers: [provideRouter([]), provideTestTranslations()],
+      providers: [provideRouter([])],
     }).compileComponents();
 
     const fixture = TestBed.createComponent(HostComponent);
