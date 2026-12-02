@@ -26,22 +26,14 @@
               id="profile-display-name"
               [formField]="profileForm.displayName"
               [label]="'PROFILE.DISPLAY_NAME' | transloco"
-            >
-              <ng-template #error let-err>
-                {{ err | zenError: 'DISPLAY_NAME' | transloco }}
-              </ng-template>
-            </zen-input>
+            />
 
             <zen-input
               id="profile-initials"
               [formField]="profileForm.initials"
               [hint]="'AUTH.INITIALS_HINT' | transloco"
               [label]="'PROFILE.INITIALS' | transloco"
-            >
-              <ng-template #error let-err>
-                {{ err | zenError: 'INITIALS' | transloco }}
-              </ng-template>
-            </zen-input>
+            />
           </div>
         </section>
 
@@ -96,44 +88,28 @@
                 [formField]="profileForm.dailyKcalGoal"
                 [label]="'PROFILE.KCAL_GOAL' | transloco"
                 [step]="50"
-              >
-                <ng-template #error let-err>
-                  {{ err | zenError | transloco }}
-                </ng-template>
-              </zen-input>
+              />
               <zen-input
                 id="profile-protein-goal"
                 type="number"
                 [formField]="profileForm.dailyProteinGoal"
                 [label]="'PROFILE.PROTEIN_GOAL' | transloco"
                 [step]="5"
-              >
-                <ng-template #error let-err>
-                  {{ err | zenError | transloco }}
-                </ng-template>
-              </zen-input>
+              />
               <zen-input
                 id="profile-carbs-goal"
                 type="number"
                 [formField]="profileForm.dailyCarbsGoal"
                 [label]="'PROFILE.CARBS_GOAL' | transloco"
                 [step]="5"
-              >
-                <ng-template #error let-err>
-                  {{ err | zenError | transloco }}
-                </ng-template>
-              </zen-input>
+              />
               <zen-input
                 id="profile-fat-goal"
                 type="number"
                 [formField]="profileForm.dailyFatGoal"
                 [label]="'PROFILE.FAT_GOAL' | transloco"
                 [step]="5"
-              >
-                <ng-template #error let-err>
-                  {{ err | zenError | transloco }}
-                </ng-template>
-              </zen-input>
+              />
             </div>
           </section>
         }

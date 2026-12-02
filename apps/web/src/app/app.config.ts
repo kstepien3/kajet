@@ -8,12 +8,14 @@ import {
 } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { provideServiceWorker } from '@angular/service-worker';
+import { provideTransloco } from '@jsverse/transloco';
 
 import {
   appEnvProvider,
+  defaultTranslocoConfig,
   initializeAuth,
   initializeTheme,
-  translationsProvider,
+  TranslocoHttpLoader,
   withCredentialsInterceptor,
 } from '@/core';
 
@@ -25,7 +27,10 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     provideRouter(appRoutes),
     provideHttpClient(withInterceptors([withCredentialsInterceptor])),
-    translationsProvider,
+    provideTransloco({
+      config: defaultTranslocoConfig,
+      loader: TranslocoHttpLoader,
+    }),
     provideAppInitializer(initializeAuth()),
     provideAppInitializer(initializeTheme()),
     appEnvProvider,

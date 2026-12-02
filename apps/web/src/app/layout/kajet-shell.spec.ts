@@ -5,7 +5,7 @@ import { provideRouter } from '@angular/router';
 import type { UserProfile } from '@kajet/shared-contracts';
 import { firstValueFrom } from 'rxjs';
 
-import { AuthStore, provideTestAppEnv, provideTestTranslations } from '@/core';
+import { AuthStore, provideTestAppEnv } from '@/core';
 
 import KajetShell from './kajet-shell';
 
@@ -35,13 +35,7 @@ describe('KajetShell', () => {
   async function setup() {
     await TestBed.configureTestingModule({
       imports: [KajetShell],
-      providers: [
-        provideHttpClient(),
-        provideHttpClientTesting(),
-        provideRouter([]),
-        provideTestAppEnv(),
-        provideTestTranslations(),
-      ],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([]), provideTestAppEnv()],
     }).compileComponents();
 
     const authStore = TestBed.inject(AuthStore);

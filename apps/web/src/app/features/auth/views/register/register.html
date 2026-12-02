@@ -19,11 +19,7 @@
           [formField]="form.displayName"
           [label]="'AUTH.DISPLAY_NAME' | transloco"
           [placeholder]="'AUTH.DISPLAY_NAME_PLACEHOLDER' | transloco"
-        >
-          <ng-template #error let-err>
-            {{ err | zenError: 'DISPLAY_NAME' | transloco }}
-          </ng-template>
-        </zen-input>
+        />
 
         <zen-input
           id="register-initials"
@@ -31,11 +27,7 @@
           [hint]="'AUTH.INITIALS_HINT' | transloco"
           [label]="'AUTH.INITIALS' | transloco"
           [placeholder]="'AUTH.INITIALS_PLACEHOLDER' | transloco"
-        >
-          <ng-template #error let-err>
-            {{ err | zenError: 'INITIALS' | transloco }}
-          </ng-template>
-        </zen-input>
+        />
       </div>
 
       <zen-input
@@ -44,11 +36,7 @@
         [formField]="form.email"
         [label]="'AUTH.EMAIL' | transloco"
         [placeholder]="'AUTH.EMAIL_PLACEHOLDER' | transloco"
-      >
-        <ng-template #error let-err>
-          {{ err | zenError: 'EMAIL' | transloco }}
-        </ng-template>
-      </zen-input>
+      />
 
       <zen-input
         id="register-password"
@@ -57,11 +45,7 @@
         [hint]="'AUTH.PASSWORD_HINT' | transloco"
         [label]="'AUTH.PASSWORD' | transloco"
         [placeholder]="'AUTH.PASSWORD_PLACEHOLDER' | transloco"
-      >
-        <ng-template #error let-err>
-          {{ err | zenError: 'PASSWORD' | transloco }}
-        </ng-template>
-      </zen-input>
+      />
 
       <div class="preferences-row">
         <zen-select id="register-language" [formField]="form.language" [label]="'PROFILE.LANGUAGE' | transloco">

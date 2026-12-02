@@ -17,10 +17,10 @@
 @if (label()) {
   <zen-label [disabled]="disabled()" [for]="id()" [required]="required()">{{ label() }}</zen-label>
 }
-<zen-form-feedback
-  [errorTemplate]="errorTemplate()"
-  [errors]="errors()"
-  [hint]="hint()"
-  [shouldShowError]="shouldShowError()"
-  [warn]="warn()"
-/>
+@if (shouldShowError()) {
+  @for (error of errors(); track $index) {
+    <zen-hint severity="error">{{ error.message }}</zen-hint>
+  }
+} @else if (hint()) {
+  <zen-hint>{{ hint() }}</zen-hint>
+}

@@ -30,7 +30,6 @@
   "ERRORS": {
     "DISPLAY_NAME_MAXLENGTH": "Display name can be at most 80 characters",
     "DISPLAY_NAME_REQUIRED": "Display name is required",
-    "EMAIL": "Enter a valid email address",
     "EMAIL_INVALID": "Enter a valid email address",
     "EMAIL_REQUIRED": "Email is required",
     "INITIALS_MAXLENGTH": "Initials can be at most 4 characters",
@@ -38,13 +37,10 @@
     "INTEGER": "Enter a whole number",
     "LOGIN_FAILED": "Could not sign in. Please check your credentials.",
     "MAX": "Value is above the allowed maximum",
-    "MAX_LENGTH": "Value is too long",
     "MIN": "Value cannot be negative",
-    "MIN_LENGTH": "Value is too short",
     "PASSWORD_MINLENGTH": "Password must be at least 8 characters",
     "PASSWORD_REQUIRED": "Password is required",
     "REGISTRATION_FAILED": "Could not create account. Please try again.",
-    "REQUIRED": "This field is required",
     "UPDATE_FAILED": "Could not save your preferences."
   },
   "NAV": {

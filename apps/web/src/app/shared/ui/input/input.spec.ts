@@ -7,9 +7,7 @@ import { ZenInput } from './input';
 describe('ZenInput', () => {
   @Component({
     template: `
-      <zen-input clearable id="recipe-title" label="Recipe title" [formField]="form.title">
-        <ng-template #error let-err>{{ err.kind }}</ng-template>
-      </zen-input>
+      <zen-input clearable hint="Keep it short" id="recipe-title" label="Recipe title" [formField]="form.title" />
     `,
     imports: [ZenInput, FormField],
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -17,7 +15,7 @@ describe('ZenInput', () => {
   class HostComponent {
     readonly model = signal({ title: '' });
     readonly form = form(this.model, path => {
-      required(path.title);
+      required(path.title, { message: 'Title is required' });
     });
   }
 
@@ -39,6 +37,7 @@ describe('ZenInput', () => {
 
     expect(label.getAttribute('for')).toBe('recipe-title');
     expect(label.textContent).toContain('Recipe title');
+    expect(fixture.nativeElement.querySelector('zen-hint')?.textContent?.trim()).toBe('Keep it short');
 
     input.value = 'Tomato Soup';
     input.dispatchEvent(new Event('input'));
@@ -53,7 +52,7 @@ describe('ZenInput', () => {
 
     expect(component.model().title).toBe('');
     expect(fixture.nativeElement.querySelector('zen-hint[data-severity="error"]')?.textContent?.trim()).toBe(
-      'required'
+      'Title is required'
     );
   });
 });

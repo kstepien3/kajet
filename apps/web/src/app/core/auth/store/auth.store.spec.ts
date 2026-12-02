@@ -8,7 +8,7 @@ import type { UserProfile } from '@kajet/shared-contracts';
 import { firstValueFrom } from 'rxjs';
 import { vi } from 'vitest';
 
-import { provideTestAppEnv, provideTestTranslations } from '@/core';
+import { provideTestAppEnv } from '@/core';
 
 import { AuthStore } from './auth.store';
 
@@ -43,7 +43,6 @@ describe('AuthStore', () => {
         provideHttpClientTesting(),
         provideRouter([]),
         provideTestAppEnv(),
-        provideTestTranslations(),
       ],
     });
 

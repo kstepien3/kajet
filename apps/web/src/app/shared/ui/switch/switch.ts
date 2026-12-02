@@ -1,11 +1,12 @@
 import { ChangeDetectionStrategy, Component, model } from '@angular/core';
 
-import { ZenFormControl, ZenFormFeedback } from '../form-control';
+import { ZenFormControl } from '../form-control';
+import { ZenHint } from '../hint';
 import { ZenLabel } from '../label';
 
 @Component({
   selector: 'zen-switch',
-  imports: [ZenFormFeedback, ZenLabel],
+  imports: [ZenHint, ZenLabel],
   templateUrl: './switch.html',
   styleUrl: './switch.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

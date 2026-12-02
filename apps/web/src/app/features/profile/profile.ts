@@ -1,13 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { form, FormField, FormRoot, max, maxLength, min, required, validate } from '@angular/forms/signals';
-import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { translateSignal, TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { marker } from '@jsverse/transloco-keys-manager/marker';
 import type { Language, UnitSystem, UpdateUserPreferencesInput, UserProfile } from '@kajet/shared-contracts';
 import { ZenAvatar } from '@ui/avatar';
 import { ZenBadge } from '@ui/badge';
 import { ZenButton } from '@ui/button';
 import { ZenCard } from '@ui/card';
-import { ZenErrorPipe } from '@ui/form-control';
 import { ZenIcon } from '@ui/icon';
 import { HomeIcon, LogOutIcon, MonitorSmartphoneIcon, MoonIcon, SunIcon } from '@ui/icon/icons';
 import { ZenInput } from '@ui/input';
@@ -71,7 +70,6 @@ function normalizeGoalValue(value: number | string | null): number | null {
     ZenSwitch,
     ZenButton,
     ZenIcon,
-    ZenErrorPipe,
     TranslocoPipe,
     FormRoot,
     FormField,
@@ -95,25 +93,29 @@ export default class ProfileView {
   readonly model = signal<ProfileFormModel>(modelFromUser(this.#authStore.user()));
 
   readonly profileForm = form(this.model, schemaPath => {
-    required(schemaPath.displayName);
-    maxLength(schemaPath.displayName, 80);
-    required(schemaPath.initials);
-    maxLength(schemaPath.initials, 4);
-    min(schemaPath.dailyKcalGoal, 0);
-    max(schemaPath.dailyKcalGoal, 20000);
+    const minMessage = translateSignal('ERRORS.MIN');
+    const maxMessage = translateSignal('ERRORS.MAX');
+    const integerMessage = translateSignal('ERRORS.INTEGER');
+
+    required(schemaPath.displayName, { message: translateSignal('ERRORS.DISPLAY_NAME_REQUIRED') });
+    maxLength(schemaPath.displayName, 80, { message: translateSignal('ERRORS.DISPLAY_NAME_MAXLENGTH') });
+    required(schemaPath.initials, { message: translateSignal('ERRORS.INITIALS_REQUIRED') });
+    maxLength(schemaPath.initials, 4, { message: translateSignal('ERRORS.INITIALS_MAXLENGTH') });
+    min(schemaPath.dailyKcalGoal, 0, { message: minMessage });
+    max(schemaPath.dailyKcalGoal, 20000, { message: maxMessage });
     validate(schemaPath.dailyKcalGoal, ({ value }) => {
       const current = value();
       if (current !== null && !Number.isInteger(current)) {
-        return { kind: 'integer', message: 'ERRORS.INTEGER' };
+        return { kind: 'integer', message: integerMessage() };
       }
       return null;
     });
-    min(schemaPath.dailyProteinGoal, 0);
-    max(schemaPath.dailyProteinGoal, 2000);
-    min(schemaPath.dailyCarbsGoal, 0);
-    max(schemaPath.dailyCarbsGoal, 2000);
-    min(schemaPath.dailyFatGoal, 0);
-    max(schemaPath.dailyFatGoal, 2000);
+    min(schemaPath.dailyProteinGoal, 0, { message: minMessage });
+    max(schemaPath.dailyProteinGoal, 2000, { message: maxMessage });
+    min(schemaPath.dailyCarbsGoal, 0, { message: minMessage });
+    max(schemaPath.dailyCarbsGoal, 2000, { message: maxMessage });
+    min(schemaPath.dailyFatGoal, 0, { message: minMessage });
+    max(schemaPath.dailyFatGoal, 2000, { message: maxMessage });
   });
 
   readonly isDirty = computed(() => {

@@ -8,7 +8,7 @@ import { ZenToastService } from '@ui/toast';
 import { firstValueFrom } from 'rxjs';
 import { vi } from 'vitest';
 
-import { AuthStore, provideTestAppEnv, provideTestTranslations, ThemeService } from '@/core';
+import { AuthStore, provideTestAppEnv, ThemeService } from '@/core';
 
 import ProfileView from './profile';
 
@@ -38,13 +38,7 @@ describe('ProfileView', () => {
   async function setup(overrides?: Partial<UserProfile>) {
     await TestBed.configureTestingModule({
       imports: [ProfileView],
-      providers: [
-        provideHttpClient(),
-        provideHttpClientTesting(),
-        provideRouter([]),
-        provideTestAppEnv(),
-        provideTestTranslations(),
-      ],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([]), provideTestAppEnv()],
     }).compileComponents();
 
     const authStore = TestBed.inject(AuthStore);
@@ -168,6 +162,7 @@ describe('ProfileView', () => {
     await fixture.whenStable();
 
     expect(saveBtn.disabled).toBe(true);
+    expect(el.querySelector('zen-hint[data-severity="error"]')?.textContent?.trim()).toBe('Enter a whole number');
     httpTesting.verify();
   });
 
