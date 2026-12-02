@@ -34,7 +34,7 @@ jobs:
           node-version-file: '.nvmrc'
           cache: 'pnpm'
 
-      - uses: nrwl/nx-set-shas@v4
+      - uses: nrwl/nx-set-shas@v5
 
       - name: Cache Nx & Angular
         uses: actions/cache@v4
@@ -84,7 +84,7 @@ jobs:
           node-version-file: '.nvmrc'
           cache: 'pnpm'
 
-      - uses: nrwl/nx-set-shas@v4
+      - uses: nrwl/nx-set-shas@v5
 
       - name: Cache Nx & Angular
         uses: actions/cache@v4
