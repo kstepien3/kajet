@@ -1,0 +1,29 @@
+# Targeted code ownership for critical governance, security, release, and Open-Core boundaries.
+# Intentionally omits a global `*` rule so community PRs on regular code are not CODEOWNERS-gated.
+
+# GitHub workflows, Dependabot, and CODEOWNERS itself
+/.github/ @kstepien3
+
+# Licensing, security policy, architecture decisions, and agent governance
+/LICENSE @kstepien3
+/SECURITY.md @kstepien3
+/AGENTS.md @kstepien3
+/docs/adr/ @kstepien3
+
+# Root workspace, linter boundaries (Open-Core), and supply-chain manifests
+/package.json @kstepien3
+/pnpm-lock.yaml @kstepien3
+/pnpm-workspace.yaml @kstepien3
+/nx.json @kstepien3
+/eslint.config.* @kstepien3
+/apps/api/eslint.config.mjs @kstepien3
+
+# Container build, compose, and runtime entrypoint
+/Dockerfile @kstepien3
+/docker-entrypoint.sh @kstepien3
+/compose.yaml @kstepien3
+
+# Open-Core Cloud isolation and database schema/config
+/apps/api/src/cloud/ @kstepien3
+/apps/api/prisma/ @kstepien3
+/apps/api/prisma7.config.ts @kstepien3
