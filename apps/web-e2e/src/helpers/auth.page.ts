@@ -2,22 +2,28 @@ import type { Locator, Page } from '@playwright/test';
 
 export class AuthPage {
   readonly heading: Locator;
+  readonly logo: Locator;
   readonly displayNameInput: Locator;
   readonly initialsInput: Locator;
   readonly emailInput: Locator;
   readonly passwordInput: Locator;
   readonly submitButton: Locator;
+  readonly createAccountLink: Locator;
+  readonly signInLink: Locator;
   readonly alert: Locator;
   readonly #page: Page;
 
   constructor(page: Page) {
     this.#page = page;
     this.heading = this.#page.getByRole('heading', { level: 1 });
+    this.logo = this.#page.getByTestId('kajet-notebook-leaf-logo');
     this.displayNameInput = this.#page.getByLabel('Display name');
     this.initialsInput = this.#page.getByLabel('Initials');
     this.emailInput = this.#page.getByLabel('Email');
     this.passwordInput = this.#page.getByLabel('Password');
     this.submitButton = this.#page.getByRole('button', { name: /Sign in|Create account/i });
+    this.createAccountLink = this.#page.getByRole('link', { name: 'Create account' });
+    this.signInLink = this.#page.getByRole('link', { name: 'Sign in' });
     this.alert = this.#page.getByRole('alert');
   }
 
