@@ -16,11 +16,27 @@ describe('KajetBrandLogo', () => {
     return { fixture, el: fixture.nativeElement as HTMLElement };
   }
 
-  it('should render the custom Kajet notebook-leaf SVG mark', async () => {
-    const { el } = await setup();
+  it('should render the 44x44 open-book squircle logo when size is set', async () => {
+    const { fixture, el } = await setup();
+    fixture.componentRef.setInput('size', 44);
+    await fixture.whenStable();
 
     const svg = el.querySelector('svg');
     expect(svg).not.toBeNull();
     expect(svg?.getAttribute('data-testid')).toBe('kajet-notebook-leaf-logo');
+    expect(svg?.getAttribute('viewBox')).toBe('0 0 44 44');
+    expect(svg?.getAttribute('width')).toBe('44');
+    expect(svg?.getAttribute('height')).toBe('44');
+  });
+
+  it('should render a link by default and a non-link mark when link is null', async () => {
+    const { fixture, el } = await setup();
+    expect(el.querySelector('a.brand-logo-link')).not.toBeNull();
+
+    fixture.componentRef.setInput('link', null);
+    await fixture.whenStable();
+
+    expect(el.querySelector('a.brand-logo-link')).toBeNull();
+    expect(el.querySelector('span.brand-logo-mark')).not.toBeNull();
   });
 });
