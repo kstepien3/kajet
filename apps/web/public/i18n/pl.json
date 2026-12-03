@@ -109,9 +109,9 @@
   },
   "SHELL": {
     "MACRO_MODE": "Tryb makro",
-    "MACRO_MODE_HINT": "Widoczne dzienne kalorie i cele makro",
+    "MACRO_MODE_HINT": "Makro włączone",
     "SIMPLE_MODE": "Tryb prosty",
-    "SIMPLE_MODE_HINT": "Kalorie i makroskładniki ukryte"
+    "SIMPLE_MODE_HINT": "Spokojny zeszyt"
   },
   "SITE": {
     "NAME": "Kajet",

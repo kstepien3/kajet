@@ -109,9 +109,9 @@
   },
   "SHELL": {
     "MACRO_MODE": "Macro Mode",
-    "MACRO_MODE_HINT": "Daily kcal and macro targets visible",
+    "MACRO_MODE_HINT": "Macros enabled",
     "SIMPLE_MODE": "Simple Mode",
-    "SIMPLE_MODE_HINT": "Calories and macros hidden"
+    "SIMPLE_MODE_HINT": "Calm cookbook"
   },
   "SITE": {
     "NAME": "Kajet",
