@@ -126,7 +126,7 @@
   --zen-drawer-handle-bg: var(--faint);
 
   // Switch, Checkbox, Badge
-  --zen-switch-background: var(--secondary);
+  --zen-switch-background: var(--switch-track-off, #d6cfc5);
   --zen-switch-apperance: var(--primary);
   --zen-badge-height: 1.5rem;
   --zen-badge-font-family: var(--font-mono, monospace);

@@ -1,4 +1,12 @@
 {
+  "ADD_RECIPE_DIALOG": {
+    "TABS_LABEL": "Metody dodawania przepisu",
+    "TAB_LINK": "Link",
+    "TAB_MANUAL": "Ręcznie",
+    "TAB_PDF": "PDF",
+    "TAB_PHOTO": "Zdjęcie",
+    "TITLE": "Dodaj do Kajetu"
+  },
   "AUTH": {
     "CREATE_ACCOUNT": "Utwórz konto",
     "CREATING_ACCOUNT": "Tworzenie konta...",
@@ -7,9 +15,6 @@
     "EMAIL": "E-mail",
     "EMAIL_PLACEHOLDER": "imie@przyklad.pl",
     "HAVE_ACCOUNT": "Masz już konto?",
-    "INITIALS": "Inicjały",
-    "INITIALS_HINT": "Widoczne na wspólnej liście zakupów (opcjonalnie, maks. 4 znaki)",
-    "INITIALS_PLACEHOLDER": "AK",
     "LOGIN_SUBTITLE": "Otwórz rodzinny przepiśnik, plan posiłków i listę zakupów.",
     "LOGIN_TITLE": "Zaloguj się do Kajetu",
     "NO_ACCOUNT": "Pierwszy raz w Kajecie?",
@@ -23,6 +28,7 @@
   },
   "COMMON": {
     "CANCEL": "Anuluj",
+    "CLOSE": "Zamknij",
     "DISMISS": "Zamknij powiadomienie",
     "LOGOUT": "Wyloguj się",
     "SAVE": "Zapisz"
@@ -32,8 +38,6 @@
     "DISPLAY_NAME_REQUIRED": "Nazwa użytkownika jest wymagana",
     "EMAIL_INVALID": "Podaj poprawny adres e-mail",
     "EMAIL_REQUIRED": "Adres e-mail jest wymagany",
-    "INITIALS_MAXLENGTH": "Inicjały mogą mieć maksymalnie 4 znaki",
-    "INITIALS_REQUIRED": "Inicjały są wymagane",
     "INTEGER": "Podaj liczbę całkowitą",
     "LOGIN_FAILED": "Nie udało się zalogować. Sprawdź dane.",
     "MAX": "Wartość przekracza dozwolone maksimum",
@@ -45,7 +49,7 @@
   },
   "NAV": {
     "ADD_RECIPE": "Dodaj przepis",
-    "ADD_SHORT": "+ Dodaj",
+    "ADD_SHORT": "Dodaj",
     "MAIN_NAVIGATION": "Główna nawigacja",
     "MEAL_PLAN": "Plan posiłków",
     "PLAN_SHORT": "Plan",
@@ -59,7 +63,6 @@
   "PLACEHOLDERS": {
     "ADD_RECIPE_CARD_BODY": "Tworzenie przepisów i import AI pojawią się w kolejnym kroku.",
     "ADD_RECIPE_CARD_TITLE": "Nowy przepis",
-    "ADD_RECIPE_SUBTITLE": "Zapisz rodzinny przepis lub zaimportuj go na czysto.",
     "MEAL_PLAN_CARD_BODY": "Tygodniowy planer posiłków z porcjami gotowania i jedzenia pojawi się wkrótce.",
     "MEAL_PLAN_CARD_TITLE": "Tygodniowy plan posiłków",
     "MEAL_PLAN_SUBTITLE": "Planuj śniadania, obiady, kolacje i przekąski bez pośpiechu.",
@@ -82,7 +85,6 @@
     "HOUSEHOLD_SUBTITLE": "Wspólna kuchnia dla listy zakupów i podstawowych zapasów.",
     "HOUSEHOLD_TITLE": "Aktywne Gospodarstwo",
     "IDENTITY_TITLE": "Dane Członka",
-    "INITIALS": "Inicjały",
     "KCAL_GOAL": "Dzienny cel kalorii (kcal)",
     "LANGUAGE": "Język",
     "LANG_EN": "English",

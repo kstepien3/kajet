@@ -45,7 +45,6 @@ test.describe('Kajet Slice 1B - Auth, Responsive Shell, Simple/Macro Mode & Prof
     await auth.gotoRegister();
     await auth.registerMember({
       displayName: 'Jan Kowalski',
-      initials: 'JK',
       email,
       password: 'Password123!',
     });
@@ -62,13 +61,15 @@ test.describe('Kajet Slice 1B - Auth, Responsive Shell, Simple/Macro Mode & Prof
 
     await shell.navigateDesktopTo('profile');
     await expect(page).toHaveURL(/\/profile$/);
+    await expect(profile.avatar).toHaveText('JK');
     await expect(profile.macroGoalsCard).toBeHidden();
 
     await profile.macroModeSwitch.click();
     await expect(profile.macroGoalsCard).toBeVisible();
     await expect(shell.desktopMacroSwitch).toHaveAttribute('aria-checked', 'true');
 
-    await profile.displayNameInput.fill('Janusz Kowalski');
+    await profile.displayNameInput.fill('Maria Nowak');
+    await expect(profile.avatar).toHaveText('MN');
     await profile.languageSelect.selectOption('pl');
     await profile.unitSystemSelect.selectOption('imperial');
     await profile.kcalGoalInput.fill('2150');
@@ -85,7 +86,8 @@ test.describe('Kajet Slice 1B - Auth, Responsive Shell, Simple/Macro Mode & Prof
     await expect(profile.pageTitle).toHaveText('Profil i ustawienia');
     await expect(profile.macroGoalsCard).toBeVisible();
     await expect(profile.kcalGoalInput).toHaveValue('2150');
-    await expect(profile.displayNameInput).toHaveValue('Janusz Kowalski');
+    await expect(profile.displayNameInput).toHaveValue('Maria Nowak');
+    await expect(profile.avatar).toHaveText('MN');
 
     const darkSaveBox = await profile.saveButton.boundingBox();
     const darkInputBox = await profile.displayNameInput.boundingBox();
@@ -116,7 +118,8 @@ test.describe('Kajet Slice 1B - Auth, Responsive Shell, Simple/Macro Mode & Prof
     await expect(shell.mobileBottomNavLinks).toHaveCount(5);
     await expect(shell.mobileBottomNav).toContainText('Plan');
     await expect(shell.mobileBottomNav).toContainText('Recipes');
-    await expect(shell.mobileBottomNav).toContainText('+ Add');
+    await expect(shell.mobileBottomNav).toContainText('Add');
+    await expect(shell.mobileBottomNav).not.toContainText('+ Add');
     await expect(shell.mobileBottomNav).toContainText('Shopping');
     await expect(shell.mobileBottomNav).toContainText('Profile');
 
@@ -128,8 +131,10 @@ test.describe('Kajet Slice 1B - Auth, Responsive Shell, Simple/Macro Mode & Prof
     await expect(shell.mainHeading).toHaveText('Recipes');
 
     await shell.navigateMobileTo('add-recipe');
-    await expect(page).toHaveURL(/\/recipes\/new$/);
-    await expect(shell.mainHeading).toHaveText('Add Recipe');
+    await expect(page).toHaveURL(/\/recipes$/);
+    await expect(shell.addRecipeDialog).toBeVisible();
+    await shell.dialogCloseButton.click();
+    await expect(shell.addRecipeDialog).toHaveCount(0);
 
     await shell.navigateMobileTo('shopping-list');
     await expect(page).toHaveURL(/\/shopping-list$/);

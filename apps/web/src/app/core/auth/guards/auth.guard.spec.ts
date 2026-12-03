@@ -48,10 +48,10 @@ describe('authGuard and guestGuard', () => {
   it('should redirect unauthenticated users to /login with returnUrl', () => {
     const { router, runAuthGuard } = setup({ isAuthenticated: false });
 
-    const result = runAuthGuard('/recipes/new');
+    const result = runAuthGuard('/recipes');
 
     expect(result).toBeInstanceOf(UrlTree);
-    expect(router.serializeUrl(result as UrlTree)).toBe('/login?returnUrl=%2Frecipes%2Fnew');
+    expect(router.serializeUrl(result as UrlTree)).toBe('/login?returnUrl=%2Frecipes');
   });
 
   it('should allow authenticated users through authGuard', () => {

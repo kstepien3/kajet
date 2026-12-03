@@ -3,6 +3,7 @@
 export { default as AlertCircleIcon } from 'lucide-static/icons/alert-circle.svg';
 export { default as BookOpenIcon } from 'lucide-static/icons/book-open.svg';
 export { default as CalendarDaysIcon } from 'lucide-static/icons/calendar-days.svg';
+export { default as CameraIcon } from 'lucide-static/icons/camera.svg';
 export { default as CheckIcon } from 'lucide-static/icons/check.svg';
 export { default as CheckCircle2Icon } from 'lucide-static/icons/check-circle.svg';
 export { default as ChefHatIcon } from 'lucide-static/icons/chef-hat.svg';
@@ -12,16 +13,19 @@ export { default as ChevronRightIcon } from 'lucide-static/icons/chevron-right.s
 export { default as CircleIcon } from 'lucide-static/icons/circle.svg';
 export { default as CircleAlertIcon } from 'lucide-static/icons/circle-alert.svg';
 export { default as ClockIcon } from 'lucide-static/icons/clock.svg';
+export { default as FileTextIcon } from 'lucide-static/icons/file-text.svg';
 export { default as FlameIcon } from 'lucide-static/icons/flame.svg';
 export { default as GlobeIcon } from 'lucide-static/icons/globe.svg';
 export { default as HomeIcon } from 'lucide-static/icons/home.svg';
 export { default as InfoIcon } from 'lucide-static/icons/info.svg';
 export { default as LeafIcon } from 'lucide-static/icons/leaf.svg';
+export { default as LinkIcon } from 'lucide-static/icons/link.svg';
 export { default as LogOutIcon } from 'lucide-static/icons/log-out.svg';
 export { default as MonitorSmartphoneIcon } from 'lucide-static/icons/monitor-smartphone.svg';
 export { default as MoonIcon } from 'lucide-static/icons/moon.svg';
 export { default as PanelLeftIcon } from 'lucide-static/icons/panel-left.svg';
 export { default as PanelLeftOpenIcon } from 'lucide-static/icons/panel-left-open.svg';
+export { default as PenLineIcon } from 'lucide-static/icons/pen-line.svg';
 export { default as PlusIcon } from 'lucide-static/icons/plus.svg';
 export { default as ScaleIcon } from 'lucide-static/icons/scale.svg';
 export { default as SearchIcon } from 'lucide-static/icons/search.svg';

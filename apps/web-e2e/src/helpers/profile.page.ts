@@ -2,8 +2,8 @@ import type { Locator, Page } from '@playwright/test';
 
 export class ProfilePage {
   readonly pageTitle: Locator;
+  readonly avatar: Locator;
   readonly displayNameInput: Locator;
-  readonly initialsInput: Locator;
   readonly languageSelect: Locator;
   readonly unitSystemSelect: Locator;
   readonly macroModeSwitch: Locator;
@@ -19,8 +19,8 @@ export class ProfilePage {
   constructor(page: Page) {
     this.#page = page;
     this.pageTitle = this.#page.getByRole('heading', { level: 1 });
+    this.avatar = this.#page.getByTestId('profile-avatar');
     this.displayNameInput = this.#page.getByLabel(/Display name|Nazwa wyświetlana/);
-    this.initialsInput = this.#page.getByLabel(/Initials|Inicjały/);
     this.languageSelect = this.#page.getByLabel(/Language|Język/);
     this.unitSystemSelect = this.#page.getByLabel(/Unit system|System jednostek/);
     this.macroModeSwitch = this.#page.getByTestId('profile-macro-mode-switch').getByRole('switch');

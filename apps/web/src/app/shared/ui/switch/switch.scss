@@ -6,11 +6,9 @@ $disabled-opacity: var(--zen-disabled-opacity, 0.5);
 $thumb-x-center-position: calc(var(--zen-switch-height) / 2 - var(--zen-switch-thumb-size) / 2);
 
 :host {
-  --zen-switch-thumb-size: 1.25rem;
-  --zen-switch-height: 1.625rem;
-  --zen-switch-width: 2.875rem;
-  --zen-switch-apperance: #{$appearance};
-  --zen-switch-background: var(--zen-switch-background, var(--secondary));
+  --zen-switch-thumb-size: 1rem;
+  --zen-switch-height: 1.5rem;
+  --zen-switch-width: 2.5rem;
 }
 
 /* stylelint-disable-next-line no-duplicate-selectors -- separate variables and styles */
@@ -20,6 +18,26 @@ $thumb-x-center-position: calc(var(--zen-switch-height) / 2 - var(--zen-switch-t
   gap: 0.25rem 0.625rem;
   align-items: center;
   min-height: var(--kajet-touch-target, 3rem);
+
+  &:not(:has(zen-label)) {
+    grid-template-columns: auto;
+    gap: 0;
+  }
+
+  &[data-label-position='start']:has(zen-label) {
+    grid-template-columns: 1fr auto;
+
+    zen-label {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
+    button[role='switch'] {
+      grid-column: 2;
+      grid-row: 1;
+      justify-self: end;
+    }
+  }
 
   &:has(button:disabled) {
     opacity: $disabled-opacity;
@@ -61,24 +79,21 @@ button[role='switch'] {
 }
 
 .zen-switch-track {
-  background: var(--zen-switch-background);
+  background: var(--zen-switch-background, var(--switch-track-off, #d6cfc5));
   height: var(--zen-switch-height);
   width: var(--zen-switch-width);
   border-radius: var(--radius-full, 9999px);
-  border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
   position: relative;
   display: flex;
   align-items: center;
   box-sizing: border-box;
-  transition:
-    background-color $transition-duration ease,
-    border-color $transition-duration ease;
+  transition: background-color $transition-duration ease;
 
   .thumb {
     height: var(--zen-switch-thumb-size);
     width: var(--zen-switch-thumb-size);
     position: absolute;
-    background-color: var(--card);
+    background-color: #fff;
     box-shadow: var(--shadow-xs);
     border-radius: var(--radius-full, 9999px);
     left: $thumb-x-center-position;
@@ -91,8 +106,7 @@ button[role='switch'] {
 }
 
 button[role='switch'][data-checked='true'] .zen-switch-track {
-  background-color: var(--zen-switch-apperance);
-  border-color: var(--zen-switch-apperance);
+  background-color: var(--zen-switch-apperance, var(--primary));
 
   .thumb {
     left: 100%;

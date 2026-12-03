@@ -9,7 +9,7 @@ import { ZenPageHeader } from '@ui/page-header';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="feature-placeholder">
-      <zen-page-header [rootSegment]="rootSegment()" [subtitle]="subtitle()" [title]="title()">
+      <zen-page-header [subtitle]="subtitle()" [title]="title()">
         <ng-content select="[actions]" />
       </zen-page-header>
 
@@ -58,7 +58,6 @@ import { ZenPageHeader } from '@ui/page-header';
   ],
 })
 export class PlaceholderPage {
-  readonly rootSegment = input.required<string>();
   readonly title = input.required<string>();
   readonly subtitle = input.required<string>();
   readonly cardTitle = input.required<string>();

@@ -30,7 +30,6 @@ function buildRegisterPayload(): RegisterInput {
     email: `e2e-${uniqueId}@kajet.local`,
     password: 'Password123!',
     displayName: 'Anna Kowalska',
-    initials: 'AK',
     language: 'en',
     unitSystem: 'metric',
   };

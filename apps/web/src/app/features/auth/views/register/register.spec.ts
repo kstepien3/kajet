@@ -73,18 +73,16 @@ describe('RegisterView', () => {
     const submitBtn = el.querySelector<HTMLButtonElement>('button[type="submit"]');
     expect(submitBtn?.disabled).toBe(true);
 
+    expect(el.querySelector('#register-initials')).toBeNull();
     const displayNameInput = el.querySelector<HTMLInputElement>('#register-display-name');
-    const initialsInput = el.querySelector<HTMLInputElement>('#register-initials');
     const emailInput = el.querySelector<HTMLInputElement>('#register-email');
     const passwordInput = el.querySelector<HTMLInputElement>('#register-password');
-    if (!submitBtn || !displayNameInput || !initialsInput || !emailInput || !passwordInput) {
+    if (!submitBtn || !displayNameInput || !emailInput || !passwordInput) {
       throw new Error('Expected register form controls');
     }
 
     displayNameInput.value = 'Jan Kowalski';
     displayNameInput.dispatchEvent(new Event('input'));
-    initialsInput.value = 'JK';
-    initialsInput.dispatchEvent(new Event('input'));
     emailInput.value = 'jan@kajet.local';
     emailInput.dispatchEvent(new Event('input'));
     passwordInput.value = 'Password123!';
@@ -99,7 +97,6 @@ describe('RegisterView', () => {
     expect(req.request.method).toBe('POST');
     expect(req.request.body).toEqual({
       displayName: 'Jan Kowalski',
-      initials: 'JK',
       email: 'jan@kajet.local',
       password: 'Password123!',
       language: 'en',
@@ -118,16 +115,13 @@ describe('RegisterView', () => {
     const { fixture, el, httpTesting } = await setup();
 
     const displayNameInput = el.querySelector<HTMLInputElement>('#register-display-name');
-    const initialsInput = el.querySelector<HTMLInputElement>('#register-initials');
     const emailInput = el.querySelector<HTMLInputElement>('#register-email');
     const passwordInput = el.querySelector<HTMLInputElement>('#register-password');
-    if (!displayNameInput || !initialsInput || !emailInput || !passwordInput) {
+    if (!displayNameInput || !emailInput || !passwordInput) {
       throw new Error('Expected register form controls');
     }
 
     displayNameInput.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
-    initialsInput.value = 'ABCDE';
-    initialsInput.dispatchEvent(new Event('input'));
     emailInput.value = 'bad-email';
     emailInput.dispatchEvent(new Event('input'));
     passwordInput.value = 'short';
@@ -139,7 +133,6 @@ describe('RegisterView', () => {
     );
     expect(errorTexts).toEqual([
       'Display name is required',
-      'Initials can be at most 4 characters',
       'Enter a valid email address',
       'Password must be at least 8 characters',
     ]);

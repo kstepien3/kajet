@@ -6,7 +6,7 @@ import { BookOpenIcon, CalendarDaysIcon, PlusIcon, ShoppingBasketIcon, UserRound
 import { AuthStore } from '@/core/auth';
 import { MealPlanPaths } from '@/features/meal-plan';
 import { ProfilePaths } from '@/features/profile';
-import { RecipesPaths } from '@/features/recipes';
+import { AddRecipeDialogService, RecipesPaths } from '@/features/recipes';
 import { ShoppingListPaths } from '@/features/shopping-list';
 
 const DESKTOP_NAV_ITEMS: readonly ShellNavItem[] = [
@@ -46,7 +46,6 @@ const MOBILE_BOTTOM_NAV_ITEMS: readonly ShellNavItem[] = [
   DESKTOP_NAV_ITEMS[1],
   {
     key: 'add-recipe',
-    path: `/${RecipesPaths.ROOT}/${RecipesPaths.NEW}`,
     labelKey: marker('NAV.ADD_RECIPE'),
     shortLabelKey: marker('NAV.ADD_SHORT'),
     icon: PlusIcon,
@@ -62,7 +61,6 @@ const MOBILE_BOTTOM_NAV_ITEMS: readonly ShellNavItem[] = [
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <zen-app-shell
-      [addRecipePath]="addRecipePath"
       [desktopNavItems]="desktopNavItems"
       [displayName]="displayName()"
       [householdName]="householdName()"
@@ -71,6 +69,7 @@ const MOBILE_BOTTOM_NAV_ITEMS: readonly ShellNavItem[] = [
       [isUpdatingMode]="isUpdatingMode()"
       [mobileNavItems]="mobileNavItems"
       [profilePath]="profilePath"
+      (addRecipe)="openAddRecipeDialog()"
       (signOut)="logout()"
       (toggleMode)="toggleAppMode()"
     />
@@ -78,10 +77,10 @@ const MOBILE_BOTTOM_NAV_ITEMS: readonly ShellNavItem[] = [
 })
 export default class KajetShell {
   readonly #authStore = inject(AuthStore);
+  readonly #addRecipeDialog = inject(AddRecipeDialogService);
 
   readonly desktopNavItems = DESKTOP_NAV_ITEMS;
   readonly mobileNavItems = MOBILE_BOTTOM_NAV_ITEMS;
-  readonly addRecipePath = `/${RecipesPaths.ROOT}/${RecipesPaths.NEW}`;
   readonly profilePath = `/${ProfilePaths.ROOT}`;
 
   readonly displayName = this.#authStore.displayName;
@@ -89,6 +88,10 @@ export default class KajetShell {
   readonly householdName = computed(() => this.#authStore.activeHousehold()?.name ?? null);
   readonly isMacroMode = this.#authStore.isMacroMode;
   readonly isUpdatingMode = this.#authStore.isUpdatingProfile;
+
+  openAddRecipeDialog(): void {
+    this.#addRecipeDialog.open();
+  }
 
   toggleAppMode(): void {
     if (this.isUpdatingMode()) {

@@ -9,10 +9,9 @@
     fill="#FFFFFF"
   />
   <path d="M12.5 17H18.5M12.5 21H18.5M12.5 25H16.5" stroke="#D8D0C5" stroke-width="1.6" stroke-linecap="round" />
-  <path d="M25.5 21H31.5M25.5 25H29.5" stroke="#D8D0C5" stroke-width="1.6" stroke-linecap="round" />
+  <path d="M25.5 17H31.5M25.5 21H31.5M25.5 25H29.5" stroke="#D8D0C5" stroke-width="1.6" stroke-linecap="round" />
   <path
     d="M27.5 9.5C27.5 9.5 32.5 9.5 32.5 14.5C32.5 16.5 30.5 18 28.5 18C26.5 18 25.5 16.5 25.5 14.5C25.5 11.5 27.5 9.5 27.5 9.5Z"
     fill="#3D6B52"
   />
-  <path d="M27.5 18V12.5" stroke="#FAF8F4" stroke-width="1.2" stroke-linecap="round" />
 </svg>

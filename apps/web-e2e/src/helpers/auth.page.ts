@@ -4,7 +4,6 @@ export class AuthPage {
   readonly heading: Locator;
   readonly logo: Locator;
   readonly displayNameInput: Locator;
-  readonly initialsInput: Locator;
   readonly emailInput: Locator;
   readonly passwordInput: Locator;
   readonly submitButton: Locator;
@@ -18,7 +17,6 @@ export class AuthPage {
     this.heading = this.#page.getByRole('heading', { level: 1 });
     this.logo = this.#page.getByTestId('kajet-notebook-leaf-logo');
     this.displayNameInput = this.#page.getByLabel('Display name');
-    this.initialsInput = this.#page.getByLabel('Initials');
     this.emailInput = this.#page.getByLabel('Email');
     this.passwordInput = this.#page.getByLabel('Password');
     this.submitButton = this.#page.getByRole('button', { name: /Sign in|Create account/i });
@@ -35,16 +33,8 @@ export class AuthPage {
     await this.#page.goto('/register');
   }
 
-  async registerMember(data: {
-    displayName: string;
-    initials?: string;
-    email: string;
-    password: string;
-  }): Promise<void> {
+  async registerMember(data: { displayName: string; email: string; password: string }): Promise<void> {
     await this.displayNameInput.fill(data.displayName);
-    if (data.initials) {
-      await this.initialsInput.fill(data.initials);
-    }
     await this.emailInput.fill(data.email);
     await this.passwordInput.fill(data.password);
     await this.submitButton.click();

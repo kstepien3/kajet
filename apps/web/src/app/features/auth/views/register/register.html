@@ -13,22 +13,12 @@
         <zen-alert variant="danger">{{ err | transloco }}</zen-alert>
       }
 
-      <div class="name-row">
-        <zen-input
-          id="register-display-name"
-          [formField]="form.displayName"
-          [label]="'AUTH.DISPLAY_NAME' | transloco"
-          [placeholder]="'AUTH.DISPLAY_NAME_PLACEHOLDER' | transloco"
-        />
-
-        <zen-input
-          id="register-initials"
-          [formField]="form.initials"
-          [hint]="'AUTH.INITIALS_HINT' | transloco"
-          [label]="'AUTH.INITIALS' | transloco"
-          [placeholder]="'AUTH.INITIALS_PLACEHOLDER' | transloco"
-        />
-      </div>
+      <zen-input
+        id="register-display-name"
+        [formField]="form.displayName"
+        [label]="'AUTH.DISPLAY_NAME' | transloco"
+        [placeholder]="'AUTH.DISPLAY_NAME_PLACEHOLDER' | transloco"
+      />
 
       <zen-input
         id="register-email"

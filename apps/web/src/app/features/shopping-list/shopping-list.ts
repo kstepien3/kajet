@@ -13,7 +13,6 @@ import { ShoppingBasketIcon } from '@ui/icon/icons';
       [cardBody]="'PLACEHOLDERS.SHOPPING_LIST_CARD_BODY' | transloco"
       [cardTitle]="'PLACEHOLDERS.SHOPPING_LIST_CARD_TITLE' | transloco"
       [icon]="basketIcon"
-      [rootSegment]="'SITE.NAME' | transloco"
       [subtitle]="'PLACEHOLDERS.SHOPPING_LIST_SUBTITLE' | transloco"
       [title]="'NAV.SHOPPING_LIST' | transloco"
     />

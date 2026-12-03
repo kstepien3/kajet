@@ -17,7 +17,6 @@ import { AuthPaths } from '../../auth.paths';
 
 interface RegisterModel {
   displayName: string;
-  initials: string;
   email: string;
   password: string;
   language: Language;
@@ -51,7 +50,6 @@ export default class RegisterView {
 
   readonly model = signal<RegisterModel>({
     displayName: '',
-    initials: '',
     email: '',
     password: '',
     language: this.#transloco.getActiveLang() === 'pl' ? 'pl' : 'en',
@@ -61,7 +59,6 @@ export default class RegisterView {
   readonly form = form(this.model, schemaPath => {
     required(schemaPath.displayName, { message: translateSignal('ERRORS.DISPLAY_NAME_REQUIRED') });
     maxLength(schemaPath.displayName, 80, { message: translateSignal('ERRORS.DISPLAY_NAME_MAXLENGTH') });
-    maxLength(schemaPath.initials, 4, { message: translateSignal('ERRORS.INITIALS_MAXLENGTH') });
     required(schemaPath.email, { message: translateSignal('ERRORS.EMAIL_REQUIRED') });
     email(schemaPath.email, { message: translateSignal('ERRORS.EMAIL_INVALID') });
     required(schemaPath.password, { message: translateSignal('ERRORS.PASSWORD_REQUIRED') });
@@ -82,11 +79,9 @@ export default class RegisterView {
     }
 
     const raw = this.model();
-    const trimmedInitials = raw.initials.trim();
     this.#authStore.register({
       data: {
         displayName: raw.displayName.trim(),
-        ...(trimmedInitials.length > 0 ? { initials: trimmedInitials } : {}),
         email: raw.email.trim(),
         password: raw.password,
         language: raw.language,
