@@ -38,19 +38,13 @@
   gap: 1rem;
 }
 
-.name-row,
 .preferences-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 0.75rem;
 }
 
-.name-row {
-  grid-template-columns: minmax(0, 1fr) 8.5rem;
-}
-
 @media (width <= 32rem) {
-  .name-row,
   .preferences-row {
     grid-template-columns: 1fr;
   }

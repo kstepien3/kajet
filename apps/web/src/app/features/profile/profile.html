@@ -1,14 +1,10 @@
 <div class="profile-view">
-  <zen-page-header
-    [rootSegment]="'SITE.NAME' | transloco"
-    [subtitle]="'PROFILE.SUBTITLE' | transloco"
-    [title]="'PROFILE.TITLE' | transloco"
-  />
+  <zen-page-header [subtitle]="'PROFILE.SUBTITLE' | transloco" [title]="'PROFILE.TITLE' | transloco" />
 
   <div class="profile-grid">
     <zen-card class="profile-card">
       <div class="member-banner">
-        <zen-avatar class="profile-avatar">{{ initials() || 'K' }}</zen-avatar>
+        <zen-avatar class="profile-avatar" data-testid="profile-avatar">{{ previewInitials() }}</zen-avatar>
         <div class="member-banner-info">
           <h2 class="member-banner-name">{{ displayName() }}</h2>
           <p class="member-banner-email">{{ userEmail() }}</p>
@@ -21,20 +17,11 @@
       <form class="profile-form" [formRoot]="profileForm" (submit)="save(); $event.preventDefault()">
         <section class="form-section">
           <h3 class="section-heading">{{ 'PROFILE.IDENTITY_TITLE' | transloco }}</h3>
-          <div class="fields-grid">
-            <zen-input
-              id="profile-display-name"
-              [formField]="profileForm.displayName"
-              [label]="'PROFILE.DISPLAY_NAME' | transloco"
-            />
-
-            <zen-input
-              id="profile-initials"
-              [formField]="profileForm.initials"
-              [hint]="'AUTH.INITIALS_HINT' | transloco"
-              [label]="'PROFILE.INITIALS' | transloco"
-            />
-          </div>
+          <zen-input
+            id="profile-display-name"
+            [formField]="profileForm.displayName"
+            [label]="'PROFILE.DISPLAY_NAME' | transloco"
+          />
         </section>
 
         <section class="form-section">
@@ -68,6 +55,7 @@
             </div>
             <zen-switch
               id="profile-macro-mode-toggle"
+              labelPosition="start"
               [disabled]="isSaving()"
               [label]="'SHELL.MACRO_MODE' | transloco"
               [value]="isMacroMode()"

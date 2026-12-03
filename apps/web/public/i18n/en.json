@@ -1,4 +1,12 @@
 {
+  "ADD_RECIPE_DIALOG": {
+    "TABS_LABEL": "Recipe input methods",
+    "TAB_LINK": "Link",
+    "TAB_MANUAL": "Manual",
+    "TAB_PDF": "PDF",
+    "TAB_PHOTO": "Photo",
+    "TITLE": "Add to Kajet"
+  },
   "AUTH": {
     "CREATE_ACCOUNT": "Create account",
     "CREATING_ACCOUNT": "Creating account...",
@@ -7,9 +15,6 @@
     "EMAIL": "Email",
     "EMAIL_PLACEHOLDER": "name@example.com",
     "HAVE_ACCOUNT": "Already have an account?",
-    "INITIALS": "Initials",
-    "INITIALS_HINT": "Shown on shared shopping items (optional, max 4 chars)",
-    "INITIALS_PLACEHOLDER": "AK",
     "LOGIN_SUBTITLE": "Open your family cookbook, meal plan, and shopping list.",
     "LOGIN_TITLE": "Sign in to Kajet",
     "NO_ACCOUNT": "New to Kajet?",
@@ -23,6 +28,7 @@
   },
   "COMMON": {
     "CANCEL": "Cancel",
+    "CLOSE": "Close",
     "DISMISS": "Dismiss notification",
     "LOGOUT": "Sign out",
     "SAVE": "Save"
@@ -32,8 +38,6 @@
     "DISPLAY_NAME_REQUIRED": "Display name is required",
     "EMAIL_INVALID": "Enter a valid email address",
     "EMAIL_REQUIRED": "Email is required",
-    "INITIALS_MAXLENGTH": "Initials can be at most 4 characters",
-    "INITIALS_REQUIRED": "Initials are required",
     "INTEGER": "Enter a whole number",
     "LOGIN_FAILED": "Could not sign in. Please check your credentials.",
     "MAX": "Value is above the allowed maximum",
@@ -45,7 +49,7 @@
   },
   "NAV": {
     "ADD_RECIPE": "Add Recipe",
-    "ADD_SHORT": "+ Add",
+    "ADD_SHORT": "Add",
     "MAIN_NAVIGATION": "Main navigation",
     "MEAL_PLAN": "Meal Plan",
     "PLAN_SHORT": "Plan",
@@ -59,7 +63,6 @@
   "PLACEHOLDERS": {
     "ADD_RECIPE_CARD_BODY": "Recipe creation and AI import flows arrive in the next slice.",
     "ADD_RECIPE_CARD_TITLE": "New Recipe",
-    "ADD_RECIPE_SUBTITLE": "Write a family recipe or import one cleanly.",
     "MEAL_PLAN_CARD_BODY": "Your weekly meal planner with Cook Portions and Eat Portions arrives soon.",
     "MEAL_PLAN_CARD_TITLE": "Weekly Meal Plan",
     "MEAL_PLAN_SUBTITLE": "Plan Breakfast, Lunch/Dinner, Supper, and Snacks calmly.",
@@ -82,7 +85,6 @@
     "HOUSEHOLD_SUBTITLE": "Physical kitchen shared for Shopping List and Pantry Staples.",
     "HOUSEHOLD_TITLE": "Active Household",
     "IDENTITY_TITLE": "Member Identity",
-    "INITIALS": "Initials",
     "KCAL_GOAL": "Daily calorie goal (kcal)",
     "LANGUAGE": "Language",
     "LANG_EN": "English",

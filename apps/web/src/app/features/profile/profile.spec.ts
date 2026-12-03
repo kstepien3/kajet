@@ -92,23 +92,24 @@ describe('ProfileView', () => {
     httpTesting.verify();
   });
 
-  it('should persist edited profile details, language, unit system, and macro goals via PATCH /api/users/me', async () => {
+  it('should preview derived initials live and persist edited profile details via PATCH /api/users/me', async () => {
     const { fixture, el, httpTesting, transloco, toastService } = await setup({ appMode: 'macro' });
 
+    expect(el.querySelector('#profile-initials')).toBeNull();
+    const avatar = el.querySelector<HTMLElement>('[data-testid="profile-avatar"]');
+    expect(avatar?.textContent?.trim()).toBe('AK');
+
     const nameInput = el.querySelector<HTMLInputElement>('#profile-display-name');
-    const initialsInput = el.querySelector<HTMLInputElement>('#profile-initials');
     const langSelect = el.querySelector<HTMLSelectElement>('#profile-language');
     const unitSelect = el.querySelector<HTMLSelectElement>('#profile-unit-system');
     const kcalInput = el.querySelector<HTMLInputElement>('#profile-kcal-goal');
     const saveBtn = el.querySelector<HTMLButtonElement>('[data-testid="profile-save-button"]');
-    if (!nameInput || !initialsInput || !langSelect || !unitSelect || !kcalInput || !saveBtn) {
+    if (!nameInput || !langSelect || !unitSelect || !kcalInput || !saveBtn) {
       throw new Error('Expected profile form controls');
     }
 
-    nameInput.value = 'Anna Nowak';
+    nameInput.value = 'Maria Nowak';
     nameInput.dispatchEvent(new Event('input'));
-    initialsInput.value = 'AN';
-    initialsInput.dispatchEvent(new Event('input'));
     langSelect.value = 'pl';
     langSelect.dispatchEvent(new Event('change'));
     unitSelect.value = 'imperial';
@@ -117,14 +118,15 @@ describe('ProfileView', () => {
     kcalInput.dispatchEvent(new Event('input'));
     await fixture.whenStable();
 
+    expect(avatar?.textContent?.trim()).toBe('MN');
+
     saveBtn.click();
     await fixture.whenStable();
 
     const req = httpTesting.expectOne('/api/users/me');
     expect(req.request.method).toBe('PATCH');
     expect(req.request.body).toEqual({
-      displayName: 'Anna Nowak',
-      initials: 'AN',
+      displayName: 'Maria Nowak',
       language: 'pl',
       unitSystem: 'imperial',
       dailyKcalGoal: 1850,
@@ -135,8 +137,8 @@ describe('ProfileView', () => {
     req.flush({
       ...sampleUser,
       appMode: 'macro',
-      displayName: 'Anna Nowak',
-      initials: 'AN',
+      displayName: 'Maria Nowak',
+      initials: 'MN',
       language: 'pl',
       unitSystem: 'imperial',
       dailyKcalGoal: 1850,

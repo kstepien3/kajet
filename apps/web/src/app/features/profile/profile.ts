@@ -2,7 +2,13 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, u
 import { form, FormField, FormRoot, max, maxLength, min, required, validate } from '@angular/forms/signals';
 import { translateSignal, TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { marker } from '@jsverse/transloco-keys-manager/marker';
-import type { Language, UnitSystem, UpdateUserPreferencesInput, UserProfile } from '@kajet/shared-contracts';
+import {
+  deriveInitials,
+  type Language,
+  type UnitSystem,
+  type UpdateUserPreferencesInput,
+  type UserProfile,
+} from '@kajet/shared-contracts';
 import { ZenAvatar } from '@ui/avatar';
 import { ZenBadge } from '@ui/badge';
 import { ZenButton } from '@ui/button';
@@ -20,7 +26,6 @@ import { type Theme, ThemeService } from '@/core/theme';
 
 interface ProfileFormModel {
   displayName: string;
-  initials: string;
   language: Language;
   unitSystem: UnitSystem;
   dailyKcalGoal: number | null;
@@ -38,7 +43,6 @@ interface AppearanceThemeOption {
 function modelFromUser(user: UserProfile | null): ProfileFormModel {
   return {
     displayName: user?.displayName ?? '',
-    initials: user?.initials ?? '',
     language: user?.language ?? 'en',
     unitSystem: user?.unitSystem ?? 'metric',
     dailyKcalGoal: user?.dailyKcalGoal ?? null,
@@ -91,6 +95,9 @@ export default class ProfileView {
   readonly isSaving = this.#authStore.isUpdatingProfile;
 
   readonly model = signal<ProfileFormModel>(modelFromUser(this.#authStore.user()));
+  readonly previewInitials = computed(() =>
+    deriveInitials(this.model().displayName || this.displayName(), this.userEmail())
+  );
 
   readonly profileForm = form(this.model, schemaPath => {
     const minMessage = translateSignal('ERRORS.MIN');
@@ -99,8 +106,6 @@ export default class ProfileView {
 
     required(schemaPath.displayName, { message: translateSignal('ERRORS.DISPLAY_NAME_REQUIRED') });
     maxLength(schemaPath.displayName, 80, { message: translateSignal('ERRORS.DISPLAY_NAME_MAXLENGTH') });
-    required(schemaPath.initials, { message: translateSignal('ERRORS.INITIALS_REQUIRED') });
-    maxLength(schemaPath.initials, 4, { message: translateSignal('ERRORS.INITIALS_MAXLENGTH') });
     min(schemaPath.dailyKcalGoal, 0, { message: minMessage });
     max(schemaPath.dailyKcalGoal, 20000, { message: maxMessage });
     validate(schemaPath.dailyKcalGoal, ({ value }) => {
@@ -123,7 +128,6 @@ export default class ProfileView {
     const saved = modelFromUser(this.#authStore.user());
     return (
       current.displayName.trim() !== saved.displayName ||
-      current.initials.trim() !== saved.initials ||
       current.language !== saved.language ||
       current.unitSystem !== saved.unitSystem ||
       normalizeGoalValue(current.dailyKcalGoal) !== saved.dailyKcalGoal ||
@@ -174,7 +178,6 @@ export default class ProfileView {
     const current = this.model();
     const dto: UpdateUserPreferencesInput = {
       displayName: current.displayName.trim(),
-      initials: current.initials.trim(),
       language: current.language,
       unitSystem: current.unitSystem,
       ...(this.isMacroMode()

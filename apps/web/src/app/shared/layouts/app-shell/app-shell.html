@@ -10,46 +10,56 @@
       </a>
     </div>
 
-    <a
-      class="add-recipe-cta"
-      color="primary"
-      data-testid="app-shell-add-recipe"
-      variant="solid"
-      zen-button
-      [routerLink]="addRecipePath()"
-    >
-      <zen-icon [icon]="plusIcon" [size]="20" />
-      <span>{{ 'NAV.ADD_RECIPE' | transloco }}</span>
-    </a>
-
     <nav class="sidebar-nav" [attr.aria-label]="'NAV.MAIN_NAVIGATION' | transloco">
       @for (item of desktopNavItems(); track item.key) {
         <a
           class="sidebar-nav-link"
           routerLinkActive="is-active"
+          [attr.data-nav-key]="item.key"
           [attr.data-testid]="'desktop-nav-' + item.key"
-          [routerLink]="item.path"
+          [routerLink]="item.path ?? '/'"
           [routerLinkActiveOptions]="{ exact: !!item.exact }"
         >
           <zen-icon [icon]="item.icon" [size]="20" />
           <span class="nav-link-label">{{ item.labelKey | transloco }}</span>
         </a>
       }
+
+      <div class="sidebar-add-wrap">
+        <button
+          class="add-recipe-cta"
+          color="primary"
+          data-testid="app-shell-add-recipe"
+          type="button"
+          variant="solid"
+          zen-button
+          (click)="addRecipe.emit()"
+        >
+          <zen-icon [icon]="plusIcon" [size]="20" />
+          <span>{{ 'NAV.ADD_RECIPE' | transloco }}</span>
+        </button>
+      </div>
     </nav>
 
     <div class="sidebar-footer">
-      <div class="mode-toggle-panel" data-testid="desktop-macro-mode-toggle">
+      <label class="mode-toggle-panel" data-testid="desktop-macro-mode-toggle" for="desktop-macro-mode-switch">
+        <div class="mode-toggle-copy">
+          <span class="mode-toggle-title">
+            <zen-icon class="mode-flame-icon" [class.is-active]="isMacroMode()" [icon]="flameIcon" [size]="16" />
+            <span>{{ 'SHELL.MACRO_MODE' | transloco }}</span>
+          </span>
+          <span class="mode-toggle-caption">
+            {{ (isMacroMode() ? 'SHELL.MACRO_MODE_HINT' : 'SHELL.SIMPLE_MODE_HINT') | transloco }}
+          </span>
+        </div>
         <zen-switch
           id="desktop-macro-mode-switch"
+          [ariaLabel]="'SHELL.MACRO_MODE' | transloco"
           [disabled]="isUpdatingMode()"
-          [label]="'SHELL.MACRO_MODE' | transloco"
           [value]="isMacroMode()"
           (valueChange)="toggleMode.emit()"
         />
-        <span class="mode-toggle-caption">
-          {{ (isMacroMode() ? 'SHELL.MACRO_MODE_HINT' : 'SHELL.SIMPLE_MODE_HINT') | transloco }}
-        </span>
-      </div>
+      </label>
 
       <a class="member-card-link" [routerLink]="profilePath()">
         <zen-avatar>{{ initials() || 'K' }}</zen-avatar>
@@ -82,15 +92,23 @@
         <span class="brand-name">{{ 'SITE.NAME' | transloco }}</span>
       </a>
 
-      <div class="mobile-mode-toggle" data-testid="mobile-macro-mode-toggle">
+      <label
+        class="mobile-mode-toggle"
+        data-testid="mobile-macro-mode-toggle"
+        for="mobile-macro-mode-switch"
+        [class.is-active]="isMacroMode()"
+      >
+        <zen-icon class="mode-flame-icon" [class.is-active]="isMacroMode()" [icon]="flameIcon" [size]="14" />
+        <span class="mobile-mode-label">{{ 'SHELL.MACRO_MODE' | transloco }}</span>
         <zen-switch
+          class="mobile-mode-switch"
           id="mobile-macro-mode-switch"
+          [ariaLabel]="'SHELL.MACRO_MODE' | transloco"
           [disabled]="isUpdatingMode()"
-          [label]="'SHELL.MACRO_MODE' | transloco"
           [value]="isMacroMode()"
           (valueChange)="toggleMode.emit()"
         />
-      </div>
+      </label>
     </header>
 
     <main class="shell-content">
@@ -103,17 +121,31 @@
       [attr.aria-label]="'NAV.MAIN_NAVIGATION' | transloco"
     >
       @for (item of mobileNavItems(); track item.key) {
-        <a
-          class="bottom-nav-link"
-          routerLinkActive="is-active"
-          [attr.data-testid]="'mobile-nav-' + item.key"
-          [class.is-primary-action]="!!item.isPrimaryAction"
-          [routerLink]="item.path"
-          [routerLinkActiveOptions]="{ exact: !!item.exact }"
-        >
-          <zen-icon [icon]="item.icon" [size]="20" />
-          <span class="bottom-nav-label">{{ item.shortLabelKey | transloco }}</span>
-        </a>
+        @if (item.isPrimaryAction) {
+          <button
+            class="bottom-nav-link is-primary-action"
+            type="button"
+            [attr.data-testid]="'mobile-nav-' + item.key"
+            (click)="addRecipe.emit()"
+          >
+            <span class="bottom-nav-primary-pill">
+              <zen-icon [icon]="item.icon" [size]="20" />
+            </span>
+            <span class="bottom-nav-label">{{ item.shortLabelKey | transloco }}</span>
+          </button>
+        } @else {
+          <a
+            class="bottom-nav-link"
+            routerLinkActive="is-active"
+            [attr.data-nav-key]="item.key"
+            [attr.data-testid]="'mobile-nav-' + item.key"
+            [routerLink]="item.path ?? '/'"
+            [routerLinkActiveOptions]="{ exact: !!item.exact }"
+          >
+            <zen-icon [icon]="item.icon" [size]="20" />
+            <span class="bottom-nav-label">{{ item.shortLabelKey | transloco }}</span>
+          </a>
+        }
       }
     </nav>
   </div>

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, model } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, model } from '@angular/core';
 
 import { ZenFormControl } from '../form-control';
 import { ZenHint } from '../hint';
@@ -10,9 +10,14 @@ import { ZenLabel } from '../label';
   templateUrl: './switch.html',
   styleUrl: './switch.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    '[attr.data-label-position]': 'labelPosition()',
+  },
 })
 export class ZenSwitch extends ZenFormControl<boolean> {
   readonly value = model(false);
+  readonly labelPosition = input<'start' | 'end'>('end');
+  readonly ariaLabel = input<string>('');
 
   onKeyDown(event: KeyboardEvent): void {
     switch (event.key) {

@@ -1,0 +1,28 @@
+<div class="add-recipe-dialog" data-testid="add-recipe-dialog">
+  <div class="tabs-bar" role="tablist" [attr.aria-label]="'ADD_RECIPE_DIALOG.TABS_LABEL' | transloco">
+    @for (tab of tabs; track tab.id) {
+      <button
+        class="recipe-tab-btn"
+        disabled
+        role="tab"
+        type="button"
+        [attr.aria-disabled]="true"
+        [attr.aria-selected]="false"
+        [attr.data-testid]="'add-recipe-tab-' + tab.id"
+      >
+        <zen-icon [icon]="tab.icon" [size]="16" />
+        <span>{{ tab.labelKey | transloco }}</span>
+      </button>
+    }
+  </div>
+
+  <div class="dialog-placeholder-panel" data-testid="add-recipe-dialog-placeholder">
+    <span class="placeholder-badge">
+      <zen-icon [icon]="chefIcon" [size]="22" />
+    </span>
+    <div class="placeholder-copy">
+      <h3 class="placeholder-title">{{ 'PLACEHOLDERS.ADD_RECIPE_CARD_TITLE' | transloco }}</h3>
+      <p class="placeholder-body">{{ 'PLACEHOLDERS.ADD_RECIPE_CARD_BODY' | transloco }}</p>
+    </div>
+  </div>
+</div>

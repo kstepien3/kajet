@@ -77,18 +77,28 @@ test.describe('Kajet Brand Lockup, Static Assets & Route Guards', () => {
     await shell.navigateDesktopTo('recipes');
     await expect(page).toHaveURL(/\/recipes$/);
     await expect(shell.mainHeading).toHaveText('Recipes');
+    await expect(shell.breadcrumbsNav).toHaveCount(0);
 
     await shell.addRecipeCta.click();
-    await expect(page).toHaveURL(/\/recipes\/new$/);
-    await expect(shell.mainHeading).toHaveText('Add Recipe');
+    await expect(page).toHaveURL(/\/recipes$/);
+    await expect(shell.addRecipeDialog).toBeVisible();
+    await expect(shell.addRecipeDialogTabs).toHaveCount(4);
+    for (const tab of await shell.addRecipeDialogTabs.all()) {
+      await expect(tab).toBeDisabled();
+    }
+    await expect(shell.addRecipeDialogPlaceholder).toBeVisible();
+    await shell.dialogCloseButton.click();
+    await expect(shell.addRecipeDialog).toHaveCount(0);
 
     await shell.navigateDesktopTo('shopping-list');
     await expect(page).toHaveURL(/\/shopping-list$/);
     await expect(shell.mainHeading).toHaveText('Shopping List');
+    await expect(shell.breadcrumbsNav).toHaveCount(0);
 
     await shell.navigateDesktopTo('profile');
     await expect(page).toHaveURL(/\/profile$/);
     await expect(shell.mainHeading).toHaveText('Profile & Preferences');
+    await expect(shell.breadcrumbsNav).toHaveCount(0);
 
     await profile.languageSelect.selectOption('pl');
     await profile.saveButton.click();

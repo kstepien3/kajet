@@ -42,7 +42,6 @@ describe('AppShell', () => {
     desktopItems[1],
     {
       key: 'add-recipe',
-      path: '/recipes/new',
       labelKey: 'NAV.ADD_RECIPE',
       shortLabelKey: 'NAV.ADD_SHORT',
       icon: PlusIcon,
@@ -57,7 +56,6 @@ describe('AppShell', () => {
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
       <zen-app-shell
-        addRecipePath="/recipes/new"
         displayName="Maria Nowak"
         householdName="Maria Nowak's Kitchen"
         initials="MN"
@@ -65,6 +63,7 @@ describe('AppShell', () => {
         [desktopNavItems]="desktopItems"
         [isMacroMode]="isMacroMode()"
         [mobileNavItems]="mobileItems"
+        (addRecipe)="addCount = addCount + 1"
         (toggleMode)="toggleCount = toggleCount + 1"
       />
     `,
@@ -73,6 +72,7 @@ describe('AppShell', () => {
     readonly desktopItems = desktopItems;
     readonly mobileItems = mobileItems;
     readonly isMacroMode = signal(false);
+    addCount = 0;
     toggleCount = 0;
   }
 
@@ -96,9 +96,13 @@ describe('AppShell', () => {
 
     expect(sidebar).not.toBeNull();
     expect(bottomNav).not.toBeNull();
-    expect(sidebar?.querySelectorAll('a').length).toBeGreaterThanOrEqual(5);
-    expect(bottomNav?.querySelectorAll('a').length).toBe(5);
+    expect(sidebar?.querySelectorAll('.sidebar-nav a').length).toBe(4);
+    expect(bottomNav?.querySelectorAll('a, button').length).toBe(5);
     expect(bottomNav?.querySelectorAll('zen-icon').length).toBe(5);
+
+    const sidebarNavChildren = Array.from(sidebar?.querySelector('.sidebar-nav')?.children ?? []);
+    const addWrapIndex = sidebarNavChildren.findIndex(node => node.classList.contains('sidebar-add-wrap'));
+    expect(addWrapIndex).toBe(4);
 
     const desktopLogo = sidebar?.querySelector('[data-testid="kajet-notebook-leaf-logo"]');
     const mobileLogo = el.querySelector(
@@ -110,6 +114,16 @@ describe('AppShell', () => {
     const sidebarHeaderText = sidebar?.querySelector('.sidebar-header')?.textContent ?? '';
     expect(sidebarHeaderText).not.toContain('Simple Mode');
     expect(sidebarHeaderText).not.toContain('Macro Mode');
+  });
+
+  it('should emit addRecipe when desktop CTA or mobile add button is clicked', async () => {
+    const { fixture, component, el } = await setup();
+
+    el.querySelector<HTMLButtonElement>('[data-testid="app-shell-add-recipe"]')?.click();
+    el.querySelector<HTMLButtonElement>('[data-testid="mobile-nav-add-recipe"]')?.click();
+    await fixture.whenStable();
+
+    expect(component.addCount).toBe(2);
   });
 
   it('should emit toggleMode when the shell Macro Mode switch is clicked', async () => {

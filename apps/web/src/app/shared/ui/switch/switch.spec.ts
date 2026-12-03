@@ -15,9 +15,16 @@ describe('ZenSwitch', () => {
     readonly form = form(this.model);
   }
 
+  @Component({
+    template: '<zen-switch ariaLabel="Standalone" id="start-switch" label="Start Label" labelPosition="start" />',
+    imports: [ZenSwitch],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+  })
+  class StartHostComponent {}
+
   async function setup() {
     await TestBed.configureTestingModule({
-      imports: [HostComponent],
+      imports: [HostComponent, StartHostComponent],
     }).compileComponents();
 
     const fixture = TestBed.createComponent(HostComponent);
@@ -43,5 +50,16 @@ describe('ZenSwitch', () => {
 
     expect(component.model().macroMode).toBe(false);
     expect(switchButton.getAttribute('aria-checked')).toBe('false');
+  });
+
+  it('should support labelPosition start and ariaLabel attributes', async () => {
+    await setup();
+    const startFixture = TestBed.createComponent(StartHostComponent);
+    await startFixture.whenStable();
+
+    const switchHost = startFixture.nativeElement.querySelector('zen-switch');
+    const switchBtn = startFixture.nativeElement.querySelector('button[role="switch"]');
+    expect(switchHost?.getAttribute('data-label-position')).toBe('start');
+    expect(switchBtn?.getAttribute('aria-label')).toBe('Standalone');
   });
 });

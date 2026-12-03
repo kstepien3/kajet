@@ -12,6 +12,11 @@ export class ShellPage {
   readonly mobileBottomNavLinks: Locator;
   readonly mobileAddRecipeNav: Locator;
   readonly addRecipeCta: Locator;
+  readonly addRecipeDialog: Locator;
+  readonly addRecipeDialogTabs: Locator;
+  readonly addRecipeDialogPlaceholder: Locator;
+  readonly dialogCloseButton: Locator;
+  readonly breadcrumbsNav: Locator;
   readonly desktopMacroSwitch: Locator;
   readonly mobileMacroSwitch: Locator;
   readonly mainHeading: Locator;
@@ -27,9 +32,14 @@ export class ShellPage {
     this.mobileBrandLink = this.mobileTopbar.getByRole('link', { name: /Kajet/ });
     this.mobileLogo = this.mobileTopbar.getByTestId('kajet-notebook-leaf-logo');
     this.mobileBottomNav = this.#page.getByTestId('app-shell-mobile-bottom-nav');
-    this.mobileBottomNavLinks = this.mobileBottomNav.getByRole('link');
+    this.mobileBottomNavLinks = this.mobileBottomNav.getByTestId(/^mobile-nav-/);
     this.mobileAddRecipeNav = this.#page.getByTestId('mobile-nav-add-recipe');
     this.addRecipeCta = this.#page.getByTestId('app-shell-add-recipe');
+    this.addRecipeDialog = this.#page.getByTestId('add-recipe-dialog');
+    this.addRecipeDialogTabs = this.addRecipeDialog.getByRole('tab');
+    this.addRecipeDialogPlaceholder = this.#page.getByTestId('add-recipe-dialog-placeholder');
+    this.dialogCloseButton = this.#page.getByRole('button', { name: /Close|Zamknij/ });
+    this.breadcrumbsNav = this.#page.getByRole('navigation', { name: 'Breadcrumb' });
     this.desktopMacroSwitch = this.#page.getByTestId('desktop-macro-mode-toggle').getByRole('switch');
     this.mobileMacroSwitch = this.#page.getByTestId('mobile-macro-mode-toggle').getByRole('switch');
     this.mainHeading = this.#page.getByRole('heading', { level: 1 });

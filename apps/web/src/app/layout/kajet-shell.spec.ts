@@ -68,4 +68,21 @@ describe('KajetShell', () => {
     expect(authStore.isMacroMode()).toBe(true);
     httpTesting.verify();
   });
+
+  it('should open dynamic AddRecipeDialog when the sidebar Add Recipe button is clicked', async () => {
+    const { fixture, el, httpTesting } = await setup();
+
+    const addBtn = el.querySelector<HTMLButtonElement>('[data-testid="app-shell-add-recipe"]');
+    addBtn?.click();
+    await fixture.whenStable();
+
+    const dialog = document.body.querySelector('dialog[zen-dialog]');
+    expect(dialog).not.toBeNull();
+    expect(dialog?.querySelector('[data-testid="add-recipe-dialog"]')).not.toBeNull();
+
+    dialog?.querySelector<HTMLButtonElement>('.zen-dialog-close')?.click();
+    await fixture.whenStable();
+    expect(document.body.querySelector('dialog[zen-dialog]')).toBeNull();
+    httpTesting.verify();
+  });
 });

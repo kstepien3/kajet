@@ -27,6 +27,10 @@ describe('KajetBrandLogo', () => {
     expect(svg?.getAttribute('viewBox')).toBe('0 0 44 44');
     expect(svg?.getAttribute('width')).toBe('44');
     expect(svg?.getAttribute('height')).toBe('44');
+    expect(svg?.querySelector('.logo-leaf-vein')).toBeNull();
+    const lines = svg?.querySelectorAll('.logo-lines');
+    expect(lines?.length).toBe(2);
+    expect(lines?.[1]?.getAttribute('d')).toContain('M25.5 17H31.5');
   });
 
   it('should render a link by default and a non-link mark when link is null', async () => {

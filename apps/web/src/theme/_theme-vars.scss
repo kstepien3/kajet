@@ -38,14 +38,19 @@
   --radius-full: 9999px;
 
   // Sidebar tokens
-  --sidebar: light-dark(#f2ede4, #25231f);
+  --sidebar: light-dark(#fff, #25231f);
   --sidebar-foreground: light-dark(#2b2622, #f2ede4);
   --sidebar-primary: var(--primary);
   --sidebar-primary-foreground: var(--primary-foreground);
-  --sidebar-accent: light-dark(#e7dfd3, #332f29);
-  --sidebar-accent-foreground: light-dark(#2b2622, #f2ede4);
-  --sidebar-border: light-dark(#e4dbce, #3c3730);
+  --sidebar-accent: light-dark(#f8ece6, color-mix(in srgb, #e07852 18%, #25231f));
+  --sidebar-accent-foreground: var(--primary);
+  --sidebar-sage-accent: light-dark(#ebf2ee, color-mix(in srgb, #6fa887 18%, #25231f));
+  --sidebar-sage-accent-foreground: var(--sage);
+  --sidebar-border: light-dark(#e8e3d9, #3c3730);
   --sidebar-ring: var(--ring);
+
+  // Switch off-state contrast track
+  --switch-track-off: light-dark(#d6cfc5, #4a443c);
 
   // Parents Test minimum touch target (48px)
   --kajet-touch-target: 3rem;
