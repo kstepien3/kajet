@@ -15,6 +15,10 @@ import { CloudModule } from './cloud/cloud.module';
 
 function resolveWebStaticModule(): DynamicModule[] {
   const configured = process.env['WEB_DIST_PATH'];
+  if (!configured && process.env['NODE_ENV'] !== 'production') {
+    return [];
+  }
+
   const candidates = configured
     ? [configured]
     : [resolve(process.cwd(), 'dist/apps/web/browser'), resolve(process.cwd(), 'public')];
