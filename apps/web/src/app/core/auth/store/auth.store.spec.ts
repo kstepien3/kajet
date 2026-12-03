@@ -154,6 +154,21 @@ describe('AuthStore', () => {
     httpTesting.verify();
   });
 
+  it('should map 502 Bad Gateway or network errors to ERRORS.SERVICE_UNAVAILABLE instead of raw HTTP URLs', () => {
+    const { store, httpTesting } = setup();
+
+    store.login({
+      credentials: { email: 'anna@kajet.local', password: 'Password123!' },
+    });
+
+    const req = httpTesting.expectOne('/api/auth/login');
+    req.flush('Bad Gateway', { status: 502, statusText: 'Bad Gateway' });
+
+    expect(store.isAuthenticated()).toBe(false);
+    expect(store.error()).toBe('ERRORS.SERVICE_UNAVAILABLE');
+    httpTesting.verify();
+  });
+
   it('should toggle between Simple Mode and Macro Mode via PATCH /api/users/me', () => {
     const { store, httpTesting, transloco } = setup();
 

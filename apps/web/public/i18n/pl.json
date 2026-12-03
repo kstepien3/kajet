@@ -45,6 +45,7 @@
     "PASSWORD_MINLENGTH": "Hasło musi mieć co najmniej 8 znaków",
     "PASSWORD_REQUIRED": "Hasło jest wymagane",
     "REGISTRATION_FAILED": "Nie udało się utworzyć konta. Spróbuj ponownie.",
+    "SERVICE_UNAVAILABLE": "Nie można połączyć się z serwerem Kajetu. Sprawdź, czy API działa, i spróbuj ponownie.",
     "UPDATE_FAILED": "Nie udało się zapisać ustawień."
   },
   "NAV": {
