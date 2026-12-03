@@ -1,5 +1,6 @@
 import {
   AuthSessionSchema,
+  deriveInitials,
   HouseholdSummarySchema,
   LoginSchema,
   LogoutResponseSchema,
@@ -25,7 +26,16 @@ describe('auth and user contracts', () => {
     });
   });
 
-  it('should reject registration with short password, invalid email, or oversized initials', () => {
+  it('should derive initials from first and last name, single word, or email fallback', () => {
+    expect(deriveInitials('Konrad Stepień')).toBe('KS');
+    expect(deriveInitials('Jan Maria Kowalski')).toBe('JK');
+    expect(deriveInitials('Anna')).toBe('AN');
+    expect(deriveInitials('A')).toBe('A');
+    expect(deriveInitials('   ', 'kord@example.com')).toBe('KO');
+    expect(deriveInitials('   ', '')).toBe('M');
+  });
+
+  it('should reject registration with short password, invalid email, or blank displayName', () => {
     const shortPassword = RegisterSchema.safeParse({
       email: 'anna@example.com',
       password: 'short',
@@ -40,21 +50,12 @@ describe('auth and user contracts', () => {
     });
     expect(badEmail.success).toBe(false);
 
-    const longInitials = RegisterSchema.safeParse({
+    const blankDisplayName = RegisterSchema.safeParse({
       email: 'anna@example.com',
       password: 'longenoughpassword',
-      displayName: 'Anna',
-      initials: 'ABCDE',
+      displayName: '   ',
     });
-    expect(longInitials.success).toBe(false);
-
-    const emptyInitials = RegisterSchema.safeParse({
-      email: 'anna@example.com',
-      password: 'longenoughpassword',
-      displayName: 'Anna',
-      initials: '   ',
-    });
-    expect(emptyInitials.success).toBe(false);
+    expect(blankDisplayName.success).toBe(false);
   });
 
   it('should validate login payload and reject empty password', () => {
@@ -112,7 +113,6 @@ describe('auth and user contracts', () => {
   it('should validate preference updates and reject negative macro goals or invalid enums', () => {
     const validUpdate = UpdateUserPreferencesSchema.parse({
       displayName: 'Anna K.',
-      initials: 'AK',
       language: 'pl',
       unitSystem: 'imperial',
       appMode: 'macro',

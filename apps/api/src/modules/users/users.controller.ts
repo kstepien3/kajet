@@ -38,8 +38,8 @@ export class UsersController {
   @ApiOperation({
     summary: 'Update current Member preferences',
     description:
-      'Updates displayName, initials, language (en/pl), unitSystem (metric/imperial), appMode (simple/macro), ' +
-      'and daily macro goals for the authenticated Member.',
+      'Updates displayName (recomputing initials), language (en/pl), unitSystem (metric/imperial), ' +
+      'appMode (simple/macro), and daily macro goals for the authenticated Member.',
   })
   @ZodResponse({ status: 200, description: 'Member preferences updated', type: UserProfileDto })
   @ApiResponse({ status: 400, description: 'Invalid preference payload' })

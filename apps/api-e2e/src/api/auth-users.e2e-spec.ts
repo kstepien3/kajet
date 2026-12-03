@@ -120,8 +120,7 @@ describe('Auth & Users endpoints (E2E)', () => {
         .patch('/api/users/me')
         .set('Authorization', `Bearer ${accessToken}`)
         .send({
-          displayName: 'Jan K.',
-          initials: 'JKO',
+          displayName: 'Maria Nowak',
           language: 'pl',
           unitSystem: 'imperial',
           appMode: 'macro',
@@ -134,8 +133,8 @@ describe('Auth & Users endpoints (E2E)', () => {
 
       expect(updated.body).toMatchObject({
         id: user.id,
-        displayName: 'Jan K.',
-        initials: 'JKO',
+        displayName: 'Maria Nowak',
+        initials: 'MN',
         language: 'pl',
         unitSystem: 'imperial',
         appMode: 'macro',

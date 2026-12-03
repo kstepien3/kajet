@@ -1,5 +1,11 @@
 import { PrismaService } from '@core/index';
-import type { AuthSession, LoginInput, RegisterInput, UserProfile } from '@kajet/shared-contracts';
+import {
+  type AuthSession,
+  deriveInitials,
+  type LoginInput,
+  type RegisterInput,
+  type UserProfile,
+} from '@kajet/shared-contracts';
 import { ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
 
 import { AppMode, HouseholdRole, Prisma } from '../../generated/prisma/client';
@@ -14,25 +20,6 @@ import {
 } from '../users/user-profile.mapper';
 import { TokenService } from './token.service';
 import { hashPassword, verifyPasswordConstantTime } from './utils/password.utils';
-
-function deriveInitials(displayName: string, email: string): string {
-  const words = displayName.trim().split(/\s+/).filter(Boolean);
-  if (words.length >= 2) {
-    const first = words[0]?.charAt(0) ?? '';
-    const last = words.at(-1)?.charAt(0) ?? '';
-    const combined = `${first}${last}`.toUpperCase().slice(0, 4);
-    if (combined.length > 0) {
-      return combined;
-    }
-  }
-
-  const single = (words[0] ?? '').slice(0, 2).toUpperCase();
-  if (single.length > 0) {
-    return single;
-  }
-
-  return email.slice(0, 2).toUpperCase() || 'M';
-}
 
 function buildDefaultHouseholdName(displayName: string): string {
   const base = `${displayName.trim()}'s Kitchen`;
@@ -51,10 +38,7 @@ export class AuthService {
 
   async register(input: RegisterInput): Promise<AuthSession> {
     const passwordHash = await hashPassword(input.password);
-    const trimmedInitials = input.initials?.trim();
-    const initials = (
-      trimmedInitials && trimmedInitials.length > 0 ? trimmedInitials : deriveInitials(input.displayName, input.email)
-    ).slice(0, 4);
+    const initials = deriveInitials(input.displayName, input.email).slice(0, 4);
 
     try {
       const userRecord = await this.#prisma.$transaction(async tx => {

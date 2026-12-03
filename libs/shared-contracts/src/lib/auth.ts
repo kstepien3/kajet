@@ -2,6 +2,25 @@ import { z } from 'zod';
 
 import { AppModeSchema, LanguageSchema, UnitSystemSchema } from './units';
 
+export function deriveInitials(displayName: string, email = ''): string {
+  const words = displayName.trim().split(/\s+/).filter(Boolean);
+  if (words.length >= 2) {
+    const first = words[0]?.charAt(0) ?? '';
+    const last = words.at(-1)?.charAt(0) ?? '';
+    const combined = `${first}${last}`.toUpperCase().slice(0, 4);
+    if (combined.length > 0) {
+      return combined;
+    }
+  }
+
+  const single = (words[0] ?? '').slice(0, 2).toUpperCase();
+  if (single.length > 0) {
+    return single;
+  }
+
+  return email.trim().slice(0, 2).toUpperCase() || 'M';
+}
+
 export const HouseholdRoleSchema = z.enum(['owner', 'member']);
 export type HouseholdRole = z.infer<typeof HouseholdRoleSchema>;
 
@@ -16,7 +35,6 @@ export const RegisterSchema = z.object({
   email: z.string().trim().toLowerCase().email().max(254),
   password: z.string().min(8).max(128),
   displayName: z.string().trim().min(1).max(80),
-  initials: z.string().trim().min(1).max(4).optional(),
   language: LanguageSchema.default('en'),
   unitSystem: UnitSystemSchema.default('metric'),
 });
@@ -60,7 +78,6 @@ export type LogoutResponse = z.infer<typeof LogoutResponseSchema>;
 
 export const UpdateUserPreferencesSchema = z.object({
   displayName: z.string().trim().min(1).max(80).optional(),
-  initials: z.string().trim().min(1).max(4).optional(),
   language: LanguageSchema.optional(),
   unitSystem: UnitSystemSchema.optional(),
   appMode: AppModeSchema.optional(),

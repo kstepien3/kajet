@@ -67,11 +67,12 @@ describe('UsersService', () => {
     await expect(service.getProfile(userId)).rejects.toThrow(NotFoundException);
   });
 
-  it('should update preferences including macro mode, language, unit system, and nullable goals', async () => {
+  it('should update preferences including auto-derived initials, macro mode, language, unit system, and nullable goals', async () => {
     const { service, prisma } = setup();
     prisma.user.update.mockResolvedValueOnce(
       makeUserRecord({
-        displayName: 'Anna K.',
+        displayName: 'Maria Nowak',
+        initials: 'MN',
         language: Language.pl,
         unitSystem: UnitSystem.imperial,
         appMode: AppMode.macro,
@@ -82,7 +83,7 @@ describe('UsersService', () => {
     );
 
     const updated = await service.updatePreferences(userId, {
-      displayName: 'Anna K.',
+      displayName: 'Maria Nowak',
       language: 'pl',
       unitSystem: 'imperial',
       appMode: 'macro',
@@ -95,7 +96,8 @@ describe('UsersService', () => {
       expect.objectContaining({
         where: { id: userId },
         data: {
-          displayName: 'Anna K.',
+          displayName: 'Maria Nowak',
+          initials: 'MN',
           language: Language.pl,
           unitSystem: UnitSystem.imperial,
           appMode: AppMode.macro,
@@ -105,6 +107,7 @@ describe('UsersService', () => {
         },
       })
     );
+    expect(updated.initials).toBe('MN');
     expect(updated.appMode).toBe('macro');
     expect(updated.language).toBe('pl');
     expect(updated.dailyKcalGoal).toBe(2000);
