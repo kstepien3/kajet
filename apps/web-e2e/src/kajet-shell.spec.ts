@@ -1,15 +1,15 @@
-import { expect, test } from '@playwright/test';
+import { randomUUID } from 'node:crypto';
 
-import { installKajetApiMock } from './helpers/api-mock';
 import { AuthPage } from './helpers/auth.page';
+import { expect, test } from './helpers/e2e-fixtures';
 import { ProfilePage } from './helpers/profile.page';
 import { ShellPage } from './helpers/shell.page';
 
 test.describe('Kajet Slice 1B - Auth, Responsive Shell, Simple/Macro Mode & Profile', () => {
   test('should redirect unauthenticated visits to sign-in, preserve deep links, and keep session across reloads', async ({
     page,
+    seededMember,
   }) => {
-    await installKajetApiMock(page, null);
     const auth = new AuthPage(page);
     const profile = new ProfilePage(page);
 
@@ -18,33 +18,35 @@ test.describe('Kajet Slice 1B - Auth, Responsive Shell, Simple/Macro Mode & Prof
     await expect(page).toHaveURL(/\/login\?returnUrl=%2Fprofile/);
     await expect(auth.heading).toHaveText('Sign in to Kajet');
 
-    await auth.signIn('anna@kajet.local', 'WrongPassword!');
+    await auth.signIn(seededMember.email, 'WrongPassword!');
     await expect(auth.alert).toContainText('Invalid email or password');
 
-    await auth.signIn('anna@kajet.local', 'Password123!');
+    await auth.signIn(seededMember.email, seededMember.password);
 
     await expect(page).toHaveURL(/\/profile$/);
-    await expect(profile.householdName).toContainText("Anna Kowalska's Kitchen");
+    await expect(profile.householdName).toContainText(seededMember.user.activeHousehold?.name ?? '');
     await expect(profile.householdRole).toContainText('Owner');
 
     await page.reload();
     await expect(page).toHaveURL(/\/profile$/);
-    await expect(profile.householdName).toContainText("Anna Kowalska's Kitchen");
+    await expect(profile.householdName).toContainText(seededMember.user.activeHousehold?.name ?? '');
   });
 
   test('should register in Simple Mode, toggle Macro Mode, persist preferences/language/theme across reload, and enforce >=48px touch targets', async ({
     page,
+    trackEmail,
   }) => {
-    await installKajetApiMock(page, null);
     const auth = new AuthPage(page);
     const shell = new ShellPage(page);
     const profile = new ProfilePage(page);
+    const email = `e2e-register-${randomUUID().slice(0, 8)}@kajet.local`;
+    trackEmail(email);
 
     await auth.gotoRegister();
     await auth.registerMember({
       displayName: 'Jan Kowalski',
       initials: 'JK',
-      email: 'jan@kajet.local',
+      email,
       password: 'Password123!',
     });
 
@@ -96,35 +98,20 @@ test.describe('Kajet Slice 1B - Auth, Responsive Shell, Simple/Macro Mode & Prof
 
   test('should render mobile sticky top bar and 5-slot bottom navigation with >=48px targets and explicit labels', async ({
     page,
+    signedInMember,
   }) => {
+    void signedInMember;
     await page.setViewportSize({ width: 390, height: 844 });
-    await installKajetApiMock(page, {
-      id: '11111111-1111-4111-8111-111111111111',
-      email: 'anna@kajet.local',
-      displayName: 'Anna Kowalska',
-      initials: 'AK',
-      language: 'en',
-      unitSystem: 'metric',
-      appMode: 'simple',
-      activeHouseholdId: '22222222-2222-4222-8222-222222222222',
-      activeHousehold: {
-        id: '22222222-2222-4222-8222-222222222222',
-        name: "Anna Kowalska's Kitchen",
-        role: 'owner',
-      },
-      dailyKcalGoal: null,
-      dailyProteinGoal: null,
-      dailyCarbsGoal: null,
-      dailyFatGoal: null,
-      createdAt: '2026-12-01T10:00:00.000Z',
-      updatedAt: '2026-12-01T10:00:00.000Z',
-    });
 
     const shell = new ShellPage(page);
     await page.goto('/meal-plan');
 
     await expect(shell.sidebar).toBeHidden();
     await expect(shell.mobileTopbar).toBeVisible();
+    await expect(shell.mobileLogo).toHaveAttribute('width', '36');
+    await expect(shell.mobileLogo).toHaveAttribute('height', '36');
+    await expect(shell.mobileBrandLink).toContainText('Kajet');
+    await expect(shell.mobileBrandLink).not.toContainText('Kitchen notebook & planner');
     await expect(shell.mobileBottomNav).toBeVisible();
     await expect(shell.mobileBottomNavLinks).toHaveCount(5);
     await expect(shell.mobileBottomNav).toContainText('Plan');
@@ -136,10 +123,30 @@ test.describe('Kajet Slice 1B - Auth, Responsive Shell, Simple/Macro Mode & Prof
     const mobileAddBox = await shell.mobileAddRecipeNav.boundingBox();
     expect(mobileAddBox?.height ?? 0).toBeGreaterThanOrEqual(48);
 
-    await shell.mobileRecipesNav.click();
+    await shell.navigateMobileTo('recipes');
     await expect(page).toHaveURL(/\/recipes$/);
+    await expect(shell.mainHeading).toHaveText('Recipes');
+
+    await shell.navigateMobileTo('add-recipe');
+    await expect(page).toHaveURL(/\/recipes\/new$/);
+    await expect(shell.mainHeading).toHaveText('Add Recipe');
+
+    await shell.navigateMobileTo('shopping-list');
+    await expect(page).toHaveURL(/\/shopping-list$/);
+    await expect(shell.mainHeading).toHaveText('Shopping List');
+
+    await shell.navigateMobileTo('profile');
+    await expect(page).toHaveURL(/\/profile$/);
+    await expect(shell.mainHeading).toHaveText('Profile & Preferences');
+
+    await shell.navigateMobileTo('meal-plan');
+    await expect(page).toHaveURL(/\/meal-plan$/);
+    await expect(shell.mainHeading).toHaveText('Meal Plan');
 
     await shell.mobileMacroSwitch.click();
+    await expect(shell.mobileMacroSwitch).toHaveAttribute('aria-checked', 'true');
+
+    await page.reload();
     await expect(shell.mobileMacroSwitch).toHaveAttribute('aria-checked', 'true');
   });
 });

@@ -4,7 +4,22 @@
   "projectType": "application",
   "tags": ["scope:e2e", "type:e2e"],
   "sourceRoot": "apps/web-e2e/src",
-  "implicitDependencies": ["web"],
+  "implicitDependencies": ["web", "api"],
+  "namedInputs": {
+    "default": [
+      "{projectRoot}/**/*",
+      "{workspaceRoot}/scripts/ensure-e2e-db.*",
+      "{workspaceRoot}/scripts/start-e2e-server.mjs",
+      "sharedGlobals"
+    ]
+  },
   "// targets": "to see all targets run: nx show project web-e2e --web",
-  "targets": {}
+  "targets": {
+    "e2e": {
+      "dependsOn": ["web:build", "api:build"]
+    },
+    "e2e-ci": {
+      "dependsOn": ["web:build", "api:build"]
+    }
+  }
 }
