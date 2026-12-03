@@ -48,8 +48,8 @@ function extractErrorMessage(err: unknown, fallback: string): string {
     if (body && typeof body === 'object' && 'message' in body && typeof body.message === 'string' && body.message) {
       return body.message;
     }
-    if (err.message) {
-      return err.message;
+    if (err.status === 0 || err.status === 502 || err.status === 503 || err.status === 504) {
+      return 'ERRORS.SERVICE_UNAVAILABLE';
     }
   }
   return fallback;
