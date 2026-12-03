@@ -2,12 +2,12 @@
   <aside class="desktop-sidebar" data-testid="app-shell-sidebar">
     <div class="sidebar-header">
       <a class="brand-link" routerLink="/">
-        <app-brand-logo [link]="null" [size]="32" />
-        <span class="brand-name">{{ 'SITE.NAME' | transloco }}</span>
+        <app-brand-logo [link]="null" [size]="44" />
+        <div class="brand-copy">
+          <span class="brand-name">{{ 'SITE.NAME' | transloco }}</span>
+          <span class="brand-tagline">{{ 'SITE.TAGLINE' | transloco }}</span>
+        </div>
       </a>
-      <zen-badge class="mode-badge" size="sm" variant="subtle" [color]="isMacroMode() ? 'primary' : 'success'">
-        {{ (isMacroMode() ? 'SHELL.MACRO_MODE' : 'SHELL.SIMPLE_MODE') | transloco }}
-      </zen-badge>
     </div>
 
     <a
@@ -78,7 +78,7 @@
   <div class="shell-main-column">
     <header class="mobile-topbar" data-testid="app-shell-mobile-topbar">
       <a class="brand-link" routerLink="/">
-        <app-brand-logo [link]="null" [size]="28" />
+        <app-brand-logo [link]="null" [size]="36" />
         <span class="brand-name">{{ 'SITE.NAME' | transloco }}</span>
       </a>
 

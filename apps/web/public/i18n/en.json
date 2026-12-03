@@ -111,7 +111,8 @@
     "SIMPLE_MODE_HINT": "Calories and macros hidden"
   },
   "SITE": {
-    "NAME": "Kajet"
+    "NAME": "Kajet",
+    "TAGLINE": "Kitchen notebook & planner"
   },
   "THEME": {
     "DARK": "Dark",

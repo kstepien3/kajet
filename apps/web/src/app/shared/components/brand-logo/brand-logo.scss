@@ -12,7 +12,7 @@
   justify-content: center;
   color: inherit;
   text-decoration: none;
-  border-radius: var(--radius-md, 0.5rem);
+  border-radius: 27.27%;
 
   &:focus-visible {
     outline: 2px solid var(--ring);
@@ -20,21 +20,32 @@
   }
 }
 
-.notebook-cover {
-  fill: var(--card);
-  stroke: var(--primary);
+.notebook-leaf-svg {
+  display: block;
+  border-radius: 27.27%;
+  box-shadow: var(--shadow-sm);
 }
 
-.notebook-spine,
-.notebook-rings {
-  stroke: var(--primary);
+.logo-bg {
+  fill: var(--primary);
 }
 
-.notebook-leaf {
-  fill: color-mix(in srgb, var(--sage) 22%, transparent);
-  stroke: var(--sage);
+.logo-page-left {
+  fill: #faf8f4;
 }
 
-.notebook-leaf-vein {
-  stroke: var(--sage);
+.logo-page-right {
+  fill: #fff;
+}
+
+.logo-lines {
+  stroke: #d8d0c5;
+}
+
+.logo-leaf {
+  fill: var(--sage);
+}
+
+.logo-leaf-vein {
+  stroke: #faf8f4;
 }

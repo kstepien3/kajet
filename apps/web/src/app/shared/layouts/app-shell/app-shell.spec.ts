@@ -99,7 +99,17 @@ describe('AppShell', () => {
     expect(sidebar?.querySelectorAll('a').length).toBeGreaterThanOrEqual(5);
     expect(bottomNav?.querySelectorAll('a').length).toBe(5);
     expect(bottomNav?.querySelectorAll('zen-icon').length).toBe(5);
-    expect(el.querySelector('[data-testid="kajet-notebook-leaf-logo"]')).not.toBeNull();
+
+    const desktopLogo = sidebar?.querySelector('[data-testid="kajet-notebook-leaf-logo"]');
+    const mobileLogo = el.querySelector(
+      '[data-testid="app-shell-mobile-topbar"] [data-testid="kajet-notebook-leaf-logo"]'
+    );
+    expect(desktopLogo?.getAttribute('width')).toBe('44');
+    expect(mobileLogo?.getAttribute('width')).toBe('36');
+    expect(sidebar?.textContent).toContain('Kitchen notebook & planner');
+    const sidebarHeaderText = sidebar?.querySelector('.sidebar-header')?.textContent ?? '';
+    expect(sidebarHeaderText).not.toContain('Simple Mode');
+    expect(sidebarHeaderText).not.toContain('Macro Mode');
   });
 
   it('should emit toggleMode when the shell Macro Mode switch is clicked', async () => {

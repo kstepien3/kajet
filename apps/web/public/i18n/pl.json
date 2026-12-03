@@ -111,7 +111,8 @@
     "SIMPLE_MODE_HINT": "Kalorie i makroskładniki ukryte"
   },
   "SITE": {
-    "NAME": "Kajet"
+    "NAME": "Kajet",
+    "TAGLINE": "Zeszyt i planer kuchni"
   },
   "THEME": {
     "DARK": "Ciemny",

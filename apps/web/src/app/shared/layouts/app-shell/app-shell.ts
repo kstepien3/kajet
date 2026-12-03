@@ -3,7 +3,6 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { KajetBrandLogo } from '@shared/components/brand-logo';
 import { ZenAvatar } from '@ui/avatar';
-import { ZenBadge } from '@ui/badge';
 import { ZenButton } from '@ui/button';
 import { ZenIcon } from '@ui/icon';
 import { LogOutIcon, PlusIcon } from '@ui/icon/icons';
@@ -30,7 +29,6 @@ export interface ShellNavItem {
     TranslocoPipe,
     KajetBrandLogo,
     ZenAvatar,
-    ZenBadge,
     ZenButton,
     ZenIcon,
     ZenSwitch,
