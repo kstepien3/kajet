@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { form, FormField } from '@angular/forms/signals';
 
@@ -8,7 +8,6 @@ describe('ZenSwitch', () => {
   @Component({
     template: '<zen-switch id="macro-mode" label="Macro Mode" [formField]="form.macroMode" />',
     imports: [ZenSwitch, FormField],
-    changeDetection: ChangeDetectionStrategy.OnPush,
   })
   class HostComponent {
     readonly model = signal({ macroMode: false });
@@ -18,7 +17,6 @@ describe('ZenSwitch', () => {
   @Component({
     template: '<zen-switch ariaLabel="Standalone" id="start-switch" label="Start Label" labelPosition="start" />',
     imports: [ZenSwitch],
-    changeDetection: ChangeDetectionStrategy.OnPush,
   })
   class StartHostComponent {}
 

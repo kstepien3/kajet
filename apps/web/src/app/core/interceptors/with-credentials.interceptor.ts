@@ -3,7 +3,7 @@ import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { catchError, throwError } from 'rxjs';
 
-import { AuthStore } from '@/core/auth';
+import { AuthStore, RETURN_URL } from '@/core/auth';
 import { APP_ENV } from '@/core/env/app-env.config';
 import { AuthPaths } from '@/features/auth';
 
@@ -33,7 +33,7 @@ export const withCredentialsInterceptor: HttpInterceptorFn = (req, next) => {
           !currentUrl.startsWith(`/${AuthPaths.REGISTER}`);
         void router.navigate(
           ['/', AuthPaths.LOGIN],
-          preserveReturn ? { queryParams: { returnUrl: currentUrl } } : undefined
+          preserveReturn ? { queryParams: { [RETURN_URL]: currentUrl } } : undefined
         );
       }
 

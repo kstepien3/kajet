@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { form, FormField } from '@angular/forms/signals';
 
@@ -13,7 +13,6 @@ describe('ZenSelect', () => {
       </zen-select>
     `,
     imports: [ZenSelect, FormField],
-    changeDetection: ChangeDetectionStrategy.OnPush,
   })
   class HostComponent {
     readonly model = signal({ unitSystem: 'metric' });

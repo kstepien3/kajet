@@ -1,11 +1,10 @@
-import { ChangeDetectionStrategy, Component, ElementRef, inject, input } from '@angular/core';
+import { Component, ElementRef, inject, input } from '@angular/core';
 
 @Component({
   // eslint-disable-next-line @angular-eslint/component-selector
   selector: 'button[zen-button], button[zen-btn], a[zen-button], a[zen-btn]',
   template: '<ng-content />',
   styleUrl: './button.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '[attr.type]': 'isAnchor ? null : type()',
     '[attr.data-size]': 'size()',

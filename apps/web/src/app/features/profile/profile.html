@@ -4,7 +4,9 @@
   <div class="profile-grid">
     <zen-card class="profile-card">
       <div class="member-banner">
-        <zen-avatar class="profile-avatar" data-testid="profile-avatar">{{ previewInitials() }}</zen-avatar>
+        <zen-avatar class="profile-avatar" data-testid="profile-avatar">
+          {{ model().displayName || displayName() | initials: userEmail() }}
+        </zen-avatar>
         <div class="member-banner-info">
           <h2 class="member-banner-name">{{ displayName() }}</h2>
           <p class="member-banner-email">{{ userEmail() }}</p>
@@ -32,8 +34,8 @@
               [formField]="profileForm.language"
               [label]="'PROFILE.LANGUAGE' | transloco"
             >
-              <option value="en">{{ 'PROFILE.LANG_EN' | transloco }}</option>
-              <option value="pl">{{ 'PROFILE.LANG_PL' | transloco }}</option>
+              <option [value]="appLanguage.EN">{{ 'PROFILE.LANG_EN' | transloco }}</option>
+              <option [value]="appLanguage.PL">{{ 'PROFILE.LANG_PL' | transloco }}</option>
             </zen-select>
 
             <zen-select
@@ -122,7 +124,7 @@
         <p card-subtitle>{{ 'PROFILE.APPEARANCE_SUBTITLE' | transloco }}</p>
 
         <div class="theme-segmented" role="radiogroup" [attr.aria-label]="'PROFILE.APPEARANCE_TITLE' | transloco">
-          @for (option of themeOptions; track option.value) {
+          @for (option of themeService.themeOptions; track option.value) {
             <button
               class="theme-segment-btn"
               role="radio"

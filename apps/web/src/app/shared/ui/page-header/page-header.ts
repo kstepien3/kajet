@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { Component, input } from '@angular/core';
 
 @Component({
   selector: 'zen-page-header',
@@ -19,7 +19,6 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
     </div>
   `,
   styleUrl: './page-header.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ZenPageHeader {
   readonly title = input<string>('');

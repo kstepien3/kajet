@@ -1,7 +1,7 @@
 import type { Route } from '@angular/router';
 
 import { authGuard } from '@/core/auth';
-import { authRoutes } from '@/features/auth';
+import authRoutes from '@/features/auth';
 import { MealPlanPaths } from '@/features/meal-plan';
 import { ProfilePaths } from '@/features/profile';
 import { RecipesPaths } from '@/features/recipes';
@@ -21,7 +21,7 @@ export const appRoutes: Route[] = [
       },
       {
         path: RecipesPaths.ROOT,
-        loadChildren: () => import('@/features/recipes').then(m => m.recipesRoutes),
+        loadChildren: () => import('@/features/recipes'),
       },
       {
         path: ShoppingListPaths.ROOT,

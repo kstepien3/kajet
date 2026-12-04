@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 
@@ -8,7 +8,6 @@ import { TranslocoPipe } from '@jsverse/transloco';
   templateUrl: './brand-logo.html',
   styleUrl: './brand-logo.scss',
   imports: [NgTemplateOutlet, RouterLink, TranslocoPipe],
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class KajetBrandLogo {
   readonly size = input<number>(32);

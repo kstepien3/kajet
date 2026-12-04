@@ -10,7 +10,6 @@ export interface E2EMemberCredentials {
   email: string;
   password: string;
   displayName: string;
-  initials: string;
   user: UserProfile;
 }
 
@@ -29,7 +28,7 @@ function buildRegisterPayload(): RegisterInput {
   return {
     email: `e2e-${uniqueId}@kajet.local`,
     password: 'Password123!',
-    displayName: 'Anna Kowalska',
+    displayName: 'Tytus Bomba',
     language: 'en',
     unitSystem: 'metric',
   };
@@ -49,7 +48,6 @@ async function registerMemberViaApi(apiRequest: APIRequestContext): Promise<E2EM
     email: payload.email,
     password: payload.password,
     displayName: payload.displayName,
-    initials: session.user.initials,
     user: session.user,
   };
 }

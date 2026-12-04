@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { ZenDialog } from './dialog';
@@ -11,7 +11,6 @@ describe('ZenDialog', () => {
       </dialog>
     `,
     imports: [ZenDialog],
-    changeDetection: ChangeDetectionStrategy.OnPush,
   })
   class HostComponent {
     readonly isOpen = signal(false);

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { Component } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { PlaceholderPage } from '@shared/components/placeholder-page';
 import { ShoppingBasketIcon } from '@ui/icon/icons';
@@ -6,7 +6,6 @@ import { ShoppingBasketIcon } from '@ui/icon/icons';
 @Component({
   selector: 'app-shopping-list',
   imports: [TranslocoPipe, PlaceholderPage],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-placeholder-page
       accent="sage"

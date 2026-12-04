@@ -5,31 +5,21 @@ import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angul
 import type { UserProfile } from '@kajet/shared-contracts';
 import { vi } from 'vitest';
 
-import { AuthStore, provideTestAppEnv } from '@/core';
+import { AuthStore, MOCK_USER_PROFILE, provideTestAppEnv } from '@/core';
 
 import RegisterView from './register';
 
 describe('RegisterView', () => {
   const registeredProfile: UserProfile = {
-    id: '11111111-1111-4111-8111-111111111111',
+    ...MOCK_USER_PROFILE,
     email: 'jan@kajet.local',
     displayName: 'Jan Kowalski',
-    initials: 'JK',
     language: 'pl',
-    unitSystem: 'metric',
-    appMode: 'simple',
-    activeHouseholdId: '22222222-2222-4222-8222-222222222222',
     activeHousehold: {
       id: '22222222-2222-4222-8222-222222222222',
       name: "Jan Kowalski's Kitchen",
       role: 'owner',
     },
-    dailyKcalGoal: null,
-    dailyProteinGoal: null,
-    dailyCarbsGoal: null,
-    dailyFatGoal: null,
-    createdAt: '2026-12-01T10:00:00.000Z',
-    updatedAt: '2026-12-01T10:00:00.000Z',
   };
 
   async function setup() {
@@ -117,9 +107,7 @@ describe('RegisterView', () => {
     const displayNameInput = el.querySelector<HTMLInputElement>('#register-display-name');
     const emailInput = el.querySelector<HTMLInputElement>('#register-email');
     const passwordInput = el.querySelector<HTMLInputElement>('#register-password');
-    if (!displayNameInput || !emailInput || !passwordInput) {
-      throw new Error('Expected register form controls');
-    }
+    if (!displayNameInput || !emailInput || !passwordInput) throw new Error('Expected register form controls');
 
     displayNameInput.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
     emailInput.value = 'bad-email';

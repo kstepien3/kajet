@@ -103,14 +103,14 @@ $sizes: (
 .zen-dialog-header-text {
   display: flex;
   flex-direction: column;
-  gap: 0.375rem;
+  gap: var(--space-1-5);
   text-align: left;
 }
 
 .zen-dialog-title-row {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--space-2);
 
   h2 {
     margin: 0;

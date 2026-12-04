@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { form, FormField, required } from '@angular/forms/signals';
 
@@ -10,7 +10,6 @@ describe('ZenInput', () => {
       <zen-input clearable hint="Keep it short" id="recipe-title" label="Recipe title" [formField]="form.title" />
     `,
     imports: [ZenInput, FormField],
-    changeDetection: ChangeDetectionStrategy.OnPush,
   })
   class HostComponent {
     readonly model = signal({ title: '' });

@@ -1,2 +1,2 @@
 export { AuthPaths } from './auth.paths';
-export { authRoutes } from './auth.routes';
+export { default } from './auth.routes';

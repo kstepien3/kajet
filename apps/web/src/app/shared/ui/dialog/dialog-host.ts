@@ -1,5 +1,5 @@
 import { NgComponentOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, type Injector, input, output, signal, type Type } from '@angular/core';
+import { Component, type Injector, input, output, signal, type Type } from '@angular/core';
 
 import { ZenDialog } from './dialog';
 import type { ZenDialogOptions } from './dialog.types';
@@ -7,7 +7,6 @@ import type { ZenDialogOptions } from './dialog.types';
 @Component({
   selector: 'zen-dialog-host',
   imports: [ZenDialog, NgComponentOutlet],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <dialog
       zen-dialog
@@ -36,8 +35,6 @@ export class ZenDialogHost {
 
   protected handleOpenChange(open: boolean): void {
     this.isOpen.set(open);
-    if (!open) {
-      this.closed.emit();
-    }
+    if (!open) this.closed.emit();
   }
 }

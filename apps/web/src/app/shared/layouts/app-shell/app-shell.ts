@@ -1,7 +1,8 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { Component, input, output } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { KajetBrandLogo } from '@shared/components/brand-logo';
+import { InitialsPipe } from '@shared/pipes';
 import { ZenAvatar } from '@ui/avatar';
 import { ZenButton } from '@ui/button';
 import { ZenIcon } from '@ui/icon';
@@ -28,19 +29,18 @@ export interface ShellNavItem {
     RouterLinkActive,
     TranslocoPipe,
     KajetBrandLogo,
+    InitialsPipe,
     ZenAvatar,
     ZenButton,
     ZenIcon,
     ZenSwitch,
   ],
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AppShell {
   readonly desktopNavItems = input.required<readonly ShellNavItem[]>();
   readonly mobileNavItems = input.required<readonly ShellNavItem[]>();
   readonly profilePath = input.required<string>();
   readonly displayName = input<string>('');
-  readonly initials = input<string>('');
   readonly householdName = input<string | null>(null);
   readonly isMacroMode = input<boolean>(false);
   readonly isUpdatingMode = input<boolean>(false);

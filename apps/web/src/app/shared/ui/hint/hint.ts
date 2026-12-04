@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { Component, input } from '@angular/core';
 
 export type ZenHintSeverity = 'info' | 'warning' | 'error' | 'danger' | 'success' | 'neutral' | 'primary';
 
@@ -6,7 +6,6 @@ export type ZenHintSeverity = 'info' | 'warning' | 'error' | 'danger' | 'success
   selector: 'zen-hint',
   template: '<ng-content />',
   styleUrl: './hint.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '[attr.data-severity]': 'severity()',
     '[attr.role]': 'severity() === "error" || severity() === "danger" ? "alert" : "status"',

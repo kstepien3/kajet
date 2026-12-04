@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { marker } from '@jsverse/transloco-keys-manager/marker';
 import { AppShell, type ShellNavItem } from '@shared/layouts/app-shell';
 import { BookOpenIcon, CalendarDaysIcon, PlusIcon, ShoppingBasketIcon, UserRoundIcon } from '@ui/icon/icons';
@@ -58,13 +58,11 @@ const MOBILE_BOTTOM_NAV_ITEMS: readonly ShellNavItem[] = [
 @Component({
   selector: 'app-kajet-shell',
   imports: [AppShell],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <zen-app-shell
       [desktopNavItems]="desktopNavItems"
       [displayName]="displayName()"
       [householdName]="householdName()"
-      [initials]="initials()"
       [isMacroMode]="isMacroMode()"
       [isUpdatingMode]="isUpdatingMode()"
       [mobileNavItems]="mobileNavItems"
@@ -76,27 +74,24 @@ const MOBILE_BOTTOM_NAV_ITEMS: readonly ShellNavItem[] = [
   `,
 })
 export default class KajetShell {
-  readonly #authStore = inject(AuthStore);
-  readonly #addRecipeDialog = inject(AddRecipeDialogService);
-
   readonly desktopNavItems = DESKTOP_NAV_ITEMS;
   readonly mobileNavItems = MOBILE_BOTTOM_NAV_ITEMS;
   readonly profilePath = `/${ProfilePaths.ROOT}`;
 
-  readonly displayName = this.#authStore.displayName;
-  readonly initials = this.#authStore.initials;
+  readonly displayName = computed(() => this.#authStore.displayName());
   readonly householdName = computed(() => this.#authStore.activeHousehold()?.name ?? null);
-  readonly isMacroMode = this.#authStore.isMacroMode;
-  readonly isUpdatingMode = this.#authStore.isUpdatingProfile;
+  readonly isMacroMode = computed(() => this.#authStore.isMacroMode());
+  readonly isUpdatingMode = computed(() => this.#authStore.isUpdatingProfile());
+
+  readonly #authStore = inject(AuthStore);
+  readonly #addRecipeDialog = inject(AddRecipeDialogService);
 
   openAddRecipeDialog(): void {
     this.#addRecipeDialog.open();
   }
 
   toggleAppMode(): void {
-    if (this.isUpdatingMode()) {
-      return;
-    }
+    if (this.isUpdatingMode()) return;
     this.#authStore.toggleAppMode();
   }
 

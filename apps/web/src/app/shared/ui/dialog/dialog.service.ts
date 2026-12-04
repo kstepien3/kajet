@@ -21,8 +21,8 @@ export const ZEN_DIALOG_DATA = new InjectionToken<unknown>('ZEN_DIALOG_DATA');
 export const ZEN_DIALOG_REF = new InjectionToken<ZenDialogRef<unknown>>('ZEN_DIALOG_REF');
 
 export class ZenDialogRef<TResult = unknown> {
-  readonly #closeCallback: (result?: TResult) => void;
   readonly closed: Promise<TResult | undefined>;
+  readonly #closeCallback: (result?: TResult) => void;
 
   constructor(closed: Promise<TResult | undefined>, closeCallback: (result?: TResult) => void) {
     this.closed = closed;
@@ -62,9 +62,7 @@ export class ZenDialogService {
     let hostRef: ComponentRef<ZenDialogHost> | null = null;
 
     const finalize = (): void => {
-      if (finalized) {
-        return;
-      }
+      if (finalized) return;
       finalized = true;
       this.#activeClosers.delete(closeImmediate);
 
@@ -78,9 +76,7 @@ export class ZenDialogService {
     };
 
     const closeImmediate = (result?: TResult): void => {
-      if (finalized) {
-        return;
-      }
+      if (finalized) return;
       pendingResult = result;
       hostRef?.instance.isOpen.set(false);
       finalize();
@@ -111,9 +107,7 @@ export class ZenDialogService {
 
     this.#appRef.attachView(hostRef.hostView);
     const nativeEl: unknown = hostRef.location.nativeElement;
-    if (nativeEl instanceof Node) {
-      this.#document.body.appendChild(nativeEl);
-    }
+    if (nativeEl instanceof Node) this.#document.body.appendChild(nativeEl);
     hostRef.changeDetectorRef.detectChanges();
 
     this.#activeClosers.add(closeImmediate);
