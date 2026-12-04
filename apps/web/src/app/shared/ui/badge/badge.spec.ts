@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { ZenBadge } from './badge';
@@ -7,7 +7,6 @@ describe('ZenBadge', () => {
   @Component({
     template: '<zen-badge color="success" size="md" variant="subtle">Owner</zen-badge>',
     imports: [ZenBadge],
-    changeDetection: ChangeDetectionStrategy.OnPush,
   })
   class HostComponent {}
 

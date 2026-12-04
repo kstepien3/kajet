@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, effect, ElementRef, inject, input, model, untracked } from '@angular/core';
+import { Component, effect, ElementRef, inject, input, model, untracked } from '@angular/core';
 import { ZenIcon } from '@ui/icon';
 import { XIcon } from '@ui/icon/icons';
 
@@ -36,7 +36,6 @@ type DialogSize = 'sm' | 'md' | 'lg' | 'xl' | 'full';
   `,
   styleUrl: './dialog.scss',
   imports: [ZenIcon],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '[attr.aria-label]': 'header() || null',
     '[attr.data-size]': 'size()',
@@ -68,9 +67,7 @@ export class ZenDialog {
       untracked(() => {
         if (isOpen) {
           if (typeof element.showModal === 'function') {
-            if (!element.open) {
-              element.showModal();
-            }
+            if (!element.open) element.showModal();
           } else {
             element.setAttribute('open', '');
           }
@@ -88,15 +85,11 @@ export class ZenDialog {
   protected onDialogClick(event: MouseEvent): void {
     if (!this.backdrop()) return;
 
-    if (event.target instanceof HTMLElement && event.target.tagName === 'DIALOG') {
-      this.onClose();
-    }
+    if (event.target instanceof HTMLElement && event.target.tagName === 'DIALOG') this.onClose();
   }
 
   protected onCancel(event: Event): void {
-    if (!this.closeOnEscape()) {
-      event.preventDefault();
-    }
+    if (!this.closeOnEscape()) event.preventDefault();
   }
 
   protected onClose(): void {

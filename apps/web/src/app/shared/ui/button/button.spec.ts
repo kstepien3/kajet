@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { ZenButton } from './button';
@@ -10,7 +10,6 @@ describe('ZenButton', () => {
       <a color="success" href="/recipes" variant="outline" zen-button>Browse</a>
     `,
     imports: [ZenButton],
-    changeDetection: ChangeDetectionStrategy.OnPush,
   })
   class HostComponent {}
 

@@ -1,8 +1,10 @@
 import type { Routes } from '@angular/router';
 
-export const recipesRoutes: Routes = [
+const recipesRoutes: Routes = [
   {
     path: '',
     loadComponent: () => import('./recipes'),
   },
 ];
+
+export default recipesRoutes;

@@ -5,7 +5,7 @@
 .page-header-container {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: var(--space-3);
 
   @media (width >= 48rem) {
     flex-direction: row;
@@ -17,7 +17,7 @@
 .page-header-heading {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: var(--space-1);
 }
 
 .page-header-title {
@@ -38,7 +38,7 @@
 .page-header-actions {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--space-2);
 
   &:empty {
     display: none;

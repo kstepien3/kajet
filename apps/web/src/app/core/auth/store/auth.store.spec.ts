@@ -8,32 +8,12 @@ import type { UserProfile } from '@kajet/shared-contracts';
 import { firstValueFrom } from 'rxjs';
 import { vi } from 'vitest';
 
-import { provideTestAppEnv } from '@/core';
+import { MOCK_USER_PROFILE, provideTestAppEnv } from '@/core';
 
 import { AuthStore } from './auth.store';
 
 describe('AuthStore', () => {
-  const sampleProfile: UserProfile = {
-    id: '11111111-1111-4111-8111-111111111111',
-    email: 'anna@kajet.local',
-    displayName: 'Anna Kowalska',
-    initials: 'AK',
-    language: 'en',
-    unitSystem: 'metric',
-    appMode: 'simple',
-    activeHouseholdId: '22222222-2222-4222-8222-222222222222',
-    activeHousehold: {
-      id: '22222222-2222-4222-8222-222222222222',
-      name: "Anna Kowalska's Kitchen",
-      role: 'owner',
-    },
-    dailyKcalGoal: null,
-    dailyProteinGoal: null,
-    dailyCarbsGoal: null,
-    dailyFatGoal: null,
-    createdAt: '2026-12-01T10:00:00.000Z',
-    updatedAt: '2026-12-01T10:00:00.000Z',
-  };
+  const sampleProfile = MOCK_USER_PROFILE;
 
   function setup() {
     TestBed.configureTestingModule({
@@ -108,9 +88,9 @@ describe('AuthStore', () => {
 
     store.register({
       data: {
-        email: 'anna@kajet.local',
+        email: 'tytus@kajet.local',
         password: 'Password123!',
-        displayName: 'Anna Kowalska',
+        displayName: 'Tytus Bomba',
         language: 'en',
         unitSystem: 'metric',
       },
@@ -131,7 +111,7 @@ describe('AuthStore', () => {
     const { store, httpTesting, navigateByUrlSpy } = setup();
 
     store.login({
-      credentials: { email: 'anna@kajet.local', password: 'wrong' },
+      credentials: { email: 'tytus@kajet.local', password: 'wrong' },
     });
 
     const failReq = httpTesting.expectOne('/api/auth/login');
@@ -142,7 +122,7 @@ describe('AuthStore', () => {
     expect(store.error()).toBe('Invalid email or password');
 
     store.login({
-      credentials: { email: 'anna@kajet.local', password: 'Password123!' },
+      credentials: { email: 'tytus@kajet.local', password: 'Password123!' },
     });
 
     const okReq = httpTesting.expectOne('/api/auth/login');
@@ -158,7 +138,7 @@ describe('AuthStore', () => {
     const { store, httpTesting } = setup();
 
     store.login({
-      credentials: { email: 'anna@kajet.local', password: 'Password123!' },
+      credentials: { email: 'tytus@kajet.local', password: 'Password123!' },
     });
 
     const req = httpTesting.expectOne('/api/auth/login');
@@ -201,7 +181,7 @@ describe('AuthStore', () => {
   it('should clear session and navigate to /login on logout', () => {
     const { store, httpTesting, navigateSpy } = setup();
 
-    store.login({ credentials: { email: 'anna@kajet.local', password: 'Password123!' } });
+    store.login({ credentials: { email: 'tytus@kajet.local', password: 'Password123!' } });
     httpTesting.expectOne('/api/auth/login').flush({ user: sampleProfile, accessToken: 'jwt-token' });
 
     store.logout();

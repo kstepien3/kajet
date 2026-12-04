@@ -59,7 +59,7 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  margin-top: 0.125rem;
+  margin-top: var(--space-0-5);
 
   &:empty {
     display: none;
@@ -71,7 +71,7 @@
   flex-direction: column;
   flex: 1;
   min-width: 0;
-  gap: 0.25rem;
+  gap: var(--space-1);
 }
 
 .zen-alert-title-slot {

@@ -15,7 +15,7 @@ $thumb-x-center-position: calc(var(--zen-switch-height) / 2 - var(--zen-switch-t
 :host {
   display: inline-grid;
   grid-template-columns: auto 1fr;
-  gap: 0.25rem 0.625rem;
+  gap: var(--space-1) var(--space-3);
   align-items: center;
   min-height: var(--kajet-touch-target, 3rem);
 

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { ZEN_DIALOG_DATA, ZEN_DIALOG_REF, ZenDialogRef, ZenDialogService } from './dialog.service';
@@ -9,7 +9,6 @@ import { ZEN_DIALOG_DATA, ZEN_DIALOG_REF, ZenDialogRef, ZenDialogService } from 
     <p class="dialog-message">{{ data.message }}</p>
     <button class="confirm-btn" type="button" (click)="confirm()">Confirm</button>
   `,
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 class TestDialogContent {
   readonly data = inject<{ message: string }>(ZEN_DIALOG_DATA);

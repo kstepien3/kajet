@@ -1,6 +1,5 @@
 import {
   booleanAttribute,
-  ChangeDetectionStrategy,
   Component,
   computed,
   effect,
@@ -22,7 +21,6 @@ import { ZenLabel } from '../label';
   imports: [ZenHint, ZenLabel, ZenIcon],
   templateUrl: './input.html',
   styleUrl: './input.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ZenInput extends ZenFormControl<string | number | null> {
   readonly value = model<string | number | null>('');
@@ -43,9 +41,7 @@ export class ZenInput extends ZenFormControl<string | number | null> {
 
   protected readonly inputValue = computed(() => {
     const v = this.value();
-    if (this.type() === 'time' && v === '24:00') {
-      return '00:00';
-    }
+    if (this.type() === 'time' && v === '24:00') return '00:00';
     return v ?? '';
   });
 

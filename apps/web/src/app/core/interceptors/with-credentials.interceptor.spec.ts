@@ -28,9 +28,7 @@ describe('withCredentialsInterceptor', () => {
       TestBed.runInInjectionContext(() => {
         result = withCredentialsInterceptor(req, next);
       });
-      if (!result) {
-        throw new Error('Expected interceptor result');
-      }
+      if (!result) throw new Error('Expected interceptor result');
       return result;
     };
 

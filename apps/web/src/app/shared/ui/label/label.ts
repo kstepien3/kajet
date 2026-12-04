@@ -1,4 +1,4 @@
-import { booleanAttribute, ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { booleanAttribute, Component, computed, input } from '@angular/core';
 
 export type ZenLabelSize = 'sm' | 'md' | 'lg';
 
@@ -13,7 +13,6 @@ export type ZenLabelSize = 'sm' | 'md' | 'lg';
     </label>
   `,
   styleUrl: './label.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '[attr.data-size]': 'size()',
     '[attr.data-disabled]': 'disabled() ? "" : null',

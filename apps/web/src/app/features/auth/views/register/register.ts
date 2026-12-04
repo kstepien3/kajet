@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { email, form, FormField, FormRoot, maxLength, minLength, required } from '@angular/forms/signals';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { translateSignal, TranslocoPipe, TranslocoService } from '@jsverse/transloco';
@@ -11,7 +11,8 @@ import { ZenCard } from '@ui/card';
 import { ZenInput } from '@ui/input';
 import { ZenSelect } from '@ui/select';
 
-import { AuthStore } from '@/core/auth';
+import { AuthStore, RETURN_URL } from '@/core/auth';
+import { AppLanguage, isAppLanguage } from '@/core/translations';
 
 import { AuthPaths } from '../../auth.paths';
 
@@ -40,19 +41,13 @@ interface RegisterModel {
   ],
   templateUrl: './register.html',
   styleUrl: './register.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export default class RegisterView {
-  readonly #authStore = inject(AuthStore);
-  readonly #route = inject(ActivatedRoute);
-  readonly #transloco = inject(TranslocoService);
-  readonly #redirectUrl = this.#route.snapshot.queryParamMap.get('returnUrl') ?? undefined;
-
   readonly model = signal<RegisterModel>({
     displayName: '',
     email: '',
     password: '',
-    language: this.#transloco.getActiveLang() === 'pl' ? 'pl' : 'en',
+    language: AppLanguage.EN,
     unitSystem: 'metric',
   });
 
@@ -65,28 +60,30 @@ export default class RegisterView {
     minLength(schemaPath.password, 8, { message: translateSignal('ERRORS.PASSWORD_MINLENGTH') });
   });
 
-  readonly isLoading = this.#authStore.isLoading;
-  readonly authError = this.#authStore.error;
+  readonly isLoading = computed(() => this.#authStore.isLoading());
+  readonly authError = computed(() => this.#authStore.error());
   readonly loginUrl = `/${AuthPaths.LOGIN}`;
+  protected readonly appLanguage = AppLanguage;
+
+  readonly #authStore = inject(AuthStore);
+  readonly #route = inject(ActivatedRoute);
+  readonly #transloco = inject(TranslocoService);
+  readonly #redirectUrl = this.#route.snapshot.queryParamMap.get(RETURN_URL) ?? undefined;
 
   constructor() {
+    const activeLang = this.#transloco.getActiveLang();
+    this.model.update(current => ({
+      ...current,
+      language: isAppLanguage(activeLang) ? activeLang : AppLanguage.EN,
+    }));
     this.#authStore.clearError();
   }
 
   register(): void {
-    if (this.isLoading() || this.form().invalid()) {
-      return;
-    }
+    if (this.isLoading() || this.form().invalid()) return;
 
-    const raw = this.model();
     this.#authStore.register({
-      data: {
-        displayName: raw.displayName.trim(),
-        email: raw.email.trim(),
-        password: raw.password,
-        language: raw.language,
-        unitSystem: raw.unitSystem,
-      },
+      data: this.model(),
       redirectUrl: this.#redirectUrl,
     });
   }

@@ -19,8 +19,8 @@
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: 1rem;
-  padding: 1.125rem 0.875rem;
+  gap: var(--space-4);
+  padding: var(--space-5) var(--space-4);
   background: var(--sidebar);
   color: var(--sidebar-foreground);
   border-inline-end: 1px solid var(--sidebar-border);
@@ -30,13 +30,13 @@
 .sidebar-header {
   display: flex;
   align-items: center;
-  padding-inline: 0.25rem;
+  padding-inline: var(--space-1);
 }
 
 .brand-link {
   display: inline-flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: var(--space-3);
   min-height: var(--kajet-touch-target, 3rem);
   color: var(--foreground);
   text-decoration: none;
@@ -51,7 +51,7 @@
 .brand-copy {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: var(--space-1);
   min-width: 0;
 }
 
@@ -70,7 +70,7 @@
 }
 
 .sidebar-add-wrap {
-  padding-top: 0.75rem;
+  padding-top: var(--space-3);
 }
 
 .add-recipe-cta {
@@ -84,15 +84,15 @@
 .sidebar-nav {
   display: flex;
   flex-direction: column;
-  gap: 0.375rem;
+  gap: var(--space-1-5);
 }
 
 .sidebar-nav-link {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: var(--space-3);
   min-height: var(--kajet-touch-target, 3rem);
-  padding: 0 0.875rem;
+  padding: 0 var(--space-4);
   border-radius: var(--radius-2xl, 1rem);
   color: var(--muted-foreground);
   text-decoration: none;
@@ -125,19 +125,19 @@
 
 .sidebar-footer {
   margin-top: auto;
-  padding-top: 0.875rem;
+  padding-top: var(--space-4);
   border-top: 1px solid var(--sidebar-border);
   display: flex;
   flex-direction: column;
-  gap: 0.625rem;
+  gap: var(--space-3);
 }
 
 .mode-toggle-panel {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.625rem;
-  padding: 0.5rem 0.75rem;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-2xl, 1rem);
   background: var(--background);
   border: 1px solid var(--sidebar-border);
@@ -152,14 +152,14 @@
 .mode-toggle-copy {
   display: flex;
   flex-direction: column;
-  gap: 0.125rem;
+  gap: var(--space-0-5);
   min-width: 0;
 }
 
 .mode-toggle-title {
   display: inline-flex;
   align-items: center;
-  gap: 0.375rem;
+  gap: var(--space-1-5);
   font-size: 0.75rem;
   font-weight: 700;
   color: var(--foreground);
@@ -182,9 +182,9 @@
 .member-card-link {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: var(--space-3);
   min-height: var(--kajet-touch-target, 3rem);
-  padding: 0.375rem 0.5rem;
+  padding: var(--space-1-5) var(--space-2);
   border-radius: var(--radius-lg, 0.625rem);
   text-decoration: none;
   color: var(--foreground);
@@ -224,7 +224,7 @@
 .logout-button {
   width: 100%;
   justify-content: flex-start;
-  padding-inline: 0.875rem;
+  padding-inline: var(--space-4);
 }
 
 .shell-main-column {
@@ -239,7 +239,7 @@
   width: 100%;
   max-width: 68rem;
   margin: 0 auto;
-  padding: 1.75rem 2rem;
+  padding: var(--space-8) var(--space-8);
   box-sizing: border-box;
 }
 
@@ -260,15 +260,15 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 0.75rem;
+    gap: var(--space-3);
     min-height: 3.5rem;
-    padding: 0.375rem 1rem;
+    padding: var(--space-1-5) var(--space-4);
     background: color-mix(in srgb, var(--background) 95%, transparent);
     backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--sidebar-border);
 
     .brand-link {
-      gap: 0.625rem;
+      gap: var(--space-3);
     }
 
     .brand-name {
@@ -279,9 +279,9 @@
   .mobile-mode-toggle {
     display: inline-flex;
     align-items: center;
-    gap: 0.375rem;
+    gap: var(--space-1-5);
     min-height: var(--kajet-touch-target, 3rem);
-    padding: 0 0.625rem 0 0.75rem;
+    padding: 0 var(--space-3) 0 var(--space-3);
     border-radius: var(--radius-full, 9999px);
     border: 1px solid var(--sidebar-border);
     background: var(--card);
@@ -312,7 +312,7 @@
   }
 
   .shell-content {
-    padding: 1.25rem 1rem 5.5rem;
+    padding: var(--space-5) var(--space-4) 5.5rem;
   }
 
   .mobile-bottom-nav {
@@ -322,8 +322,8 @@
     z-index: 30;
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 0.125rem;
-    padding: 0.375rem 0.25rem max(0.5rem, env(safe-area-inset-bottom));
+    gap: var(--space-0-5);
+    padding: var(--space-1-5) var(--space-1) max(var(--space-2), env(safe-area-inset-bottom));
     background: color-mix(in srgb, var(--card) 95%, transparent);
     backdrop-filter: blur(12px);
     border-top: 1px solid var(--sidebar-border);
@@ -334,9 +334,9 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 0.1875rem;
+    gap: var(--space-1);
     min-height: var(--kajet-touch-target, 3rem);
-    padding: 0.25rem;
+    padding: var(--space-1);
     border: none;
     background: transparent;
     border-radius: var(--radius-lg, 0.625rem);

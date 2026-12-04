@@ -4,7 +4,7 @@ import { guestGuard } from '@/core/auth';
 
 import { AuthPaths } from './auth.paths';
 
-export const authRoutes: Routes = [
+const authRoutes: Routes = [
   {
     path: AuthPaths.LOGIN,
     canActivate: [guestGuard],
@@ -16,3 +16,5 @@ export const authRoutes: Routes = [
     loadComponent: () => import('./views/register/register'),
   },
 ];
+
+export default authRoutes;

@@ -17,6 +17,7 @@ import { catchError, concatMap, map, type Observable, of, pipe, switchMap, take,
 
 import { signalStoreDevtools } from '@/core/devtools';
 import { LocalStorageService } from '@/core/storage';
+import { AppLanguage } from '@/core/translations';
 import { AuthPaths } from '@/features/auth';
 
 import { AuthApiService } from '../services/auth-api.service';
@@ -60,12 +61,11 @@ export const AuthStore = signalStore(
   withState(initialState),
   withComputed(({ user }) => ({
     displayName: computed(() => user()?.displayName ?? ''),
-    initials: computed(() => user()?.initials ?? ''),
     userEmail: computed(() => user()?.email ?? ''),
     appMode: computed<AppMode>(() => user()?.appMode ?? 'simple'),
     isMacroMode: computed(() => (user()?.appMode ?? 'simple') === 'macro'),
     activeHousehold: computed(() => user()?.activeHousehold ?? null),
-    language: computed(() => user()?.language ?? 'en'),
+    language: computed(() => user()?.language ?? AppLanguage.EN),
     unitSystem: computed(() => user()?.unitSystem ?? 'metric'),
   })),
   withMethods(
@@ -147,9 +147,7 @@ export const AuthStore = signalStore(
 
         hydrateSession(): Observable<UserProfile | null> {
           const storedLang = storage.getItem(LANGUAGE_STORAGE_KEY);
-          if (storedLang === 'en' || storedLang === 'pl') {
-            transloco?.setActiveLang(storedLang);
-          }
+          if (storedLang === AppLanguage.EN || storedLang === AppLanguage.PL) transloco?.setActiveLang(storedLang);
 
           return authApi.getMe().pipe(
             tap(user => applyAuthenticatedUser(user)),

@@ -5,31 +5,20 @@ import { provideRouter } from '@angular/router';
 import type { UserProfile } from '@kajet/shared-contracts';
 import { firstValueFrom } from 'rxjs';
 
-import { AuthStore, provideTestAppEnv } from '@/core';
+import { AuthStore, MOCK_USER_PROFILE, provideTestAppEnv } from '@/core';
 
 import KajetShell from './kajet-shell';
 
 describe('KajetShell', () => {
   const sampleUser: UserProfile = {
-    id: '11111111-1111-4111-8111-111111111111',
+    ...MOCK_USER_PROFILE,
     email: 'maria@kajet.local',
     displayName: 'Maria Nowak',
-    initials: 'MN',
-    language: 'en',
-    unitSystem: 'metric',
-    appMode: 'simple',
-    activeHouseholdId: '22222222-2222-4222-8222-222222222222',
     activeHousehold: {
       id: '22222222-2222-4222-8222-222222222222',
       name: "Maria Nowak's Kitchen",
       role: 'owner',
     },
-    dailyKcalGoal: null,
-    dailyProteinGoal: null,
-    dailyCarbsGoal: null,
-    dailyFatGoal: null,
-    createdAt: '2026-12-01T10:00:00.000Z',
-    updatedAt: '2026-12-01T10:00:00.000Z',
   };
 
   async function setup() {

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { Component, input } from '@angular/core';
 import { ZenCard } from '@ui/card';
 import { ZenIcon } from '@ui/icon';
 import { ZenPageHeader } from '@ui/page-header';
@@ -6,7 +6,6 @@ import { ZenPageHeader } from '@ui/page-header';
 @Component({
   selector: 'app-placeholder-page',
   imports: [ZenPageHeader, ZenCard, ZenIcon],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="feature-placeholder">
       <zen-page-header [subtitle]="subtitle()" [title]="title()">

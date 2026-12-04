@@ -39,8 +39,8 @@
 
       <div class="preferences-row">
         <zen-select id="register-language" [formField]="form.language" [label]="'PROFILE.LANGUAGE' | transloco">
-          <option value="en">{{ 'PROFILE.LANG_EN' | transloco }}</option>
-          <option value="pl">{{ 'PROFILE.LANG_PL' | transloco }}</option>
+          <option [value]="appLanguage.EN">{{ 'PROFILE.LANG_EN' | transloco }}</option>
+          <option [value]="appLanguage.PL">{{ 'PROFILE.LANG_PL' | transloco }}</option>
         </zen-select>
 
         <zen-select id="register-unit-system" [formField]="form.unitSystem" [label]="'PROFILE.UNIT_SYSTEM' | transloco">

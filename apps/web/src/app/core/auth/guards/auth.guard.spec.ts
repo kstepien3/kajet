@@ -25,9 +25,7 @@ describe('authGuard and guestGuard', () => {
 
     const router = TestBed.inject(Router);
     const routeSnapshot = TestBed.inject(ActivatedRoute).snapshot;
-    if (options.returnUrl) {
-      routeSnapshot.queryParams = { returnUrl: options.returnUrl };
-    }
+    if (options.returnUrl) routeSnapshot.queryParams = { returnUrl: options.returnUrl };
 
     const runAuthGuard = (url: string) =>
       TestBed.runInInjectionContext(() => authGuard(routeSnapshot, { url } as RouterStateSnapshot));

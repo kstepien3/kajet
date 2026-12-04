@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, model } from '@angular/core';
+import { Component, input, model } from '@angular/core';
 
 import { ZenFormControl } from '../form-control';
 import { ZenHint } from '../hint';
@@ -9,7 +9,6 @@ import { ZenLabel } from '../label';
   imports: [ZenHint, ZenLabel],
   templateUrl: './switch.html',
   styleUrl: './switch.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '[attr.data-label-position]': 'labelPosition()',
   },

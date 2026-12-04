@@ -1,20 +1,19 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, untracked } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { form, FormField, FormRoot, max, maxLength, min, required, validate } from '@angular/forms/signals';
 import { translateSignal, TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import { marker } from '@jsverse/transloco-keys-manager/marker';
 import {
-  deriveInitials,
   type Language,
   type UnitSystem,
   type UpdateUserPreferencesInput,
   type UserProfile,
 } from '@kajet/shared-contracts';
+import { InitialsPipe } from '@shared/pipes';
 import { ZenAvatar } from '@ui/avatar';
 import { ZenBadge } from '@ui/badge';
 import { ZenButton } from '@ui/button';
 import { ZenCard } from '@ui/card';
 import { ZenIcon } from '@ui/icon';
-import { HomeIcon, LogOutIcon, MonitorSmartphoneIcon, MoonIcon, SunIcon } from '@ui/icon/icons';
+import { HomeIcon, LogOutIcon } from '@ui/icon/icons';
 import { ZenInput } from '@ui/input';
 import { ZenPageHeader } from '@ui/page-header';
 import { ZenSelect } from '@ui/select';
@@ -23,6 +22,7 @@ import { ZenToastService } from '@ui/toast';
 
 import { AuthStore } from '@/core/auth';
 import { type Theme, ThemeService } from '@/core/theme';
+import { AppLanguage } from '@/core/translations';
 
 interface ProfileFormModel {
   displayName: string;
@@ -34,16 +34,10 @@ interface ProfileFormModel {
   dailyFatGoal: number | null;
 }
 
-interface AppearanceThemeOption {
-  readonly value: Theme;
-  readonly labelKey: string;
-  readonly icon: string;
-}
-
 function modelFromUser(user: UserProfile | null): ProfileFormModel {
   return {
     displayName: user?.displayName ?? '',
-    language: user?.language ?? 'en',
+    language: user?.language ?? AppLanguage.EN,
     unitSystem: user?.unitSystem ?? 'metric',
     dailyKcalGoal: user?.dailyKcalGoal ?? null,
     dailyProteinGoal: user?.dailyProteinGoal ?? null,
@@ -53,9 +47,7 @@ function modelFromUser(user: UserProfile | null): ProfileFormModel {
 }
 
 function normalizeGoalValue(value: number | string | null): number | null {
-  if (value === null || value === '') {
-    return null;
-  }
+  if (value === null || value === '') return null;
   const numeric = typeof value === 'number' ? value : Number(value);
   return Number.isFinite(numeric) ? numeric : null;
 }
@@ -74,53 +66,45 @@ function normalizeGoalValue(value: number | string | null): number | null {
     ZenSwitch,
     ZenButton,
     ZenIcon,
+    InitialsPipe,
     TranslocoPipe,
     FormRoot,
     FormField,
   ],
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export default class ProfileView {
-  readonly #authStore = inject(AuthStore);
-  readonly #transloco = inject(TranslocoService);
-  readonly #toast = inject(ZenToastService);
   readonly themeService = inject(ThemeService);
 
-  readonly user = this.#authStore.user;
-  readonly displayName = this.#authStore.displayName;
-  readonly initials = this.#authStore.initials;
-  readonly userEmail = this.#authStore.userEmail;
-  readonly isMacroMode = this.#authStore.isMacroMode;
-  readonly activeHousehold = this.#authStore.activeHousehold;
-  readonly isSaving = this.#authStore.isUpdatingProfile;
+  readonly user = computed(() => this.#authStore.user());
+  readonly displayName = computed(() => this.#authStore.displayName());
+  readonly userEmail = computed(() => this.#authStore.userEmail());
+  readonly isMacroMode = computed(() => this.#authStore.isMacroMode());
+  readonly activeHousehold = computed(() => this.#authStore.activeHousehold());
+  readonly isSaving = computed(() => this.#authStore.isUpdatingProfile());
 
-  readonly model = signal<ProfileFormModel>(modelFromUser(this.#authStore.user()));
-  readonly previewInitials = computed(() =>
-    deriveInitials(this.model().displayName || this.displayName(), this.userEmail())
-  );
+  readonly model = signal<ProfileFormModel>(modelFromUser(null));
 
   readonly profileForm = form(this.model, schemaPath => {
-    const minMessage = translateSignal('ERRORS.MIN');
-    const maxMessage = translateSignal('ERRORS.MAX');
+    const minZeroMessage = translateSignal('ERRORS.MIN', { min: 0 });
+    const maxKcalMessage = translateSignal('ERRORS.MAX', { max: 20000 });
+    const maxMacroMessage = translateSignal('ERRORS.MAX', { max: 2000 });
     const integerMessage = translateSignal('ERRORS.INTEGER');
 
     required(schemaPath.displayName, { message: translateSignal('ERRORS.DISPLAY_NAME_REQUIRED') });
     maxLength(schemaPath.displayName, 80, { message: translateSignal('ERRORS.DISPLAY_NAME_MAXLENGTH') });
-    min(schemaPath.dailyKcalGoal, 0, { message: minMessage });
-    max(schemaPath.dailyKcalGoal, 20000, { message: maxMessage });
+    min(schemaPath.dailyKcalGoal, 0, { message: minZeroMessage });
+    max(schemaPath.dailyKcalGoal, 20000, { message: maxKcalMessage });
     validate(schemaPath.dailyKcalGoal, ({ value }) => {
       const current = value();
-      if (current !== null && !Number.isInteger(current)) {
-        return { kind: 'integer', message: integerMessage() };
-      }
+      if (current !== null && !Number.isInteger(current)) return { kind: 'integer', message: integerMessage() };
       return null;
     });
-    min(schemaPath.dailyProteinGoal, 0, { message: minMessage });
-    max(schemaPath.dailyProteinGoal, 2000, { message: maxMessage });
-    min(schemaPath.dailyCarbsGoal, 0, { message: minMessage });
-    max(schemaPath.dailyCarbsGoal, 2000, { message: maxMessage });
-    min(schemaPath.dailyFatGoal, 0, { message: minMessage });
-    max(schemaPath.dailyFatGoal, 2000, { message: maxMessage });
+    min(schemaPath.dailyProteinGoal, 0, { message: minZeroMessage });
+    max(schemaPath.dailyProteinGoal, 2000, { message: maxMacroMessage });
+    min(schemaPath.dailyCarbsGoal, 0, { message: minZeroMessage });
+    max(schemaPath.dailyCarbsGoal, 2000, { message: maxMacroMessage });
+    min(schemaPath.dailyFatGoal, 0, { message: minZeroMessage });
+    max(schemaPath.dailyFatGoal, 2000, { message: maxMacroMessage });
   });
 
   readonly isDirty = computed(() => {
@@ -137,23 +121,22 @@ export default class ProfileView {
     );
   });
 
+  protected readonly appLanguage = AppLanguage;
   protected readonly homeIcon = HomeIcon;
   protected readonly logoutIcon = LogOutIcon;
 
-  protected readonly themeOptions: readonly AppearanceThemeOption[] = [
-    { value: 'light', labelKey: marker('THEME.LIGHT'), icon: SunIcon },
-    { value: 'dark', labelKey: marker('THEME.DARK'), icon: MoonIcon },
-    { value: 'system', labelKey: marker('THEME.SYSTEM'), icon: MonitorSmartphoneIcon },
-  ];
+  readonly #authStore = inject(AuthStore);
+  readonly #transloco = inject(TranslocoService);
+  readonly #toast = inject(ZenToastService);
 
   constructor() {
+    this.model.set(modelFromUser(this.#authStore.user()));
+
     effect(() => {
       const currentUser = this.#authStore.user();
       if (currentUser && !this.isSaving()) {
         untracked(() => {
-          if (!this.isDirty()) {
-            this.model.set(modelFromUser(currentUser));
-          }
+          if (!this.isDirty()) this.model.set(modelFromUser(currentUser));
         });
       }
     });
@@ -164,16 +147,12 @@ export default class ProfileView {
   }
 
   toggleAppMode(): void {
-    if (this.isSaving()) {
-      return;
-    }
+    if (this.isSaving()) return;
     this.#authStore.toggleAppMode();
   }
 
   save(): void {
-    if (!this.isDirty() || this.isSaving() || this.profileForm().invalid()) {
-      return;
-    }
+    if (!this.isDirty() || this.isSaving() || this.profileForm().invalid()) return;
 
     const current = this.model();
     const dto: UpdateUserPreferencesInput = {

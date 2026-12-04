@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import { ZenIcon } from '@ui/icon';
 import { AlertCircleIcon, CheckCircle2Icon, InfoIcon, XIcon } from '@ui/icon/icons';
 
@@ -32,7 +32,6 @@ import { ZenToastService, type ZenToastVariant } from './toast.service';
   `,
   styleUrl: './toast.scss',
   imports: [ZenIcon],
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ZenToastContainer {
   readonly dismissLabel = input('Dismiss notification');

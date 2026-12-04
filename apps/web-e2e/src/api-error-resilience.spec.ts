@@ -13,7 +13,7 @@ test.describe('API Error Resilience (Stubbed Edge Cases)', () => {
 
     const auth = new AuthPage(page);
     await auth.gotoLogin();
-    await auth.signIn('anna@kajet.local', 'Password123!');
+    await auth.signIn('tytus@kajet.local', 'Password123!');
 
     await expect(auth.alert).toBeVisible();
     await expect(auth.alert).toContainText('Service temporarily unavailable');
@@ -31,7 +31,7 @@ test.describe('API Error Resilience (Stubbed Edge Cases)', () => {
 
     const auth = new AuthPage(page);
     await auth.gotoLogin();
-    await auth.signIn('anna@kajet.local', 'Password123!');
+    await auth.signIn('tytus@kajet.local', 'Password123!');
 
     await expect(auth.alert).toBeVisible();
     await expect(auth.alert).toContainText('Unable to reach the Kajet server');

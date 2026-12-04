@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { PlaceholderPage } from '@shared/components/placeholder-page';
 import { ZenButton } from '@ui/button';
@@ -10,7 +10,6 @@ import { AddRecipeDialogService } from './services/add-recipe-dialog.service';
 @Component({
   selector: 'app-recipes',
   imports: [TranslocoPipe, PlaceholderPage, ZenButton, ZenIcon],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-placeholder-page
       accent="sage"
@@ -36,9 +35,10 @@ import { AddRecipeDialogService } from './services/add-recipe-dialog.service';
   `,
 })
 export default class RecipesView {
-  readonly #addRecipeDialog = inject(AddRecipeDialogService);
   protected readonly bookIcon = BookOpenIcon;
   protected readonly plusIcon = PlusIcon;
+
+  readonly #addRecipeDialog = inject(AddRecipeDialogService);
 
   openAddRecipeDialog(): void {
     this.#addRecipeDialog.open();

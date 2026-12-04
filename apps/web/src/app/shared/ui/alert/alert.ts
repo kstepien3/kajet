@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { Component, input } from '@angular/core';
 
 export type AlertVariant = 'danger' | 'warning' | 'info' | 'success';
 export type AlertSize = 'sm' | 'md';
@@ -22,7 +22,6 @@ export type AlertSize = 'sm' | 'md';
     </div>
   `,
   styleUrl: './alert.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '[attr.role]': 'role()',
     '[attr.data-variant]': 'variant()',

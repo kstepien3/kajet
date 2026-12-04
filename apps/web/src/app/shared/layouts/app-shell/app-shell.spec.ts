@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { BookOpenIcon, CalendarDaysIcon, PlusIcon, ShoppingBasketIcon, UserRoundIcon } from '@ui/icon/icons';
@@ -53,12 +53,10 @@ describe('AppShell', () => {
 
   @Component({
     imports: [AppShell],
-    changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
       <zen-app-shell
         displayName="Maria Nowak"
         householdName="Maria Nowak's Kitchen"
-        initials="MN"
         profilePath="/profile"
         [desktopNavItems]="desktopItems"
         [isMacroMode]="isMacroMode()"

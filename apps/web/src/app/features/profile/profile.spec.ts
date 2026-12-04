@@ -8,31 +8,17 @@ import { ZenToastService } from '@ui/toast';
 import { firstValueFrom } from 'rxjs';
 import { vi } from 'vitest';
 
-import { AuthStore, provideTestAppEnv, ThemeService } from '@/core';
+import { AuthStore, MOCK_USER_PROFILE, provideTestAppEnv, ThemeService } from '@/core';
 
 import ProfileView from './profile';
 
 describe('ProfileView', () => {
   const sampleUser: UserProfile = {
-    id: '11111111-1111-4111-8111-111111111111',
-    email: 'anna@kajet.local',
-    displayName: 'Anna Kowalska',
-    initials: 'AK',
-    language: 'en',
-    unitSystem: 'metric',
-    appMode: 'simple',
-    activeHouseholdId: '22222222-2222-4222-8222-222222222222',
-    activeHousehold: {
-      id: '22222222-2222-4222-8222-222222222222',
-      name: "Anna Kowalska's Kitchen",
-      role: 'owner',
-    },
+    ...MOCK_USER_PROFILE,
     dailyKcalGoal: 2000,
     dailyProteinGoal: 120,
     dailyCarbsGoal: 220,
     dailyFatGoal: 65,
-    createdAt: '2026-12-01T10:00:00.000Z',
-    updatedAt: '2026-12-01T10:00:00.000Z',
   };
 
   async function setup(overrides?: Partial<UserProfile>) {
@@ -72,9 +58,7 @@ describe('ProfileView', () => {
     const { fixture, el, httpTesting } = await setup({ appMode: 'simple' });
 
     expect(el.querySelector('[data-testid="profile-macro-goals-card"]')).toBeNull();
-    expect(el.querySelector('[data-testid="profile-household-name"]')?.textContent).toContain(
-      "Anna Kowalska's Kitchen"
-    );
+    expect(el.querySelector('[data-testid="profile-household-name"]')?.textContent).toContain("Tytus Bomba's Kitchen");
     expect(el.querySelector('[data-testid="profile-household-role"]')?.textContent).toContain('Owner');
 
     const modeSwitch = el.querySelector<HTMLButtonElement>(
@@ -97,7 +81,7 @@ describe('ProfileView', () => {
 
     expect(el.querySelector('#profile-initials')).toBeNull();
     const avatar = el.querySelector<HTMLElement>('[data-testid="profile-avatar"]');
-    expect(avatar?.textContent?.trim()).toBe('AK');
+    expect(avatar?.textContent?.trim()).toBe('TB');
 
     const nameInput = el.querySelector<HTMLInputElement>('#profile-display-name');
     const langSelect = el.querySelector<HTMLSelectElement>('#profile-language');
@@ -138,7 +122,6 @@ describe('ProfileView', () => {
       ...sampleUser,
       appMode: 'macro',
       displayName: 'Maria Nowak',
-      initials: 'MN',
       language: 'pl',
       unitSystem: 'imperial',
       dailyKcalGoal: 1850,
@@ -155,9 +138,7 @@ describe('ProfileView', () => {
 
     const kcalInput = el.querySelector<HTMLInputElement>('#profile-kcal-goal');
     const saveBtn = el.querySelector<HTMLButtonElement>('[data-testid="profile-save-button"]');
-    if (!kcalInput || !saveBtn) {
-      throw new Error('Expected kcal input and save button');
-    }
+    if (!kcalInput || !saveBtn) throw new Error('Expected kcal input and save button');
 
     kcalInput.value = '1850.5';
     kcalInput.dispatchEvent(new Event('input'));
@@ -165,6 +146,26 @@ describe('ProfileView', () => {
 
     expect(saveBtn.disabled).toBe(true);
     expect(el.querySelector('zen-hint[data-severity="error"]')?.textContent?.trim()).toBe('Enter a whole number');
+    httpTesting.verify();
+  });
+
+  it('should include min and max bounds in translated validation errors for macro goals', async () => {
+    const { fixture, el, httpTesting } = await setup({ appMode: 'macro' });
+
+    const kcalInput = el.querySelector<HTMLInputElement>('#profile-kcal-goal');
+    if (!kcalInput) throw new Error('Expected kcal input');
+
+    kcalInput.value = '-1';
+    kcalInput.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    expect(el.querySelector('zen-hint[data-severity="error"]')?.textContent?.trim()).toBe('Value must be at least 0');
+
+    kcalInput.value = '25000';
+    kcalInput.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    expect(el.querySelector('zen-hint[data-severity="error"]')?.textContent?.trim()).toBe(
+      'Value must be at most 20000'
+    );
     httpTesting.verify();
   });
 

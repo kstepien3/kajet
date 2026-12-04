@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { Component } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { marker } from '@jsverse/transloco-keys-manager/marker';
 import { ZenIcon } from '@ui/icon';
@@ -15,7 +15,6 @@ interface AddRecipeTabOption {
   imports: [TranslocoPipe, ZenIcon],
   templateUrl: './add-recipe-dialog.html',
   styleUrl: './add-recipe-dialog.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AddRecipeDialog {
   protected readonly chefIcon = ChefHatIcon;

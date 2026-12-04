@@ -3,12 +3,11 @@ import { type CanActivateFn, Router } from '@angular/router';
 
 import { AuthPaths } from '@/features/auth';
 
+import { RETURN_URL } from '../auth.constants';
 import { AuthStore } from '../store/auth.store';
 
 function isSafeReturnUrl(url: string | null): url is string {
-  if (!url || !url.startsWith('/') || url.startsWith('//')) {
-    return false;
-  }
+  if (!url || !url.startsWith('/') || url.startsWith('//')) return false;
   return !url.startsWith(`/${AuthPaths.LOGIN}`) && !url.startsWith(`/${AuthPaths.REGISTER}`);
 }
 
@@ -18,7 +17,7 @@ export const authGuard: CanActivateFn = (_route, state) => {
 
   if (!store.isAuthenticated()) {
     return router.createUrlTree(['/', AuthPaths.LOGIN], {
-      queryParams: { returnUrl: state.url },
+      queryParams: { [RETURN_URL]: state.url },
     });
   }
 
@@ -30,10 +29,8 @@ export const guestGuard: CanActivateFn = route => {
   const router = inject(Router);
 
   if (store.isAuthenticated()) {
-    const returnUrl = route.queryParamMap.get('returnUrl');
-    if (isSafeReturnUrl(returnUrl)) {
-      return router.parseUrl(returnUrl);
-    }
+    const returnUrl = route.queryParamMap.get(RETURN_URL);
+    if (isSafeReturnUrl(returnUrl)) return router.parseUrl(returnUrl);
     return router.parseUrl('/');
   }
 

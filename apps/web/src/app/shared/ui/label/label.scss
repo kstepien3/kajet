@@ -47,6 +47,6 @@ label {
 
 .required {
   color: var(--zen-label-required-color);
-  margin-inline-start: 0.25rem;
+  margin-inline-start: var(--space-1);
   font-weight: 600;
 }

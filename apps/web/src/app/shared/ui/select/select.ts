@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, model } from '@angular/core';
+import { Component, computed, model } from '@angular/core';
 
 import { ZenFormControl } from '../form-control';
 import { ZenHint } from '../hint';
@@ -39,7 +39,6 @@ import { ZenLabel } from '../label';
   `,
   styleUrl: './select.scss',
   imports: [ZenHint, ZenIcon, ZenLabel],
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ZenSelect extends ZenFormControl<string | number> {
   readonly value = model<string | number>('');

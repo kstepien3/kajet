@@ -62,7 +62,7 @@
       </label>
 
       <a class="member-card-link" [routerLink]="profilePath()">
-        <zen-avatar>{{ initials() || 'K' }}</zen-avatar>
+        <zen-avatar>{{ (displayName() | initials) || 'K' }}</zen-avatar>
         <div class="member-meta">
           <span class="member-name">{{ displayName() }}</span>
           @if (householdName(); as household) {

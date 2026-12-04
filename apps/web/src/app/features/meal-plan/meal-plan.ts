@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { PlaceholderPage } from '@shared/components/placeholder-page';
 import { ZenButton } from '@ui/button';
@@ -10,7 +10,6 @@ import { AddRecipeDialogService } from '@/features/recipes';
 @Component({
   selector: 'app-meal-plan',
   imports: [TranslocoPipe, PlaceholderPage, ZenButton, ZenIcon],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-placeholder-page
       [cardBody]="'PLACEHOLDERS.MEAL_PLAN_CARD_BODY' | transloco"
@@ -35,9 +34,10 @@ import { AddRecipeDialogService } from '@/features/recipes';
   `,
 })
 export default class MealPlanView {
-  readonly #addRecipeDialog = inject(AddRecipeDialogService);
   protected readonly calendarIcon = CalendarDaysIcon;
   protected readonly plusIcon = PlusIcon;
+
+  readonly #addRecipeDialog = inject(AddRecipeDialogService);
 
   openAddRecipeDialog(): void {
     this.#addRecipeDialog.open();

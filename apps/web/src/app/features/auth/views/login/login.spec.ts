@@ -2,35 +2,14 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
-import type { UserProfile } from '@kajet/shared-contracts';
 import { vi } from 'vitest';
 
-import { AuthStore, provideTestAppEnv } from '@/core';
+import { AuthStore, MOCK_USER_PROFILE, provideTestAppEnv } from '@/core';
 
 import LoginView from './login';
 
 describe('LoginView', () => {
-  const sampleProfile: UserProfile = {
-    id: '11111111-1111-4111-8111-111111111111',
-    email: 'anna@kajet.local',
-    displayName: 'Anna Kowalska',
-    initials: 'AK',
-    language: 'en',
-    unitSystem: 'metric',
-    appMode: 'simple',
-    activeHouseholdId: '22222222-2222-4222-8222-222222222222',
-    activeHousehold: {
-      id: '22222222-2222-4222-8222-222222222222',
-      name: "Anna Kowalska's Kitchen",
-      role: 'owner',
-    },
-    dailyKcalGoal: null,
-    dailyProteinGoal: null,
-    dailyCarbsGoal: null,
-    dailyFatGoal: null,
-    createdAt: '2026-12-01T10:00:00.000Z',
-    updatedAt: '2026-12-01T10:00:00.000Z',
-  };
+  const sampleProfile = MOCK_USER_PROFILE;
 
   async function setup(returnUrl?: string) {
     await TestBed.configureTestingModule({
@@ -75,10 +54,8 @@ describe('LoginView', () => {
 
     const emailInput = el.querySelector<HTMLInputElement>('input[type="email"]');
     const passwordInput = el.querySelector<HTMLInputElement>('input[type="password"]');
-    if (!emailInput || !passwordInput || !submitBtn) {
-      throw new Error('Expected login form controls');
-    }
-    emailInput.value = 'anna@kajet.local';
+    if (!emailInput || !passwordInput || !submitBtn) throw new Error('Expected login form controls');
+    emailInput.value = 'tytus@kajet.local';
     emailInput.dispatchEvent(new Event('input'));
     passwordInput.value = 'Password123!';
     passwordInput.dispatchEvent(new Event('input'));
@@ -90,7 +67,7 @@ describe('LoginView', () => {
 
     const req = httpTesting.expectOne('/api/auth/login');
     expect(req.request.body).toEqual({
-      email: 'anna@kajet.local',
+      email: 'tytus@kajet.local',
       password: 'Password123!',
     });
     req.flush({ user: sampleProfile, accessToken: 'jwt-token' });
@@ -107,10 +84,8 @@ describe('LoginView', () => {
     const emailInput = el.querySelector<HTMLInputElement>('input[type="email"]');
     const passwordInput = el.querySelector<HTMLInputElement>('input[type="password"]');
     const submitBtn = el.querySelector<HTMLButtonElement>('button[type="submit"]');
-    if (!emailInput || !passwordInput || !submitBtn) {
-      throw new Error('Expected login form controls');
-    }
-    emailInput.value = 'anna@kajet.local';
+    if (!emailInput || !passwordInput || !submitBtn) throw new Error('Expected login form controls');
+    emailInput.value = 'tytus@kajet.local';
     emailInput.dispatchEvent(new Event('input'));
     passwordInput.value = 'wrongpass';
     passwordInput.dispatchEvent(new Event('input'));
@@ -134,9 +109,7 @@ describe('LoginView', () => {
 
     const emailInput = el.querySelector<HTMLInputElement>('#login-email');
     const passwordInput = el.querySelector<HTMLInputElement>('#login-password');
-    if (!emailInput || !passwordInput) {
-      throw new Error('Expected login form controls');
-    }
+    if (!emailInput || !passwordInput) throw new Error('Expected login form controls');
 
     emailInput.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
     passwordInput.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));

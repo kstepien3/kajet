@@ -1,4 +1,4 @@
-import { DestroyRef, inject, Injectable, signal } from '@angular/core';
+import { computed, DestroyRef, inject, Service, signal } from '@angular/core';
 
 export type ZenToastVariant = 'info' | 'success' | 'warning' | 'danger';
 
@@ -14,10 +14,11 @@ export interface ZenToastItem {
   variant: ZenToastVariant;
 }
 
-@Injectable({ providedIn: 'root' })
+@Service()
 export class ZenToastService {
+  readonly items = computed(() => this.#items());
+
   readonly #items = signal<readonly ZenToastItem[]>([]);
-  readonly items = this.#items.asReadonly();
   readonly #timers = new Map<number, ReturnType<typeof setTimeout>>();
   readonly #destroyRef = inject(DestroyRef);
   #nextId = 1;

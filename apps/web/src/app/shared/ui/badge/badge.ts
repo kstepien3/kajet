@@ -1,10 +1,9 @@
-import { booleanAttribute, ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { booleanAttribute, Component, input } from '@angular/core';
 
 @Component({
   selector: 'zen-badge',
   template: '<ng-content />',
   styleUrl: './badge.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '[attr.data-color]': 'color()',
     '[attr.data-variant]': 'variant()',
