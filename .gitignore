@@ -56,3 +56,6 @@ vitest.config.*.timestamp*
 .env
 .env.*
 !.env.example
+
+# runtime self-hosted storage (auto-generated JWT secret, etc.)
+storage/

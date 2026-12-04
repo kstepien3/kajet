@@ -1,3 +1,4 @@
+export * from './lib/auth';
 export * from './lib/import-job';
 export * from './lib/meal-plan';
 export * from './lib/nutrition';

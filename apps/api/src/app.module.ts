@@ -2,7 +2,9 @@ import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 import { PrismaModule, validateEnv } from '@core/index';
+import { AuthModule } from '@modules/auth';
 import { SystemModule } from '@modules/system';
+import { UsersModule } from '@modules/users';
 import { DynamicModule, Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { APP_INTERCEPTOR, APP_PIPE } from '@nestjs/core';
@@ -13,6 +15,10 @@ import { CloudModule } from './cloud/cloud.module';
 
 function resolveWebStaticModule(): DynamicModule[] {
   const configured = process.env['WEB_DIST_PATH'];
+  if (!configured && process.env['NODE_ENV'] !== 'production') {
+    return [];
+  }
+
   const candidates = configured
     ? [configured]
     : [resolve(process.cwd(), 'dist/apps/web/browser'), resolve(process.cwd(), 'public')];
@@ -38,6 +44,8 @@ function resolveWebStaticModule(): DynamicModule[] {
       validate: validateEnv,
     }),
     PrismaModule,
+    AuthModule,
+    UsersModule,
     SystemModule,
     CloudModule.forEdition(),
     ...resolveWebStaticModule(),
