@@ -15,7 +15,6 @@ describe('AuthService', () => {
       email: 'anna@example.com',
       passwordHash: overrides?.passwordHash ?? null,
       displayName: 'Anna Kowalska',
-      initials: 'AK',
       language: Language.en,
       unitSystem: UnitSystem.metric,
       appMode: AppMode.simple,
@@ -80,7 +79,6 @@ describe('AuthService', () => {
         data: expect.objectContaining({
           email: 'anna@example.com',
           displayName: 'Anna Kowalska',
-          initials: 'AK',
           appMode: AppMode.simple,
         }),
       })

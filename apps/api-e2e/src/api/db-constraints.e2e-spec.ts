@@ -30,7 +30,6 @@ describe('PostgreSQL integrity constraints (E2E)', () => {
       data: {
         email: `constraints-${randomUUID()}@example.com`,
         displayName: 'Constraint Tester',
-        initials: 'CT',
       },
     });
     const household = await prisma.household.create({

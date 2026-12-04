@@ -86,7 +86,6 @@ describe('auth and user contracts', () => {
       id: '550e8400-e29b-41d4-a716-446655440001',
       email: 'anna@example.com',
       displayName: 'Anna',
-      initials: 'AK',
       language: 'pl',
       unitSystem: 'metric',
       appMode: 'simple',

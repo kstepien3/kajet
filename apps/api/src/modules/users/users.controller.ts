@@ -38,7 +38,7 @@ export class UsersController {
   @ApiOperation({
     summary: 'Update current Member preferences',
     description:
-      'Updates displayName (recomputing initials), language (en/pl), unitSystem (metric/imperial), ' +
+      'Updates displayName, language (en/pl), unitSystem (metric/imperial), ' +
       'appMode (simple/macro), and daily macro goals for the authenticated Member.',
   })
   @ZodResponse({ status: 200, description: 'Member preferences updated', type: UserProfileDto })

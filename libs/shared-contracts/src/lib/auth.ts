@@ -50,7 +50,6 @@ export const UserProfileSchema = z.object({
   id: z.string().uuid(),
   email: z.string().email(),
   displayName: z.string().min(1).max(80),
-  initials: z.string().min(1).max(4),
   language: LanguageSchema,
   unitSystem: UnitSystemSchema,
   appMode: AppModeSchema,

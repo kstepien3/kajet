@@ -1,5 +1,5 @@
 import { PrismaService } from '@core/index';
-import { deriveInitials, type UpdateUserPreferencesInput, type UserProfile } from '@kajet/shared-contracts';
+import { type UpdateUserPreferencesInput, type UserProfile } from '@kajet/shared-contracts';
 import { Injectable, NotFoundException } from '@nestjs/common';
 
 import { Prisma } from '../../generated/prisma/client';
@@ -32,12 +32,7 @@ export class UsersService {
 
   async updatePreferences(userId: string, input: UpdateUserPreferencesInput): Promise<UserProfile> {
     const data: Prisma.UserUpdateInput = {
-      ...(input.displayName !== undefined
-        ? {
-            displayName: input.displayName,
-            initials: deriveInitials(input.displayName),
-          }
-        : {}),
+      ...(input.displayName !== undefined ? { displayName: input.displayName } : {}),
       ...(input.language !== undefined ? { language: CONTRACT_TO_LANGUAGE[input.language] } : {}),
       ...(input.unitSystem !== undefined ? { unitSystem: CONTRACT_TO_UNIT_SYSTEM[input.unitSystem] } : {}),
       ...(input.appMode !== undefined ? { appMode: CONTRACT_TO_APP_MODE[input.appMode] } : {}),

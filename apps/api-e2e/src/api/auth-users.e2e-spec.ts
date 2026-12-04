@@ -72,7 +72,6 @@ describe('Auth & Users endpoints (E2E)', () => {
       trackUser(user.id, user.activeHouseholdId);
 
       expect(user.email).toBe(email);
-      expect(user.initials).toBe('JK');
       expect(user.appMode).toBe('simple');
       expect(user.language).toBe('en');
       expect(user.unitSystem).toBe('metric');
@@ -134,7 +133,6 @@ describe('Auth & Users endpoints (E2E)', () => {
       expect(updated.body).toMatchObject({
         id: user.id,
         displayName: 'Maria Nowak',
-        initials: 'MN',
         language: 'pl',
         unitSystem: 'imperial',
         appMode: 'macro',

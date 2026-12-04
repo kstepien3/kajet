@@ -19,7 +19,6 @@ export const USER_PROFILE_SELECT = {
   id: true,
   email: true,
   displayName: true,
-  initials: true,
   language: true,
   unitSystem: true,
   appMode: true,
@@ -60,7 +59,6 @@ export interface UserWithActiveHouseholdRecord {
   id: string;
   email: string;
   displayName: string;
-  initials: string;
   language: Language;
   unitSystem: UnitSystem;
   appMode: AppMode;
@@ -106,7 +104,6 @@ export function mapUserToProfile(record: UserWithActiveHouseholdRecord): UserPro
     id: record.id,
     email: record.email,
     displayName: record.displayName,
-    initials: record.initials,
     language: LANGUAGE_TO_CONTRACT[record.language],
     unitSystem: UNIT_SYSTEM_TO_CONTRACT[record.unitSystem],
     appMode: APP_MODE_TO_CONTRACT[record.appMode],

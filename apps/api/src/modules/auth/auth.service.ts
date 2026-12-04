@@ -1,11 +1,5 @@
 import { PrismaService } from '@core/index';
-import {
-  type AuthSession,
-  deriveInitials,
-  type LoginInput,
-  type RegisterInput,
-  type UserProfile,
-} from '@kajet/shared-contracts';
+import { type AuthSession, type LoginInput, type RegisterInput, type UserProfile } from '@kajet/shared-contracts';
 import { ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
 
 import { AppMode, HouseholdRole, Prisma } from '../../generated/prisma/client';
@@ -38,7 +32,6 @@ export class AuthService {
 
   async register(input: RegisterInput): Promise<AuthSession> {
     const passwordHash = await hashPassword(input.password);
-    const initials = deriveInitials(input.displayName, input.email).slice(0, 4);
 
     try {
       const userRecord = await this.#prisma.$transaction(async tx => {
@@ -47,7 +40,6 @@ export class AuthService {
             email: input.email,
             passwordHash,
             displayName: input.displayName,
-            initials,
             language: CONTRACT_TO_LANGUAGE[input.language],
             unitSystem: CONTRACT_TO_UNIT_SYSTEM[input.unitSystem],
             appMode: AppMode.simple,
