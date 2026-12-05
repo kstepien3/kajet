@@ -6,6 +6,7 @@
 - `shared/ui/`: Tier 1 domain-agnostic design system primitives (`@ui/*`, `zen-` prefix). No core service injections or domain knowledge.
 - `shared/layouts/`: Tier 2 dumb layout shells and navigation structures (`@shared/layouts/*`).
 - `shared/components/`: Tier 3 cross-cutting Kajet domain components shared across multiple features (`@shared/components/*`, e.g., `Simple Mode` / `Macro Mode` indicators, `Member` avatar badges).
+- `shared/forms/`: Signal Forms infrastructure shared across features (`applyZodSchema`, `withTranslatedSchema`) that binds `@kajet/shared-contracts` Zod schemas to form validation and control metadata.
 - `features/`: Tier 4 vertical slices (`@/features/<feature>`).
 
 ---
@@ -14,7 +15,7 @@
 
 - **Standalone & Zoneless:** Omit `standalone: true` (default in Angular v22). Use `ChangeDetectionStrategy.OnPush` and `provideZonelessChangeDetection()`.
 - **Signals & Effects:** Use `input()`, `model()`, `output()`, `computed()`, `signal()`, and constructor `effect()`. Declare host bindings in the `@Component`/`@Directive` `host` property.
-- **Forms:** Use Signal Forms (`@angular/forms/signals`: `form()`, `required()`, `[formRoot]`, `[formField]`).
+- **Forms:** Use Signal Forms (`@angular/forms/signals`: `form()`, `[formRoot]`, `[formField]`). For forms backed by `@kajet/shared-contracts` Zod schemas, call `applyZodSchema` to wire validation and control metadata in one place; use `required()` / `min()` / `max()` for bespoke, non-contract fields.
 - **State Management:** Use `@ngrx/signals` `signalStore` with `withState`, `withComputed`, `withMethods` (`rxMethod` + `tapResponse`), and call `signalStoreDevtools('<StoreName>', store)` inside `withHooks({ onInit })`.
 - **Templates:** Use native `@if`, `@for (...; track ...)`, `@switch`, `[class]`, `[style]`, `NgOptimizedImage`, and `AsyncPipe`. Never add `<!-- eslint-disable-next-line -->` in HTML templates.
 - **TypeScript:** Use `#field` ECMAScript private fields over `private` in frontend classes; use `unknown` instead of `any` and avoid `as` assertions in production code.

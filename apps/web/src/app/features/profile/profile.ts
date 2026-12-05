@@ -1,7 +1,12 @@
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
-import { form, FormRoot, max, maxLength, min, required, validate } from '@angular/forms/signals';
-import { translateSignal, TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import { type UpdateUserPreferencesInput, type UserProfile } from '@kajet/shared-contracts';
+import { form, FormRoot } from '@angular/forms/signals';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import {
+  type UpdateUserPreferencesInput,
+  UserPreferencesFieldsSchema,
+  type UserProfile,
+} from '@kajet/shared-contracts';
+import { applyZodSchema } from '@shared/forms';
 import { InitialsPipe } from '@shared/pipes';
 import { ZenAvatar } from '@ui/avatar';
 import { ZenBadge } from '@ui/badge';
@@ -57,26 +62,9 @@ export default class ProfileView {
   readonly model = signal<ProfileFormModel>(this.#modelFromUser(null));
 
   readonly profileForm = form(this.model, schemaPath => {
-    const minZeroMessage = translateSignal('ERRORS.MIN', { min: 0 });
-    const maxKcalMessage = translateSignal('ERRORS.MAX', { max: 20000 });
-    const maxMacroMessage = translateSignal('ERRORS.MAX', { max: 2000 });
-    const integerMessage = translateSignal('ERRORS.INTEGER');
-
-    required(schemaPath.displayName, { message: translateSignal('ERRORS.DISPLAY_NAME_REQUIRED') });
-    maxLength(schemaPath.displayName, 80, { message: translateSignal('ERRORS.DISPLAY_NAME_MAXLENGTH') });
-    min(schemaPath.dailyKcalGoal, 0, { message: minZeroMessage });
-    max(schemaPath.dailyKcalGoal, 20000, { message: maxKcalMessage });
-    validate(schemaPath.dailyKcalGoal, ({ value }) => {
-      const current = value();
-      if (current !== null && !Number.isInteger(current)) return { kind: 'integer', message: integerMessage() };
-      return null;
-    });
-    min(schemaPath.dailyProteinGoal, 0, { message: minZeroMessage });
-    max(schemaPath.dailyProteinGoal, 2000, { message: maxMacroMessage });
-    min(schemaPath.dailyCarbsGoal, 0, { message: minZeroMessage });
-    max(schemaPath.dailyCarbsGoal, 2000, { message: maxMacroMessage });
-    min(schemaPath.dailyFatGoal, 0, { message: minZeroMessage });
-    max(schemaPath.dailyFatGoal, 2000, { message: maxMacroMessage });
+    // The schema builder runs synchronously during field initialization, so the
+    // injection context is active for `withTranslatedSchema`'s `inject()`.
+    applyZodSchema(schemaPath, UserPreferencesFieldsSchema);
   });
 
   readonly isDirty = computed(() => {

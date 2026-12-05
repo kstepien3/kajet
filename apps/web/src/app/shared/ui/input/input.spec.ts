@@ -1,6 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { form, FormField, required } from '@angular/forms/signals';
+import { form, FormField, MAX_LENGTH, metadata, required } from '@angular/forms/signals';
 
 import { ZenInput } from './input';
 
@@ -15,6 +15,7 @@ describe('ZenInput', () => {
     readonly model = signal({ title: '' });
     readonly form = form(this.model, path => {
       required(path.title, { message: 'Title is required' });
+      metadata(path.title, MAX_LENGTH, () => 80);
     });
   }
 
@@ -53,5 +54,11 @@ describe('ZenInput', () => {
     expect(fixture.nativeElement.querySelector('zen-hint[data-severity="error"]')?.textContent?.trim()).toBe(
       'Title is required'
     );
+  });
+
+  it('should reflect MAX_LENGTH metadata when the field has a max length', async () => {
+    const { input } = await setup();
+
+    expect(input.getAttribute('maxlength')).toBe('80');
   });
 });

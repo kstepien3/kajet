@@ -168,6 +168,55 @@ describe('ProfileView', () => {
     httpTesting.verify();
   });
 
+  it('should expose novalidate and native validation attributes when the form renders', async () => {
+    const { el } = await setup({ appMode: 'macro' });
+
+    const profileForm = el.querySelector('form.profile-form');
+    expect(profileForm?.hasAttribute('novalidate')).toBe(true);
+
+    const displayNameInput = el.querySelector<HTMLInputElement>('#profile-display-name');
+    expect(displayNameInput?.required).toBe(true);
+    expect(displayNameInput?.getAttribute('maxlength')).toBe('80');
+
+    const languageSelect = el.querySelector<HTMLSelectElement>('#profile-language');
+    expect(languageSelect?.required).toBe(true);
+
+    const unitSelect = el.querySelector<HTMLSelectElement>('#profile-unit-system');
+    expect(unitSelect?.required).toBe(true);
+
+    const kcalInput = el.querySelector<HTMLInputElement>('#profile-kcal-goal');
+    expect(kcalInput?.required).toBe(false);
+    expect(kcalInput?.getAttribute('min')).toBe('0');
+    expect(kcalInput?.getAttribute('max')).toBe('20000');
+
+    const proteinInput = el.querySelector<HTMLInputElement>('#profile-protein-goal');
+    expect(proteinInput?.getAttribute('min')).toBe('0');
+    expect(proteinInput?.getAttribute('max')).toBe('2000');
+  });
+
+  it('should re-render translated validation errors when the language changes', async () => {
+    const { fixture, el, transloco, httpTesting } = await setup({ appMode: 'macro' });
+
+    const kcalInput = el.querySelector<HTMLInputElement>('#profile-kcal-goal');
+    if (!kcalInput) throw new Error('Expected kcal input');
+
+    kcalInput.value = '25000';
+    kcalInput.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+
+    expect(el.querySelector('zen-hint[data-severity="error"]')?.textContent?.trim()).toBe(
+      'Value must be at most 20000'
+    );
+
+    transloco.setActiveLang('pl');
+    await fixture.whenStable();
+
+    expect(el.querySelector('zen-hint[data-severity="error"]')?.textContent?.trim()).toBe(
+      'Wartość może wynosić maksymalnie 20000'
+    );
+    httpTesting.verify();
+  });
+
   it('should switch theme and sign out from ProfileView', async () => {
     const { fixture, el, httpTesting, themeService, navigateSpy } = await setup();
 
