@@ -13,11 +13,6 @@
   color: inherit;
   text-decoration: none;
   border-radius: 27.27%;
-
-  &:focus-visible {
-    outline: 2px solid var(--ring);
-    outline-offset: 2px;
-  }
 }
 
 .notebook-leaf-svg {

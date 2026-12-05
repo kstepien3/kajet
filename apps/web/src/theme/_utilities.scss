@@ -1,3 +1,5 @@
+@use 'theme/mixins';
+
 $spacers: (
   0: var(--space-0),
   0-5: var(--space-0-5),
@@ -130,5 +132,34 @@ $text-aligns: (left, center, right);
 @each $align in $text-aligns {
   .text-#{$align} {
     text-align: $align;
+  }
+}
+
+// Line-height ratios mirror the `text-*` mixins in theme/typography.
+$text-sizes: (
+  xs: calc(var(--text-xs) * 4 / 3),
+  sm: calc(var(--text-sm) * 10 / 7),
+  base: calc(var(--text-base) * 3 / 2),
+  lg: calc(var(--text-lg) * 14 / 9),
+  xl: calc(var(--text-xl) * 7 / 5),
+  2xl: calc(var(--text-2xl) * 4 / 3),
+);
+
+@each $name, $line-height in $text-sizes {
+  .text-#{$name} {
+    font-size: var(--text-#{$name});
+    line-height: $line-height;
+  }
+}
+
+.flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.focus-ring {
+  &:focus-visible {
+    @include mixins.focus-ring;
   }
 }
