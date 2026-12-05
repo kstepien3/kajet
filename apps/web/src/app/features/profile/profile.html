@@ -17,37 +17,9 @@
       </div>
 
       <form class="profile-form" [formRoot]="profileForm" (submit)="save(); $event.preventDefault()">
-        <section class="form-section">
-          <h3 class="section-heading">{{ 'PROFILE.IDENTITY_TITLE' | transloco }}</h3>
-          <zen-input
-            id="profile-display-name"
-            [formField]="profileForm.displayName"
-            [label]="'PROFILE.DISPLAY_NAME' | transloco"
-          />
-        </section>
+        <app-profile-identity-section [displayName]="profileForm.displayName" />
 
-        <section class="form-section">
-          <h3 class="section-heading">{{ 'PROFILE.PREFERENCES_TITLE' | transloco }}</h3>
-          <div class="fields-grid">
-            <zen-select
-              id="profile-language"
-              [formField]="profileForm.language"
-              [label]="'PROFILE.LANGUAGE' | transloco"
-            >
-              <option [value]="appLanguage.EN">{{ 'PROFILE.LANG_EN' | transloco }}</option>
-              <option [value]="appLanguage.PL">{{ 'PROFILE.LANG_PL' | transloco }}</option>
-            </zen-select>
-
-            <zen-select
-              id="profile-unit-system"
-              [formField]="profileForm.unitSystem"
-              [label]="'PROFILE.UNIT_SYSTEM' | transloco"
-            >
-              <option value="metric">{{ 'PROFILE.UNIT_METRIC' | transloco }}</option>
-              <option value="imperial">{{ 'PROFILE.UNIT_IMPERIAL' | transloco }}</option>
-            </zen-select>
-          </div>
-        </section>
+        <app-profile-preferences-section [language]="profileForm.language" [unitSystem]="profileForm.unitSystem" />
 
         <section class="form-section">
           <div class="mode-toggle-row" data-testid="profile-macro-mode-switch">
@@ -67,41 +39,12 @@
         </section>
 
         @if (isMacroMode()) {
-          <section class="form-section macro-goals-section" data-testid="profile-macro-goals-card">
-            <h3 class="section-heading">{{ 'PROFILE.MACRO_GOALS_TITLE' | transloco }}</h3>
-            <p class="section-subtitle">{{ 'PROFILE.MACRO_GOALS_SUBTITLE' | transloco }}</p>
-
-            <div class="macro-goals-grid">
-              <zen-input
-                id="profile-kcal-goal"
-                type="number"
-                [formField]="profileForm.dailyKcalGoal"
-                [label]="'PROFILE.KCAL_GOAL' | transloco"
-                [step]="50"
-              />
-              <zen-input
-                id="profile-protein-goal"
-                type="number"
-                [formField]="profileForm.dailyProteinGoal"
-                [label]="'PROFILE.PROTEIN_GOAL' | transloco"
-                [step]="5"
-              />
-              <zen-input
-                id="profile-carbs-goal"
-                type="number"
-                [formField]="profileForm.dailyCarbsGoal"
-                [label]="'PROFILE.CARBS_GOAL' | transloco"
-                [step]="5"
-              />
-              <zen-input
-                id="profile-fat-goal"
-                type="number"
-                [formField]="profileForm.dailyFatGoal"
-                [label]="'PROFILE.FAT_GOAL' | transloco"
-                [step]="5"
-              />
-            </div>
-          </section>
+          <app-profile-macro-goals-section
+            [carbsGoal]="profileForm.dailyCarbsGoal"
+            [fatGoal]="profileForm.dailyFatGoal"
+            [kcalGoal]="profileForm.dailyKcalGoal"
+            [proteinGoal]="profileForm.dailyProteinGoal"
+          />
         }
 
         <div class="profile-actions">
@@ -168,22 +111,7 @@
         }
       </zen-card>
 
-      <zen-card class="profile-card">
-        <h2 card-title>{{ 'PROFILE.SESSION_TITLE' | transloco }}</h2>
-        <p card-subtitle>{{ 'PROFILE.SESSION_SUBTITLE' | transloco }}</p>
-        <button
-          class="logout-action-btn"
-          color="danger"
-          data-testid="profile-logout-button"
-          type="button"
-          variant="outline"
-          zen-button
-          (click)="logout()"
-        >
-          <zen-icon [icon]="logoutIcon" [size]="18" />
-          <span>{{ 'COMMON.LOGOUT' | transloco }}</span>
-        </button>
-      </zen-card>
+      <app-profile-session-card class="profile-card" (logout)="logout()" />
     </div>
   </div>
 </div>

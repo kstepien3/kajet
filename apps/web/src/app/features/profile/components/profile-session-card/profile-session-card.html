@@ -1,0 +1,16 @@
+<zen-card class="profile-card">
+  <h2 card-title>{{ 'PROFILE.SESSION_TITLE' | transloco }}</h2>
+  <p card-subtitle>{{ 'PROFILE.SESSION_SUBTITLE' | transloco }}</p>
+  <button
+    class="logout-action-btn"
+    color="danger"
+    data-testid="profile-logout-button"
+    type="button"
+    variant="outline"
+    zen-button
+    (click)="logout.emit()"
+  >
+    <zen-icon [icon]="logoutIcon" [size]="18" />
+    <span>{{ 'COMMON.LOGOUT' | transloco }}</span>
+  </button>
+</zen-card>

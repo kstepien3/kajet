@@ -1,13 +1,9 @@
 import { Component, input, output } from '@angular/core';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { TranslocoPipe } from '@jsverse/transloco';
-import { KajetBrandLogo } from '@shared/components/brand-logo';
-import { InitialsPipe } from '@shared/pipes';
-import { ZenAvatar } from '@ui/avatar';
-import { ZenButton } from '@ui/button';
-import { ZenIcon } from '@ui/icon';
-import { FlameIcon, LogOutIcon, PlusIcon } from '@ui/icon/icons';
-import { ZenSwitch } from '@ui/switch';
+import { RouterOutlet } from '@angular/router';
+
+import { AppShellBottomNav } from './components/app-shell-bottom-nav/app-shell-bottom-nav';
+import { AppShellMobileTopbar } from './components/app-shell-mobile-topbar/app-shell-mobile-topbar';
+import { AppShellSidebar } from './components/app-shell-sidebar/app-shell-sidebar';
 
 export interface ShellNavItem {
   readonly key: string;
@@ -23,18 +19,7 @@ export interface ShellNavItem {
   selector: 'zen-app-shell',
   templateUrl: './app-shell.html',
   styleUrl: './app-shell.scss',
-  imports: [
-    RouterOutlet,
-    RouterLink,
-    RouterLinkActive,
-    TranslocoPipe,
-    KajetBrandLogo,
-    InitialsPipe,
-    ZenAvatar,
-    ZenButton,
-    ZenIcon,
-    ZenSwitch,
-  ],
+  imports: [RouterOutlet, AppShellSidebar, AppShellMobileTopbar, AppShellBottomNav],
 })
 export class AppShell {
   readonly desktopNavItems = input.required<readonly ShellNavItem[]>();
@@ -48,8 +33,4 @@ export class AppShell {
   readonly addRecipe = output<void>();
   readonly toggleMode = output<void>();
   readonly signOut = output<void>();
-
-  protected readonly plusIcon = PlusIcon;
-  protected readonly logoutIcon = LogOutIcon;
-  protected readonly flameIcon = FlameIcon;
 }

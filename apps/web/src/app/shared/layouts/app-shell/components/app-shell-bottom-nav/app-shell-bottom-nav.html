@@ -1,0 +1,33 @@
+<nav
+  class="mobile-bottom-nav"
+  data-testid="app-shell-mobile-bottom-nav"
+  [attr.aria-label]="'NAV.MAIN_NAVIGATION' | transloco"
+>
+  @for (item of mobileNavItems(); track item.key) {
+    @if (item.isPrimaryAction) {
+      <button
+        class="bottom-nav-link is-primary-action"
+        type="button"
+        [attr.data-testid]="'mobile-nav-' + item.key"
+        (click)="addRecipe.emit()"
+      >
+        <span class="bottom-nav-primary-pill">
+          <zen-icon [icon]="item.icon" [size]="20" />
+        </span>
+        <span class="bottom-nav-label">{{ item.shortLabelKey | transloco }}</span>
+      </button>
+    } @else {
+      <a
+        class="bottom-nav-link"
+        routerLinkActive="is-active"
+        [attr.data-nav-key]="item.key"
+        [attr.data-testid]="'mobile-nav-' + item.key"
+        [routerLink]="item.path ?? '/'"
+        [routerLinkActiveOptions]="{ exact: !!item.exact }"
+      >
+        <zen-icon [icon]="item.icon" [size]="20" />
+        <span class="bottom-nav-label">{{ item.shortLabelKey | transloco }}</span>
+      </a>
+    }
+  }
+</nav>

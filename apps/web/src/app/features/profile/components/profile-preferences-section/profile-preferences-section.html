@@ -1,0 +1,14 @@
+<section class="form-section">
+  <h3 class="section-heading">{{ 'PROFILE.PREFERENCES_TITLE' | transloco }}</h3>
+  <div class="fields-grid">
+    <zen-select id="profile-language" [formField]="language()" [label]="'PROFILE.LANGUAGE' | transloco">
+      <option [value]="appLanguage.EN">{{ 'PROFILE.LANG_EN' | transloco }}</option>
+      <option [value]="appLanguage.PL">{{ 'PROFILE.LANG_PL' | transloco }}</option>
+    </zen-select>
+
+    <zen-select id="profile-unit-system" [formField]="unitSystem()" [label]="'PROFILE.UNIT_SYSTEM' | transloco">
+      <option value="metric">{{ 'PROFILE.UNIT_METRIC' | transloco }}</option>
+      <option value="imperial">{{ 'PROFILE.UNIT_IMPERIAL' | transloco }}</option>
+    </zen-select>
+  </div>
+</section>
