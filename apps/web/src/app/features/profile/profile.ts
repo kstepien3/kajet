@@ -1,12 +1,7 @@
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { form, FormField, FormRoot, max, maxLength, min, required, validate } from '@angular/forms/signals';
 import { translateSignal, TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import {
-  type Language,
-  type UnitSystem,
-  type UpdateUserPreferencesInput,
-  type UserProfile,
-} from '@kajet/shared-contracts';
+import { type UpdateUserPreferencesInput, type UserProfile } from '@kajet/shared-contracts';
 import { InitialsPipe } from '@shared/pipes';
 import { ZenAvatar } from '@ui/avatar';
 import { ZenBadge } from '@ui/badge';
@@ -24,33 +19,7 @@ import { AuthStore } from '@/core/auth';
 import { type Theme, ThemeService } from '@/core/theme';
 import { AppLanguage } from '@/core/translations';
 
-interface ProfileFormModel {
-  displayName: string;
-  language: Language;
-  unitSystem: UnitSystem;
-  dailyKcalGoal: number | null;
-  dailyProteinGoal: number | null;
-  dailyCarbsGoal: number | null;
-  dailyFatGoal: number | null;
-}
-
-function modelFromUser(user: UserProfile | null): ProfileFormModel {
-  return {
-    displayName: user?.displayName ?? '',
-    language: user?.language ?? AppLanguage.EN,
-    unitSystem: user?.unitSystem ?? 'metric',
-    dailyKcalGoal: user?.dailyKcalGoal ?? null,
-    dailyProteinGoal: user?.dailyProteinGoal ?? null,
-    dailyCarbsGoal: user?.dailyCarbsGoal ?? null,
-    dailyFatGoal: user?.dailyFatGoal ?? null,
-  };
-}
-
-function normalizeGoalValue(value: number | string | null): number | null {
-  if (value === null || value === '') return null;
-  const numeric = typeof value === 'number' ? value : Number(value);
-  return Number.isFinite(numeric) ? numeric : null;
-}
+import type { ProfileFormModel } from './profile.types';
 
 @Component({
   selector: 'app-profile',
@@ -82,7 +51,7 @@ export default class ProfileView {
   readonly activeHousehold = computed(() => this.#authStore.activeHousehold());
   readonly isSaving = computed(() => this.#authStore.isUpdatingProfile());
 
-  readonly model = signal<ProfileFormModel>(modelFromUser(null));
+  readonly model = signal<ProfileFormModel>(this.#modelFromUser(null));
 
   readonly profileForm = form(this.model, schemaPath => {
     const minZeroMessage = translateSignal('ERRORS.MIN', { min: 0 });
@@ -109,15 +78,15 @@ export default class ProfileView {
 
   readonly isDirty = computed(() => {
     const current = this.model();
-    const saved = modelFromUser(this.#authStore.user());
+    const saved = this.#modelFromUser(this.#authStore.user());
     return (
       current.displayName.trim() !== saved.displayName ||
       current.language !== saved.language ||
       current.unitSystem !== saved.unitSystem ||
-      normalizeGoalValue(current.dailyKcalGoal) !== saved.dailyKcalGoal ||
-      normalizeGoalValue(current.dailyProteinGoal) !== saved.dailyProteinGoal ||
-      normalizeGoalValue(current.dailyCarbsGoal) !== saved.dailyCarbsGoal ||
-      normalizeGoalValue(current.dailyFatGoal) !== saved.dailyFatGoal
+      this.#normalizeGoalValue(current.dailyKcalGoal) !== saved.dailyKcalGoal ||
+      this.#normalizeGoalValue(current.dailyProteinGoal) !== saved.dailyProteinGoal ||
+      this.#normalizeGoalValue(current.dailyCarbsGoal) !== saved.dailyCarbsGoal ||
+      this.#normalizeGoalValue(current.dailyFatGoal) !== saved.dailyFatGoal
     );
   });
 
@@ -130,13 +99,13 @@ export default class ProfileView {
   readonly #toast = inject(ZenToastService);
 
   constructor() {
-    this.model.set(modelFromUser(this.#authStore.user()));
+    this.model.set(this.#modelFromUser(this.#authStore.user()));
 
     effect(() => {
       const currentUser = this.#authStore.user();
       if (currentUser && !this.isSaving()) {
         untracked(() => {
-          if (!this.isDirty()) this.model.set(modelFromUser(currentUser));
+          if (!this.isDirty()) this.model.set(this.#modelFromUser(currentUser));
         });
       }
     });
@@ -161,10 +130,10 @@ export default class ProfileView {
       unitSystem: current.unitSystem,
       ...(this.isMacroMode()
         ? {
-            dailyKcalGoal: normalizeGoalValue(current.dailyKcalGoal),
-            dailyProteinGoal: normalizeGoalValue(current.dailyProteinGoal),
-            dailyCarbsGoal: normalizeGoalValue(current.dailyCarbsGoal),
-            dailyFatGoal: normalizeGoalValue(current.dailyFatGoal),
+            dailyKcalGoal: this.#normalizeGoalValue(current.dailyKcalGoal),
+            dailyProteinGoal: this.#normalizeGoalValue(current.dailyProteinGoal),
+            dailyCarbsGoal: this.#normalizeGoalValue(current.dailyCarbsGoal),
+            dailyFatGoal: this.#normalizeGoalValue(current.dailyFatGoal),
           }
         : {}),
     };
@@ -182,5 +151,23 @@ export default class ProfileView {
 
   logout(): void {
     this.#authStore.logout();
+  }
+
+  #modelFromUser(user: UserProfile | null): ProfileFormModel {
+    return {
+      displayName: user?.displayName ?? '',
+      language: user?.language ?? AppLanguage.EN,
+      unitSystem: user?.unitSystem ?? 'metric',
+      dailyKcalGoal: user?.dailyKcalGoal ?? null,
+      dailyProteinGoal: user?.dailyProteinGoal ?? null,
+      dailyCarbsGoal: user?.dailyCarbsGoal ?? null,
+      dailyFatGoal: user?.dailyFatGoal ?? null,
+    };
+  }
+
+  #normalizeGoalValue(value: number | string | null): number | null {
+    if (value === null || value === '') return null;
+    const numeric = typeof value === 'number' ? value : Number(value);
+    return Number.isFinite(numeric) ? numeric : null;
   }
 }

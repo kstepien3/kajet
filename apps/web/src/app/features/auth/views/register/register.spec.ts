@@ -5,7 +5,7 @@ import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angul
 import type { UserProfile } from '@kajet/shared-contracts';
 import { vi } from 'vitest';
 
-import { AuthStore, MOCK_USER_PROFILE, provideTestAppEnv } from '@/core';
+import { AuthStore, MOCK_USER_PROFILE } from '@/core';
 
 import RegisterView from './register';
 
@@ -29,7 +29,6 @@ describe('RegisterView', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideRouter([]),
-        provideTestAppEnv(),
         {
           provide: ActivatedRoute,
           useValue: {

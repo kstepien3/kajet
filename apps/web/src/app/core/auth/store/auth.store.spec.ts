@@ -8,7 +8,7 @@ import type { UserProfile } from '@kajet/shared-contracts';
 import { firstValueFrom } from 'rxjs';
 import { vi } from 'vitest';
 
-import { MOCK_USER_PROFILE, provideTestAppEnv } from '@/core';
+import { MOCK_USER_PROFILE } from '@/core';
 
 import { AuthStore } from './auth.store';
 
@@ -17,13 +17,7 @@ describe('AuthStore', () => {
 
   function setup() {
     TestBed.configureTestingModule({
-      providers: [
-        provideZonelessChangeDetection(),
-        provideHttpClient(),
-        provideHttpClientTesting(),
-        provideRouter([]),
-        provideTestAppEnv(),
-      ],
+      providers: [provideZonelessChangeDetection(), provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
     });
 
     const store = TestBed.inject(AuthStore);

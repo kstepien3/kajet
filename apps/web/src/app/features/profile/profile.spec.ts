@@ -8,7 +8,7 @@ import { ZenToastService } from '@ui/toast';
 import { firstValueFrom } from 'rxjs';
 import { vi } from 'vitest';
 
-import { AuthStore, MOCK_USER_PROFILE, provideTestAppEnv, ThemeService } from '@/core';
+import { AuthStore, MOCK_USER_PROFILE, ThemeService } from '@/core';
 
 import ProfileView from './profile';
 
@@ -24,7 +24,7 @@ describe('ProfileView', () => {
   async function setup(overrides?: Partial<UserProfile>) {
     await TestBed.configureTestingModule({
       imports: [ProfileView],
-      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([]), provideTestAppEnv()],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
     }).compileComponents();
 
     const authStore = TestBed.inject(AuthStore);

@@ -1,0 +1,15 @@
+<div class="feature-placeholder">
+  <zen-page-header [subtitle]="subtitle()" [title]="title()">
+    <ng-content select="[actions]" />
+  </zen-page-header>
+
+  <zen-card size="lg">
+    <div class="placeholder-body">
+      <span class="placeholder-icon" [attr.data-accent]="accent()">
+        <zen-icon [icon]="icon()" [size]="28" />
+      </span>
+      <h2 card-title>{{ cardTitle() }}</h2>
+      <p card-subtitle>{{ cardBody() }}</p>
+    </div>
+  </zen-card>
+</div>

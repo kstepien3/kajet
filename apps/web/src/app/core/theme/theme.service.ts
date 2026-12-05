@@ -7,8 +7,6 @@ import { LocalStorageService } from '@/core/storage';
 
 import { type EffectiveTheme, type Theme, THEME_STORAGE_KEY, type ThemeOption } from './theme.types';
 
-export * from './theme.types';
-
 export const LIGHT_THEME_COLOR = '#FAF8F4';
 export const DARK_THEME_COLOR = '#1C1B18';
 
