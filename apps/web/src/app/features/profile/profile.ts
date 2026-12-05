@@ -1,5 +1,5 @@
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
-import { form, FormField, FormRoot, max, maxLength, min, required, validate } from '@angular/forms/signals';
+import { form, FormRoot, max, maxLength, min, required, validate } from '@angular/forms/signals';
 import { translateSignal, TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { type UpdateUserPreferencesInput, type UserProfile } from '@kajet/shared-contracts';
 import { InitialsPipe } from '@shared/pipes';
@@ -8,10 +8,8 @@ import { ZenBadge } from '@ui/badge';
 import { ZenButton } from '@ui/button';
 import { ZenCard } from '@ui/card';
 import { ZenIcon } from '@ui/icon';
-import { HomeIcon, LogOutIcon } from '@ui/icon/icons';
-import { ZenInput } from '@ui/input';
+import { HomeIcon } from '@ui/icon/icons';
 import { ZenPageHeader } from '@ui/page-header';
-import { ZenSelect } from '@ui/select';
 import { ZenSwitch } from '@ui/switch';
 import { ZenToastService } from '@ui/toast';
 
@@ -19,6 +17,10 @@ import { AuthStore } from '@/core/auth';
 import { type Theme, ThemeService } from '@/core/theme';
 import { AppLanguage } from '@/core/translations';
 
+import { ProfileIdentitySection } from './components/profile-identity-section/profile-identity-section';
+import { ProfileMacroGoalsSection } from './components/profile-macro-goals-section/profile-macro-goals-section';
+import { ProfilePreferencesSection } from './components/profile-preferences-section/profile-preferences-section';
+import { ProfileSessionCard } from './components/profile-session-card/profile-session-card';
 import type { ProfileFormModel } from './profile.types';
 
 @Component({
@@ -30,15 +32,16 @@ import type { ProfileFormModel } from './profile.types';
     ZenCard,
     ZenAvatar,
     ZenBadge,
-    ZenInput,
-    ZenSelect,
     ZenSwitch,
     ZenButton,
     ZenIcon,
     InitialsPipe,
     TranslocoPipe,
     FormRoot,
-    FormField,
+    ProfileIdentitySection,
+    ProfilePreferencesSection,
+    ProfileMacroGoalsSection,
+    ProfileSessionCard,
   ],
 })
 export default class ProfileView {
@@ -90,9 +93,7 @@ export default class ProfileView {
     );
   });
 
-  protected readonly appLanguage = AppLanguage;
   protected readonly homeIcon = HomeIcon;
-  protected readonly logoutIcon = LogOutIcon;
 
   readonly #authStore = inject(AuthStore);
   readonly #transloco = inject(TranslocoService);

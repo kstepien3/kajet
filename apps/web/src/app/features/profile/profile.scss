@@ -78,25 +78,6 @@
   color: var(--muted-foreground);
 }
 
-.fields-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-4);
-}
-
-.macro-goals-section {
-  padding: var(--space-4);
-  border-radius: var(--radius-xl, 0.875rem);
-  background: var(--muted);
-  border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
-}
-
-.macro-goals-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-4);
-}
-
 .mode-toggle-row {
   display: flex;
   align-items: center;
@@ -188,19 +169,8 @@
   color: var(--muted-foreground);
 }
 
-.logout-action-btn {
-  width: 100%;
-}
-
 @media (width <= 60rem) {
   .profile-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (width <= 36rem) {
-  .fields-grid,
-  .macro-goals-grid {
     grid-template-columns: 1fr;
   }
 }

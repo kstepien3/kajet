@@ -1,0 +1,35 @@
+<section class="form-section macro-goals-section" data-testid="profile-macro-goals-card">
+  <h3 class="section-heading">{{ 'PROFILE.MACRO_GOALS_TITLE' | transloco }}</h3>
+  <p class="section-subtitle">{{ 'PROFILE.MACRO_GOALS_SUBTITLE' | transloco }}</p>
+
+  <div class="macro-goals-grid">
+    <zen-input
+      id="profile-kcal-goal"
+      type="number"
+      [formField]="kcalGoal()"
+      [label]="'PROFILE.KCAL_GOAL' | transloco"
+      [step]="50"
+    />
+    <zen-input
+      id="profile-protein-goal"
+      type="number"
+      [formField]="proteinGoal()"
+      [label]="'PROFILE.PROTEIN_GOAL' | transloco"
+      [step]="5"
+    />
+    <zen-input
+      id="profile-carbs-goal"
+      type="number"
+      [formField]="carbsGoal()"
+      [label]="'PROFILE.CARBS_GOAL' | transloco"
+      [step]="5"
+    />
+    <zen-input
+      id="profile-fat-goal"
+      type="number"
+      [formField]="fatGoal()"
+      [label]="'PROFILE.FAT_GOAL' | transloco"
+      [step]="5"
+    />
+  </div>
+</section>
