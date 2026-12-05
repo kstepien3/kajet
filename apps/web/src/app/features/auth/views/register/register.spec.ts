@@ -2,16 +2,14 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
-import type { UserProfile } from '@kajet/shared-contracts';
 import { vi } from 'vitest';
 
-import { AuthStore, MOCK_USER_PROFILE } from '@/core';
+import { AuthStore, createMockUserProfile } from '@/core';
 
 import RegisterView from './register';
 
 describe('RegisterView', () => {
-  const registeredProfile: UserProfile = {
-    ...MOCK_USER_PROFILE,
+  const registeredProfile = createMockUserProfile({
     email: 'jan@kajet.local',
     displayName: 'Jan Kowalski',
     language: 'pl',
@@ -20,7 +18,7 @@ describe('RegisterView', () => {
       name: "Jan Kowalski's Kitchen",
       role: 'owner',
     },
-  };
+  });
 
   async function setup() {
     await TestBed.configureTestingModule({

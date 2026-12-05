@@ -2,16 +2,14 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import type { UserProfile } from '@kajet/shared-contracts';
 import { firstValueFrom } from 'rxjs';
 
-import { AuthStore, MOCK_USER_PROFILE } from '@/core';
+import { AuthStore, createMockUserProfile } from '@/core';
 
 import KajetShell from './kajet-shell';
 
 describe('KajetShell', () => {
-  const sampleUser: UserProfile = {
-    ...MOCK_USER_PROFILE,
+  const sampleUser = createMockUserProfile({
     email: 'maria@kajet.local',
     displayName: 'Maria Nowak',
     activeHousehold: {
@@ -19,7 +17,7 @@ describe('KajetShell', () => {
       name: "Maria Nowak's Kitchen",
       role: 'owner',
     },
-  };
+  });
 
   async function setup() {
     await TestBed.configureTestingModule({
