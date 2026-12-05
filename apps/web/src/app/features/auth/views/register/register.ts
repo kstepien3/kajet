@@ -1,7 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { email, form, FormField, FormRoot, maxLength, minLength, required } from '@angular/forms/signals';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { translateSignal, TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { translateSignal, TranslocoPipe } from '@jsverse/transloco';
 import type { Language, UnitSystem } from '@kajet/shared-contracts';
 import { KajetBrandLogo } from '@shared/components/brand-logo';
 import { ZenFocus } from '@shared/layouts/focus';
@@ -67,14 +67,13 @@ export default class RegisterView {
 
   readonly #authStore = inject(AuthStore);
   readonly #route = inject(ActivatedRoute);
-  readonly #transloco = inject(TranslocoService);
   readonly #redirectUrl = this.#route.snapshot.queryParamMap.get(RETURN_URL) ?? undefined;
 
   constructor() {
-    const activeLang = this.#transloco.getActiveLang();
+    const browserLang = navigator.language.split('-')[0];
     this.model.update(current => ({
       ...current,
-      language: isAppLanguage(activeLang) ? activeLang : AppLanguage.EN,
+      language: isAppLanguage(browserLang) ? browserLang : AppLanguage.EN,
     }));
     this.#authStore.clearError();
   }
