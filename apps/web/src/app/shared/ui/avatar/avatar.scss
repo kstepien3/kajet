@@ -1,0 +1,26 @@
+:host {
+  --zen-avatar-size: 2.25rem;
+  --zen-avatar-bg-color: color-mix(in srgb, var(--primary) 16%, var(--secondary));
+  --zen-avatar-color: var(--primary);
+  --zen-avatar-font-size: 0.875rem;
+}
+
+/* stylelint-disable-next-line no-duplicate-selectors -- separate variables and styles */
+:host {
+  height: var(--zen-avatar-size);
+  width: var(--zen-avatar-size);
+  flex-shrink: 0;
+  display: inline-flex;
+  border-radius: 50%;
+  overflow: hidden;
+  position: relative;
+  background-color: var(--zen-avatar-bg-color);
+  color: var(--zen-avatar-color);
+  font-size: var(--zen-avatar-font-size);
+  justify-content: center;
+  align-items: center;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-align: center;
+  user-select: none;
+}

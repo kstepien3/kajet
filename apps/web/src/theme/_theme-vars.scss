@@ -1,3 +1,19 @@
+// Source values for the --space-* tokens emitted below
+$space-scale: (
+  '0': 0,
+  '0-5': 0.125rem,
+  '1': 0.25rem,
+  '1-5': 0.375rem,
+  '2': 0.5rem,
+  '3': 0.75rem,
+  '4': 1rem,
+  '5': 1.25rem,
+  '6': 1.5rem,
+  '8': 2rem,
+  '10': 2.5rem,
+  '12': 3rem,
+);
+
 :root {
   color-scheme: light dark;
 
@@ -37,15 +53,25 @@
   --radius-4xl: calc(var(--radius) * 2.6);
   --radius-full: 9999px;
 
+  // Spacing scale (mirrors the $spacers utility map in _utilities.scss)
+  @each $name, $value in $space-scale {
+    --space-#{$name}: #{$value};
+  }
+
   // Sidebar tokens
-  --sidebar: light-dark(#f2ede4, #25231f);
+  --sidebar: light-dark(#fff, #25231f);
   --sidebar-foreground: light-dark(#2b2622, #f2ede4);
   --sidebar-primary: var(--primary);
   --sidebar-primary-foreground: var(--primary-foreground);
-  --sidebar-accent: light-dark(#e7dfd3, #332f29);
-  --sidebar-accent-foreground: light-dark(#2b2622, #f2ede4);
-  --sidebar-border: light-dark(#e4dbce, #3c3730);
+  --sidebar-accent: light-dark(#f8ece6, color-mix(in srgb, #e07852 18%, #25231f));
+  --sidebar-accent-foreground: var(--primary);
+  --sidebar-sage-accent: light-dark(#ebf2ee, color-mix(in srgb, #6fa887 18%, #25231f));
+  --sidebar-sage-accent-foreground: var(--sage);
+  --sidebar-border: light-dark(#e8e3d9, #3c3730);
   --sidebar-ring: var(--ring);
+
+  // Switch off-state contrast track
+  --switch-track-off: light-dark(#d6cfc5, #4a443c);
 
   // Parents Test minimum touch target (48px)
   --kajet-touch-target: 3rem;

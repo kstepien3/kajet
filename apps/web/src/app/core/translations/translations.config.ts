@@ -1,9 +1,19 @@
 import { isDevMode } from '@angular/core';
 import type { TranslocoConfig } from '@jsverse/transloco';
 
-export const AVAILABLE_LANGUAGES = ['en', 'pl'] as const;
-export type AppLanguage = (typeof AVAILABLE_LANGUAGES)[number];
-export const DEFAULT_LANGUAGE: AppLanguage = 'en';
+export enum AppLanguage {
+  EN = 'en',
+  PL = 'pl',
+}
+
+export const AVAILABLE_LANGUAGES = Object.values(AppLanguage);
+export const DEFAULT_LANGUAGE = AppLanguage.EN;
+
+const LANGUAGE_VALUES: ReadonlySet<string> = new Set<string>(AVAILABLE_LANGUAGES);
+
+export function isAppLanguage(value: string): value is AppLanguage {
+  return LANGUAGE_VALUES.has(value);
+}
 
 export const defaultTranslocoConfig: Partial<TranslocoConfig> = {
   availableLangs: [...AVAILABLE_LANGUAGES],

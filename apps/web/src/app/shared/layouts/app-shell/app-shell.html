@@ -1,0 +1,27 @@
+<div class="app-shell">
+  <zen-app-shell-sidebar
+    [desktopNavItems]="desktopNavItems()"
+    [displayName]="displayName()"
+    [householdName]="householdName()"
+    [isMacroMode]="isMacroMode()"
+    [isUpdatingMode]="isUpdatingMode()"
+    [profilePath]="profilePath()"
+    (addRecipe)="addRecipe.emit()"
+    (signOut)="signOut.emit()"
+    (toggleMode)="toggleMode.emit()"
+  />
+
+  <div class="shell-main-column">
+    <zen-app-shell-mobile-topbar
+      [isMacroMode]="isMacroMode()"
+      [isUpdatingMode]="isUpdatingMode()"
+      (toggleMode)="toggleMode.emit()"
+    />
+
+    <main class="shell-content">
+      <router-outlet />
+    </main>
+
+    <zen-app-shell-bottom-nav [mobileNavItems]="mobileNavItems()" (addRecipe)="addRecipe.emit()" />
+  </div>
+</div>

@@ -18,9 +18,10 @@ describe('App', () => {
     return { fixture, compiled };
   }
 
-  it('should render Kajet title', async () => {
+  it('should render router outlet and global toast container', async () => {
     const { compiled } = await setup();
 
-    expect(compiled.querySelector('h1')?.textContent).toContain('Kajet');
+    expect(compiled.querySelector('router-outlet')).not.toBeNull();
+    expect(compiled.querySelector('zen-toast')).not.toBeNull();
   });
 });

@@ -1,0 +1,71 @@
+:host {
+  --zen-card-border-radius: var(--radius-2xl, 1rem);
+  --zen-card-ring: 0 0 0 1px color-mix(in srgb, var(--border) 70%, transparent);
+  --zen-card-shadow: 0 1px 2px var(--shadow-xs-color), 0 8px 24px var(--shadow-sm-color);
+  --zen-card-bg: var(--card);
+  --zen-card-color: var(--card-foreground);
+  --zen-card-padding: 1.25rem;
+  --zen-card-body-padding: var(--zen-card-padding);
+  --zen-card-body-flex: 1;
+  --zen-card-gap: 1rem;
+  --zen-card-title-font-weight: 600;
+  --zen-card-subtitle-font-size: 0.9375rem;
+  --zen-card-subtitle-color: var(--muted-foreground);
+  --zen-card-border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+  --zen-card-footer-padding: var(--zen-card-padding);
+  --zen-card-footer-border: var(--zen-card-border);
+  --zen-card-footer-bg: color-mix(in srgb, var(--card) 94%, var(--muted));
+}
+
+:host([data-size='sm']) {
+  --zen-card-padding: 0.875rem;
+  --zen-card-gap: 0.75rem;
+  --zen-card-border-radius: var(--radius-lg, 0.625rem);
+}
+
+:host([data-size='lg']) {
+  --zen-card-padding: 1.5rem;
+  --zen-card-gap: 1.25rem;
+  --zen-card-border-radius: var(--radius-2xl, 1.125rem);
+}
+
+/* stylelint-disable-next-line no-duplicate-selectors -- separate variables and styles */
+:host {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.9375rem;
+  border-radius: var(--zen-card-border-radius);
+  box-shadow: var(--zen-card-ring), var(--zen-card-shadow);
+  background: var(--zen-card-bg);
+  color: var(--zen-card-color);
+  overflow: hidden;
+}
+
+:host([data-variant='outlined']) {
+  box-shadow: none;
+  border: 1px solid var(--zen-border, var(--border));
+}
+
+:host([data-variant='flat']) {
+  box-shadow: none;
+  border: none;
+}
+
+.zen-card-body {
+  display: flex;
+  flex-direction: column;
+  flex: var(--zen-card-body-flex, 1);
+  gap: var(--zen-card-gap);
+  padding: var(--zen-card-body-padding, var(--zen-card-padding));
+}
+
+.zen-card-footer {
+  display: none;
+
+  &:has(*) {
+    display: block;
+    padding: var(--zen-card-footer-padding, var(--zen-card-padding));
+    border-top: var(--zen-card-footer-border, var(--zen-card-border));
+    background: var(--zen-card-footer-bg);
+  }
+}

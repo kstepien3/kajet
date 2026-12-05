@@ -1,0 +1,42 @@
+:host {
+  --zen-hint-neutral: var(--zen-text-muted, var(--muted-foreground));
+  --zen-hint-primary: var(--zen-primary, var(--primary));
+  --zen-hint-success: var(--zen-success, var(--sage));
+  --zen-hint-warning: var(--zen-warning, var(--warning));
+  --zen-hint-danger: var(--zen-danger, var(--destructive));
+  --zen-hint-info: var(--zen-info, var(--info));
+  --zen-hint-font-size: 0.8125rem;
+}
+
+/* stylelint-disable-next-line no-duplicate-selectors -- separate variables and styles */
+:host {
+  display: block;
+  font-size: var(--zen-hint-font-size);
+  line-height: 1.4;
+  color: var(--zen-hint-neutral);
+
+  &[data-severity='info'] {
+    color: var(--zen-hint-info);
+  }
+
+  &[data-severity='warning'] {
+    color: var(--zen-hint-warning);
+  }
+
+  &[data-severity='error'],
+  &[data-severity='danger'] {
+    color: var(--zen-hint-danger);
+  }
+
+  &[data-severity='success'] {
+    color: var(--zen-hint-success);
+  }
+
+  &[data-severity='neutral'] {
+    color: var(--zen-hint-neutral);
+  }
+
+  &[data-severity='primary'] {
+    color: var(--zen-hint-primary);
+  }
+}

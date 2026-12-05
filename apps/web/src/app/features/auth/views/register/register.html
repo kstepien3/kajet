@@ -1,0 +1,66 @@
+<zen-focus>
+  <zen-card class="auth-card" size="lg">
+    <div class="brand-header">
+      <app-brand-logo [link]="null" [size]="40" />
+      <div class="auth-header-text">
+        <h1 class="auth-title text-2xl">{{ 'AUTH.REGISTER_TITLE' | transloco }}</h1>
+        <p class="auth-subtitle text-sm">{{ 'AUTH.REGISTER_SUBTITLE' | transloco }}</p>
+      </div>
+    </div>
+
+    <form class="auth-form" [formRoot]="form" (submit)="register(); $event.preventDefault()">
+      @if (authError(); as err) {
+        <zen-alert variant="danger">{{ err | transloco }}</zen-alert>
+      }
+
+      <zen-input
+        id="register-display-name"
+        [formField]="form.displayName"
+        [label]="'AUTH.DISPLAY_NAME' | transloco"
+        [placeholder]="'AUTH.DISPLAY_NAME_PLACEHOLDER' | transloco"
+      />
+
+      <zen-input
+        id="register-email"
+        type="email"
+        [formField]="form.email"
+        [label]="'AUTH.EMAIL' | transloco"
+        [placeholder]="'AUTH.EMAIL_PLACEHOLDER' | transloco"
+      />
+
+      <zen-input
+        id="register-password"
+        type="password"
+        [formField]="form.password"
+        [hint]="'AUTH.PASSWORD_HINT' | transloco"
+        [label]="'AUTH.PASSWORD' | transloco"
+        [placeholder]="'AUTH.PASSWORD_PLACEHOLDER' | transloco"
+      />
+
+      <div class="preferences-row">
+        <zen-select id="register-language" [formField]="form.language" [label]="'PROFILE.LANGUAGE' | transloco">
+          <option [value]="appLanguage.EN">{{ 'PROFILE.LANG_EN' | transloco }}</option>
+          <option [value]="appLanguage.PL">{{ 'PROFILE.LANG_PL' | transloco }}</option>
+        </zen-select>
+
+        <zen-select id="register-unit-system" [formField]="form.unitSystem" [label]="'PROFILE.UNIT_SYSTEM' | transloco">
+          <option value="metric">{{ 'PROFILE.UNIT_METRIC' | transloco }}</option>
+          <option value="imperial">{{ 'PROFILE.UNIT_IMPERIAL' | transloco }}</option>
+        </zen-select>
+      </div>
+
+      <div class="form-actions">
+        <button color="primary" type="submit" zen-button [disabled]="isLoading() || form().invalid()">
+          {{ (isLoading() ? 'AUTH.CREATING_ACCOUNT' : 'AUTH.CREATE_ACCOUNT') | transloco }}
+        </button>
+
+        <p class="auth-switch text-sm">
+          <span>{{ 'AUTH.HAVE_ACCOUNT' | transloco }}</span>
+          <a class="auth-switch-link" queryParamsHandling="preserve" [routerLink]="loginUrl">
+            {{ 'AUTH.SIGN_IN' | transloco }}
+          </a>
+        </p>
+      </div>
+    </form>
+  </zen-card>
+</zen-focus>

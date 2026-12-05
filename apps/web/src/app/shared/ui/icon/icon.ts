@@ -1,4 +1,4 @@
-import { booleanAttribute, ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { booleanAttribute, Component, computed, inject, input } from '@angular/core';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 
 export type IconSvgObject = readonly (readonly [string, Record<string, string | number>])[];
@@ -6,7 +6,6 @@ export type ZenIconInput = IconSvgObject | string;
 
 @Component({
   selector: 'zen-icon',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <svg
       aria-hidden="true"
@@ -33,7 +32,6 @@ export class ZenIcon {
   readonly strokeWidth = input<number>(2);
   readonly color = input<string>('currentColor');
 
-  readonly #sanitizer = inject(DomSanitizer);
   protected readonly DEFAULT_BASE_SIZE = 24;
 
   protected readonly isSvgString = computed(() => typeof this.icon() === 'string');
@@ -53,9 +51,7 @@ export class ZenIcon {
   });
 
   protected readonly calculatedStrokeWidth = computed(() => {
-    if (!this.absoluteStrokeWidth()) {
-      return this.strokeWidth();
-    }
+    if (!this.absoluteStrokeWidth()) return this.strokeWidth();
     return (this.strokeWidth() * this.baseSize()) / this.size();
   });
 
@@ -64,9 +60,7 @@ export class ZenIcon {
     if (typeof iconData === 'string') {
       const rootTag = /<svg\b[^>]*>/.exec(iconData)?.[0] ?? '';
       const fillMatch = /\bfill="([^"]+)"/.exec(rootTag);
-      if (fillMatch) {
-        return fillMatch[1];
-      }
+      if (fillMatch) return fillMatch[1];
       return rootTag.includes('stroke=') ? 'none' : 'currentColor';
     }
     return 'none';
@@ -83,9 +77,7 @@ export class ZenIcon {
   });
 
   protected readonly strokeWidthAttr = computed(() => {
-    if (!this.isSvgString() || this.stroke() !== 'none') {
-      return this.calculatedStrokeWidth();
-    }
+    if (!this.isSvgString() || this.stroke() !== 'none') return this.calculatedStrokeWidth();
     return null;
   });
 
@@ -106,6 +98,8 @@ export class ZenIcon {
     const htmlString = iconData.map(([tag, attrs]) => this.#buildTag(tag, attrs)).join('');
     return this.#sanitizer.bypassSecurityTrustHtml(htmlString);
   });
+
+  readonly #sanitizer = inject(DomSanitizer);
 
   #buildTag(tag: string, attrs: Record<string, string | number>): string {
     const attributes = Object.entries(attrs)
