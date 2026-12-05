@@ -1,10 +1,9 @@
 export * from './auth';
 export * from './devtools';
-export * from './env/app-env.config';
 export * from './init/auth.init';
 export * from './init/theme.init';
 export * from './interceptors/with-credentials.interceptor';
 export * from './storage';
-export { MOCK_USER_PROFILE, provideTestAppEnv } from './testing';
+export { MOCK_USER_PROFILE } from './testing';
 export * from './theme';
 export * from './translations';

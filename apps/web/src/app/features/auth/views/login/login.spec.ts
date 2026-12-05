@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
 import { vi } from 'vitest';
 
-import { AuthStore, MOCK_USER_PROFILE, provideTestAppEnv } from '@/core';
+import { AuthStore, MOCK_USER_PROFILE } from '@/core';
 
 import LoginView from './login';
 
@@ -18,7 +18,6 @@ describe('LoginView', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideRouter([]),
-        provideTestAppEnv(),
         {
           provide: ActivatedRoute,
           useValue: {

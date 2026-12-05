@@ -1,20 +1,24 @@
 import { HttpErrorResponse, type HttpInterceptorFn, HttpStatusCode } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
+import { environment } from '@env/environment';
 import { catchError, throwError } from 'rxjs';
 
 import { AuthStore, RETURN_URL } from '@/core/auth';
-import { APP_ENV } from '@/core/env/app-env.config';
 import { AuthPaths } from '@/features/auth';
 
-const AUTH_SESSION_BYPASS_PATHS = ['/auth/login', '/auth/register', '/auth/logout', '/auth/me'];
+const AUTH_SESSION_BYPASS_PATHS = [
+  `auth/${AuthPaths.LOGIN}`,
+  `auth/${AuthPaths.REGISTER}`,
+  `auth/${AuthPaths.LOGOUT}`,
+  `auth/${AuthPaths.ME}`,
+];
 
 export const withCredentialsInterceptor: HttpInterceptorFn = (req, next) => {
-  const apiBase = inject(APP_ENV, { optional: true })?.api ?? '/api';
   const authStore = inject(AuthStore);
   const router = inject(Router);
 
-  const isApiRequest = req.url.startsWith(apiBase) || req.url.startsWith('/api');
+  const isApiRequest = req.url.startsWith(environment.api);
   const forwardedReq = isApiRequest ? req.clone({ withCredentials: true }) : req;
 
   return next(forwardedReq).pipe(

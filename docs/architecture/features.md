@@ -2,7 +2,7 @@
 
 ## Directory Layout (`apps/web/src/app/`)
 
-- `core/`: Global config, `ThemeService`, `LocalStorageService`, `TranslocoHttpLoader`, `APP_ENV`, `signalStoreDevtools`, interceptors, initializers, auth store/guards, test providers (`@/*`).
+- `core/`: Global config, `ThemeService`, `LocalStorageService`, `TranslocoHttpLoader`, `signalStoreDevtools`, interceptors, initializers, auth store/guards, test mocks (`@/*`).
 - `shared/ui/`: Tier 1 domain-agnostic design system primitives (`@ui/*`, `zen-` prefix). No core service injections or domain knowledge.
 - `shared/layouts/`: Tier 2 dumb layout shells and navigation structures (`@shared/layouts/*`).
 - `shared/components/`: Tier 3 cross-cutting Kajet domain components shared across multiple features (`@shared/components/*`, e.g., `Simple Mode` / `Macro Mode` indicators, `Member` avatar badges).

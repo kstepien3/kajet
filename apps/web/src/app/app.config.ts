@@ -11,7 +11,6 @@ import { provideServiceWorker } from '@angular/service-worker';
 import { provideTransloco } from '@jsverse/transloco';
 
 import {
-  appEnvProvider,
   defaultTranslocoConfig,
   initializeAuth,
   initializeTheme,
@@ -33,7 +32,6 @@ export const appConfig: ApplicationConfig = {
     }),
     provideAppInitializer(initializeAuth()),
     provideAppInitializer(initializeTheme()),
-    appEnvProvider,
     provideServiceWorker('ngsw-worker.js', {
       enabled: !isDevMode(),
       registrationStrategy: 'registerWhenStable:30000',

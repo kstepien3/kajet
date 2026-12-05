@@ -1,13 +1,12 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
+import { environment } from '@env/environment';
 import type { AuthSession, LoginInput, LogoutResponse, RegisterInput, UserProfile } from '@kajet/shared-contracts';
 import type { Observable } from 'rxjs';
 
-import { APP_ENV } from '@/core/env/app-env.config';
-
 @Service()
 export class AuthApiService {
-  readonly #apiBase = inject(APP_ENV, { optional: true })?.api ?? '/api';
+  readonly #apiBase = environment.api;
   readonly #http = inject(HttpClient);
 
   register(dto: RegisterInput): Observable<AuthSession> {

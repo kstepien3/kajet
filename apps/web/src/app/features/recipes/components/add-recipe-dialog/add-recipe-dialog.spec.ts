@@ -1,14 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 
-import { provideTestAppEnv } from '@/core';
-
 import { AddRecipeDialog } from './add-recipe-dialog';
 
 describe('AddRecipeDialog', () => {
   async function setup() {
     await TestBed.configureTestingModule({
       imports: [AddRecipeDialog],
-      providers: [provideTestAppEnv()],
     }).compileComponents();
 
     const fixture = TestBed.createComponent(AddRecipeDialog);
