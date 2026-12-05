@@ -8,12 +8,12 @@ import type { UserProfile } from '@kajet/shared-contracts';
 import { firstValueFrom } from 'rxjs';
 import { vi } from 'vitest';
 
-import { MOCK_USER_PROFILE } from '@/core';
+import { createMockUserProfile } from '@/core';
 
 import { AuthStore } from './auth.store';
 
 describe('AuthStore', () => {
-  const sampleProfile = MOCK_USER_PROFILE;
+  const sampleProfile = createMockUserProfile();
 
   function setup() {
     TestBed.configureTestingModule({

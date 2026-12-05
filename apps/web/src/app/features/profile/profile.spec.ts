@@ -8,18 +8,17 @@ import { ZenToastService } from '@ui/toast';
 import { firstValueFrom } from 'rxjs';
 import { vi } from 'vitest';
 
-import { AuthStore, MOCK_USER_PROFILE, ThemeService } from '@/core';
+import { AuthStore, createMockUserProfile, ThemeService } from '@/core';
 
 import ProfileView from './profile';
 
 describe('ProfileView', () => {
-  const sampleUser: UserProfile = {
-    ...MOCK_USER_PROFILE,
+  const sampleUser = createMockUserProfile({
     dailyKcalGoal: 2000,
     dailyProteinGoal: 120,
     dailyCarbsGoal: 220,
     dailyFatGoal: 65,
-  };
+  });
 
   async function setup(overrides?: Partial<UserProfile>) {
     await TestBed.configureTestingModule({
