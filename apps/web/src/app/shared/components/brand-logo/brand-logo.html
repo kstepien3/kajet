@@ -1,9 +1,9 @@
 @if (link(); as route) {
-  <a class="brand-logo-link" [attr.aria-label]="'SITE.NAME' | transloco" [routerLink]="route">
+  <a class="brand-logo-link focus-ring" [attr.aria-label]="'SITE.NAME' | transloco" [routerLink]="route">
     <ng-container *ngTemplateOutlet="svgMark" />
   </a>
 } @else {
-  <span class="brand-logo-mark">
+  <span class="brand-logo-mark focus-ring">
     <ng-container *ngTemplateOutlet="svgMark" />
   </span>
 }

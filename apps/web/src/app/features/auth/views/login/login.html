@@ -3,8 +3,8 @@
     <div class="brand-header">
       <app-brand-logo [link]="null" [size]="40" />
       <div class="auth-header-text">
-        <h1 class="auth-title">{{ 'AUTH.LOGIN_TITLE' | transloco }}</h1>
-        <p class="auth-subtitle">{{ 'AUTH.LOGIN_SUBTITLE' | transloco }}</p>
+        <h1 class="auth-title text-2xl">{{ 'AUTH.LOGIN_TITLE' | transloco }}</h1>
+        <p class="auth-subtitle text-sm">{{ 'AUTH.LOGIN_SUBTITLE' | transloco }}</p>
       </div>
     </div>
 
@@ -34,7 +34,7 @@
           {{ (isLoading() ? 'AUTH.SIGNING_IN' : 'AUTH.SIGN_IN') | transloco }}
         </button>
 
-        <p class="auth-switch">
+        <p class="auth-switch text-sm">
           <span>{{ 'AUTH.NO_ACCOUNT' | transloco }}</span>
           <a class="auth-switch-link" queryParamsHandling="preserve" [routerLink]="registerUrl">
             {{ 'AUTH.CREATE_ACCOUNT' | transloco }}
