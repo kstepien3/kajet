@@ -14,6 +14,12 @@
   outline-offset: $offset;
 }
 
+@mixin flex-center($display: flex) {
+  display: $display;
+  align-items: center;
+  justify-content: center;
+}
+
 @mixin touch-target($min: 3rem) {
   min-width: $min;
   min-height: $min;
