@@ -104,7 +104,9 @@ export function applyZodSchema<TModel extends object>(
 ): void {
   validateStandardSchema(schemaPath, withTranslatedSchema(zodSchema));
 
-  const jsonSchema = z.toJSONSchema(zodSchema);
+  // Input mode describes what the form must supply: fields with schema
+  // defaults are pre-filled and therefore not marked required.
+  const jsonSchema = z.toJSONSchema(zodSchema, { io: 'input' });
   const properties = jsonSchema.properties;
   if (!properties) return;
 

@@ -1,9 +1,10 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { email, form, FormField, FormRoot, maxLength, minLength, required } from '@angular/forms/signals';
+import { form, FormField, FormRoot } from '@angular/forms/signals';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { translateSignal, TranslocoPipe } from '@jsverse/transloco';
-import type { Language, UnitSystem } from '@kajet/shared-contracts';
+import { TranslocoPipe } from '@jsverse/transloco';
+import { type Language, RegisterSchema, type UnitSystem } from '@kajet/shared-contracts';
 import { KajetBrandLogo } from '@shared/components/brand-logo';
+import { applyZodSchema } from '@shared/forms';
 import { ZenFocus } from '@shared/layouts/focus';
 import { ZenAlert } from '@ui/alert';
 import { ZenButton } from '@ui/button';
@@ -51,14 +52,7 @@ export default class RegisterView {
     unitSystem: 'metric',
   });
 
-  readonly form = form(this.model, schemaPath => {
-    required(schemaPath.displayName, { message: translateSignal('ERRORS.DISPLAY_NAME_REQUIRED') });
-    maxLength(schemaPath.displayName, 80, { message: translateSignal('ERRORS.DISPLAY_NAME_MAXLENGTH') });
-    required(schemaPath.email, { message: translateSignal('ERRORS.EMAIL_REQUIRED') });
-    email(schemaPath.email, { message: translateSignal('ERRORS.EMAIL_INVALID') });
-    required(schemaPath.password, { message: translateSignal('ERRORS.PASSWORD_REQUIRED') });
-    minLength(schemaPath.password, 8, { message: translateSignal('ERRORS.PASSWORD_MINLENGTH') });
-  });
+  readonly form = form(this.model, schemaPath => applyZodSchema(schemaPath, RegisterSchema));
 
   readonly isLoading = computed(() => this.#authStore.isLoading());
   readonly authError = computed(() => this.#authStore.error());

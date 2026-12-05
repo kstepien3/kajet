@@ -34,10 +34,7 @@
     "SAVE": "Zapisz"
   },
   "ERRORS": {
-    "DISPLAY_NAME_MAXLENGTH": "Nazwa może mieć maksymalnie 80 znaków",
-    "DISPLAY_NAME_REQUIRED": "Nazwa użytkownika jest wymagana",
     "EMAIL_INVALID": "Podaj poprawny adres e-mail",
-    "EMAIL_REQUIRED": "Adres e-mail jest wymagany",
     "INTEGER": "Podaj liczbę całkowitą",
     "INVALID_VALUE": "Nieprawidłowa wartość",
     "LOGIN_FAILED": "Nie udało się zalogować. Sprawdź dane.",
@@ -45,8 +42,6 @@
     "MAX_LENGTH": "Może mieć maksymalnie {{ max }} znaków",
     "MIN": "Wartość musi wynosić co najmniej {{ min }}",
     "MIN_LENGTH": "Musi mieć co najmniej {{ min }} znaków",
-    "PASSWORD_MINLENGTH": "Hasło musi mieć co najmniej 8 znaków",
-    "PASSWORD_REQUIRED": "Hasło jest wymagane",
     "REGISTRATION_FAILED": "Nie udało się utworzyć konta. Spróbuj ponownie.",
     "REQUIRED": "To pole jest wymagane",
     "SERVICE_UNAVAILABLE": "Nie można połączyć się z serwerem Kajetu. Sprawdź, czy API działa, i spróbuj ponownie.",

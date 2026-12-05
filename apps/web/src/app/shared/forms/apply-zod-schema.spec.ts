@@ -11,6 +11,8 @@ const FixtureSchema = z.object({
   title: z.string().trim().min(1).max(80),
   nickname: z.string().min(3).max(10),
   role: z.enum(['admin', 'user']),
+  contactEmail: z.string().trim().email(),
+  language: z.enum(['en', 'pl']).default('en'),
   kcalGoal: z.number().int().nonnegative().max(20000).nullable(),
   carbsGoal: z.number().nonnegative().max(2000).nullable(),
   note: z.string().nullable(),
@@ -37,6 +39,8 @@ describe('applyZodSchema', () => {
       title: 'Hello',
       nickname: 'abc',
       role: 'admin',
+      contactEmail: 'ana@kajet.local',
+      language: 'en',
       kcalGoal: null,
       carbsGoal: null,
       note: null,
@@ -65,6 +69,8 @@ describe('applyZodSchema', () => {
     expect(host.testForm.title().metadata(REQUIRED)?.()).toBe(true);
     expect(host.testForm.nickname().metadata(REQUIRED)?.()).toBe(true);
     expect(host.testForm.role().metadata(REQUIRED)?.()).toBe(true);
+    expect(host.testForm.contactEmail().metadata(REQUIRED)?.()).toBe(true);
+    expect(host.testForm.language().hasMetadata(REQUIRED)).toBe(false);
     expect(host.testForm.kcalGoal().hasMetadata(REQUIRED)).toBe(false);
     expect(host.testForm.carbsGoal().hasMetadata(REQUIRED)).toBe(false);
     expect(host.testForm.note().hasMetadata(REQUIRED)).toBe(false);
@@ -121,6 +127,19 @@ describe('applyZodSchema', () => {
       .errors()
       .map(error => error.message);
     expect(messages).toContain('This field is required');
+  });
+
+  it('should map a malformed email to the invalid-email message when the format is wrong', async () => {
+    const { fixture, host } = await setup();
+
+    host.model.update(model => ({ ...model, contactEmail: 'not-an-email' }));
+    await fixture.whenStable();
+
+    const messages = host.testForm
+      .contactEmail()
+      .errors()
+      .map(error => error.message);
+    expect(messages).toContain('Enter a valid email address');
   });
 
   it('should render the required marker when the field is required', async () => {

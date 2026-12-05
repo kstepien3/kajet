@@ -68,6 +68,13 @@ describe('RegisterView', () => {
       throw new Error('Expected register form controls');
     }
 
+    expect(displayNameInput.required).toBe(true);
+    expect(displayNameInput.getAttribute('maxlength')).toBe('80');
+    expect(emailInput.required).toBe(true);
+    expect(emailInput.getAttribute('maxlength')).toBe('254');
+    expect(passwordInput.required).toBe(true);
+    expect(passwordInput.getAttribute('maxlength')).toBe('128');
+
     displayNameInput.value = 'Jan Kowalski';
     displayNameInput.dispatchEvent(new Event('input'));
     emailInput.value = 'jan@kajet.local';
@@ -117,9 +124,9 @@ describe('RegisterView', () => {
       hint.textContent?.trim()
     );
     expect(errorTexts).toEqual([
-      'Display name is required',
+      'This field is required',
       'Enter a valid email address',
-      'Password must be at least 8 characters',
+      'Must be at least 8 characters',
     ]);
     httpTesting.verify();
   });

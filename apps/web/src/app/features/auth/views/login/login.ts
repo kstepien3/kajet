@@ -1,8 +1,10 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { email, form, FormField, FormRoot, required } from '@angular/forms/signals';
+import { form, FormField, FormRoot } from '@angular/forms/signals';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { translateSignal, TranslocoPipe } from '@jsverse/transloco';
+import { TranslocoPipe } from '@jsverse/transloco';
+import { LoginSchema } from '@kajet/shared-contracts';
 import { KajetBrandLogo } from '@shared/components/brand-logo';
+import { applyZodSchema } from '@shared/forms';
 import { ZenFocus } from '@shared/layouts/focus';
 import { ZenAlert } from '@ui/alert';
 import { ZenButton } from '@ui/button';
@@ -32,11 +34,7 @@ import { AuthPaths } from '../../auth.paths';
 })
 export default class LoginView {
   readonly model = signal({ email: '', password: '' });
-  readonly form = form(this.model, schemaPath => {
-    required(schemaPath.email, { message: translateSignal('ERRORS.EMAIL_REQUIRED') });
-    email(schemaPath.email, { message: translateSignal('ERRORS.EMAIL_INVALID') });
-    required(schemaPath.password, { message: translateSignal('ERRORS.PASSWORD_REQUIRED') });
-  });
+  readonly form = form(this.model, schemaPath => applyZodSchema(schemaPath, LoginSchema));
 
   readonly isLoading = computed(() => this.#authStore.isLoading());
   readonly authError = computed(() => this.#authStore.error());

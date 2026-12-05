@@ -110,6 +110,11 @@ describe('LoginView', () => {
     const passwordInput = el.querySelector<HTMLInputElement>('#login-password');
     if (!emailInput || !passwordInput) throw new Error('Expected login form controls');
 
+    expect(emailInput.required).toBe(true);
+    expect(emailInput.getAttribute('maxlength')).toBe('254');
+    expect(passwordInput.required).toBe(true);
+    expect(passwordInput.getAttribute('maxlength')).toBe('128');
+
     emailInput.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
     passwordInput.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
     await fixture.whenStable();
@@ -117,7 +122,7 @@ describe('LoginView', () => {
     const requiredErrors = Array.from(el.querySelectorAll('zen-hint[data-severity="error"]')).map(hint =>
       hint.textContent?.trim()
     );
-    expect(requiredErrors).toEqual(['Email is required', 'Password is required']);
+    expect(requiredErrors).toEqual(['Enter a valid email address', 'This field is required']);
 
     emailInput.value = 'not-an-email';
     emailInput.dispatchEvent(new Event('input'));

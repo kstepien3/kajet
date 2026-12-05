@@ -4,8 +4,7 @@ export const REGISTERED_TRANSLATION_KEYS = [
   // Keys resolved through helpers or dynamically at runtime (Zod issue-code
   // translation, store error mapping), so the keys manager may not detect them
   // statically.
-  marker('ERRORS.DISPLAY_NAME_MAXLENGTH'),
-  marker('ERRORS.DISPLAY_NAME_REQUIRED'),
+  marker('ERRORS.EMAIL_INVALID'),
   marker('ERRORS.INTEGER'),
   marker('ERRORS.INVALID_VALUE'),
   marker('ERRORS.LOGIN_FAILED'),

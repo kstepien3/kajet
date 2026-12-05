@@ -34,10 +34,7 @@
     "SAVE": "Save"
   },
   "ERRORS": {
-    "DISPLAY_NAME_MAXLENGTH": "Display name can be at most 80 characters",
-    "DISPLAY_NAME_REQUIRED": "Display name is required",
     "EMAIL_INVALID": "Enter a valid email address",
-    "EMAIL_REQUIRED": "Email is required",
     "INTEGER": "Enter a whole number",
     "INVALID_VALUE": "Invalid value",
     "LOGIN_FAILED": "Could not sign in. Please check your credentials.",
@@ -45,8 +42,6 @@
     "MAX_LENGTH": "Can be at most {{ max }} characters",
     "MIN": "Value must be at least {{ min }}",
     "MIN_LENGTH": "Must be at least {{ min }} characters",
-    "PASSWORD_MINLENGTH": "Password must be at least 8 characters",
-    "PASSWORD_REQUIRED": "Password is required",
     "REGISTRATION_FAILED": "Could not create account. Please try again.",
     "REQUIRED": "This field is required",
     "SERVICE_UNAVAILABLE": "Unable to reach the Kajet server. Check that the API is running and try again.",

@@ -45,6 +45,9 @@ function mapIssueToKey(issue: StructuredIssue): string | undefined {
       return 'ERRORS.REQUIRED';
     case 'invalid_value':
       return 'ERRORS.INVALID_VALUE';
+    case 'invalid_format':
+      // Zod 4 reports `.email()` as `invalid_format` with `format: 'email'`.
+      return issue.format === 'email' ? 'ERRORS.EMAIL_INVALID' : undefined;
     default:
       return undefined;
   }
