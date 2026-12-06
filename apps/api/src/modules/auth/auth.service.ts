@@ -111,9 +111,7 @@ export class AuthService {
     });
 
     const isValid = await verifyPasswordConstantTime(input.password, userRecord?.passwordHash ?? null);
-    if (!userRecord || !isValid) {
-      throw new UnauthorizedException('Invalid email or password');
-    }
+    if (!userRecord || !isValid) throw new UnauthorizedException('Invalid email or password');
 
     const user = mapUserToProfile(userRecord);
     const accessToken = this.#tokenService.signSessionToken({ sub: user.id, email: user.email });
@@ -122,9 +120,7 @@ export class AuthService {
 
   async getSessionUser(userId: string): Promise<UserProfile> {
     const profile = await findMemberProfileById(this.#prisma, userId);
-    if (!profile) {
-      throw new UnauthorizedException('Authenticated Member not found');
-    }
+    if (!profile) throw new UnauthorizedException('Authenticated Member not found');
     return profile;
   }
 }

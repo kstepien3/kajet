@@ -23,13 +23,9 @@ const DURATION_MULTIPLIERS: Record<string, number> = {
 /** Resolves the HS256 signing secret from env or self-hosted persistent secret file. */
 export function resolveJwtSecret(options: ResolveJwtSecretOptions): string {
   const envSecret = options.jwtSecret?.trim();
-  if (envSecret) {
-    return envSecret;
-  }
+  if (envSecret) return envSecret;
 
-  if (options.edition === 'cloud') {
-    throw new Error('JWT_SECRET is required when KAJET_EDITION=cloud');
-  }
+  if (options.edition === 'cloud') throw new Error('JWT_SECRET is required when KAJET_EDITION=cloud');
 
   const trimmedPath = options.jwtSecretPath?.trim();
   const secretPath = resolve(trimmedPath && trimmedPath.length > 0 ? trimmedPath : DEFAULT_JWT_SECRET_PATH);
@@ -60,18 +56,14 @@ export function parseJwtExpiresInSeconds(raw: string): number {
   const normalized = raw.trim();
   if (/^\d+$/.test(normalized)) {
     const parsed = Number.parseInt(normalized, 10);
-    if (parsed > 0) {
-      return parsed;
-    }
+    if (parsed > 0) return parsed;
   }
 
   const match = /^(\d+)\s*([smhdw])$/.exec(normalized);
   if (match) {
     const amount = Number.parseInt(match[1], 10);
     const multiplier = DURATION_MULTIPLIERS[match[2]];
-    if (amount > 0 && multiplier) {
-      return amount * multiplier;
-    }
+    if (amount > 0 && multiplier) return amount * multiplier;
   }
 
   throw new Error(`Invalid JWT_EXPIRES_IN value "${raw}". Use seconds or a duration like 1h, 7d.`);

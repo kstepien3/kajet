@@ -15,9 +15,7 @@ function roundTo(value: number, decimals = 1): number {
 
 /** Rounds a portion count to the nearest 0.5 step (minimum 0.5 for positive inputs). */
 export function roundToHalfStep(value: number): number {
-  if (!Number.isFinite(value) || value <= 0) {
-    throw new RangeError('Portions must be a positive finite number');
-  }
+  if (!Number.isFinite(value) || value <= 0) throw new RangeError('Portions must be a positive finite number');
   return Math.max(0.5, Math.round(value * 2) / 2);
 }
 
@@ -27,12 +25,8 @@ export function scaleIngredientsForCookPortions(
   baseServings: number,
   cookPortions: number
 ): ScaledIngredient[] {
-  if (!Number.isFinite(baseServings) || baseServings <= 0) {
-    throw new RangeError('baseServings must be positive');
-  }
-  if (!Number.isFinite(cookPortions) || cookPortions <= 0) {
-    throw new RangeError('cookPortions must be positive');
-  }
+  if (!Number.isFinite(baseServings) || baseServings <= 0) throw new RangeError('baseServings must be positive');
+  if (!Number.isFinite(cookPortions) || cookPortions <= 0) throw new RangeError('cookPortions must be positive');
 
   const ratio = cookPortions / baseServings;
   return ingredients.map(ingredient => ({
@@ -50,9 +44,7 @@ export function resolveEatPortionMultiplier(
   eatUnit: EatUnit,
   conversions: UnitConversionTable
 ): number {
-  if (!Number.isFinite(eatAmount) || eatAmount <= 0) {
-    throw new RangeError('eatAmount must be positive');
-  }
+  if (!Number.isFinite(eatAmount) || eatAmount <= 0) throw new RangeError('eatAmount must be positive');
 
   switch (eatUnit) {
     case 'portion':
@@ -147,9 +139,7 @@ export function aggregateShoppingIngredients(sources: readonly PlannedShoppingSo
   const map = new Map<string, AggregatedShoppingItem>();
 
   for (const source of sources) {
-    if (source.eatingOut) {
-      continue;
-    }
+    if (source.eatingOut) continue;
 
     const scaled = scaleIngredientsForCookPortions(source.ingredients, source.baseServings, source.cookPortions);
 
@@ -160,9 +150,7 @@ export function aggregateShoppingIngredients(sources: readonly PlannedShoppingSo
       const existing = map.get(key);
       if (existing) {
         existing.quantity = roundTo(existing.quantity + item.scaledQuantity, 2);
-        if (!existing.memberIds.includes(source.memberId)) {
-          existing.memberIds.push(source.memberId);
-        }
+        if (!existing.memberIds.includes(source.memberId)) existing.memberIds.push(source.memberId);
       } else {
         map.set(key, {
           key,

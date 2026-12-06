@@ -23,22 +23,16 @@ export class JwtAuthGuard implements CanActivate {
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
     const token = this.#extractToken(request);
-    if (!token) {
-      throw new UnauthorizedException('Missing authentication token');
-    }
+    if (!token) throw new UnauthorizedException('Missing authentication token');
 
     const payload = this.#tokenService.verifySessionToken(token);
-    if (!payload) {
-      throw new UnauthorizedException('Invalid or expired authentication token');
-    }
+    if (!payload) throw new UnauthorizedException('Invalid or expired authentication token');
 
     const user = await this.#prisma.user.findUnique({
       where: { id: payload.sub },
       select: { id: true, email: true },
     });
-    if (!user) {
-      throw new UnauthorizedException('Authenticated Member not found');
-    }
+    if (!user) throw new UnauthorizedException('Authenticated Member not found');
 
     request.user = { id: user.id, email: user.email };
     return true;
@@ -48,15 +42,11 @@ export class JwtAuthGuard implements CanActivate {
     const authHeader = request.headers.authorization;
     if (typeof authHeader === 'string' && authHeader.toLowerCase().startsWith('bearer ')) {
       const bearer = authHeader.slice(7).trim();
-      if (bearer.length > 0) {
-        return bearer;
-      }
+      if (bearer.length > 0) return bearer;
     }
 
     const cookieToken = request.cookies?.[SESSION_COOKIE_NAME];
-    if (typeof cookieToken === 'string' && cookieToken.trim().length > 0) {
-      return cookieToken.trim();
-    }
+    if (typeof cookieToken === 'string' && cookieToken.trim().length > 0) return cookieToken.trim();
 
     return null;
   }

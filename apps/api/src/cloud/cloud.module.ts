@@ -10,9 +10,7 @@ export class CloudModule {
 
   static forEdition(edition = process.env['KAJET_EDITION']): DynamicModule {
     const enabled = edition === 'cloud';
-    if (enabled) {
-      this.logger.log('KAJET_EDITION=cloud: CloudModule enabled');
-    }
+    if (enabled) this.logger.log('KAJET_EDITION=cloud: CloudModule enabled');
     return {
       module: CloudModule,
       imports: [],

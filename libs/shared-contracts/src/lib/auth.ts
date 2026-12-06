@@ -8,15 +8,11 @@ export function deriveInitials(displayName: string, email = ''): string {
     const first = words[0]?.charAt(0) ?? '';
     const last = words.at(-1)?.charAt(0) ?? '';
     const combined = `${first}${last}`.toUpperCase().slice(0, 4);
-    if (combined.length > 0) {
-      return combined;
-    }
+    if (combined.length > 0) return combined;
   }
 
   const single = (words[0] ?? '').slice(0, 2).toUpperCase();
-  if (single.length > 0) {
-    return single;
-  }
+  if (single.length > 0) return single;
 
   return email.trim().slice(0, 2).toUpperCase() || 'M';
 }

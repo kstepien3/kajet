@@ -28,20 +28,14 @@ export async function hashPassword(password: string): Promise<string> {
 /** Verifies a plaintext password against a stored `scrypt$salt$hash` string in constant time. */
 export async function verifyPassword(password: string, storedHash: string): Promise<boolean> {
   const parts = storedHash.split('$');
-  if (parts.length !== 3 || parts[0] !== SCRYPT_PREFIX) {
-    return false;
-  }
+  if (parts.length !== 3 || parts[0] !== SCRYPT_PREFIX) return false;
 
   const [, saltHex, expectedHex] = parts;
-  if (!/^[\da-f]{32}$/.test(saltHex) || !/^[\da-f]{128}$/.test(expectedHex)) {
-    return false;
-  }
+  if (!/^[\da-f]{32}$/.test(saltHex) || !/^[\da-f]{128}$/.test(expectedHex)) return false;
 
   const expectedBuffer = Buffer.from(expectedHex, 'hex');
   const derivedBuffer = await deriveKey(password, saltHex);
-  if (expectedBuffer.length !== derivedBuffer.length) {
-    return false;
-  }
+  if (expectedBuffer.length !== derivedBuffer.length) return false;
 
   return timingSafeEqual(expectedBuffer, derivedBuffer);
 }

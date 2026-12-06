@@ -24,9 +24,7 @@ export class UsersService {
 
   async getProfile(userId: string): Promise<UserProfile> {
     const profile = await findMemberProfileById(this.#prisma, userId);
-    if (!profile) {
-      throw new NotFoundException('Member not found');
-    }
+    if (!profile) throw new NotFoundException('Member not found');
     return profile;
   }
 

@@ -4,9 +4,7 @@ export interface AuthenticatedUser {
 }
 
 export function isAuthenticatedUser(value: unknown): value is AuthenticatedUser {
-  if (typeof value !== 'object' || value === null) {
-    return false;
-  }
+  if (typeof value !== 'object' || value === null) return false;
   return (
     'id' in value &&
     typeof value.id === 'string' &&
