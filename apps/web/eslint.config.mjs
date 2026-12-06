@@ -102,5 +102,23 @@ export default defineConfig([
       ],
     },
   },
+  {
+    files: ['src/app/app.routes.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['@/features/*', '@/features/**'],
+              allowImportNamePattern: 'Paths$',
+              message:
+                'Lazy-load features via `loadComponent` / `loadChildren`; only `*Paths` enums may be imported statically.',
+            },
+          ],
+        },
+      ],
+    },
+  },
   ...ngZen,
 ]);

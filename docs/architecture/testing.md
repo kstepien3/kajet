@@ -19,7 +19,7 @@ Test observable behavior, public contracts, and HTTP boundaries over internal im
 - **Universal `setup()` Factory:** Use a local `setup()` (or `async setup()`) factory inside each `describe` block instead of mutable `beforeEach`/`let` state.
 - **Zero Comment Clutter:** Omit `// Arrange`, `// Act`, `// Assert`, `// Given`, `// When`, `// Then`, and step narration; separate logical phases with single blank lines.
 - **No Private Escape Hatches:** Test public APIs, signals, and rendered DOM; avoid `(instance as any).privateMethod()`.
-- **Naming:** Phrase cases as `it('should <behavior> when <condition>')`.
+- **Naming:** Phrase cases as `it('should <behavior>')` (prefer `when <condition>` for conditional behavior).
 
 ---
 

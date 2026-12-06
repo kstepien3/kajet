@@ -15,8 +15,8 @@ A shared physical kitchen (cohabiting family or partners) that shares a Shopping
 _Avoid_: Family, Group, Team, Tenant
 
 **Member**:
-A user belonging to a Household, identified on shared shopping items by initials or avatar.
-_Avoid_: Family member, Account, Profile
+A user belonging to a Household, identified on shared shopping items by initials or avatar. Canonical for the domain entity and API/contract types; `Profile` is permitted specifically for the personal settings UI route/view (`features/profile`, `ProfileView`).
+_Avoid_: Family member, Account, Profile (for domain/API types)
 
 **Simple Mode**:
 The default calm cookbook, planner, and shopping experience with all calories, macros, and nutrition goals hidden.
