@@ -38,13 +38,13 @@ export const EnvSchema = z
     WEB_DIST_PATH: z.string().optional(),
   })
   .superRefine((env, ctx) => {
-    if (env.KAJET_EDITION === 'cloud' && !env.JWT_SECRET) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['JWT_SECRET'],
-        message: 'JWT_SECRET is required when KAJET_EDITION=cloud',
-      });
-    }
+    if (env.KAJET_EDITION !== 'cloud' || env.JWT_SECRET) return;
+
+    ctx.addIssue({
+      code: 'custom',
+      path: ['JWT_SECRET'],
+      message: 'JWT_SECRET is required when KAJET_EDITION=cloud',
+    });
   });
 
 export type EnvConfig = z.infer<typeof EnvSchema>;
