@@ -27,3 +27,7 @@ Open-source family cookbook, step-by-step cooking assistant, weekly meal planner
 - **The Parents Test:** `Simple Mode` hides all calories, macros, and nutrition bars; `Macro Mode` reveals them. Enforce `>= 48px` touch targets, explicit text labels alongside icons, button/menu alternatives for every gesture, and the warm paper tokens in `apps/web/src/theme/`.
 - **i18n & units:** Support `pl` and `en` from day one, defaulting to metric (`g`, `ml`, `kcal`).
 - **AI imports:** Keep one canonical English prompt per import flow, parameterized with `target_language` and `unit_system`, validated against `@kajet/shared-contracts` Zod schemas, and paired with raw-text/screenshot fallback.
+
+## Tooling
+
+- **Sandboxed Nx runs:** Set `NX_DAEMON=false NX_ISOLATE_PLUGINS=false` to avoid plugin-worker socket timeouts; scope unit-only runs to `nx run-many -t test -p web,api,shared-contracts,nutrition-engine` (`pnpm test` includes `api-e2e:test`, which requires PostgreSQL).
