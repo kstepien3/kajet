@@ -1,0 +1,342 @@
+<div class="recipe-editor-page" data-testid="recipe-editor-page">
+  <div class="editor-topbar">
+    <a class="back-link" data-testid="editor-back-button" variant="outline" zen-button [routerLink]="backLink()">
+      <zen-icon [icon]="arrowLeftIcon" [size]="18" />
+      <span>
+        {{ (isEditMode() ? 'RECIPE_EDITOR.BACK_TO_RECIPE' : 'RECIPES.BACK_TO_COOKBOOK') | transloco }}
+      </span>
+    </a>
+  </div>
+
+  <zen-page-header
+    [subtitle]="(isEditMode() ? 'RECIPE_EDITOR.EDIT_SUBTITLE' : 'RECIPE_EDITOR.CREATE_SUBTITLE') | transloco"
+    [title]="(isEditMode() ? 'RECIPE_EDITOR.EDIT_TITLE' : 'RECIPE_EDITOR.CREATE_TITLE') | transloco"
+  />
+
+  @if (showLoadError()) {
+    <zen-alert data-testid="recipe-editor-load-error" variant="danger">
+      {{ store.error()! | transloco }}
+    </zen-alert>
+  } @else if (showLoadingDetail()) {
+    <div class="editor-loading" data-testid="recipe-editor-loading">
+      {{ 'RECIPES.LOADING_DETAIL' | transloco }}
+    </div>
+  } @else {
+    <form class="editor-form" [formRoot]="recipeForm" (submit)="onSubmit(); $event.preventDefault()">
+      @if (submitError(); as apiError) {
+        <zen-alert data-testid="recipe-editor-submit-error" variant="danger">
+          {{ apiError }}
+        </zen-alert>
+      }
+
+      <section class="editor-card" data-testid="recipe-editor-basic-section">
+        <h2 class="section-heading">{{ 'RECIPE_EDITOR.BASIC_HEADING' | transloco }}</h2>
+
+        <zen-input
+          id="recipe-title"
+          [formField]="recipeForm.title"
+          [label]="'RECIPE_EDITOR.TITLE_LABEL' | transloco"
+          [placeholder]="'RECIPE_EDITOR.TITLE_PLACEHOLDER' | transloco"
+        />
+
+        <div class="three-col-grid">
+          <zen-input
+            id="recipe-active-time"
+            type="number"
+            [formField]="recipeForm.activeTimeMinutes"
+            [label]="'RECIPE_EDITOR.ACTIVE_TIME_LABEL' | transloco"
+          />
+          <zen-input
+            id="recipe-total-time"
+            type="number"
+            [formField]="recipeForm.totalTimeMinutes"
+            [label]="'RECIPE_EDITOR.TOTAL_TIME_LABEL' | transloco"
+          />
+          <zen-input
+            id="recipe-base-servings"
+            step="0.5"
+            type="number"
+            [formField]="recipeForm.baseServings"
+            [label]="'RECIPE_EDITOR.BASE_SERVINGS_LABEL' | transloco"
+          />
+        </div>
+
+        <zen-textarea
+          id="recipe-note"
+          [formField]="recipeForm.note"
+          [label]="'RECIPE_EDITOR.NOTE_LABEL' | transloco"
+          [placeholder]="'RECIPE_EDITOR.NOTE_PLACEHOLDER' | transloco"
+          [rows]="2"
+        />
+
+        <details class="optional-disclosure" data-testid="editor-appearance-details">
+          <summary class="disclosure-summary">
+            <span>{{ 'RECIPE_EDITOR.APPEARANCE_HEADING' | transloco }}</span>
+            <zen-icon class="disclosure-chevron" [icon]="chevronDownIcon" [size]="18" />
+          </summary>
+          <div class="disclosure-body">
+            <div class="appearance-row">
+              <app-recipe-photo
+                class="editor-photo-preview"
+                [imageUrl]="model().imageUrl || null"
+                [title]="model().title || ('RECIPE_EDITOR.CREATE_TITLE' | transloco)"
+              />
+
+              <div class="appearance-fields">
+                <zen-input
+                  id="recipe-image-url"
+                  type="url"
+                  [formField]="recipeForm.imageUrl"
+                  [label]="'RECIPE_EDITOR.IMAGE_URL_LABEL' | transloco"
+                  [placeholder]="'RECIPE_EDITOR.IMAGE_URL_PLACEHOLDER' | transloco"
+                />
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <details class="optional-disclosure" data-testid="recipe-editor-conversions">
+          <summary class="disclosure-summary" data-testid="editor-conversions-toggle">
+            <span>{{ 'RECIPE_EDITOR.CONVERSIONS_HEADING' | transloco }}</span>
+            <zen-icon class="disclosure-chevron" [icon]="chevronDownIcon" [size]="18" />
+          </summary>
+          <div class="disclosure-body conversions-grid">
+            <zen-input
+              id="recipe-yield-label"
+              [formField]="recipeForm.unitConversions.yieldLabel"
+              [label]="'RECIPE_EDITOR.YIELD_LABEL' | transloco"
+              [placeholder]="'RECIPE_EDITOR.YIELD_PLACEHOLDER' | transloco"
+            />
+            <zen-input
+              id="recipe-pieces-per-portion"
+              step="0.5"
+              type="number"
+              [formField]="recipeForm.unitConversions.piecesPerPortion"
+              [label]="'RECIPE_EDITOR.PIECES_PER_PORTION_LABEL' | transloco"
+            />
+            <zen-input
+              id="recipe-grams-per-portion"
+              type="number"
+              [formField]="recipeForm.unitConversions.gramsPerPortion"
+              [label]="'RECIPE_EDITOR.GRAMS_PER_PORTION_LABEL' | transloco"
+            />
+            <zen-input
+              id="recipe-grams-per-piece"
+              type="number"
+              [formField]="recipeForm.unitConversions.gramsPerPiece"
+              [label]="'RECIPE_EDITOR.GRAMS_PER_PIECE_LABEL' | transloco"
+            />
+            <zen-input
+              id="recipe-ml-per-portion"
+              type="number"
+              [formField]="recipeForm.unitConversions.mlPerPortion"
+              [label]="'RECIPE_EDITOR.ML_PER_PORTION_LABEL' | transloco"
+            />
+          </div>
+        </details>
+      </section>
+
+      <section class="editor-card" data-testid="recipe-editor-slot-section">
+        <h2 class="section-heading">{{ 'RECIPE_EDITOR.MEAL_SLOT_HEADING' | transloco }}</h2>
+        <div class="slot-selector-grid">
+          @for (slot of mealSlotOptions; track slot.id) {
+            <button
+              class="slot-choice-btn"
+              type="button"
+              zen-button
+              [attr.aria-pressed]="model().defaultSlot === slot.id"
+              [attr.data-testid]="'editor-slot-' + slot.id"
+              [color]="model().defaultSlot === slot.id ? 'primary' : 'neutral'"
+              [variant]="model().defaultSlot === slot.id ? 'filled' : 'outline'"
+              (click)="setMealSlot(slot.id)"
+            >
+              <zen-icon [icon]="slot.icon" [size]="16" />
+              <span>{{ slot.labelKey | transloco }}</span>
+            </button>
+          }
+        </div>
+      </section>
+
+      <section class="editor-card" data-testid="recipe-editor-tags-section">
+        <h2 class="section-heading">{{ 'RECIPE_EDITOR.TAGS_HEADING' | transloco }}</h2>
+
+        @if (model().tags.length > 0) {
+          <div class="selected-tags-row" data-testid="editor-selected-tags">
+            @for (tag of model().tags; track tag) {
+              <button
+                class="selected-tag-chip"
+                color="success"
+                size="sm"
+                type="button"
+                variant="filled"
+                zen-button
+                [attr.aria-label]="'RECIPE_EDITOR.TAGS_REMOVE_BUTTON' | transloco: { tag }"
+                [attr.data-testid]="'editor-tag-chip-' + tag"
+                (click)="removeTag(tag)"
+              >
+                <span>{{ tag }}</span>
+                <zen-icon [icon]="xIcon" [size]="14" />
+              </button>
+            }
+          </div>
+        }
+
+        <div class="tag-entry-row">
+          <zen-input
+            class="tag-input-flex"
+            id="recipe-tag-input"
+            [ariaLabel]="'RECIPE_EDITOR.TAGS_INPUT_LABEL' | transloco"
+            [label]="''"
+            [placeholder]="'RECIPE_EDITOR.TAGS_INPUT_PLACEHOLDER' | transloco"
+            [value]="tagDraft()"
+            (keydown)="onTagKeydown($event)"
+            (valueChange)="onTagDraftInput($event)"
+          />
+          <button
+            class="tag-add-btn"
+            color="success"
+            data-testid="editor-tag-add"
+            type="button"
+            variant="solid"
+            zen-button
+            (click)="addTagFromDraft()"
+          >
+            <zen-icon [icon]="plusIcon" [size]="16" />
+            <span>{{ 'RECIPE_EDITOR.TAGS_ADD_BUTTON' | transloco }}</span>
+          </button>
+        </div>
+
+        @if (unselectedSuggestedTags().length > 0) {
+          <div class="suggested-tags-row">
+            @for (label of unselectedSuggestedTags(); track label) {
+              <button
+                size="sm"
+                type="button"
+                variant="outline"
+                zen-button
+                [attr.data-testid]="'editor-suggested-tag-' + label"
+                (click)="addSuggestedTag(label)"
+              >
+                <span>+ {{ label }}</span>
+              </button>
+            }
+          </div>
+        }
+      </section>
+
+      <section class="editor-card" data-testid="recipe-editor-equipment-section">
+        <h2 class="section-heading">{{ 'RECIPE_EDITOR.EQUIPMENT_HEADING' | transloco }}</h2>
+
+        <div class="equipment-grid">
+          @for (eq of equipmentTypes; track eq) {
+            <button
+              class="equipment-tile-btn"
+              type="button"
+              zen-button
+              [attr.aria-pressed]="isEquipmentSelected(eq)"
+              [attr.data-testid]="'editor-equipment-' + eq"
+              [class.is-selected]="isEquipmentSelected(eq)"
+              [color]="isEquipmentSelected(eq) ? 'primary' : 'neutral'"
+              [variant]="isEquipmentSelected(eq) ? 'filled' : 'outline'"
+              (click)="toggleEquipment(eq)"
+            >
+              <app-equipment-icon
+                layout="tile"
+                showLabel
+                [selected]="isEquipmentSelected(eq)"
+                [size]="20"
+                [type]="eq"
+              />
+            </button>
+          }
+        </div>
+      </section>
+
+      <app-editor-attribution-section
+        [sourceAuthorField]="recipeForm.sourceAuthor"
+        [sourceAuthorUrlField]="recipeForm.sourceAuthorUrl"
+        [sourceType]="model().sourceType"
+        [sourceUrlField]="recipeForm.sourceUrl"
+        (sourceTypeChange)="setOriginType($event)"
+      />
+
+      @if (isMacroMode()) {
+        <section class="editor-card" data-testid="recipe-editor-macros-section">
+          <div class="section-header-stack">
+            <h2 class="section-heading">{{ 'RECIPE_EDITOR.MACROS_HEADING' | transloco }}</h2>
+            <p class="section-hint">{{ 'RECIPE_EDITOR.MACROS_HINT' | transloco }}</p>
+          </div>
+
+          <div class="macros-grid">
+            <zen-input
+              id="recipe-macro-kcal"
+              type="number"
+              [formField]="recipeForm.perPortionMacrosOverride.kcal"
+              [label]="'RECIPE_EDITOR.MACROS_KCAL_LABEL' | transloco"
+            />
+            <zen-input
+              id="recipe-macro-protein"
+              type="number"
+              [formField]="recipeForm.perPortionMacrosOverride.proteinG"
+              [label]="'RECIPE_EDITOR.MACROS_PROTEIN_LABEL' | transloco"
+            />
+            <zen-input
+              id="recipe-macro-carbs"
+              type="number"
+              [formField]="recipeForm.perPortionMacrosOverride.carbsG"
+              [label]="'RECIPE_EDITOR.MACROS_CARBS_LABEL' | transloco"
+            />
+            <zen-input
+              id="recipe-macro-fat"
+              type="number"
+              [formField]="recipeForm.perPortionMacrosOverride.fatG"
+              [label]="'RECIPE_EDITOR.MACROS_FAT_LABEL' | transloco"
+            />
+          </div>
+        </section>
+      }
+
+      <app-editor-ingredients-section
+        [ingredientsField]="recipeForm.ingredients"
+        (addRow)="addIngredient()"
+        (appendParsedRows)="appendParsedIngredients($event)"
+        (removeRow)="removeIngredient($event)"
+      />
+
+      <app-editor-steps-section
+        [namedIngredients]="namedIngredients()"
+        [stepsField]="recipeForm.steps"
+        (addStep)="addStep()"
+        (moveStep)="moveStep($event.index, $event.delta)"
+        (removeStep)="removeStep($event)"
+        (toggleIngredient)="toggleStepIngredient($event.stepId, $event.ingredientId)"
+      />
+
+      <div class="editor-submit-bar">
+        <a data-testid="recipe-editor-cancel" variant="outline" zen-button [routerLink]="backLink()">
+          {{ 'COMMON.CANCEL' | transloco }}
+        </a>
+        <button
+          color="primary"
+          data-testid="recipe-editor-submit"
+          type="submit"
+          variant="solid"
+          zen-button
+          [disabled]="store.isSaving()"
+        >
+          <zen-icon [icon]="checkIcon" [size]="18" />
+          <span>
+            {{
+              (store.isSaving()
+                ? 'RECIPE_EDITOR.SUBMITTING'
+                : isEditMode()
+                  ? 'RECIPE_EDITOR.SUBMIT_UPDATE'
+                  : 'RECIPE_EDITOR.SUBMIT_CREATE'
+              ) | transloco
+            }}
+          </span>
+        </button>
+      </div>
+    </form>
+  }
+</div>

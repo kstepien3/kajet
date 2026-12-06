@@ -1,0 +1,139 @@
+<section class="editor-card" data-testid="recipe-editor-steps-section">
+  <div class="section-header-row">
+    <h2 class="section-heading">
+      {{ 'RECIPE_EDITOR.STEPS_HEADING' | transloco: { count: steps().length } }}
+    </h2>
+    <button
+      color="primary"
+      data-testid="editor-add-step"
+      type="button"
+      variant="ghost"
+      zen-button
+      (click)="addStep.emit()"
+    >
+      <zen-icon [icon]="plusIcon" [size]="16" />
+      <span>{{ 'RECIPE_EDITOR.STEP_ADD' | transloco }}</span>
+    </button>
+  </div>
+
+  @for (error of collectionErrors(); track $index) {
+    <zen-alert data-testid="editor-steps-error" variant="danger">
+      {{ error.message }}
+    </zen-alert>
+  }
+
+  <div class="rows-stack">
+    @for (stepField of stepsField(); track steps()[$index].id; let idx = $index) {
+      @let step = steps()[idx];
+      <div class="step-row-card" [attr.data-testid]="'editor-step-row-' + idx">
+        <div class="step-card-header">
+          <zen-input
+            class="step-label-input"
+            [ariaLabel]="'RECIPE_EDITOR.STEP_LABEL_LABEL' | transloco"
+            [formField]="stepField.label"
+            [id]="'step-label-' + idx"
+            [placeholder]="'RECIPE_EDITOR.STEP_LABEL_PLACEHOLDER' | transloco: { number: idx + 1 }"
+          />
+
+          <div class="step-header-actions">
+            <button
+              class="step-icon-btn"
+              type="button"
+              variant="outline"
+              zen-button
+              [attr.aria-label]="'RECIPE_EDITOR.STEP_MOVE_UP' | transloco"
+              [attr.data-testid]="'editor-step-up-' + idx"
+              [disabled]="idx === 0"
+              (click)="moveStep.emit({ index: idx, delta: -1 })"
+            >
+              <zen-icon [icon]="arrowUpIcon" [size]="16" />
+            </button>
+            <button
+              class="step-icon-btn"
+              type="button"
+              variant="outline"
+              zen-button
+              [attr.aria-label]="'RECIPE_EDITOR.STEP_MOVE_DOWN' | transloco"
+              [attr.data-testid]="'editor-step-down-' + idx"
+              [disabled]="idx === steps().length - 1"
+              (click)="moveStep.emit({ index: idx, delta: 1 })"
+            >
+              <zen-icon [icon]="arrowDownIcon" [size]="16" />
+            </button>
+            <button
+              class="step-icon-btn"
+              color="danger"
+              type="button"
+              variant="outline"
+              zen-button
+              [attr.aria-label]="'RECIPE_EDITOR.STEP_REMOVE' | transloco"
+              [attr.data-testid]="'editor-remove-step-' + idx"
+              (click)="removeStep.emit(step.id)"
+            >
+              <zen-icon [icon]="trashIcon" [size]="16" />
+            </button>
+          </div>
+        </div>
+
+        <zen-textarea
+          [ariaLabel]="'RECIPE_EDITOR.STEP_INSTRUCTION_LABEL' | transloco"
+          [formField]="stepField.instruction"
+          [id]="'step-instruction-' + idx"
+          [placeholder]="'RECIPE_EDITOR.STEP_INSTRUCTION_PLACEHOLDER' | transloco"
+          [rows]="2"
+        />
+
+        <div class="step-options-grid">
+          <zen-input
+            type="number"
+            [formField]="stepField.timerSeconds"
+            [hint]="timerHint(step.timerSeconds)"
+            [id]="'step-timer-' + idx"
+            [label]="'RECIPE_EDITOR.STEP_TIMER_LABEL' | transloco"
+          />
+
+          <zen-select
+            [formField]="stepField.dependsOnStepId"
+            [id]="'step-dependency-' + idx"
+            [label]="'RECIPE_EDITOR.STEP_DEPENDENCY_LABEL' | transloco"
+          >
+            <option value="">{{ 'RECIPE_EDITOR.STEP_DEPENDENCY_NONE' | transloco }}</option>
+            @for (earlier of earlierStepsFor(idx); track earlier.id; let eIdx = $index) {
+              <option [value]="earlier.id">{{ earlierStepOptionLabel(earlier, eIdx) }}</option>
+            }
+          </zen-select>
+
+          <div class="step-background-switch">
+            <zen-switch
+              [formField]="stepField.isBackground"
+              [id]="'step-background-' + idx"
+              [label]="'RECIPE_EDITOR.STEP_BACKGROUND_LABEL' | transloco"
+            />
+          </div>
+        </div>
+
+        @if (namedIngredients().length > 0) {
+          <div class="step-ingredients-picker">
+            <span class="field-caption">{{ 'RECIPE_EDITOR.STEP_INGREDIENTS_LABEL' | transloco }}</span>
+            <div class="step-ingredient-chips">
+              @for (ing of namedIngredients(); track ing.id) {
+                <button
+                  size="sm"
+                  type="button"
+                  zen-button
+                  [attr.aria-pressed]="stepUsesIngredient(step, ing.id)"
+                  [attr.data-testid]="'editor-step-' + idx + '-ing-' + ing.id"
+                  [color]="stepUsesIngredient(step, ing.id) ? 'primary' : 'neutral'"
+                  [variant]="stepUsesIngredient(step, ing.id) ? 'filled' : 'outline'"
+                  (click)="toggleIngredient.emit({ stepId: step.id, ingredientId: ing.id })"
+                >
+                  <span>{{ ing.label }}</span>
+                </button>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</section>

@@ -1,0 +1,130 @@
+<section class="editor-card" data-testid="recipe-editor-ingredients-section">
+  <div class="section-header-row">
+    <h2 class="section-heading">
+      {{ 'RECIPE_EDITOR.INGREDIENTS_HEADING' | transloco: { count: rows().length } }}
+    </h2>
+    <div class="section-header-actions">
+      <button
+        data-testid="editor-paste-ingredients-toggle"
+        type="button"
+        variant="ghost"
+        zen-button
+        (click)="togglePasteHelper()"
+      >
+        <zen-icon [icon]="pasteIcon" [size]="16" />
+        <span>{{ 'RECIPE_EDITOR.PASTE_TOGGLE' | transloco }}</span>
+      </button>
+      <button
+        color="success"
+        data-testid="editor-add-ingredient"
+        type="button"
+        variant="ghost"
+        zen-button
+        (click)="addRow.emit()"
+      >
+        <zen-icon [icon]="plusIcon" [size]="16" />
+        <span>{{ 'RECIPE_EDITOR.INGREDIENT_ADD' | transloco }}</span>
+      </button>
+    </div>
+  </div>
+
+  @if (showPasteHelper()) {
+    <div class="paste-helper-panel" data-testid="editor-paste-panel">
+      <zen-textarea
+        id="recipe-paste-ingredients"
+        [hint]="'RECIPE_EDITOR.PASTE_HINT' | transloco"
+        [label]="'RECIPE_EDITOR.PASTE_LABEL' | transloco"
+        [placeholder]="'RECIPE_EDITOR.PASTE_PLACEHOLDER' | transloco"
+        [rows]="4"
+        [value]="pasteDraft()"
+        (valueChange)="pasteDraft.set($event)"
+      />
+      <div class="paste-actions">
+        <button
+          color="primary"
+          data-testid="editor-paste-apply"
+          type="button"
+          variant="filled"
+          zen-button
+          (click)="applyPaste()"
+        >
+          <zen-icon [icon]="plusIcon" [size]="18" />
+          <span>{{ 'RECIPE_EDITOR.PASTE_APPLY' | transloco }}</span>
+        </button>
+      </div>
+    </div>
+  }
+
+  @for (error of collectionErrors(); track $index) {
+    <zen-alert data-testid="editor-ingredients-error" variant="danger">
+      {{ error.message }}
+    </zen-alert>
+  }
+
+  <div class="rows-stack">
+    @for (ingField of ingredientsField(); track rows()[$index].id; let idx = $index) {
+      @let row = rows()[idx];
+      <div class="ingredient-row-wrap" [attr.data-testid]="'editor-ingredient-row-' + idx">
+        <div class="ingredient-inline-row">
+          <zen-input
+            class="ing-name-field"
+            [ariaLabel]="'RECIPE_EDITOR.INGREDIENT_NAME_LABEL' | transloco"
+            [formField]="ingField.customName"
+            [id]="'ing-name-' + idx"
+            [placeholder]="'RECIPE_EDITOR.INGREDIENT_NAME_PLACEHOLDER' | transloco"
+          />
+          <zen-input
+            class="ing-qty-field"
+            step="any"
+            type="number"
+            [ariaLabel]="'RECIPE_EDITOR.INGREDIENT_QTY_LABEL' | transloco"
+            [formField]="ingField.quantity"
+            [id]="'ing-qty-' + idx"
+          />
+          <zen-select
+            class="ing-unit-field"
+            [ariaLabel]="'RECIPE_EDITOR.INGREDIENT_UNIT_LABEL' | transloco"
+            [formField]="ingField.unit"
+            [id]="'ing-unit-' + idx"
+          >
+            @for (unit of ingredientUnits; track unit) {
+              <option [value]="unit">{{ unitLabelKeys[unit] | transloco }}</option>
+            }
+          </zen-select>
+          <zen-select
+            class="ing-aisle-field"
+            [ariaLabel]="'RECIPE_EDITOR.INGREDIENT_AISLE_LABEL' | transloco"
+            [formField]="ingField.aisle"
+            [id]="'ing-aisle-' + idx"
+          >
+            @for (aisle of supermarketAisles; track aisle) {
+              <option [value]="aisle">{{ aisleLabelKeys[aisle] | transloco }}</option>
+            }
+          </zen-select>
+          <zen-switch
+            class="ing-staple-field"
+            [formField]="ingField.isStaple"
+            [id]="'ing-staple-' + idx"
+            [label]="'RECIPE_EDITOR.INGREDIENT_STAPLE_LABEL' | transloco"
+          />
+          <button
+            class="ing-remove-btn"
+            color="danger"
+            type="button"
+            variant="outline"
+            zen-button
+            [attr.aria-label]="'RECIPE_EDITOR.INGREDIENT_REMOVE' | transloco"
+            [attr.data-testid]="'editor-remove-ingredient-' + idx"
+            (click)="removeRow.emit(row.id)"
+          >
+            <zen-icon [icon]="trashIcon" [size]="16" />
+          </button>
+        </div>
+
+        @for (rowErr of rowErrors(ingField); track $index) {
+          <zen-alert size="sm" variant="danger">{{ rowErr.message }}</zen-alert>
+        }
+      </div>
+    }
+  </div>
+</section>

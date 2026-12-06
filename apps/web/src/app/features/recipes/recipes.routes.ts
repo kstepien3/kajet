@@ -6,6 +6,14 @@ const recipesRoutes: Routes = [
     loadComponent: () => import('./views/recipes-list/recipes-list'),
   },
   {
+    path: 'new',
+    loadComponent: () => import('./views/recipe-editor/recipe-editor'),
+  },
+  {
+    path: ':id/edit',
+    loadComponent: () => import('./views/recipe-editor/recipe-editor'),
+  },
+  {
     path: ':id',
     loadComponent: () => import('./views/recipe-detail/recipe-detail'),
   },

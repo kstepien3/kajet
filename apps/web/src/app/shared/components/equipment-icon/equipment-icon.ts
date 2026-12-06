@@ -69,6 +69,8 @@ export class EquipmentIcon {
   readonly type = input.required<EquipmentType>();
   readonly size = input<number>(18);
   readonly showLabel = input(false, { transform: booleanAttribute });
+  readonly layout = input<'row' | 'tile'>('row');
+  readonly selected = input(false, { transform: booleanAttribute });
 
   protected readonly meta = computed(() => EQUIPMENT_CATALOG[this.type()]);
 

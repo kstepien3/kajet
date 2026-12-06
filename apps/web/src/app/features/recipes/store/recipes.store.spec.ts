@@ -135,4 +135,87 @@ describe('RecipesStore', () => {
     expect(onSuccess).toHaveBeenCalledTimes(1);
     httpTesting.verify();
   });
+
+  it('should create a recipe via POST /api/recipes and update store state and knownTags', () => {
+    const { store, httpTesting } = setup();
+    const onSuccess = vi.fn();
+
+    store.loadRecipes();
+    httpTesting.expectOne('/api/recipes').flush([applePie]);
+
+    store.createRecipe({
+      input: {
+        title: shakshuka.title,
+        sourceType: shakshuka.sourceType,
+        sourceUrl: shakshuka.sourceUrl ?? undefined,
+        sourceAuthor: shakshuka.sourceAuthor ?? undefined,
+        isPublic: false,
+        defaultSlot: shakshuka.defaultSlot ?? undefined,
+        tags: shakshuka.tags,
+        activeTimeMinutes: shakshuka.activeTimeMinutes,
+        totalTimeMinutes: shakshuka.totalTimeMinutes,
+        baseServings: shakshuka.baseServings,
+        equipment: shakshuka.equipment,
+        unitConversions: shakshuka.unitConversions,
+        ingredients: shakshuka.ingredients,
+        steps: shakshuka.steps,
+      },
+      onSuccess,
+    });
+
+    expect(store.isSaving()).toBe(true);
+    const req = httpTesting.expectOne('/api/recipes');
+    expect(req.request.method).toBe('POST');
+    req.flush(shakshuka);
+
+    expect(store.isSaving()).toBe(false);
+    expect(store.selectedRecipe()).toEqual(shakshuka);
+    expect(store.recipes()[0]).toEqual(shakshuka);
+    expect(store.allTags()).toContain('#vegetarian');
+    expect(onSuccess).toHaveBeenCalledWith(shakshuka);
+    httpTesting.verify();
+  });
+
+  it('should update a recipe via PATCH /api/recipes/:id and surface 400/403 validation failures', () => {
+    const { store, httpTesting } = setup();
+    const onSuccess = vi.fn();
+    const onError = vi.fn();
+    const updated = { ...shakshuka, title: 'Updated Shakshuka', tags: ['#brunch'] };
+
+    store.loadRecipes();
+    httpTesting.expectOne('/api/recipes').flush([shakshuka, applePie]);
+
+    store.updateRecipe({
+      id: shakshuka.id,
+      input: { title: 'Updated Shakshuka', tags: ['#brunch'] },
+      onSuccess,
+    });
+
+    expect(store.isSaving()).toBe(true);
+    const patchReq = httpTesting.expectOne(`/api/recipes/${shakshuka.id}`);
+    expect(patchReq.request.method).toBe('PATCH');
+    patchReq.flush(updated);
+
+    expect(store.isSaving()).toBe(false);
+    expect(store.selectedRecipe()).toEqual(updated);
+    expect(store.recipes().find(r => r.id === shakshuka.id)).toEqual(updated);
+    expect(store.allTags()).toContain('#brunch');
+    expect(onSuccess).toHaveBeenCalledWith(updated);
+
+    store.updateRecipe({
+      id: shakshuka.id,
+      input: { isPublic: true },
+      onError,
+    });
+
+    const badReq = httpTesting.expectOne(`/api/recipes/${shakshuka.id}`);
+    badReq.flush(
+      { message: 'Imported recipes are strictly private and cannot be published' },
+      { status: 403, statusText: 'Forbidden' }
+    );
+
+    expect(store.isSaving()).toBe(false);
+    expect(onError).toHaveBeenCalledWith('Imported recipes are strictly private and cannot be published');
+    httpTesting.verify();
+  });
 });
