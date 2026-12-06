@@ -1,6 +1,6 @@
 import { Component, computed, DestroyRef, effect, inject, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { form, FormField, FormRoot, hidden, submit } from '@angular/forms/signals';
+import { form, FormField, FormRoot, submit } from '@angular/forms/signals';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import type { EquipmentType, MealSlot, RecipeOriginType } from '@kajet/shared-contracts';
@@ -15,8 +15,6 @@ import { ZenPageHeader } from '@ui/page-header';
 import { ZenTextarea } from '@ui/textarea';
 import { ZenToastService } from '@ui/toast';
 import { map } from 'rxjs';
-
-import { AuthStore } from '@/core/auth';
 
 import { EditorAttributionSection } from '../../components/editor-attribution-section/editor-attribution-section';
 import { EditorIngredientsSection } from '../../components/editor-ingredients-section/editor-ingredients-section';
@@ -61,7 +59,6 @@ import { RecipesStore } from '../../store/recipes.store';
 })
 export default class RecipeEditorView {
   readonly store = inject(RecipesStore);
-  readonly isMacroMode = computed(() => this.#authStore.isMacroMode());
   readonly editRecipeId = signal<string | null>(null);
   readonly isEditMode = computed(() => this.editRecipeId() !== null);
   readonly submitError = signal<string | null>(null);
@@ -71,9 +68,8 @@ export default class RecipeEditorView {
   readonly recipeForm = form(this.model, schemaPath => {
     applyZodSchema(
       schemaPath,
-      createRecipeFormSchema(() => this.isMacroMode())
+      createRecipeFormSchema(() => true)
     );
-    hidden(schemaPath.perPortionMacrosOverride, { when: () => !this.isMacroMode() });
   });
 
   readonly namedIngredients = computed(() =>
@@ -108,7 +104,6 @@ export default class RecipeEditorView {
     () => this.isEditMode() && this.store.isLoadingDetail() && !this.store.selectedRecipe()
   );
 
-  readonly #authStore = inject(AuthStore);
   readonly #route = inject(ActivatedRoute);
   readonly #router = inject(Router);
   readonly #transloco = inject(TranslocoService);
@@ -318,12 +313,11 @@ export default class RecipeEditorView {
   #persistRecipe(): void {
     const current = this.model();
     const editId = this.editRecipeId();
-    const includeMacros = this.isMacroMode();
 
     if (editId) {
       this.store.updateRecipe({
         id: editId,
-        input: toUpdateRecipePayload(current, includeMacros),
+        input: toUpdateRecipePayload(current, true),
         onSuccess: saved => {
           this.#toast.success(this.#transloco.translate('RECIPE_EDITOR.SAVE_UPDATED_TOAST'));
           void this.#router.navigate(['/recipes', saved.id]);
@@ -336,7 +330,7 @@ export default class RecipeEditorView {
     }
 
     this.store.createRecipe({
-      input: toCreateRecipePayload(current, includeMacros),
+      input: toCreateRecipePayload(current, true),
       onSuccess: saved => {
         this.#toast.success(this.#transloco.translate('RECIPE_EDITOR.SAVE_CREATED_TOAST'));
         void this.#router.navigate(['/recipes', saved.id]);

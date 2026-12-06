@@ -57,12 +57,12 @@
     color: var(--foreground);
   }
 
-  .equipment-item[data-labeled][data-tone='terracotta'] & {
+  .equipment-item[data-labeled]:not([data-layout='tile'])[data-tone='terracotta'] & {
     background: color-mix(in srgb, var(--primary) 13%, transparent);
     color: var(--primary);
   }
 
-  .equipment-item[data-labeled][data-tone='sage'] & {
+  .equipment-item[data-labeled]:not([data-layout='tile'])[data-tone='sage'] & {
     background: color-mix(in srgb, var(--sage) 13%, transparent);
     color: var(--sage);
   }
@@ -81,10 +81,13 @@
 
   .equipment-item[data-layout='tile'] & {
     font-size: 0.75rem;
+    font-weight: var(--font-semibold);
     line-height: 1.2;
+    color: var(--muted-foreground);
   }
 
   .equipment-item[data-layout='tile'][data-selected] & {
+    font-weight: var(--font-extrabold);
     color: var(--primary);
   }
 }

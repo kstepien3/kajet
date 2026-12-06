@@ -23,7 +23,7 @@ test.describe('Kajet Slice 2C - Full Recipe Editor (Create / Edit & Private Impo
     await shell.addRecipeTab('manual').click();
     await expect(page).toHaveURL(/\/recipes\/new$/);
     await expect(editor.pageHeading).toHaveText('New Recipe');
-    await expect(editor.macrosSection).toBeHidden();
+    await expect(editor.macrosSection).toBeVisible();
 
     for (const control of [
       editor.titleInput,
@@ -71,7 +71,7 @@ test.describe('Kajet Slice 2C - Full Recipe Editor (Create / Edit & Private Impo
     await expect(editor.ingredientNameInput(1)).toHaveValue('Vegetable stock');
 
     await editor.stepLabelInput(0).fill('Simmer tomatoes');
-    await editor.stepTimerInput(0).fill('600');
+    await editor.stepTimerInput(0).fill('00:10:00');
     await editor.stepInstructionInput(0).fill('Simmer tomatoes in vegetable stock.');
 
     await editor.addStepButton.click();
@@ -97,6 +97,7 @@ test.describe('Kajet Slice 2C - Full Recipe Editor (Create / Edit & Private Impo
     await recipes.editButton.click();
     await expect(page).toHaveURL(new RegExp(`${createdUrl.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/edit$`));
     await expect(editor.titleInput).toHaveValue('Grandma Tomato Soup');
+    await expect(editor.stepTimerInput(0)).toHaveValue('00:10:00');
 
     await shell.desktopMacroSwitch.click();
     await expect(editor.macrosSection).toBeVisible();

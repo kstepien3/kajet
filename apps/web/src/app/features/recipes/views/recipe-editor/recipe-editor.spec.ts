@@ -8,6 +8,7 @@ import { vi } from 'vitest';
 
 import { AuthStore, createMockUserProfile } from '@/core';
 
+import { secondsToTimeInput, timeInputToSeconds } from '../../models/recipe-editor.form';
 import { createMockOriginalRecipe, createMockRecipe } from '../../testing/mock-recipe';
 import RecipeEditorView from './recipe-editor';
 
@@ -74,7 +75,7 @@ describe('RecipeEditorView', () => {
   it('should validate required/cross-field inputs via Signal Forms and create a new original recipe via POST /api/recipes', async () => {
     const { fixture, el, httpTesting, navigateSpy } = await setup({ profile: { appMode: 'simple' } });
 
-    expect(el.querySelector('[data-testid="recipe-editor-macros-section"]')).toBeNull();
+    expect(el.querySelector('[data-testid="recipe-editor-macros-section"]')).not.toBeNull();
 
     setInputValue(el, 'recipe-active-time', '30');
     setInputValue(el, 'recipe-total-time', '15');
@@ -126,15 +127,20 @@ describe('RecipeEditorView', () => {
     httpTesting.verify();
   });
 
-  it('should pre-populate Edit mode from API and submit PATCH /api/recipes/:id including Macro Mode overrides', async () => {
+  it('should pre-populate Edit mode from API (including HH:MM:SS timer) and submit PATCH /api/recipes/:id including Macro Mode overrides', async () => {
+    const timedRecipe: RecipeResponse = {
+      ...existingImported,
+      steps: existingImported.steps.map((step, index) => (index === 0 ? { ...step, timerSeconds: 360 } : step)),
+    };
     const { fixture, el, httpTesting, navigateSpy } = await setup({
-      recipeId: existingImported.id,
-      recipe: existingImported,
+      recipeId: timedRecipe.id,
+      recipe: timedRecipe,
       profile: { appMode: 'macro' },
     });
 
     const titleInput = el.querySelector<HTMLInputElement>('#recipe-title');
     expect(titleInput?.value).toBe('Shakshuka with Feta');
+    expect(el.querySelector<HTMLInputElement>('#step-timer-0')?.value).toBe('00:06:00');
     expect(el.querySelector('[data-testid="editor-imported-privacy-lock"]')).not.toBeNull();
     expect(el.querySelector('[data-testid="recipe-editor-macros-section"]')).not.toBeNull();
 
@@ -203,7 +209,7 @@ describe('RecipeEditorView', () => {
       step1DepSelect.value = step1DepSelect.options[1]?.value ?? '';
       step1DepSelect.dispatchEvent(new Event('change'));
     }
-    setInputValue(el, 'step-timer-1', '180');
+    setInputValue(el, 'step-timer-1', '00:03:00');
     setTextareaValue(el, 'step-instruction-1', 'Add eggs to bowl.');
     await fixture.whenStable();
 
@@ -275,5 +281,19 @@ describe('RecipeEditorView', () => {
     );
     expect(navigateSpy).not.toHaveBeenCalled();
     httpTesting.verify();
+  });
+
+  it('should convert step timer seconds to and from HH:MM:SS time input values', () => {
+    expect(secondsToTimeInput(null)).toBe('');
+    expect(secondsToTimeInput(0)).toBe('');
+    expect(secondsToTimeInput(360)).toBe('00:06:00');
+    expect(secondsToTimeInput(3723)).toBe('01:02:03');
+
+    expect(timeInputToSeconds('')).toBeUndefined();
+    expect(timeInputToSeconds('00:00:00')).toBeUndefined();
+    expect(timeInputToSeconds('00:06:00')).toBe(360);
+    expect(timeInputToSeconds('01:02:03')).toBe(3723);
+    expect(timeInputToSeconds('00:05')).toBe(300);
+    expect(timeInputToSeconds('invalid')).toBeUndefined();
   });
 });

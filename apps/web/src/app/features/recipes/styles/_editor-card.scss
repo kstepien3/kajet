@@ -2,18 +2,31 @@
   .editor-card {
     display: flex;
     flex-direction: column;
-    gap: var(--space-3-5);
-    padding: var(--space-4) var(--space-5);
+    gap: var(--space-3);
+    padding: var(--space-5);
     border: 1px solid var(--border);
     border-radius: var(--radius-2xl, 1rem);
     background: var(--card);
+
+    --zen-input-bg: var(--background);
+    --zen-textarea-bg: var(--background);
+    --zen-select-bg: var(--background);
+    --zen-input-border: 1px solid var(--border);
+    --zen-textarea-border: 1px solid var(--border);
+    --zen-select-border: 1px solid var(--border);
+    --zen-input-border-radius: 0.75rem;
+    --zen-textarea-border-radius: 0.75rem;
+    --zen-input-font-weight: 600;
+    --zen-label-font-size: 0.75rem;
+    --zen-label-font-weight: 700;
+    --zen-label-color: var(--muted-foreground);
   }
 
   .section-heading {
     margin: 0;
     font-size: 0.75rem;
     font-weight: 800;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.05em;
     text-transform: uppercase;
     color: var(--muted-foreground);
   }
@@ -21,7 +34,8 @@
   .section-hint,
   .field-caption {
     margin: 0;
-    font-size: 0.875rem;
+    font-size: 0.75rem;
+    font-weight: 600;
     color: var(--muted-foreground);
   }
 }

@@ -32,7 +32,7 @@ export interface RecipeStepFormRow {
   readonly order: number;
   readonly label: string;
   readonly instruction: string;
-  readonly timerSeconds: number | null;
+  readonly timerDuration: string;
   readonly isBackground: boolean;
   readonly dependsOnStepId: string;
   readonly ingredientIds: readonly string[];
@@ -97,13 +97,44 @@ export function createDefaultIngredientRow(): RecipeIngredientFormRow {
   };
 }
 
+function pad2(value: number): string {
+  return String(value).padStart(2, '0');
+}
+
+export function secondsToTimeInput(seconds: number | null | undefined): string {
+  if (seconds === null || seconds === undefined || seconds <= 0) return '';
+  const total = Math.round(seconds);
+  const hours = Math.floor(total / 3600);
+  const minutes = Math.floor((total % 3600) / 60);
+  const secs = total % 60;
+  return `${pad2(hours)}:${pad2(minutes)}:${pad2(secs)}`;
+}
+
+export function timeInputToSeconds(raw: string): number | undefined {
+  const trimmed = raw.trim();
+  if (!trimmed) return undefined;
+  const parts = trimmed.split(':').map(Number);
+  if (parts.some(part => !Number.isFinite(part) || part < 0)) return undefined;
+
+  let total: number;
+  if (parts.length === 2) {
+    total = (parts[0] ?? 0) * 3600 + (parts[1] ?? 0) * 60;
+  } else if (parts.length === 3) {
+    total = (parts[0] ?? 0) * 3600 + (parts[1] ?? 0) * 60 + (parts[2] ?? 0);
+  } else {
+    return undefined;
+  }
+
+  return total > 0 ? Math.round(total) : undefined;
+}
+
 export function createDefaultStepRow(order: number): RecipeStepFormRow {
   return {
     id: generateEditorId('step'),
     order,
     label: '',
     instruction: '',
-    timerSeconds: null,
+    timerDuration: '',
     isBackground: false,
     dependsOnStepId: '',
     ingredientIds: [],
@@ -184,7 +215,7 @@ function mapStepToForm(step: RecipeMicroStep, index: number): RecipeStepFormRow 
     order: index,
     label: step.label ?? '',
     instruction: step.instruction,
-    timerSeconds: step.timerSeconds ?? null,
+    timerDuration: secondsToTimeInput(step.timerSeconds),
     isBackground: step.isBackground,
     dependsOnStepId: step.dependsOnStepId ?? '',
     ingredientIds: [...step.ingredientIds],
@@ -263,12 +294,13 @@ function normalizeIngredientForValidation(row: RecipeIngredientFormRow): unknown
 function normalizeStepForValidation(row: RecipeStepFormRow, index: number): unknown {
   const label = optionalTrimmed(row.label);
   const dependsOnStepId = optionalTrimmed(row.dependsOnStepId);
+  const timerSeconds = timeInputToSeconds(row.timerDuration);
   return {
     id: row.id,
     order: index,
     ...(label ? { label } : {}),
     instruction: row.instruction,
-    ...(row.timerSeconds !== null ? { timerSeconds: row.timerSeconds } : {}),
+    ...(timerSeconds !== undefined ? { timerSeconds } : {}),
     isBackground: row.isBackground,
     ...(dependsOnStepId ? { dependsOnStepId } : {}),
     ingredientIds: [...row.ingredientIds],
