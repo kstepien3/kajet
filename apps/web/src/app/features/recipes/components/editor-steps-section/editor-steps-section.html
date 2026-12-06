@@ -4,6 +4,7 @@
       {{ 'RECIPE_EDITOR.STEPS_HEADING' | transloco: { count: steps().length } }}
     </h2>
     <button
+      class="header-action-link"
       color="primary"
       data-testid="editor-add-step"
       type="button"
@@ -11,7 +12,7 @@
       zen-button
       (click)="addStep.emit()"
     >
-      <zen-icon [icon]="plusIcon" [size]="16" />
+      <zen-icon [icon]="plusIcon" [size]="15" />
       <span>{{ 'RECIPE_EDITOR.STEP_ADD' | transloco }}</span>
     </button>
   </div>
@@ -61,8 +62,8 @@
               <zen-icon [icon]="arrowDownIcon" [size]="16" />
             </button>
             <button
-              class="step-icon-btn"
-              color="danger"
+              class="step-icon-btn step-remove-btn"
+              color="neutral"
               type="button"
               variant="outline"
               zen-button
@@ -85,11 +86,11 @@
 
         <div class="step-options-grid">
           <zen-input
-            type="number"
-            [formField]="stepField.timerSeconds"
-            [hint]="timerHint(step.timerSeconds)"
+            type="time"
+            [formField]="stepField.timerDuration"
             [id]="'step-timer-' + idx"
             [label]="'RECIPE_EDITOR.STEP_TIMER_LABEL' | transloco"
+            [step]="1"
           />
 
           <zen-select
@@ -118,11 +119,13 @@
             <div class="step-ingredient-chips">
               @for (ing of namedIngredients(); track ing.id) {
                 <button
+                  class="step-ing-chip"
                   size="sm"
                   type="button"
                   zen-button
                   [attr.aria-pressed]="stepUsesIngredient(step, ing.id)"
                   [attr.data-testid]="'editor-step-' + idx + '-ing-' + ing.id"
+                  [class.is-selected]="stepUsesIngredient(step, ing.id)"
                   [color]="stepUsesIngredient(step, ing.id) ? 'primary' : 'neutral'"
                   [variant]="stepUsesIngredient(step, ing.id) ? 'filled' : 'outline'"
                   (click)="toggleIngredient.emit({ stepId: step.id, ingredientId: ing.id })"

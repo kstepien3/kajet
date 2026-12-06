@@ -10,7 +10,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-  max-width: 48rem;
+  max-width: 51rem;
   margin: 0 auto;
   padding: var(--space-4);
 
@@ -37,14 +37,6 @@
   gap: var(--space-5);
 }
 
-.section-heading {
-  font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--muted-foreground);
-}
-
 .section-header-stack {
   display: flex;
   flex-direction: column;
@@ -63,8 +55,10 @@
 
 .optional-disclosure {
   border: 1px solid var(--border);
-  border-radius: var(--radius-xl, 0.875rem);
+  border-radius: 0.75rem;
   background: var(--background);
+
+  --zen-input-bg: var(--card);
 
   &[open] .disclosure-chevron {
     transform: rotate(180deg);
@@ -123,11 +117,20 @@
   min-width: 0;
 }
 
-.conversions-grid,
+.conversions-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  gap: var(--space-3);
+}
+
 .macros-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-3);
+
+  @media (width >= 40rem) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 
 .slot-selector-grid {
@@ -143,6 +146,15 @@
 .slot-choice-btn {
   width: 100%;
   justify-content: center;
+  border-radius: 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 800;
+
+  &:not(.is-active) {
+    --zen-button-bg: var(--background);
+    --zen-button-border-color: var(--border);
+    --zen-button-color: var(--muted-foreground);
+  }
 }
 
 .tag-entry-row {
@@ -158,13 +170,32 @@
 
 .tag-add-btn {
   flex-shrink: 0;
+  border-radius: 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 800;
 }
 
 .selected-tags-row,
 .suggested-tags-row {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
+  gap: var(--space-1-5);
+}
+
+.selected-tag-chip {
+  border-radius: var(--radius-full, 9999px);
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.suggested-tag-pill {
+  border-radius: var(--radius-full, 9999px);
+  font-size: 0.75rem;
+  font-weight: 700;
+
+  --zen-button-bg: var(--card);
+  --zen-button-border-color: var(--border);
+  --zen-button-color: var(--muted-foreground);
 }
 
 .equipment-grid {
@@ -180,10 +211,20 @@
 .equipment-tile-btn {
   width: 100%;
   height: auto;
-  min-height: 5.5rem;
+  min-height: 5.75rem;
   padding: var(--space-2) var(--space-1-5);
   border-radius: var(--radius-2xl, 1rem);
   white-space: normal;
+
+  --zen-button-bg: var(--background);
+  --zen-button-border-color: var(--border);
+
+  &.is-selected {
+    box-shadow: var(--shadow-xs);
+
+    --zen-button-bg: color-mix(in srgb, var(--primary) 10%, var(--card));
+    --zen-button-border-color: var(--primary);
+  }
 }
 
 .editor-submit-bar {
@@ -192,5 +233,17 @@
   align-items: center;
   justify-content: flex-end;
   gap: var(--space-3);
-  padding: var(--space-3) 0 var(--space-6);
+  padding: var(--space-2) 0 var(--space-6);
+}
+
+.cancel-btn {
+  border-radius: var(--radius-2xl, 1rem);
+  font-weight: 700;
+
+  --zen-button-bg: var(--background);
+}
+
+.submit-btn {
+  border-radius: var(--radius-2xl, 1rem);
+  font-weight: 800;
 }

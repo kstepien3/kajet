@@ -107,7 +107,9 @@ export class RecipeEditorPage {
   }
 
   stepTimerInput(index: number): Locator {
-    return this.#page.getByTestId(`editor-step-row-${index}`).getByLabel(/Timer \(seconds\)|Minutnik \(sekundy\)/);
+    return this.#page
+      .getByTestId(`editor-step-row-${index}`)
+      .getByLabel(/Timer \(hh:mm:ss\)|Minutnik \(godz:min:sek\)/);
   }
 
   stepInstructionInput(index: number): Locator {

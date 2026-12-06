@@ -55,14 +55,6 @@ export class EditorStepsSection {
     return step.label ? `${base} — ${step.label}` : base;
   }
 
-  protected timerHint(seconds: number | null): string {
-    if (seconds === null || seconds <= 0) return '';
-    return this.#transloco.translate('RECIPE_EDITOR.STEP_TIMER_PREVIEW', {
-      min: Math.floor(seconds / 60),
-      sec: seconds % 60,
-    });
-  }
-
   protected stepUsesIngredient(step: RecipeStepFormRow, ingredientId: string): boolean {
     return step.ingredientIds.includes(ingredientId);
   }

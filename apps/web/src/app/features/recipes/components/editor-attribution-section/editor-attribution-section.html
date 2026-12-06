@@ -6,11 +6,11 @@
       class="origin-segment-btn"
       data-testid="editor-origin-original"
       type="button"
+      variant="ghost"
       zen-button
       [attr.aria-pressed]="sourceType() === 'original'"
       [class.is-active]="sourceType() === 'original'"
-      [color]="sourceType() === 'original' ? 'success' : 'neutral'"
-      [variant]="sourceType() === 'original' ? 'filled' : 'ghost'"
+      [class.is-original]="sourceType() === 'original'"
       (click)="sourceTypeChange.emit('original')"
     >
       <zen-icon [icon]="heartIcon" [size]="16" />
@@ -21,11 +21,11 @@
       class="origin-segment-btn"
       data-testid="editor-origin-imported"
       type="button"
+      variant="ghost"
       zen-button
       [attr.aria-pressed]="sourceType() === 'imported'"
       [class.is-active]="sourceType() === 'imported'"
-      [color]="sourceType() === 'imported' ? 'primary' : 'neutral'"
-      [variant]="sourceType() === 'imported' ? 'filled' : 'ghost'"
+      [class.is-imported]="sourceType() === 'imported'"
       (click)="sourceTypeChange.emit('imported')"
     >
       <zen-icon [icon]="lockIcon" [size]="16" />
