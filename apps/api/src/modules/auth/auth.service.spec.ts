@@ -27,7 +27,6 @@ describe('AuthService', () => {
       updatedAt: now,
       activeHousehold: {
         id: householdId,
-        name: "Anna Kowalska's Kitchen",
         members: [{ role: HouseholdRole.owner }],
       },
     };
@@ -40,7 +39,7 @@ describe('AuthService', () => {
         update: vi.fn().mockResolvedValue(makeUserRecord()),
       },
       household: {
-        create: vi.fn().mockResolvedValue({ id: householdId, name: "Anna Kowalska's Kitchen" }),
+        create: vi.fn().mockResolvedValue({ id: householdId }),
       },
       householdMember: {
         create: vi.fn().mockResolvedValue({ id: 'member-1' }),
@@ -83,9 +82,7 @@ describe('AuthService', () => {
         }),
       })
     );
-    expect(tx.household.create).toHaveBeenCalledWith({
-      data: { name: "Anna Kowalska's Kitchen" },
-    });
+    expect(tx.household.create).toHaveBeenCalledWith({ data: {} });
     expect(tx.householdMember.create).toHaveBeenCalledWith({
       data: {
         householdId,
@@ -104,7 +101,6 @@ describe('AuthService', () => {
     expect(session.user.appMode).toBe('simple');
     expect(session.user.activeHousehold).toEqual({
       id: householdId,
-      name: "Anna Kowalska's Kitchen",
       role: 'owner',
     });
     expect('passwordHash' in session.user).toBe(false);

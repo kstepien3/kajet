@@ -22,7 +22,6 @@ export type HouseholdRole = z.infer<typeof HouseholdRoleSchema>;
 
 export const HouseholdSummarySchema = z.object({
   id: z.string().uuid(),
-  name: z.string().trim().min(1).max(120),
   role: HouseholdRoleSchema,
 });
 export type HouseholdSummary = z.infer<typeof HouseholdSummarySchema>;

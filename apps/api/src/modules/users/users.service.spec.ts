@@ -25,7 +25,6 @@ describe('UsersService', () => {
       updatedAt: now,
       activeHousehold: {
         id: householdId,
-        name: "Anna Kowalska's Kitchen",
         members: [{ role: HouseholdRole.owner }],
       },
       ...overrides,
@@ -53,7 +52,6 @@ describe('UsersService', () => {
     expect(profile.appMode).toBe('simple');
     expect(profile.activeHousehold).toEqual({
       id: householdId,
-      name: "Anna Kowalska's Kitchen",
       role: 'owner',
     });
     expect('passwordHash' in profile).toBe(false);

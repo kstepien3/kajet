@@ -33,7 +33,6 @@ export const USER_PROFILE_SELECT = {
 
 export const HOUSEHOLD_SUMMARY_FIELDS = {
   id: true,
-  name: true,
 } as const;
 
 export const MEMBER_ROLE_FIELDS = {
@@ -71,7 +70,6 @@ export interface UserWithActiveHouseholdRecord {
   updatedAt: Date;
   activeHousehold: {
     id: string;
-    name: string;
     members: { role: PrismaHouseholdRole }[];
   } | null;
 }
@@ -112,7 +110,6 @@ export function mapUserToProfile(record: UserWithActiveHouseholdRecord): UserPro
       record.activeHousehold && membershipRole
         ? {
             id: record.activeHousehold.id,
-            name: record.activeHousehold.name,
             role: HOUSEHOLD_ROLE_MAP[membershipRole],
           }
         : null,

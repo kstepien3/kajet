@@ -77,7 +77,6 @@ describe('Auth & Users endpoints (E2E)', () => {
       expect(user.unitSystem).toBe('metric');
       expect(user.activeHousehold).toEqual({
         id: user.activeHouseholdId,
-        name: "Jan Kowalski's Kitchen",
         role: 'owner',
       });
       expect('passwordHash' in (registerRes.body.user as Record<string, unknown>)).toBe(false);

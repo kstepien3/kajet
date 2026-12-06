@@ -15,11 +15,6 @@ import {
 import { TokenService } from './token.service';
 import { hashPassword, verifyPasswordConstantTime } from './utils/password.utils';
 
-function buildDefaultHouseholdName(displayName: string): string {
-  const base = `${displayName.trim()}'s Kitchen`;
-  return base.slice(0, 120);
-}
-
 @Injectable()
 export class AuthService {
   readonly #prisma: PrismaService;
@@ -48,9 +43,7 @@ export class AuthService {
         });
 
         const household = await tx.household.create({
-          data: {
-            name: buildDefaultHouseholdName(input.displayName),
-          },
+          data: {},
         });
 
         await tx.householdMember.create({

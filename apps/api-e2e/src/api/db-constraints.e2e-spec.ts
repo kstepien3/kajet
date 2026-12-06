@@ -33,7 +33,7 @@ describe('PostgreSQL integrity constraints (E2E)', () => {
       },
     });
     const household = await prisma.household.create({
-      data: { name: 'Constraint Kitchen' },
+      data: {},
     });
 
     return {
