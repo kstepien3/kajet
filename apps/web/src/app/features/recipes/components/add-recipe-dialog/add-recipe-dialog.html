@@ -3,12 +3,14 @@
     @for (tab of tabs; track tab.id) {
       <button
         class="recipe-tab-btn"
-        disabled
         role="tab"
         type="button"
-        [attr.aria-disabled]="true"
-        [attr.aria-selected]="false"
+        [attr.aria-disabled]="tab.disabled || null"
+        [attr.aria-selected]="!tab.disabled"
         [attr.data-testid]="'add-recipe-tab-' + tab.id"
+        [class.is-active]="!tab.disabled"
+        [disabled]="tab.disabled"
+        (click)="selectTab(tab)"
       >
         <zen-icon [icon]="tab.icon" [size]="16" />
         <span>{{ tab.labelKey | transloco }}</span>

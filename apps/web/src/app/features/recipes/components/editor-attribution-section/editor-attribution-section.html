@@ -1,0 +1,74 @@
+<section class="editor-card" data-testid="recipe-editor-attribution-section">
+  <h2 class="section-heading">{{ 'RECIPE_EDITOR.ATTRIBUTION_HEADING' | transloco }}</h2>
+
+  <div class="origin-segmented" role="group" [attr.aria-label]="'RECIPE_EDITOR.ATTRIBUTION_HEADING' | transloco">
+    <button
+      class="origin-segment-btn"
+      data-testid="editor-origin-original"
+      type="button"
+      zen-button
+      [attr.aria-pressed]="sourceType() === 'original'"
+      [class.is-active]="sourceType() === 'original'"
+      [color]="sourceType() === 'original' ? 'success' : 'neutral'"
+      [variant]="sourceType() === 'original' ? 'filled' : 'ghost'"
+      (click)="sourceTypeChange.emit('original')"
+    >
+      <zen-icon [icon]="heartIcon" [size]="16" />
+      <span>{{ 'RECIPE_EDITOR.ORIGIN_ORIGINAL' | transloco }}</span>
+    </button>
+
+    <button
+      class="origin-segment-btn"
+      data-testid="editor-origin-imported"
+      type="button"
+      zen-button
+      [attr.aria-pressed]="sourceType() === 'imported'"
+      [class.is-active]="sourceType() === 'imported'"
+      [color]="sourceType() === 'imported' ? 'primary' : 'neutral'"
+      [variant]="sourceType() === 'imported' ? 'filled' : 'ghost'"
+      (click)="sourceTypeChange.emit('imported')"
+    >
+      <zen-icon [icon]="lockIcon" [size]="16" />
+      <span>{{ 'RECIPE_EDITOR.ORIGIN_IMPORTED' | transloco }}</span>
+    </button>
+  </div>
+
+  @if (sourceType() === 'original') {
+    <zen-input
+      id="recipe-source-author"
+      [formField]="sourceAuthorField()"
+      [label]="'RECIPE_EDITOR.SOURCE_AUTHOR_FAMILY_LABEL' | transloco"
+      [placeholder]="'RECIPE_EDITOR.SOURCE_AUTHOR_FAMILY_PLACEHOLDER' | transloco"
+    />
+  } @else {
+    <div class="imported-fields-grid">
+      <zen-input
+        id="recipe-source-author"
+        [formField]="sourceAuthorField()"
+        [label]="'RECIPE_EDITOR.SOURCE_AUTHOR_LABEL' | transloco"
+        [placeholder]="'RECIPE_EDITOR.SOURCE_AUTHOR_PLACEHOLDER' | transloco"
+      />
+
+      <zen-input
+        id="recipe-source-author-url"
+        type="url"
+        [formField]="sourceAuthorUrlField()"
+        [label]="'RECIPE_EDITOR.SOURCE_AUTHOR_URL_LABEL' | transloco"
+        [placeholder]="'RECIPE_EDITOR.SOURCE_AUTHOR_URL_PLACEHOLDER' | transloco"
+      />
+    </div>
+
+    <zen-input
+      id="recipe-source-url"
+      type="url"
+      [formField]="sourceUrlField()"
+      [label]="'RECIPE_EDITOR.SOURCE_URL_LABEL' | transloco"
+      [placeholder]="'RECIPE_EDITOR.SOURCE_URL_PLACEHOLDER' | transloco"
+    />
+
+    <zen-alert data-testid="editor-imported-privacy-lock" size="sm" variant="info">
+      <zen-icon alert-icon [icon]="lockIcon" [size]="16" />
+      <span>{{ 'RECIPE_EDITOR.IMPORTED_PRIVACY_LOCK' | transloco }}</span>
+    </zen-alert>
+  }
+</section>

@@ -3,6 +3,8 @@
   data-testid="equipment-icon"
   [attr.aria-label]="showLabel() ? null : label()"
   [attr.data-labeled]="showLabel() ? '' : null"
+  [attr.data-layout]="layout()"
+  [attr.data-selected]="selected() ? '' : null"
   [attr.data-tone]="resolvedTone()"
   [title]="label()"
 >

@@ -248,12 +248,12 @@ describe('RecipeDetailView', () => {
     httpTesting.verify();
   });
 
-  it('should show Slice 2C notice on Edit click and confirm before deleting a recipe', async () => {
-    const { fixture, el, httpTesting, toastService, navigateSpy } = await setup({ recipe: importedRecipe });
+  it('should navigate to /recipes/:id/edit on Edit click and confirm before deleting a recipe', async () => {
+    const { fixture, el, httpTesting, navigateSpy } = await setup({ recipe: importedRecipe });
 
     el.querySelector<HTMLButtonElement>('[data-testid="recipe-edit-button"]')?.click();
     await fixture.whenStable();
-    expect(toastService.items().some(item => item.message.includes('next update'))).toBe(true);
+    expect(navigateSpy).toHaveBeenCalledWith(['/recipes', importedRecipe.id, 'edit']);
 
     el.querySelector<HTMLButtonElement>('[data-testid="recipe-delete-button"]')?.click();
     await fixture.whenStable();
