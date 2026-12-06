@@ -34,6 +34,12 @@ export const UNIT_LABEL_KEYS: Record<IngredientUnit, string> = {
   pinch: marker('INGREDIENT_UNIT.PINCH'),
 };
 
+export function normalizeRecipeTag(raw: string): string {
+  const cleaned = raw.trim().replace(/,+$/, '').replace(/^#+/, '').trim();
+  if (!cleaned) return '';
+  return `#${cleaned}`.slice(0, 40);
+}
+
 export const SUGGESTED_TAG_KEYS: readonly string[] = [
   marker('SUGGESTED_TAGS.QUICK'),
   marker('SUGGESTED_TAGS.VEGETARIAN'),

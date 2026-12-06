@@ -120,14 +120,13 @@
               @for (ing of namedIngredients(); track ing.id) {
                 <button
                   class="step-ing-chip"
+                  color="primary"
                   size="sm"
                   type="button"
-                  zen-button
-                  [attr.aria-pressed]="stepUsesIngredient(step, ing.id)"
+                  variant="outline"
+                  zen-chip
                   [attr.data-testid]="'editor-step-' + idx + '-ing-' + ing.id"
-                  [class.is-selected]="stepUsesIngredient(step, ing.id)"
-                  [color]="stepUsesIngredient(step, ing.id) ? 'primary' : 'neutral'"
-                  [variant]="stepUsesIngredient(step, ing.id) ? 'filled' : 'outline'"
+                  [selected]="stepUsesIngredient(step, ing.id)"
                   (click)="toggleIngredient.emit({ stepId: step.id, ingredientId: ing.id })"
                 >
                   <span>{{ ing.label }}</span>

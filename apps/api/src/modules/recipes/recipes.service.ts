@@ -37,7 +37,7 @@ export class RecipesService {
     const records = await this.#prisma.recipe.findMany({
       where: {
         ownerUserId: userId,
-        ...(query.slot !== undefined ? { defaultSlot: CONTRACT_TO_MEAL_SLOT[query.slot] } : {}),
+        ...(query.slot !== undefined ? { defaultSlots: { has: CONTRACT_TO_MEAL_SLOT[query.slot] } } : {}),
       },
       orderBy: { updatedAt: 'desc' },
       select: RECIPE_SELECT,
@@ -72,7 +72,7 @@ export class RecipesService {
         sourceAuthor: input.sourceAuthor ?? null,
         sourceAuthorUrl: input.sourceAuthorUrl ?? null,
         isPublic: input.isPublic,
-        defaultSlot: input.defaultSlot ? CONTRACT_TO_MEAL_SLOT[input.defaultSlot] : null,
+        defaultSlots: (input.defaultSlots ?? []).map(item => CONTRACT_TO_MEAL_SLOT[item]),
         imageUrl: input.imageUrl ?? null,
         tags: input.tags,
         activeTimeMinutes: input.activeTimeMinutes,
@@ -184,8 +184,8 @@ export class RecipesService {
       ...(input.sourceAuthor !== undefined ? { sourceAuthor: input.sourceAuthor } : {}),
       ...(input.sourceAuthorUrl !== undefined ? { sourceAuthorUrl: input.sourceAuthorUrl } : {}),
       ...(input.isPublic !== undefined ? { isPublic: input.isPublic } : {}),
-      ...(input.defaultSlot !== undefined
-        ? { defaultSlot: input.defaultSlot === null ? null : CONTRACT_TO_MEAL_SLOT[input.defaultSlot] }
+      ...(input.defaultSlots !== undefined
+        ? { defaultSlots: input.defaultSlots.map(item => CONTRACT_TO_MEAL_SLOT[item]) }
         : {}),
       ...(input.imageUrl !== undefined ? { imageUrl: input.imageUrl } : {}),
       ...(input.tags !== undefined ? { tags: input.tags } : {}),

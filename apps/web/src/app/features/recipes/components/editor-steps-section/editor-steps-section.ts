@@ -3,6 +3,7 @@ import { type FieldTree, FormField } from '@angular/forms/signals';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { ZenAlert } from '@ui/alert';
 import { ZenButton } from '@ui/button';
+import { ZenChip } from '@ui/chip';
 import { ZenIcon } from '@ui/icon';
 import { ArrowDownIcon, ArrowUpIcon, PlusIcon, Trash2Icon } from '@ui/icon/icons';
 import { ZenInput } from '@ui/input';
@@ -19,7 +20,18 @@ export interface NamedIngredientOption {
 
 @Component({
   selector: 'app-editor-steps-section',
-  imports: [TranslocoPipe, FormField, ZenAlert, ZenButton, ZenIcon, ZenInput, ZenSelect, ZenSwitch, ZenTextarea],
+  imports: [
+    TranslocoPipe,
+    FormField,
+    ZenAlert,
+    ZenButton,
+    ZenChip,
+    ZenIcon,
+    ZenInput,
+    ZenSelect,
+    ZenSwitch,
+    ZenTextarea,
+  ],
   templateUrl: './editor-steps-section.html',
   styleUrl: './editor-steps-section.scss',
 })

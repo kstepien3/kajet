@@ -150,7 +150,7 @@ describe('RecipesStore', () => {
         sourceUrl: shakshuka.sourceUrl ?? undefined,
         sourceAuthor: shakshuka.sourceAuthor ?? undefined,
         isPublic: false,
-        defaultSlot: shakshuka.defaultSlot ?? undefined,
+        defaultSlots: shakshuka.defaultSlots,
         tags: shakshuka.tags,
         activeTimeMinutes: shakshuka.activeTimeMinutes,
         totalTimeMinutes: shakshuka.totalTimeMinutes,

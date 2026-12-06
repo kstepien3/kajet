@@ -9,6 +9,7 @@ import { vi } from 'vitest';
 import { AuthStore, createMockUserProfile } from '@/core';
 
 import { secondsToTimeInput, timeInputToSeconds } from '../../models/recipe-editor.form';
+import { normalizeRecipeTag } from '../../models/recipe-editor.meta';
 import { createMockOriginalRecipe, createMockRecipe } from '../../testing/mock-recipe';
 import RecipeEditorView from './recipe-editor';
 
@@ -94,6 +95,7 @@ describe('RecipeEditorView', () => {
     setInputValue(el, 'recipe-active-time', '15');
     setInputValue(el, 'recipe-total-time', '90');
     setInputValue(el, 'recipe-base-servings', '4');
+    el.querySelector<HTMLButtonElement>('[data-testid="editor-slot-breakfast"]')?.click();
     el.querySelector<HTMLButtonElement>('[data-testid="editor-slot-lunch_dinner"]')?.click();
     el.querySelector<HTMLButtonElement>('[data-testid="editor-equipment-pot"]')?.click();
     setInputValue(el, 'recipe-tag-input', 'sunday');
@@ -113,7 +115,7 @@ describe('RecipeEditorView', () => {
       title: 'Sunday Broth',
       sourceType: 'original',
       isPublic: false,
-      defaultSlot: 'lunch_dinner',
+      defaultSlots: ['breakfast', 'lunch_dinner'],
       tags: ['#sunday'],
       activeTimeMinutes: 15,
       totalTimeMinutes: 90,
@@ -295,5 +297,17 @@ describe('RecipeEditorView', () => {
     expect(timeInputToSeconds('01:02:03')).toBe(3723);
     expect(timeInputToSeconds('00:05')).toBe(300);
     expect(timeInputToSeconds('invalid')).toBeUndefined();
+  });
+
+  it('should render zen-details disclosures, zen-chip controls, and normalize custom tags', async () => {
+    const { el } = await setup();
+
+    expect(el.querySelectorAll('zen-details').length).toBe(2);
+    expect(el.querySelectorAll('.optional-disclosure').length).toBe(0);
+    expect(el.querySelectorAll('button[zen-chip]').length).toBeGreaterThanOrEqual(4);
+
+    expect(normalizeRecipeTag('quick')).toBe('#quick');
+    expect(normalizeRecipeTag('##quick,')).toBe('#quick');
+    expect(normalizeRecipeTag('   ###  ')).toBe('');
   });
 });

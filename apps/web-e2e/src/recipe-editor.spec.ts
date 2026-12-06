@@ -53,7 +53,10 @@ test.describe('Kajet Slice 2C - Full Recipe Editor (Create / Edit & Private Impo
     await editor.yieldLabelInput.fill('4 bowls');
     await editor.gramsPerPortionInput.fill('350');
 
+    await editor.slotButton('breakfast').click();
     await editor.slotButton('lunch_dinner').click();
+    await expect(editor.slotButton('breakfast')).toHaveAttribute('aria-pressed', 'true');
+    await expect(editor.slotButton('lunch_dinner')).toHaveAttribute('aria-pressed', 'true');
     await editor.equipmentButton('pot').click();
     await editor.equipmentButton('blender').click();
 
@@ -83,6 +86,7 @@ test.describe('Kajet Slice 2C - Full Recipe Editor (Create / Edit & Private Impo
     await expect(page).toHaveURL(/\/recipes\/[0-9a-f-]{36}$/);
     const createdUrl = page.url();
 
+    await expect(page.getByTestId('meal-slot-badge')).toHaveCount(2);
     await expect(recipes.attributionOriginal).toContainText('Grandma Halina');
     await expect(recipes.equipmentSection).toContainText('Pot');
     await expect(recipes.equipmentSection).toContainText('Blender');

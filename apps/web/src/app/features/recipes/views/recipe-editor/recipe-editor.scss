@@ -53,43 +53,17 @@
   }
 }
 
-.optional-disclosure {
-  border: 1px solid var(--border);
-  border-radius: 0.75rem;
-  background: var(--background);
-
+zen-details {
   --zen-input-bg: var(--card);
-
-  &[open] .disclosure-chevron {
-    transform: rotate(180deg);
-  }
-}
-
-.disclosure-summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: var(--kajet-touch-target, 3rem);
-  padding: var(--space-2) var(--space-3-5);
-  font-size: 0.8125rem;
-  font-weight: 700;
-  color: var(--foreground);
-  cursor: pointer;
-  list-style: none;
-
-  &::-webkit-details-marker {
-    display: none;
-  }
 }
 
 .disclosure-chevron {
   color: var(--muted-foreground);
   transition: transform 0.15s ease;
-}
 
-.disclosure-body {
-  padding: var(--space-3) var(--space-3-5) var(--space-3-5);
-  border-top: 1px solid var(--border);
+  &.is-open {
+    transform: rotate(180deg);
+  }
 }
 
 .appearance-row {
@@ -133,27 +107,34 @@
   }
 }
 
-.slot-selector-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-2);
-
-  @media (width >= 36rem) {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
+.slot-selector-group {
+  --zen-chip-group-gap: var(--space-2);
 }
 
-.slot-choice-btn {
-  width: 100%;
-  justify-content: center;
+.slot-choice-chip {
+  min-height: var(--kajet-touch-target, 3rem);
+  flex: 1 1 calc(50% - var(--space-2));
+  min-width: 0;
   border-radius: 0.75rem;
   font-size: 0.8125rem;
   font-weight: 800;
+  white-space: normal;
+  text-align: center;
 
-  &:not(.is-active) {
-    --zen-button-bg: var(--background);
-    --zen-button-border-color: var(--border);
-    --zen-button-color: var(--muted-foreground);
+  --zen-chip-padding: var(--space-1-5) var(--space-2);
+  --zen-chip-bg: var(--background);
+  --zen-chip-border-color: var(--border);
+  --zen-chip-color: var(--muted-foreground);
+
+  @media (width >= 36rem) {
+    flex: 1 1 0;
+  }
+
+  &.is-selected {
+    background-color: var(--primary);
+    border-color: var(--primary);
+    color: var(--primary-foreground);
+    box-shadow: var(--shadow-xs);
   }
 }
 
@@ -183,19 +164,15 @@
 }
 
 .selected-tag-chip {
-  border-radius: var(--radius-full, 9999px);
-  font-size: 0.75rem;
   font-weight: 800;
 }
 
 .suggested-tag-pill {
-  border-radius: var(--radius-full, 9999px);
-  font-size: 0.75rem;
   font-weight: 700;
 
-  --zen-button-bg: var(--card);
-  --zen-button-border-color: var(--border);
-  --zen-button-color: var(--muted-foreground);
+  --zen-chip-bg: var(--card);
+  --zen-chip-border-color: var(--border);
+  --zen-chip-color: var(--muted-foreground);
 }
 
 .equipment-grid {

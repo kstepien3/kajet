@@ -19,6 +19,7 @@ describe('withTranslatedSchema (recipe validation)', () => {
       sourceType: 'imported',
       sourceUrl: 'https://example.com/soup',
       isPublic: false,
+      defaultSlots: [],
       tags: [],
       activeTimeMinutes: 15,
       totalTimeMinutes: 30,

@@ -49,66 +49,59 @@
   gap: var(--space-3);
 }
 
-.ingredient-row-wrap {
+.ingredient-row-card {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1-5);
+  gap: var(--space-2-5);
+  padding: var(--space-3-5);
+  border: 1px solid var(--border);
+  border-radius: 0.875rem;
+  background: var(--background);
+
+  --zen-input-bg: var(--card);
+  --zen-select-bg: var(--card);
 }
 
-.ingredient-main-row {
+.ingredient-card-header {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
-
-  @media (width >= 36rem) {
-    flex-wrap: nowrap;
-  }
-}
-
-.ingredient-meta-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3);
 }
 
 .ing-name-field {
-  flex: 1 1 100%;
+  flex: 1 1 auto;
   min-width: 0;
 
-  @media (width >= 36rem) {
-    flex: 1 1 auto;
+  --zen-input-font-weight: 700;
+}
+
+.ingredient-config-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2-5);
+  align-items: end;
+
+  @media (width >= 40rem) {
+    grid-template-columns: minmax(7.5rem, 1.15fr) minmax(6.25rem, 0.9fr) minmax(9rem, 1.2fr) auto;
   }
 }
 
 .ing-qty-field {
-  flex: 1 1 4.75rem;
-  min-width: 4.5rem;
+  min-width: 0;
 
+  --zen-input-padding: 0 var(--space-3);
   --zen-input-font-weight: 800;
-
-  @media (width >= 36rem) {
-    flex: 0 0 5.25rem;
-  }
 }
 
-.ing-unit-field {
-  flex: 1 1 5rem;
-  min-width: 5rem;
-
-  @media (width >= 36rem) {
-    flex: 0 0 5.5rem;
-  }
-}
-
+.ing-unit-field,
 .ing-aisle-field {
-  flex: 0 1 11rem;
-  min-width: 9rem;
+  min-width: 0;
 }
 
 .ing-staple-field {
-  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  min-height: var(--kajet-touch-target, 3rem);
 }
 
 .ing-remove-btn {
@@ -116,7 +109,7 @@
   min-width: var(--kajet-touch-target, 3rem);
   padding-inline: 0;
 
-  --zen-button-bg: var(--background);
+  --zen-button-bg: var(--card);
   --zen-button-border-color: var(--border);
   --zen-button-color: var(--muted-foreground);
 

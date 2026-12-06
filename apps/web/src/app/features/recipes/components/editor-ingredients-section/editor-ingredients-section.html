@@ -67,8 +67,8 @@
   <div class="rows-stack">
     @for (ingField of ingredientsField(); track rows()[$index].id; let idx = $index) {
       @let row = rows()[idx];
-      <div class="ingredient-row-wrap" [attr.data-testid]="'editor-ingredient-row-' + idx">
-        <div class="ingredient-main-row">
+      <div class="ingredient-row-card" [attr.data-testid]="'editor-ingredient-row-' + idx">
+        <div class="ingredient-card-header">
           <zen-input
             class="ing-name-field"
             [ariaLabel]="'RECIPE_EDITOR.INGREDIENT_NAME_LABEL' | transloco"
@@ -76,24 +76,6 @@
             [id]="'ing-name-' + idx"
             [placeholder]="'RECIPE_EDITOR.INGREDIENT_NAME_PLACEHOLDER' | transloco"
           />
-          <zen-input
-            class="ing-qty-field"
-            step="any"
-            type="number"
-            [ariaLabel]="'RECIPE_EDITOR.INGREDIENT_QTY_LABEL' | transloco"
-            [formField]="ingField.quantity"
-            [id]="'ing-qty-' + idx"
-          />
-          <zen-select
-            class="ing-unit-field"
-            [ariaLabel]="'RECIPE_EDITOR.INGREDIENT_UNIT_LABEL' | transloco"
-            [formField]="ingField.unit"
-            [id]="'ing-unit-' + idx"
-          >
-            @for (unit of ingredientUnits; track unit) {
-              <option [value]="unit">{{ unitLabelKeys[unit] | transloco }}</option>
-            }
-          </zen-select>
           <button
             class="ing-remove-btn"
             color="neutral"
@@ -108,23 +90,42 @@
           </button>
         </div>
 
-        <div class="ingredient-meta-row">
+        <div class="ingredient-config-grid">
+          <zen-input
+            class="ing-qty-field"
+            step="any"
+            type="number"
+            [formField]="ingField.quantity"
+            [id]="'ing-qty-' + idx"
+            [label]="'RECIPE_EDITOR.INGREDIENT_QTY_LABEL' | transloco"
+          />
+          <zen-select
+            class="ing-unit-field"
+            [formField]="ingField.unit"
+            [id]="'ing-unit-' + idx"
+            [label]="'RECIPE_EDITOR.INGREDIENT_UNIT_LABEL' | transloco"
+          >
+            @for (unit of ingredientUnits; track unit) {
+              <option [value]="unit">{{ unitLabelKeys[unit] | transloco }}</option>
+            }
+          </zen-select>
           <zen-select
             class="ing-aisle-field"
-            [ariaLabel]="'RECIPE_EDITOR.INGREDIENT_AISLE_LABEL' | transloco"
             [formField]="ingField.aisle"
             [id]="'ing-aisle-' + idx"
+            [label]="'RECIPE_EDITOR.INGREDIENT_AISLE_LABEL' | transloco"
           >
             @for (aisle of supermarketAisles; track aisle) {
               <option [value]="aisle">{{ aisleLabelKeys[aisle] | transloco }}</option>
             }
           </zen-select>
-          <zen-switch
-            class="ing-staple-field"
-            [formField]="ingField.isStaple"
-            [id]="'ing-staple-' + idx"
-            [label]="'RECIPE_EDITOR.INGREDIENT_STAPLE_LABEL' | transloco"
-          />
+          <div class="ing-staple-field">
+            <zen-switch
+              [formField]="ingField.isStaple"
+              [id]="'ing-staple-' + idx"
+              [label]="'RECIPE_EDITOR.INGREDIENT_STAPLE_LABEL' | transloco"
+            />
+          </div>
         </div>
 
         @for (rowErr of rowErrors(ingField); track $index) {

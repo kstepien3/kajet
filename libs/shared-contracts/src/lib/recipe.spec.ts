@@ -17,7 +17,7 @@ describe('recipe contracts', () => {
       sourceAuthor: 'Joanna Nowak',
       sourceAuthorUrl: 'https://example.com/joanna',
       isPublic: false,
-      defaultSlot: 'breakfast',
+      defaultSlots: ['breakfast', 'lunch_dinner'],
       imageUrl: 'https://example.com/shakshuka.jpg',
       tags: ['#vegetarian', '#quick'],
       activeTimeMinutes: 8,
@@ -88,7 +88,7 @@ describe('recipe contracts', () => {
 
     const parsed = CreateRecipeSchema.parse(validRecipe);
 
-    expect(parsed.defaultSlot).toBe('breakfast');
+    expect(parsed.defaultSlots).toEqual(['breakfast', 'lunch_dinner']);
     expect(parsed.equipment).toEqual(['pan', 'knife_board']);
     expect(parsed.tags).toEqual(['#vegetarian', '#quick']);
     expect(parsed.sourceAuthorUrl).toBe('https://example.com/joanna');
@@ -134,12 +134,12 @@ describe('recipe contracts', () => {
 
     const partial = UpdateRecipeSchema.parse({
       title: 'Updated Shakshuka',
-      defaultSlot: null,
+      defaultSlots: [],
       tags: ['#brunch'],
     });
     expect(partial).toEqual({
       title: 'Updated Shakshuka',
-      defaultSlot: null,
+      defaultSlots: [],
       tags: ['#brunch'],
     });
     expect('isPublic' in partial).toBe(false);

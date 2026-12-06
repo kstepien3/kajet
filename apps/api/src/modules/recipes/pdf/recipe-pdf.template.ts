@@ -112,7 +112,8 @@ function drawHeroHeader(ctx: PdfRenderContext, input: RecipePdfRenderInput, plac
   drawRecipeThumb(doc, imageBuffer, placeholderBuffer, startY, thumbSize);
 
   const originLabel = recipe.sourceType === 'imported' ? labels.originImported : labels.originOriginal;
-  const slotLabel = recipe.defaultSlot ? labels.slots[recipe.defaultSlot] : null;
+  const slotLabel =
+    recipe.defaultSlots.length > 0 ? recipe.defaultSlots.map(slot => labels.slots[slot]).join(' · ') : null;
   const badgeLine = slotLabel ? `${slotLabel}  ·  ${originLabel}` : originLabel;
 
   doc.font(PDF_FONT_BOLD).fontSize(9).fillColor(PDF_COLORS.terracotta).text(badgeLine.toUpperCase(), textX, startY, {

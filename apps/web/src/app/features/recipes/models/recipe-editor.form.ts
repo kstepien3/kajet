@@ -60,7 +60,7 @@ export interface RecipeFormModel {
   readonly sourceAuthor: string;
   readonly sourceAuthorUrl: string;
   readonly isPublic: boolean;
-  readonly defaultSlot: MealSlot | '';
+  readonly defaultSlots: readonly MealSlot[];
   readonly imageUrl: string;
   readonly tags: readonly string[];
   readonly activeTimeMinutes: number | null;
@@ -149,7 +149,7 @@ export function createEmptyRecipeFormModel(): RecipeFormModel {
     sourceAuthor: '',
     sourceAuthorUrl: '',
     isPublic: false,
-    defaultSlot: '',
+    defaultSlots: [],
     imageUrl: '',
     tags: [],
     activeTimeMinutes: 15,
@@ -232,7 +232,7 @@ export function recipeResponseToFormModel(recipe: RecipeResponse): RecipeFormMod
     sourceAuthor: recipe.sourceAuthor ?? '',
     sourceAuthorUrl: recipe.sourceAuthorUrl ?? '',
     isPublic: recipe.sourceType === 'imported' ? false : recipe.isPublic,
-    defaultSlot: recipe.defaultSlot ?? '',
+    defaultSlots: [...recipe.defaultSlots],
     imageUrl: recipe.imageUrl ?? '',
     tags: [...recipe.tags],
     activeTimeMinutes: recipe.activeTimeMinutes,
@@ -327,7 +327,7 @@ export function toValidatableCreateInput(model: RecipeFormModel, includeMacros: 
     ...(sourceUrl ? { sourceUrl } : {}),
     ...(sourceAuthor ? { sourceAuthor } : {}),
     ...(sourceAuthorUrl ? { sourceAuthorUrl } : {}),
-    ...(model.defaultSlot ? { defaultSlot: model.defaultSlot } : {}),
+    defaultSlots: [...model.defaultSlots],
     ...(imageUrl ? { imageUrl } : {}),
     tags: [...model.tags],
     activeTimeMinutes: model.activeTimeMinutes,
@@ -364,7 +364,7 @@ export function toUpdateRecipePayload(model: RecipeFormModel, includeMacros: boo
     sourceUrl: isImported ? (created.sourceUrl ?? null) : null,
     sourceAuthor: created.sourceAuthor ?? null,
     sourceAuthorUrl: isImported ? (created.sourceAuthorUrl ?? null) : null,
-    defaultSlot: created.defaultSlot ?? null,
+    defaultSlots: created.defaultSlots,
     imageUrl: created.imageUrl ?? null,
     tags: created.tags,
     activeTimeMinutes: created.activeTimeMinutes,
