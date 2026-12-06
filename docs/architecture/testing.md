@@ -27,7 +27,7 @@ Test observable behavior, public contracts, and HTTP boundaries over internal im
 
 - **Zoneless & Signals:** Include `provideZonelessChangeDetection()` (default via `apps/web/src/test-providers.ts`), assert `signal()` / `computed()` synchronously, flush side effects with `TestBed.flushEffects()`, and execute `toSignal()` / `inject()` helpers inside `TestBed.runInInjectionContext(() => ...)`.
 - **Component Inputs & Rendering:** Set inputs via `fixture.componentRef.setInput('key', value)` followed by `await fixture.whenStable()`. Never use `NO_ERRORS_SCHEMA` or `CUSTOM_ELEMENTS_SCHEMA`.
-- **Test Helpers:** Use `provideTestAppEnv()` and `provideTestTranslations()` from `@/core/testing` / `@/core/translations`.
+- **Test Helpers:** Use `createMockUserProfile()` from `@/core/testing`; global `en`/`pl` translations from `apps/web/public/i18n/` and `provideZonelessChangeDetection()` are wired via `apps/web/src/test-providers.ts`.
 - **HTTP Boundary:** Keep feature services/stores real in component tests; stub HTTP with `provideHttpClientTesting()` and `HttpTestingController`.
 
 ---
@@ -45,10 +45,14 @@ Test observable behavior, public contracts, and HTTP boundaries over internal im
 ## 5. Playwright E2E (`apps/web-e2e`)
 
 - **Browser & Isolation:** Run against Chromium (`reuseExistingServer: false`, `fullyParallel: true`, `forbidOnly: !!process.env['CI']`, `trace: 'on-first-retry'`).
+- **Full-Stack Server:** `scripts/start-e2e-server.mjs` boots the built NestJS API (`dist/apps/api/main.js`) serving `dist/apps/web/browser` on one port (`WEB_DIST_PATH`) and awaits `/api/health` against `kajet_e2e`.
+- **Hybrid Backend Strategy & Fixtures:**
+  - Core user journeys run against the real NestJS API and PostgreSQL `kajet_e2e` database using fixtures from `apps/web-e2e/src/helpers/e2e-fixtures.ts` (`seededMember`, `signedInMember`, `trackEmail`), which create per-test unique users and guarantee DB teardown via `apps/web-e2e/src/helpers/e2e-db.ts` even when a test fails mid-way.
+  - Reserve `await page.route(...)` (registered before navigation) for simulated API error states and external third-party provider stubs (AI imports, Open Food Facts, USDA).
 - **Hybrid Locator Hierarchy:**
   1. `page.getByRole()`, `page.getByLabel()`, `page.getByPlaceholder()` for standard accessible controls.
   2. `page.getByTestId('<feature>-<element>')` (kebab-case) for custom interactive surfaces (e.g., Cooking Mode timers, portion steppers).
   3. `page.getByText()` for exact non-interactive copy.
   - Ban CSS class/structure selectors (`.btn > span`) and XPath.
 - **Zero Arbitrary Waits:** `page.waitForTimeout()` is banned; rely on web-first assertions (`await expect(locator).toBeVisible()`, `toHaveURL()`, `toHaveText()`).
-- **POMs & Network Stubs:** Keep locators and user actions in Page Object Models (`*.page.ts`), keep `expect()` assertions in `*.spec.ts`, and register `await page.route(...)` before navigation.
+- **POMs:** Keep locators and user actions in Page Object Models (`*.page.ts`) and keep `expect()` assertions in `*.spec.ts`.

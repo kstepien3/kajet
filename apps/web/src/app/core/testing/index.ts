@@ -1,1 +1,1 @@
-export * from './test-providers';
+export * from './mock-user-profile';

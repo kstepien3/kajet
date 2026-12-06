@@ -1,9 +1,23 @@
+// Font size scale; mirrors the text-* mixins below and feeds the .text-* utilities
+$text-scale: (
+  'xs': 0.75rem,
+  'sm': 0.875rem,
+  'base': 1rem,
+  'lg': 1.125rem,
+  'xl': 1.25rem,
+  '2xl': 1.5rem,
+);
+
 :root {
   --font-sans: system-ui, -apple-system, blinkmacsystemfont, 'Segoe UI', roboto, 'Helvetica Neue', arial, sans-serif;
   --font-mono: ui-monospace, sfmono-regular, menlo, monaco, consolas, monospace;
   --font-serif: georgia, cambria, 'Times New Roman', serif;
   --default-font-family: var(--font-sans);
   --default-mono-font-family: var(--font-mono);
+
+  @each $name, $size in $text-scale {
+    --text-#{$name}: #{$size};
+  }
 }
 
 @mixin text-xs {

@@ -62,9 +62,7 @@ export class LocalStorageService {
   }
 
   #getStorage(): Storage | null {
-    if (!isPlatformBrowser(this.#platformId) || this.#isAvailable === false) {
-      return null;
-    }
+    if (!isPlatformBrowser(this.#platformId) || this.#isAvailable === false) return null;
     try {
       if (typeof window !== 'undefined' && window.localStorage) {
         if (this.#isAvailable === null) {

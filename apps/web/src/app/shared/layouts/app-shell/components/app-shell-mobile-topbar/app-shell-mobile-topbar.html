@@ -1,0 +1,24 @@
+<header class="mobile-topbar" data-testid="app-shell-mobile-topbar">
+  <a class="brand-link" routerLink="/">
+    <app-brand-logo [link]="null" [size]="36" />
+    <span class="brand-name">{{ 'SITE.NAME' | transloco }}</span>
+  </a>
+
+  <label
+    class="mobile-mode-toggle"
+    data-testid="mobile-macro-mode-toggle"
+    for="mobile-macro-mode-switch"
+    [class.is-active]="isMacroMode()"
+  >
+    <zen-icon class="mode-flame-icon" [class.is-active]="isMacroMode()" [icon]="flameIcon" [size]="14" />
+    <span class="mobile-mode-label">{{ 'SHELL.MACRO_MODE' | transloco }}</span>
+    <zen-switch
+      class="mobile-mode-switch"
+      id="mobile-macro-mode-switch"
+      [ariaLabel]="'SHELL.MACRO_MODE' | transloco"
+      [disabled]="isUpdatingMode()"
+      [value]="isMacroMode()"
+      (valueChange)="toggleMode.emit()"
+    />
+  </label>
+</header>

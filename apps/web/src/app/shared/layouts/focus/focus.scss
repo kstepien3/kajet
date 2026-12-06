@@ -1,0 +1,13 @@
+:host {
+  --zen-focus-min-height: 100dvh;
+  --zen-focus-padding: 1.5rem;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: var(--zen-focus-min-height, 100dvh);
+  width: 100%;
+  padding: var(--zen-focus-padding);
+  background-color: var(--background);
+}

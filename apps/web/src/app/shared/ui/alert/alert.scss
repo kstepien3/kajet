@@ -1,0 +1,98 @@
+:host {
+  --zen-alert-padding: 0.75rem 1rem;
+  --zen-alert-border-radius: var(--radius-lg, 0.625rem);
+  --zen-alert-bg: color-mix(in srgb, var(--secondary) 60%, transparent);
+  --zen-alert-color: var(--foreground);
+  --zen-alert-border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+  --zen-alert-gap: 0.75rem;
+  --zen-alert-font-size: 0.9375rem;
+  --zen-alert-align: flex-start;
+
+  display: flex;
+  align-items: var(--zen-alert-align);
+  gap: var(--zen-alert-gap);
+  padding: var(--zen-alert-padding);
+  border-radius: var(--zen-alert-border-radius);
+  background-color: var(--zen-alert-bg);
+  color: var(--zen-alert-color);
+  border: var(--zen-alert-border);
+  font-size: var(--zen-alert-font-size);
+  line-height: 1.45;
+  box-sizing: border-box;
+  width: 100%;
+}
+
+:host([data-size='sm']) {
+  --zen-alert-padding: 0.5rem 0.75rem;
+  --zen-alert-border-radius: var(--radius-md, 0.5rem);
+  --zen-alert-gap: 0.5rem;
+  --zen-alert-font-size: 0.875rem;
+  --zen-alert-align: center;
+}
+
+:host([data-variant='danger']) {
+  --zen-alert-bg: var(--zen-error-bg);
+  --zen-alert-color: var(--zen-error-text);
+  --zen-alert-border: 1px solid var(--zen-error-border);
+}
+
+:host([data-variant='warning']) {
+  --zen-alert-bg: var(--zen-warning-bg);
+  --zen-alert-color: var(--zen-warning-text);
+  --zen-alert-border: 1px solid var(--zen-warning-border);
+}
+
+:host([data-variant='success']) {
+  --zen-alert-bg: var(--zen-success-bg);
+  --zen-alert-color: var(--zen-success-text);
+  --zen-alert-border: 1px solid var(--zen-success-border);
+}
+
+:host([data-variant='info']) {
+  --zen-alert-bg: var(--zen-info-bg);
+  --zen-alert-color: var(--zen-info-text);
+  --zen-alert-border: 1px solid var(--zen-info-border);
+}
+
+.zen-alert-icon-slot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: var(--space-0-5);
+
+  &:empty {
+    display: none;
+  }
+}
+
+.zen-alert-content {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  gap: var(--space-1);
+}
+
+.zen-alert-title-slot {
+  font-weight: 600;
+
+  &:empty {
+    display: none;
+  }
+}
+
+.zen-alert-body {
+  overflow-wrap: break-word;
+}
+
+.zen-alert-action-slot {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  margin-left: auto;
+
+  &:empty {
+    display: none;
+  }
+}

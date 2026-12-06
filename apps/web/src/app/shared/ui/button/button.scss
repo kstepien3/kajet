@@ -1,0 +1,173 @@
+@use 'sass:map';
+
+$transition-duration: var(--zen-transition-duration, 0.2s);
+$outline: var(--zen-outline, 2px solid var(--ring));
+$disabled-opacity: var(--zen-disabled-opacity, 0.5);
+
+:host {
+  --zen-button-shadow: var(--shadow-xs);
+  --zen-button-neutral: var(--zen-neutral, var(--secondary));
+  --zen-button-neutral-fg: var(--secondary-foreground);
+  --zen-button-primary: var(--zen-primary, var(--primary));
+  --zen-button-primary-fg: var(--primary-foreground);
+  --zen-button-success: var(--zen-success, var(--sage));
+  --zen-button-success-fg: var(--sage-foreground);
+  --zen-button-warning: var(--zen-warning, var(--warning));
+  --zen-button-warning-fg: #fff;
+  --zen-button-danger: var(--zen-danger, var(--destructive));
+  --zen-button-danger-fg: #fff;
+  --zen-button-info: var(--zen-info, var(--info));
+  --zen-button-info-fg: #fff;
+  --zen-button-bg-color: var(--zen-button-neutral);
+  --zen-button-fg-color: var(--zen-button-neutral-fg);
+
+  background-color: var(--zen-button-bg-color);
+  color: var(--zen-button-color, var(--zen-button-fg-color));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--zen-button-height, var(--kajet-touch-target, 3rem));
+  padding: 0 var(--space-5);
+  font-size: 0.9375rem;
+  gap: var(--space-2);
+  box-sizing: border-box;
+  line-height: 1.2;
+  font-family: inherit;
+  font-weight: 500;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  user-select: none;
+  cursor: pointer;
+  border: none;
+  border-radius: var(--zen-button-border-radius, var(--radius-lg, 0.625rem));
+  box-shadow: var(--zen-button-shadow);
+  transition:
+    background-color $transition-duration ease,
+    transform $transition-duration ease,
+    color $transition-duration ease,
+    border-color $transition-duration ease;
+}
+
+:host:hover {
+  background-color: color-mix(in srgb, var(--zen-button-bg-color) 88%, var(--foreground));
+}
+
+:host:active {
+  background-color: color-mix(in srgb, var(--zen-button-bg-color) 78%, var(--foreground));
+  transform: translateY(1px);
+}
+
+:host:focus-visible {
+  outline: $outline;
+  outline-offset: 2px;
+}
+
+:host([disabled]) {
+  cursor: not-allowed;
+  opacity: $disabled-opacity;
+  pointer-events: none;
+}
+
+:host([data-size='sm']) {
+  padding: 0 var(--space-4);
+  font-size: 0.875rem;
+  gap: var(--space-1-5);
+  border-radius: var(--radius-md, 0.5rem);
+}
+
+:host([data-size='lg']) {
+  min-height: 3.25rem;
+  padding: 0 var(--space-6);
+  font-size: 1rem;
+}
+
+$colors: (
+  neutral: (
+    bg: var(--zen-button-neutral),
+    fg: var(--zen-button-neutral-fg),
+  ),
+  primary: (
+    bg: var(--zen-button-primary),
+    fg: var(--zen-button-primary-fg),
+  ),
+  success: (
+    bg: var(--zen-button-success),
+    fg: var(--zen-button-success-fg),
+  ),
+  warning: (
+    bg: var(--zen-button-warning),
+    fg: var(--zen-button-warning-fg),
+  ),
+  danger: (
+    bg: var(--zen-button-danger),
+    fg: var(--zen-button-danger-fg),
+  ),
+  info: (
+    bg: var(--zen-button-info),
+    fg: var(--zen-button-info-fg),
+  ),
+);
+
+@each $name, $tokens in $colors {
+  :host([data-color='#{$name}']) {
+    --zen-button-bg-color: #{map.get($tokens, bg)};
+    --zen-button-fg-color: #{map.get($tokens, fg)};
+  }
+}
+
+:host([data-variant='outline']) {
+  background-color: var(--zen-button-bg, transparent);
+  color: var(--zen-button-color, var(--zen-button-bg-color));
+  border: 1px solid var(--zen-button-border-color, var(--zen-button-bg-color));
+  box-shadow: none;
+
+  &[data-color='neutral'] {
+    color: var(--zen-button-color, var(--foreground));
+    border-color: var(--zen-button-border-color, var(--border));
+  }
+
+  &:hover {
+    background-color: var(--zen-button-hover-bg, color-mix(in srgb, var(--zen-button-bg-color) 10%, transparent));
+  }
+
+  &:active {
+    background-color: var(--zen-button-active-bg, color-mix(in srgb, var(--zen-button-bg-color) 20%, transparent));
+  }
+}
+
+:host([data-variant='filled']) {
+  background-color: color-mix(in srgb, var(--zen-button-bg-color) 12%, transparent);
+  color: var(--zen-button-bg-color);
+  box-shadow: none;
+
+  &[data-color='neutral'] {
+    background-color: var(--secondary);
+    color: var(--secondary-foreground);
+  }
+
+  &:hover {
+    background-color: color-mix(in srgb, var(--zen-button-bg-color) 20%, transparent);
+  }
+}
+
+:host([data-variant='ghost']),
+:host([data-variant='link']) {
+  background-color: transparent;
+  color: var(--zen-button-bg-color);
+  box-shadow: none;
+
+  &[data-color='neutral'] {
+    color: var(--foreground);
+  }
+
+  &:hover {
+    background-color: color-mix(in srgb, var(--zen-button-bg-color) 12%, transparent);
+  }
+}
+
+:host([data-variant='link']) {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}

@@ -14,19 +14,13 @@ function isReduxDevtoolsExtension(value: unknown): value is ReduxDevtoolsExtensi
 }
 
 export function signalStoreDevtools<State extends object>(name: string, store: StateSource<State>): void {
-  if (typeof window === 'undefined' || !('__REDUX_DEVTOOLS_EXTENSION__' in window)) {
-    return;
-  }
+  if (typeof window === 'undefined' || !('__REDUX_DEVTOOLS_EXTENSION__' in window)) return;
 
   const extension = Reflect.get(window, '__REDUX_DEVTOOLS_EXTENSION__');
-  if (!isReduxDevtoolsExtension(extension)) {
-    return;
-  }
+  if (!isReduxDevtoolsExtension(extension)) return;
 
   const devTools = extension.connect({ name });
-  if (!devTools) {
-    return;
-  }
+  if (!devTools) return;
 
   let isFirst = true;
   watchState(store, state => {

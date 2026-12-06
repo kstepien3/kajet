@@ -1,0 +1,42 @@
+@use 'theme/mixins';
+
+:host {
+  @include mixins.flex-center(inline-flex);
+
+  flex-shrink: 0;
+}
+
+.brand-logo-link,
+.brand-logo-mark {
+  @include mixins.flex-center(inline-flex);
+
+  color: inherit;
+  text-decoration: none;
+  border-radius: 27.27%;
+}
+
+.notebook-leaf-svg {
+  display: block;
+  border-radius: 27.27%;
+  box-shadow: var(--shadow-sm);
+}
+
+.logo-bg {
+  fill: var(--primary);
+}
+
+.logo-page-left {
+  fill: #faf8f4;
+}
+
+.logo-page-right {
+  fill: #fff;
+}
+
+.logo-lines {
+  stroke: #d8d0c5;
+}
+
+.logo-leaf {
+  fill: var(--sage);
+}

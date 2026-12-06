@@ -70,14 +70,24 @@ export const LogoutResponseSchema = z.object({
 });
 export type LogoutResponse = z.infer<typeof LogoutResponseSchema>;
 
-export const UpdateUserPreferencesSchema = z.object({
-  displayName: z.string().trim().min(1).max(80).optional(),
-  language: LanguageSchema.optional(),
-  unitSystem: UnitSystemSchema.optional(),
-  appMode: AppModeSchema.optional(),
-  dailyKcalGoal: z.number().int().nonnegative().max(20000).nullable().optional(),
-  dailyProteinGoal: z.number().nonnegative().max(2000).nullable().optional(),
-  dailyCarbsGoal: z.number().nonnegative().max(2000).nullable().optional(),
-  dailyFatGoal: z.number().nonnegative().max(2000).nullable().optional(),
+/**
+ * Canonical, i18n-free constraint schema for the user-preference fields shared
+ * by the profile form (web) and the PATCH `/users/me` endpoint (API). Error
+ * messages are intentionally absent: clients translate Zod issue codes (see
+ * `withTranslatedSchema`), the schema stays language-agnostic.
+ */
+export const UserPreferencesFieldsSchema = z.object({
+  displayName: z.string().trim().min(1).max(80),
+  language: LanguageSchema,
+  unitSystem: UnitSystemSchema,
+  dailyKcalGoal: z.number().int().nonnegative().max(20000).nullable(),
+  dailyProteinGoal: z.number().nonnegative().max(2000).nullable(),
+  dailyCarbsGoal: z.number().nonnegative().max(2000).nullable(),
+  dailyFatGoal: z.number().nonnegative().max(2000).nullable(),
 });
+export type UserPreferencesFields = z.infer<typeof UserPreferencesFieldsSchema>;
+
+export const UpdateUserPreferencesSchema = UserPreferencesFieldsSchema.extend({
+  appMode: AppModeSchema.optional(),
+}).partial();
 export type UpdateUserPreferencesInput = z.infer<typeof UpdateUserPreferencesSchema>;

@@ -1,0 +1,49 @@
+@if (label()) {
+  <zen-label [disabled]="disabled()" [for]="id()" [required]="required()">{{ label() }}</zen-label>
+}
+<div class="zen-input-container" [class.zen-input-disabled]="disabled()" [class.zen-input-invalid]="shouldShowError()">
+  <ng-content select="[prefix]" />
+  @if (prefixIcon()) {
+    <zen-icon class="zen-input-icon zen-input-icon-prefix" [icon]="prefixIcon()!" [size]="18" />
+  }
+  <input
+    #inputRef
+    [aria-invalid]="shouldShowError() || null"
+    [attr.aria-describedby]="describedBy() || null"
+    [attr.aria-label]="ariaLabel() || null"
+    [attr.max]="max() ?? null"
+    [attr.maxlength]="maxLength() ?? null"
+    [attr.min]="min() ?? null"
+    [attr.step]="step() ?? null"
+    [disabled]="disabled()"
+    [id]="id()"
+    [placeholder]="placeholder()"
+    [readOnly]="readonly()"
+    [required]="required()"
+    [type]="type()"
+    [value]="inputValue()"
+    (input)="onNativeInput(inputRef.value)"
+  />
+  @if (clearable() && value()) {
+    <button
+      class="zen-input-clear-btn"
+      tabindex="-1"
+      type="button"
+      [attr.aria-label]="clearLabel()"
+      (click)="onClear()"
+    >
+      <zen-icon [icon]="xIcon" [size]="16" />
+    </button>
+  }
+  @if (suffixIcon()) {
+    <zen-icon class="zen-input-icon zen-input-icon-suffix" [icon]="suffixIcon()!" [size]="18" />
+  }
+  <ng-content select="[suffix]" />
+</div>
+@if (shouldShowError()) {
+  @for (error of errors(); track $index) {
+    <zen-hint severity="error">{{ error.message }}</zen-hint>
+  }
+} @else if (hint()) {
+  <zen-hint>{{ hint() }}</zen-hint>
+}

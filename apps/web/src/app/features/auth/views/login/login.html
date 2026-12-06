@@ -1,0 +1,46 @@
+<zen-focus>
+  <zen-card class="auth-card" size="lg">
+    <div class="brand-header">
+      <app-brand-logo [link]="null" [size]="40" />
+      <div class="auth-header-text">
+        <h1 class="auth-title text-2xl">{{ 'AUTH.LOGIN_TITLE' | transloco }}</h1>
+        <p class="auth-subtitle text-sm">{{ 'AUTH.LOGIN_SUBTITLE' | transloco }}</p>
+      </div>
+    </div>
+
+    <form class="auth-form" [formRoot]="form" (submit)="login(); $event.preventDefault()">
+      @if (authError(); as err) {
+        <zen-alert variant="danger">{{ err | transloco }}</zen-alert>
+      }
+
+      <zen-input
+        id="login-email"
+        type="email"
+        [formField]="form.email"
+        [label]="'AUTH.EMAIL' | transloco"
+        [placeholder]="'AUTH.EMAIL_PLACEHOLDER' | transloco"
+      />
+
+      <zen-input
+        id="login-password"
+        type="password"
+        [formField]="form.password"
+        [label]="'AUTH.PASSWORD' | transloco"
+        [placeholder]="'AUTH.PASSWORD_PLACEHOLDER' | transloco"
+      />
+
+      <div class="form-actions">
+        <button color="primary" type="submit" zen-button [disabled]="isLoading() || form().invalid()">
+          {{ (isLoading() ? 'AUTH.SIGNING_IN' : 'AUTH.SIGN_IN') | transloco }}
+        </button>
+
+        <p class="auth-switch text-sm">
+          <span>{{ 'AUTH.NO_ACCOUNT' | transloco }}</span>
+          <a class="auth-switch-link" queryParamsHandling="preserve" [routerLink]="registerUrl">
+            {{ 'AUTH.CREATE_ACCOUNT' | transloco }}
+          </a>
+        </p>
+      </div>
+    </form>
+  </zen-card>
+</zen-focus>

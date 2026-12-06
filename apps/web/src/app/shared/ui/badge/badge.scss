@@ -1,0 +1,158 @@
+@use 'sass:map';
+
+$transition-duration: var(--zen-transition-duration, 0.2s);
+$outline: var(--zen-outline, 2px solid var(--ring));
+$disabled-opacity: var(--zen-disabled-opacity, 0.5);
+
+:host {
+  --zen-badge-neutral: var(--zen-neutral-bg, var(--secondary));
+  --zen-badge-neutral-fg: var(--secondary-foreground);
+  --zen-badge-primary: var(--zen-primary, var(--primary));
+  --zen-badge-primary-fg: var(--primary-foreground);
+  --zen-badge-success: var(--zen-success, var(--sage));
+  --zen-badge-success-fg: var(--sage-foreground);
+  --zen-badge-warning: var(--zen-warning, var(--warning));
+  --zen-badge-warning-fg: #fff;
+  --zen-badge-danger: var(--zen-danger, var(--destructive));
+  --zen-badge-danger-fg: #fff;
+  --zen-badge-info: var(--zen-info, var(--info));
+  --zen-badge-info-fg: #fff;
+}
+
+$colors: (
+  neutral: (
+    bg: var(--zen-badge-neutral),
+    fg: var(--zen-badge-neutral-fg),
+  ),
+  primary: (
+    bg: var(--zen-badge-primary),
+    fg: var(--zen-badge-primary-fg),
+  ),
+  success: (
+    bg: var(--zen-badge-success),
+    fg: var(--zen-badge-success-fg),
+  ),
+  warning: (
+    bg: var(--zen-badge-warning),
+    fg: var(--zen-badge-warning-fg),
+  ),
+  danger: (
+    bg: var(--zen-badge-danger),
+    fg: var(--zen-badge-danger-fg),
+  ),
+  info: (
+    bg: var(--zen-badge-info),
+    fg: var(--zen-badge-info-fg),
+  ),
+);
+
+/* stylelint-disable-next-line no-duplicate-selectors -- separate variables and styles */
+:host {
+  --zen-badge-bg-color: var(--zen-badge-neutral);
+  --zen-badge-fg-color: var(--zen-badge-neutral-fg);
+
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--zen-badge-height, 1.5rem);
+  width: fit-content;
+  flex-shrink: 0;
+  gap: var(--space-1);
+  overflow: hidden;
+  border-radius: var(--radius-full, 9999px);
+  border: 1px solid transparent;
+  padding: var(--space-0-5) var(--space-3);
+  font-family: var(--zen-badge-font-family, inherit);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition:
+    background-color $transition-duration ease,
+    color $transition-duration ease,
+    border-color $transition-duration ease;
+  user-select: none;
+  background-color: var(--zen-badge-bg-color);
+  color: var(--zen-badge-color, var(--zen-badge-fg-color));
+}
+
+:host:focus-visible {
+  outline: $outline;
+  outline-offset: 2px;
+}
+
+:host([data-disabled]) {
+  opacity: $disabled-opacity;
+  pointer-events: none;
+}
+
+$sizes: (
+  sm: (
+    min-height: var(--zen-badge-sm-height, 1.25rem),
+    padding: var(--zen-badge-sm-padding, var(--space-0-5) var(--space-2)),
+    font-size: var(--zen-badge-sm-font-size, 0.6875rem),
+  ),
+  md: (
+    min-height: var(--zen-badge-md-height, var(--zen-badge-height, 1.5rem)),
+    padding: var(--zen-badge-md-padding, var(--space-0-5) var(--space-3)),
+    font-size: var(--zen-badge-md-font-size, 0.75rem),
+  ),
+);
+
+@each $name, $config in $sizes {
+  :host([data-size='#{$name}']) {
+    min-height: map.get($config, min-height);
+    padding: map.get($config, padding);
+    font-size: map.get($config, font-size);
+  }
+}
+
+@each $name, $tokens in $colors {
+  :host([data-color='#{$name}']) {
+    --zen-badge-bg-color: #{map.get($tokens, bg)};
+    --zen-badge-fg-color: #{map.get($tokens, fg)};
+  }
+}
+
+:host([data-variant='outline']) {
+  background-color: transparent;
+  color: var(--zen-badge-bg-color);
+  border-color: var(--zen-badge-bg-color);
+
+  &[data-color='neutral'] {
+    color: var(--foreground);
+    border-color: var(--border);
+  }
+}
+
+:host([data-variant='filled']) {
+  background-color: color-mix(in srgb, var(--zen-badge-bg-color) 12%, transparent);
+  color: var(--zen-badge-bg-color);
+
+  &[data-color='neutral'] {
+    background-color: var(--secondary);
+    color: var(--secondary-foreground);
+  }
+}
+
+:host([data-variant='subtle']) {
+  background-color: var(--zen-badge-bg-color-subtle, color-mix(in srgb, var(--zen-badge-bg-color) 12%, transparent));
+  color: var(--zen-badge-color, var(--zen-badge-bg-color));
+  border-color: var(--zen-badge-border-color, color-mix(in srgb, var(--zen-badge-bg-color) 28%, transparent));
+
+  &[data-color='neutral'] {
+    color: var(--foreground);
+    border-color: var(--border);
+  }
+}
+
+:host([data-variant='ghost']) {
+  background-color: transparent;
+  color: var(--zen-badge-bg-color);
+  box-shadow: none;
+
+  &[data-color='neutral'] {
+    color: var(--foreground);
+  }
+}

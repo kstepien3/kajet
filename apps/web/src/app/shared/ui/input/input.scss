@@ -1,0 +1,103 @@
+$outline: var(--zen-outline, 2px solid var(--ring));
+$error: var(--zen-error, var(--destructive));
+$disabled-opacity: var(--zen-disabled-opacity, 0.5);
+
+:host {
+  --zen-input-border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
+  --zen-input-border-radius: var(--radius-xl, 0.875rem);
+  --zen-input-height: var(--kajet-touch-target, 3rem);
+  --zen-input-padding: 0 0.875rem;
+  --zen-input-focus-shadow: 0 0 0 2px color-mix(in srgb, var(--ring) 25%, transparent);
+  --zen-input-placeholder-color: var(--muted-foreground);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1-5);
+  width: var(--zen-input-width, 100%);
+}
+
+.zen-input-container {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: var(--zen-input-container-width, 100%);
+  max-width: 100%;
+  min-height: var(--zen-input-height, var(--kajet-touch-target, 3rem));
+  border: var(--zen-input-border);
+  border-radius: var(--zen-input-border-radius);
+  padding: var(--zen-input-padding);
+  box-sizing: border-box;
+  background-color: var(--zen-input-bg, var(--card));
+  color: var(--foreground);
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease,
+    box-shadow 0.15s ease;
+
+  &:focus-within {
+    outline: none;
+    box-shadow: var(--zen-input-focus-shadow);
+    border-color: var(--ring);
+  }
+
+  &.zen-input-disabled {
+    opacity: $disabled-opacity;
+    cursor: not-allowed;
+  }
+
+  &.zen-input-invalid {
+    border-color: $error;
+  }
+
+  input {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: var(--zen-input-native-width, 100%);
+    max-width: 100%;
+    min-height: var(--zen-input-height, var(--kajet-touch-target, 3rem));
+    border: none;
+    padding: 0;
+    outline: none;
+    background: transparent;
+    color: inherit;
+    font-family: var(--zen-input-font-family, inherit);
+    font-size: var(--zen-input-font-size, 0.9375rem);
+    font-weight: var(--zen-input-font-weight, inherit);
+
+    &:disabled {
+      cursor: not-allowed;
+    }
+
+    &::placeholder {
+      color: var(--zen-input-placeholder-color);
+    }
+  }
+}
+
+.zen-input-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--zen-input-icon-color, var(--muted-foreground));
+  flex-shrink: 0;
+}
+
+.zen-input-clear-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--kajet-touch-target, 3rem);
+  min-height: var(--kajet-touch-target, 3rem);
+  margin-inline-end: calc(-1 * var(--space-3));
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-md, 0.5rem);
+  padding: 0;
+  cursor: pointer;
+  color: var(--zen-input-clear-btn-color, var(--muted-foreground));
+  transition: color 0.15s ease;
+
+  &:hover {
+    color: var(--zen-input-clear-btn-hover-color, var(--foreground));
+  }
+}

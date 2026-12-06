@@ -1,0 +1,33 @@
+:host {
+  display: block;
+  min-height: 100dvh;
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.app-shell {
+  display: flex;
+  min-height: 100dvh;
+}
+
+.shell-main-column {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.shell-content {
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: 68rem;
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-8);
+  box-sizing: border-box;
+}
+
+@media (width <= 48rem) {
+  .shell-content {
+    padding: var(--space-5) var(--space-4) 5.5rem;
+  }
+}
