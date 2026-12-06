@@ -44,20 +44,14 @@ export class HttpExceptionFilter implements ExceptionFilter {
   }
 
   #extractMessage(exceptionResponse: unknown): string {
-    if (typeof exceptionResponse === 'string') {
-      return exceptionResponse;
-    }
+    if (typeof exceptionResponse === 'string') return exceptionResponse;
     if (!exceptionResponse || typeof exceptionResponse !== 'object' || !('message' in exceptionResponse)) {
       return 'An error occurred';
     }
 
     const raw: unknown = exceptionResponse.message;
-    if (Array.isArray(raw)) {
-      return raw.join('; ');
-    }
-    if (typeof raw === 'string') {
-      return raw;
-    }
+    if (Array.isArray(raw)) return raw.join('; ');
+    if (typeof raw === 'string') return raw;
     return 'An error occurred';
   }
 }

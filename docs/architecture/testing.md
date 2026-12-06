@@ -36,6 +36,7 @@ Test observable behavior, public contracts, and HTTP boundaries over internal im
 
 - **Unit vs Integration:** Instantiate services/guards directly (`new RecipesService(mockPrisma)`) for pure unit tests; use `Test.createTestingModule()` for module slices and DB constraints.
 - **Production Parity in E2E:** Mount the exact global `ZodValidationPipe`, `ClassSerializerInterceptor`, and `HttpExceptionFilter` on `INestApplication` inside `setup()`.
+- **Isolated E2E Database:** Both `apps/api-e2e` and `apps/web-e2e` target the dedicated `kajet_e2e` database via `scripts/ensure-e2e-db.mjs` (`ensureE2EDatabase` + `syncE2ESchema`) so local dev data is never polluted.
 - **Cleanup:** Always return and invoke `cleanup: () => app.close()` inside `try ... finally` so DB pools and Vitest workers exit cleanly.
 - **Auth in E2E:** Authenticate with real signed test JWTs returned from `setup()` rather than disabling guards globally.
 

@@ -123,7 +123,7 @@ export default defineConfig([
       // --- JavaScript Best Practices ---
       eqeqeq: 'error',
       complexity: ['error', 20],
-      curly: 'error',
+      curly: ['error', 'multi-line'],
       'guard-for-in': 'error',
       'max-classes-per-file': ['error', 1],
       'max-len': ['warn', { code: 120, comments: 160 }],

@@ -42,21 +42,34 @@
       "dependsOn": ["prune-lockfile", "copy-workspace-modules"],
       "executor": "nx:noop"
     },
+    "build-dev": {
+      "dependsOn": ["^build"],
+      "executor": "nx:run-commands",
+      "outputs": ["{workspaceRoot}/dist/apps/api-dev"],
+      "options": {
+        "cwd": "apps/api",
+        "env": {
+          "NODE_ENV": "development",
+          "API_OUT_DIR": "dist/apps/api-dev"
+        },
+        "command": "webpack-cli build"
+      }
+    },
     "serve": {
       "continuous": true,
       "executor": "@nx/js:node",
       "defaultConfiguration": "development",
-      "dependsOn": ["build"],
+      "dependsOn": [],
       "readyWhen": {
         "signal": true
       },
       "options": {
-        "buildTarget": "api:build",
-        "runBuildTargetDependencies": false
+        "buildTarget": "api:build-dev",
+        "runBuildTargetDependencies": true
       },
       "configurations": {
         "development": {
-          "buildTarget": "api:build:development"
+          "buildTarget": "api:build-dev"
         },
         "production": {
           "buildTarget": "api:build:production"

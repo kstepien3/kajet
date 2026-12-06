@@ -3,6 +3,10 @@ import path from 'node:path';
 import swc from 'unplugin-swc';
 import { defineConfig } from 'vitest/config';
 
+import { resolveE2EDatabaseUrl } from '../../scripts/ensure-e2e-db.mjs';
+
+const e2eDatabaseUrl = resolveE2EDatabaseUrl();
+
 export default defineConfig(() => ({
   root: import.meta.dirname,
   cacheDir: '../../node_modules/.vite/apps/api-e2e',
@@ -20,11 +24,13 @@ export default defineConfig(() => ({
     watch: false,
     globals: true,
     environment: 'node',
+    globalSetup: ['./src/global-setup.ts'],
     env: {
-      DATABASE_URL: process.env['DATABASE_URL'] ?? 'postgresql://kajet:pass@localhost:5432/kajet',
+      DATABASE_URL: e2eDatabaseUrl,
       REDIS_URL: process.env['REDIS_URL'] ?? 'redis://localhost:6379',
+      JWT_SECRET: process.env['JWT_SECRET'] ?? 'kajet-test-jwt-secret-at-least-32-chars',
     },
-    include: ['src/**/*.spec.ts'],
+    include: ['src/**/*.{spec,e2e-spec}.ts'],
     setupFiles: ['../api/test/setup-vitest.ts'],
     clearMocks: true,
     fileParallelism: false,
