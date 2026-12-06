@@ -140,7 +140,9 @@
             <app-recipe-photo class="recipe-card-photo" [imageUrl]="recipe.imageUrl" [title]="recipe.title" />
             <div class="recipe-card-info">
               <div class="recipe-card-badges">
-                <app-meal-slot-badge [slot]="recipe.defaultSlot" />
+                @for (slot of recipe.defaultSlots; track slot) {
+                  <app-meal-slot-badge [slot]="slot" />
+                }
                 @if (recipe.sourceType === 'imported') {
                   <span
                     class="private-badge"

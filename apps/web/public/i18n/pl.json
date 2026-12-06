@@ -251,6 +251,7 @@
     "MACROS_KCAL_LABEL": "Kalorie (kcal)",
     "MACROS_PROTEIN_LABEL": "Białko (g)",
     "MEAL_SLOT_HEADING": "Rodzaj posiłku",
+    "MEAL_SLOT_HINT": "Możesz zaznaczyć więcej niż jeden (np. śniadanie i obiad).",
     "ML_PER_PORTION_LABEL": "Mililitrów na porcję (ml)",
     "NOTE_LABEL": "Notatka rodzinna",
     "NOTE_PLACEHOLDER": "Np. Mama dodaje szczyptę cynamonu na koniec...",

@@ -58,6 +58,7 @@ describe('RecipesApiService', () => {
       title: 'Shakshuka with Feta',
       sourceType: 'original',
       isPublic: false,
+      defaultSlots: [],
       tags: ['#breakfast'],
       activeTimeMinutes: 10,
       totalTimeMinutes: 20,

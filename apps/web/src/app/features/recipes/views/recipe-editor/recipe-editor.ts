@@ -3,11 +3,13 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { form, FormField, FormRoot, submit } from '@angular/forms/signals';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import type { EquipmentType, MealSlot, RecipeOriginType } from '@kajet/shared-contracts';
+import { type EquipmentType, type MealSlot, MealSlotSchema, type RecipeOriginType } from '@kajet/shared-contracts';
 import { EquipmentIcon, RecipePhoto } from '@shared/components';
 import { applyZodSchema } from '@shared/forms';
 import { ZenAlert } from '@ui/alert';
 import { ZenButton } from '@ui/button';
+import { type ChipGroupValue, ZenChip, ZenChipGroup } from '@ui/chip';
+import { ZenDetails, ZenDetailsHint } from '@ui/details';
 import { ZenIcon } from '@ui/icon';
 import { ArrowLeftIcon, CheckIcon, ChevronDownIcon, PlusIcon, XIcon } from '@ui/icon/icons';
 import { ZenInput } from '@ui/input';
@@ -32,7 +34,7 @@ import {
   toCreateRecipePayload,
   toUpdateRecipePayload,
 } from '../../models/recipe-editor.form';
-import { EQUIPMENT_TYPES, SUGGESTED_TAG_KEYS } from '../../models/recipe-editor.meta';
+import { EQUIPMENT_TYPES, normalizeRecipeTag, SUGGESTED_TAG_KEYS } from '../../models/recipe-editor.meta';
 import { RecipesStore } from '../../store/recipes.store';
 
 @Component({
@@ -44,6 +46,10 @@ import { RecipesStore } from '../../store/recipes.store';
     FormField,
     ZenPageHeader,
     ZenButton,
+    ZenChip,
+    ZenChipGroup,
+    ZenDetails,
+    ZenDetailsHint,
     ZenIcon,
     ZenInput,
     ZenTextarea,
@@ -147,11 +153,20 @@ export default class RecipeEditorView {
     });
   }
 
-  setMealSlot(slot: MealSlot): void {
-    this.model.update(current => ({
-      ...current,
-      defaultSlot: current.defaultSlot === slot ? '' : slot,
-    }));
+  isMealSlotSelected(slot: MealSlot): boolean {
+    return this.model().defaultSlots.includes(slot);
+  }
+
+  onMealSlotsChange(value: ChipGroupValue): void {
+    const items = Array.isArray(value) ? value : value ? [value] : [];
+    const nextSlots: MealSlot[] = [];
+    for (const item of items) {
+      const parsed = MealSlotSchema.safeParse(item);
+      if (parsed.success && !nextSlots.includes(parsed.data)) {
+        nextSlots.push(parsed.data);
+      }
+    }
+    this.model.update(current => ({ ...current, defaultSlots: nextSlots }));
   }
 
   setOriginType(sourceType: RecipeOriginType): void {
@@ -181,21 +196,21 @@ export default class RecipeEditorView {
   }
 
   onTagKeydown(event: KeyboardEvent): void {
-    if (event.key !== 'Enter') return;
+    if (event.key !== 'Enter' && event.key !== ',') return;
     event.preventDefault();
     this.addTagFromDraft();
   }
 
   addTagFromDraft(): void {
-    const raw = this.tagDraft().trim();
-    if (!raw) return;
-    const normalized = (raw.startsWith('#') ? raw : `#${raw}`).slice(0, 40);
+    const normalized = normalizeRecipeTag(this.tagDraft());
+    if (!normalized) return;
     this.addTagValue(normalized);
     this.tagDraft.set('');
   }
 
   addSuggestedTag(label: string): void {
-    const normalized = (label.startsWith('#') ? label : `#${label}`).slice(0, 40);
+    const normalized = normalizeRecipeTag(label);
+    if (!normalized) return;
     this.addTagValue(normalized);
   }
 

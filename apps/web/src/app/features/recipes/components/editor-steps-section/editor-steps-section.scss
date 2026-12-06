@@ -105,8 +105,8 @@
   gap: var(--space-1-5);
 }
 
-.step-ing-chip:not(.is-selected) {
-  --zen-button-bg: var(--card);
-  --zen-button-border-color: var(--border);
-  --zen-button-color: var(--muted-foreground);
+.step-ing-chip {
+  --zen-chip-bg: var(--card);
+  --zen-chip-border-color: var(--border);
+  --zen-chip-color: var(--muted-foreground);
 }

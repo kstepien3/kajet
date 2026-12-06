@@ -132,7 +132,7 @@ const RecipeCoreObjectSchema = z.object({
   sourceAuthor: z.string().trim().min(1).max(120).optional(),
   sourceAuthorUrl: z.string().trim().url().max(2000).optional(),
   isPublic: z.boolean(),
-  defaultSlot: MealSlotSchema.optional(),
+  defaultSlots: z.array(MealSlotSchema),
   imageUrl: z.string().trim().url().max(2000).optional(),
   tags: z.array(z.string().trim().min(1).max(40)).max(20),
   activeTimeMinutes: z.number().int().nonnegative(),
@@ -148,6 +148,7 @@ const RecipeCoreObjectSchema = z.object({
 
 export const CreateRecipeSchema = RecipeCoreObjectSchema.extend({
   isPublic: RecipeCoreObjectSchema.shape.isPublic.default(false),
+  defaultSlots: RecipeCoreObjectSchema.shape.defaultSlots.default([]),
   tags: RecipeCoreObjectSchema.shape.tags.default([]),
   equipment: RecipeCoreObjectSchema.shape.equipment.default([]),
   unitConversions: RecipeCoreObjectSchema.shape.unitConversions.default({}),
@@ -159,7 +160,6 @@ export const UpdateRecipeSchema = RecipeCoreObjectSchema.partial()
     sourceUrl: RecipeCoreObjectSchema.shape.sourceUrl.nullable(),
     sourceAuthor: RecipeCoreObjectSchema.shape.sourceAuthor.nullable(),
     sourceAuthorUrl: RecipeCoreObjectSchema.shape.sourceAuthorUrl.nullable(),
-    defaultSlot: RecipeCoreObjectSchema.shape.defaultSlot.nullable(),
     imageUrl: RecipeCoreObjectSchema.shape.imageUrl.nullable(),
     note: RecipeCoreObjectSchema.shape.note.nullable(),
     perPortionMacrosOverride: RecipeCoreObjectSchema.shape.perPortionMacrosOverride.nullable(),
@@ -177,7 +177,7 @@ export const RecipeResponseSchema = z.object({
   sourceAuthor: z.string().nullable(),
   sourceAuthorUrl: z.string().url().nullable(),
   isPublic: z.boolean(),
-  defaultSlot: MealSlotSchema.nullable(),
+  defaultSlots: z.array(MealSlotSchema),
   imageUrl: z.string().url().nullable(),
   tags: z.array(z.string()),
   activeTimeMinutes: z.number().int().nonnegative(),

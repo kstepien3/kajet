@@ -251,6 +251,7 @@
     "MACROS_KCAL_LABEL": "Calories (kcal)",
     "MACROS_PROTEIN_LABEL": "Protein (g)",
     "MEAL_SLOT_HEADING": "Meal type",
+    "MEAL_SLOT_HINT": "Select one or more meal slots (e.g. breakfast & lunch/dinner).",
     "ML_PER_PORTION_LABEL": "Milliliters per portion (ml)",
     "NOTE_LABEL": "Family note",
     "NOTE_PLACEHOLDER": "e.g. Grandma adds a pinch of cinnamon at the end...",

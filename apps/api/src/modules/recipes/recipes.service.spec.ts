@@ -29,7 +29,7 @@ describe('RecipesService', () => {
     const soup = makeRecipeRecord('original', {
       id: '550e8400-e29b-41d4-a716-446655440011',
       title: 'Roasted Tomato Soup',
-      defaultSlot: MealSlot.lunch_dinner,
+      defaultSlots: [MealSlot.lunch_dinner],
       tags: ['#vegetarian'],
       ingredients: [
         {
@@ -59,7 +59,7 @@ describe('RecipesService', () => {
 
     expect(prisma.recipe.findMany).toHaveBeenLastCalledWith(
       expect.objectContaining({
-        where: { ownerUserId: ownerId, defaultSlot: MealSlot.breakfast },
+        where: { ownerUserId: ownerId, defaultSlots: { has: MealSlot.breakfast } },
       })
     );
     expect(bySlotAndTag.map(r => r.id)).toEqual([oats.id]);
@@ -92,7 +92,7 @@ describe('RecipesService', () => {
       title: 'Overnight Oats',
       sourceType: 'original',
       isPublic: false,
-      defaultSlot: 'breakfast',
+      defaultSlots: ['breakfast'],
       tags: ['#quick'],
       activeTimeMinutes: 5,
       totalTimeMinutes: 10,
@@ -154,6 +154,7 @@ describe('RecipesService', () => {
       title: 'Overnight Oats',
       sourceType: 'original',
       isPublic: false,
+      defaultSlots: [],
       tags: [],
       activeTimeMinutes: 5,
       totalTimeMinutes: 10,
@@ -202,6 +203,7 @@ describe('RecipesService', () => {
         sourceType: 'imported',
         sourceUrl: 'https://example.com/recipe',
         isPublic: true,
+        defaultSlots: [],
         tags: [],
         activeTimeMinutes: 5,
         totalTimeMinutes: 10,
@@ -257,14 +259,14 @@ describe('RecipesService', () => {
     prisma.recipe.findFirst.mockResolvedValueOnce(existing);
     prisma.recipe.update.mockResolvedValueOnce(
       makeRecipeRecord('original', {
-        defaultSlot: null,
+        defaultSlots: [],
         perPortionMacrosOverride: null,
         cachedPerPortionMacros: { kcal: 240, proteinG: 9.8, carbsG: 37.8, fatG: 5.5 },
       })
     );
 
     const updated = await service.update(ownerId, recipeId, {
-      defaultSlot: null,
+      defaultSlots: [],
       perPortionMacrosOverride: null,
     });
 
@@ -272,13 +274,13 @@ describe('RecipesService', () => {
       expect.objectContaining({
         where: { id: recipeId },
         data: expect.objectContaining({
-          defaultSlot: null,
+          defaultSlots: [],
           perPortionMacrosOverride: Prisma.DbNull,
           cachedPerPortionMacros: { kcal: 240, proteinG: 9.8, carbsG: 37.8, fatG: 5.5 },
         }),
       })
     );
-    expect(updated.defaultSlot).toBeNull();
+    expect(updated.defaultSlots).toEqual([]);
     expect(updated.cachedPerPortionMacros).toEqual({ kcal: 240, proteinG: 9.8, carbsG: 37.8, fatG: 5.5 });
   });
 
