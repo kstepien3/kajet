@@ -33,6 +33,26 @@ enum RecipeOriginType {
   imported
 }
 
+enum EquipmentType {
+  pan
+  pot
+  oven
+  blender
+  baking_sheet
+  air_fryer
+  food_processor
+  knife_board
+  bowl
+}
+
+enum RecipeSourcePlatform {
+  blog
+  youtube
+  pdf
+  instagram
+  other
+}
+
 enum ProductSource {
   open_food_facts
   usda
@@ -180,25 +200,33 @@ model Product {
 }
 
 model Recipe {
-  id                     String           @id @default(uuid()) @db.Uuid
-  ownerUserId            String           @map("owner_user_id") @db.Uuid
-  householdId            String?          @map("household_id") @db.Uuid
-  title                  String
-  sourceType             RecipeOriginType @map("source_type")
-  sourceUrl              String?          @map("source_url")
-  isPublic               Boolean          @default(false) @map("is_public")
-  activeTimeMinutes      Int              @map("active_time_minutes")
-  totalTimeMinutes       Int              @map("total_time_minutes")
-  baseServings           Float            @default(2) @map("base_servings")
-  equipment              String[]         @default([])
-  familyNote             String?          @map("family_note")
-  unitConversions          Json             @default("{}") @map("unit_conversions")
-  ingredients              Json             @default("[]")
-  steps                    Json             @default("[]")
-  perPortionMacrosOverride Json?            @map("per_portion_macros_override")
-  cachedPerPortionMacros   Json?            @map("cached_per_portion_macros")
-  createdAt              DateTime         @default(now()) @map("created_at")
-  updatedAt              DateTime         @updatedAt @map("updated_at")
+  id                       String                @id @default(uuid()) @db.Uuid
+  ownerUserId              String                @map("owner_user_id") @db.Uuid
+  householdId              String?               @map("household_id") @db.Uuid
+  title                    String
+  sourceType               RecipeOriginType      @map("source_type")
+  sourceUrl                String?               @map("source_url")
+  sourcePlatform           RecipeSourcePlatform? @map("source_platform")
+  sourceName               String?               @map("source_name")
+  sourceAuthor             String?               @map("source_author")
+  isPublic                 Boolean               @default(false) @map("is_public")
+  defaultSlot              MealSlot?             @map("default_slot")
+  imageUrl                 String?               @map("image_url")
+  emoji                    String?
+  bgTint                   String?               @map("bg_tint")
+  tags                     String[]              @default([])
+  activeTimeMinutes        Int                   @map("active_time_minutes")
+  totalTimeMinutes         Int                   @map("total_time_minutes")
+  baseServings             Float                 @default(2) @map("base_servings")
+  equipment                EquipmentType[]       @default([])
+  familyNote               String?               @map("family_note")
+  unitConversions          Json                  @default("{}") @map("unit_conversions")
+  ingredients              Json                  @default("[]")
+  steps                    Json                  @default("[]")
+  perPortionMacrosOverride Json?                 @map("per_portion_macros_override")
+  cachedPerPortionMacros   Json?                 @map("cached_per_portion_macros")
+  createdAt                DateTime              @default(now()) @map("created_at")
+  updatedAt                DateTime              @updatedAt @map("updated_at")
 
   owner           User            @relation(fields: [ownerUserId], references: [id], onDelete: Cascade)
   household       Household?      @relation(fields: [householdId], references: [id], onDelete: SetNull)

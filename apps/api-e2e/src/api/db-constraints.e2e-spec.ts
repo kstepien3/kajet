@@ -80,6 +80,23 @@ describe('PostgreSQL integrity constraints (E2E)', () => {
         },
       });
       expect(privateImport.isPublic).toBe(false);
+
+      const publicOriginal = await prisma.recipe.create({
+        data: {
+          ownerUserId: user.id,
+          title: 'Public Original',
+          sourceType: 'original',
+          isPublic: true,
+          activeTimeMinutes: 10,
+          totalTimeMinutes: 20,
+        },
+      });
+      await expect(
+        prisma.recipe.update({
+          where: { id: publicOriginal.id },
+          data: { sourceType: 'imported' },
+        })
+      ).rejects.toThrow(/chk_recipes_imported_not_public/);
     } finally {
       await cleanup();
     }
