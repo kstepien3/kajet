@@ -97,7 +97,9 @@
               <zen-icon [icon]="homeIcon" [size]="20" />
             </span>
             <div class="household-meta">
-              <strong class="household-title" data-testid="profile-household-name">{{ household.name }}</strong>
+              <strong class="household-title" data-testid="profile-household-name">
+                {{ 'COMMON.HOUSEHOLD' | transloco }}
+              </strong>
               <span class="household-role-row">
                 <span>{{ 'PROFILE.HOUSEHOLD_ROLE' | transloco }}</span>
                 <zen-badge color="success" data-testid="profile-household-role" size="sm" variant="subtle">

@@ -57,7 +57,7 @@ describe('ProfileView', () => {
     const { fixture, el, httpTesting } = await setup({ appMode: 'simple' });
 
     expect(el.querySelector('[data-testid="profile-macro-goals-card"]')).toBeNull();
-    expect(el.querySelector('[data-testid="profile-household-name"]')?.textContent).toContain("Tytus Bomba's Kitchen");
+    expect(el.querySelector('[data-testid="profile-household-name"]')?.textContent).toContain('Household');
     expect(el.querySelector('[data-testid="profile-household-role"]')?.textContent).toContain('Owner');
 
     const modeSwitch = el.querySelector<HTMLButtonElement>(

@@ -11,7 +11,6 @@ export function createMockUserProfile(overrides: Partial<UserProfile> = {}): Use
     activeHouseholdId: '22222222-2222-4222-8222-222222222222',
     activeHousehold: {
       id: '22222222-2222-4222-8222-222222222222',
-      name: "Tytus Bomba's Kitchen",
       role: 'owner',
     },
     dailyKcalGoal: null,

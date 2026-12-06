@@ -24,12 +24,12 @@ test.describe('Kajet Slice 1B - Auth, Responsive Shell, Simple/Macro Mode & Prof
     await auth.signIn(seededMember.email, seededMember.password);
 
     await expect(page).toHaveURL(/\/profile$/);
-    await expect(profile.householdName).toContainText(seededMember.user.activeHousehold?.name ?? '');
+    await expect(profile.householdName).toContainText('Household');
     await expect(profile.householdRole).toContainText('Owner');
 
     await page.reload();
     await expect(page).toHaveURL(/\/profile$/);
-    await expect(profile.householdName).toContainText(seededMember.user.activeHousehold?.name ?? '');
+    await expect(profile.householdName).toContainText('Household');
   });
 
   test('should register in Simple Mode, toggle Macro Mode, persist preferences/language/theme across reload, and enforce >=48px touch targets', async ({

@@ -1,4 +1,5 @@
 import { Component, computed, inject } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { AppShell } from '@shared/layouts/app-shell';
 
 import { AuthStore } from '@/core/auth';
@@ -9,12 +10,12 @@ import { DESKTOP_NAV_ITEMS, MOBILE_BOTTOM_NAV_ITEMS } from './kajet-shell.consta
 
 @Component({
   selector: 'app-kajet-shell',
-  imports: [AppShell],
+  imports: [AppShell, TranslocoPipe],
   template: `
     <zen-app-shell
       [desktopNavItems]="desktopNavItems"
       [displayName]="displayName()"
-      [householdName]="householdName()"
+      [householdName]="hasActiveHousehold() ? ('COMMON.HOUSEHOLD' | transloco) : null"
       [isMacroMode]="isMacroMode()"
       [isUpdatingMode]="isUpdatingMode()"
       [mobileNavItems]="mobileNavItems"
@@ -31,7 +32,7 @@ export default class KajetShell {
   readonly profilePath = `/${ProfilePaths.ROOT}`;
 
   readonly displayName = computed(() => this.#authStore.displayName());
-  readonly householdName = computed(() => this.#authStore.activeHousehold()?.name ?? null);
+  readonly hasActiveHousehold = computed(() => this.#authStore.activeHousehold() !== null);
   readonly isMacroMode = computed(() => this.#authStore.isMacroMode());
   readonly isUpdatingMode = computed(() => this.#authStore.isUpdatingProfile());
 

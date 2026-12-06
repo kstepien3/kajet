@@ -14,7 +14,6 @@ describe('KajetShell', () => {
     displayName: 'Maria Nowak',
     activeHousehold: {
       id: '22222222-2222-4222-8222-222222222222',
-      name: "Maria Nowak's Kitchen",
       role: 'owner',
     },
   });

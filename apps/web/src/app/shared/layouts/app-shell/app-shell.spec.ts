@@ -56,7 +56,7 @@ describe('AppShell', () => {
     template: `
       <zen-app-shell
         displayName="Maria Nowak"
-        householdName="Maria Nowak's Kitchen"
+        householdName="Household"
         profilePath="/profile"
         [desktopNavItems]="desktopItems"
         [isMacroMode]="isMacroMode()"
