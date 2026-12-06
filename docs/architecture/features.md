@@ -13,7 +13,7 @@
 
 ## Angular & State Conventions
 
-- **Standalone & Zoneless:** Omit `standalone: true` (default in Angular v22). Use `ChangeDetectionStrategy.OnPush` and `provideZonelessChangeDetection()`.
+- **Standalone & Zoneless:** Omit `standalone: true` and `ChangeDetectionStrategy.OnPush` (both default in Angular v22). Use `provideZonelessChangeDetection()`.
 - **Signals & Effects:** Use `input()`, `model()`, `output()`, `computed()`, `signal()`, and constructor `effect()`. Declare host bindings in the `@Component`/`@Directive` `host` property.
 - **Forms:** Use Signal Forms (`@angular/forms/signals`: `form()`, `[formRoot]`, `[formField]`). For forms backed by `@kajet/shared-contracts` Zod schemas, call `applyZodSchema` to wire validation and control metadata in one place; use `required()` / `min()` / `max()` for bespoke, non-contract fields.
 - **State Management:** Use `@ngrx/signals` `signalStore` with `withState`, `withComputed`, `withMethods` (`rxMethod` + `tapResponse`), and call `signalStoreDevtools('<StoreName>', store)` inside `withHooks({ onInit })`.

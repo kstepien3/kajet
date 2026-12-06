@@ -1,6 +1,7 @@
 import { Component, computed, inject } from '@angular/core';
-import { TranslocoPipe } from '@jsverse/transloco';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { AppShell } from '@shared/layouts/app-shell';
+import { ZenToastService } from '@ui/toast';
 
 import { AuthStore } from '@/core/auth';
 import { ProfilePaths } from '@/features/profile';
@@ -38,6 +39,8 @@ export default class KajetShell {
 
   readonly #authStore = inject(AuthStore);
   readonly #addRecipeDialog = inject(AddRecipeDialogService);
+  readonly #toast = inject(ZenToastService);
+  readonly #transloco = inject(TranslocoService);
 
   openAddRecipeDialog(): void {
     this.#addRecipeDialog.open();
@@ -45,7 +48,11 @@ export default class KajetShell {
 
   toggleAppMode(): void {
     if (this.isUpdatingMode()) return;
-    this.#authStore.toggleAppMode();
+    this.#authStore.toggleAppMode({
+      onError: () => {
+        this.#toast.error(this.#transloco.translate('ERRORS.UPDATE_FAILED'));
+      },
+    });
   }
 
   logout(): void {

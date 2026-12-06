@@ -1,5 +1,5 @@
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
-import { form, FormRoot } from '@angular/forms/signals';
+import { form, FormRoot, hidden } from '@angular/forms/signals';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import {
   type UpdateUserPreferencesInput,
@@ -65,19 +65,28 @@ export default class ProfileView {
     // The schema builder runs synchronously during field initialization, so the
     // injection context is active for `withTranslatedSchema`'s `inject()`.
     applyZodSchema(schemaPath, UserPreferencesFieldsSchema);
+    const isSimpleMode = (): boolean => !this.isMacroMode();
+    hidden(schemaPath.dailyKcalGoal, { when: isSimpleMode });
+    hidden(schemaPath.dailyProteinGoal, { when: isSimpleMode });
+    hidden(schemaPath.dailyCarbsGoal, { when: isSimpleMode });
+    hidden(schemaPath.dailyFatGoal, { when: isSimpleMode });
   });
 
   readonly isDirty = computed(() => {
     const current = this.model();
     const saved = this.#modelFromUser(this.#authStore.user());
+    const macroGoalsDirty =
+      this.isMacroMode() &&
+      (this.#normalizeGoalValue(current.dailyKcalGoal) !== saved.dailyKcalGoal ||
+        this.#normalizeGoalValue(current.dailyProteinGoal) !== saved.dailyProteinGoal ||
+        this.#normalizeGoalValue(current.dailyCarbsGoal) !== saved.dailyCarbsGoal ||
+        this.#normalizeGoalValue(current.dailyFatGoal) !== saved.dailyFatGoal);
+
     return (
       current.displayName.trim() !== saved.displayName ||
       current.language !== saved.language ||
       current.unitSystem !== saved.unitSystem ||
-      this.#normalizeGoalValue(current.dailyKcalGoal) !== saved.dailyKcalGoal ||
-      this.#normalizeGoalValue(current.dailyProteinGoal) !== saved.dailyProteinGoal ||
-      this.#normalizeGoalValue(current.dailyCarbsGoal) !== saved.dailyCarbsGoal ||
-      this.#normalizeGoalValue(current.dailyFatGoal) !== saved.dailyFatGoal
+      macroGoalsDirty
     );
   });
 
@@ -106,7 +115,11 @@ export default class ProfileView {
 
   toggleAppMode(): void {
     if (this.isSaving()) return;
-    this.#authStore.toggleAppMode();
+    this.#authStore.toggleAppMode({
+      onError: () => {
+        this.#toast.error(this.#transloco.translate('ERRORS.UPDATE_FAILED'));
+      },
+    });
   }
 
   save(): void {

@@ -1,14 +1,20 @@
 import type { Route } from '@angular/router';
 
 import { authGuard } from '@/core/auth';
-import authRoutes from '@/features/auth';
+import { AuthPaths } from '@/features/auth';
 import { MealPlanPaths } from '@/features/meal-plan';
 import { ProfilePaths } from '@/features/profile';
 import { RecipesPaths } from '@/features/recipes';
 import { ShoppingListPaths } from '@/features/shopping-list';
 
+const AUTH_ROUTE_PATHS: ReadonlySet<string> = new Set([AuthPaths.LOGIN, AuthPaths.REGISTER]);
+
 export const appRoutes: Route[] = [
-  ...authRoutes,
+  {
+    path: '',
+    canMatch: [(_route, segments): boolean => AUTH_ROUTE_PATHS.has(segments[0]?.path ?? '')],
+    loadChildren: () => import('@/features/auth'),
+  },
   {
     path: '',
     canActivate: [authGuard],

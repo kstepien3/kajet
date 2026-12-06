@@ -189,4 +189,18 @@ describe('AuthStore', () => {
     expect(navigateSpy).toHaveBeenCalledWith(['/', 'login']);
     httpTesting.verify();
   });
+
+  it('should fall back to / when redirectUrl is unsafe during login', () => {
+    const { store, httpTesting, navigateByUrlSpy } = setup();
+
+    store.login({
+      credentials: { email: 'tytus@kajet.local', password: 'Password123!' },
+      redirectUrl: '//evil.example/phish',
+    });
+
+    httpTesting.expectOne('/api/auth/login').flush({ user: sampleProfile, accessToken: 'jwt-token' });
+
+    expect(navigateByUrlSpy).toHaveBeenCalledWith('/');
+    httpTesting.verify();
+  });
 });

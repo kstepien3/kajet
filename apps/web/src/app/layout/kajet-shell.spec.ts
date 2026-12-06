@@ -2,6 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { ZenToastService } from '@ui/toast';
 import { firstValueFrom } from 'rxjs';
 
 import { AuthStore, createMockUserProfile } from '@/core';
@@ -26,6 +27,7 @@ describe('KajetShell', () => {
 
     const authStore = TestBed.inject(AuthStore);
     const httpTesting = TestBed.inject(HttpTestingController);
+    const toastService = TestBed.inject(ZenToastService);
     const hydratePromise = firstValueFrom(authStore.hydrateSession());
     httpTesting.expectOne('/api/auth/me').flush(sampleUser);
     await hydratePromise;
@@ -33,7 +35,7 @@ describe('KajetShell', () => {
     const fixture = TestBed.createComponent(KajetShell);
     await fixture.whenStable();
 
-    return { fixture, el: fixture.nativeElement as HTMLElement, authStore, httpTesting };
+    return { fixture, el: fixture.nativeElement as HTMLElement, authStore, httpTesting, toastService };
   }
 
   it('should toggle Macro Mode via PATCH /api/users/me when shell switch is toggled', async () => {
@@ -69,6 +71,26 @@ describe('KajetShell', () => {
     dialog?.querySelector<HTMLButtonElement>('.zen-dialog-close')?.click();
     await fixture.whenStable();
     expect(document.body.querySelector('dialog[zen-dialog]')).toBeNull();
+    httpTesting.verify();
+  });
+
+  it('should show an error toast when toggling Macro Mode from the shell fails', async () => {
+    const { fixture, el, authStore, httpTesting, toastService } = await setup();
+
+    const macroSwitch = el.querySelector<HTMLButtonElement>(
+      '[data-testid="desktop-macro-mode-toggle"] button[role="switch"]'
+    );
+    macroSwitch?.click();
+    await fixture.whenStable();
+
+    httpTesting
+      .expectOne('/api/users/me')
+      .flush({ message: 'Server error' }, { status: 500, statusText: 'Server Error' });
+    await fixture.whenStable();
+
+    expect(authStore.isMacroMode()).toBe(false);
+    expect(toastService.items().length).toBe(1);
+    expect(toastService.items()[0]?.variant).toBe('danger');
     httpTesting.verify();
   });
 });

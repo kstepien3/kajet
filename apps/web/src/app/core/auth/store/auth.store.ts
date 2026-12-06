@@ -20,6 +20,7 @@ import { LocalStorageService } from '@/core/storage';
 import { AppLanguage } from '@/core/translations';
 import { AuthPaths } from '@/features/auth';
 
+import { isSafeReturnUrl } from '../guards/auth.guard';
 import { AuthApiService } from '../services/auth-api.service';
 import { UsersApiService } from '../services/users-api.service';
 
@@ -115,7 +116,8 @@ export const AuthStore = signalStore(
                 tapResponse({
                   next: session => {
                     applyAuthenticatedUser(session.user);
-                    void router.navigateByUrl(redirectUrl ?? '/');
+                    const targetUrl = isSafeReturnUrl(redirectUrl) ? redirectUrl : '/';
+                    void router.navigateByUrl(targetUrl);
                   },
                   error: err => {
                     patchState(store, {
@@ -194,10 +196,10 @@ export const AuthStore = signalStore(
           )
         ),
 
-        toggleAppMode(): void {
+        toggleAppMode(options?: { onError?: (err: unknown) => void }): void {
           const currentMode = store.appMode();
           const nextMode: AppMode = currentMode === 'macro' ? 'simple' : 'macro';
-          this.updatePreferences({ dto: { appMode: nextMode } });
+          this.updatePreferences({ dto: { appMode: nextMode }, onError: options?.onError });
         },
 
         logout(): void {

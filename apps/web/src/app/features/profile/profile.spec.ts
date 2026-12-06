@@ -233,4 +233,62 @@ describe('ProfileView', () => {
     expect(navigateSpy).toHaveBeenCalledWith(['/', 'login']);
     httpTesting.verify();
   });
+
+  it('should allow saving Simple Mode fields when hidden macro goals have invalid values', async () => {
+    const { fixture, el, httpTesting } = await setup({ appMode: 'macro' });
+
+    const kcalInput = el.querySelector<HTMLInputElement>('#profile-kcal-goal');
+    const nameInput = el.querySelector<HTMLInputElement>('#profile-display-name');
+    const saveBtn = el.querySelector<HTMLButtonElement>('[data-testid="profile-save-button"]');
+    const modeSwitch = el.querySelector<HTMLButtonElement>(
+      '[data-testid="profile-macro-mode-switch"] button[role="switch"]'
+    );
+    if (!kcalInput || !nameInput || !saveBtn || !modeSwitch) throw new Error('Expected profile controls');
+
+    kcalInput.value = '-1';
+    kcalInput.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    expect(saveBtn.disabled).toBe(true);
+
+    modeSwitch.click();
+    await fixture.whenStable();
+    httpTesting.expectOne('/api/users/me').flush({ ...sampleUser, appMode: 'simple' });
+    await fixture.whenStable();
+
+    nameInput.value = 'Maria Nowak';
+    nameInput.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+
+    expect(saveBtn.disabled).toBe(false);
+    saveBtn.click();
+    await fixture.whenStable();
+
+    const saveReq = httpTesting.expectOne('/api/users/me');
+    expect(saveReq.request.body).toEqual({
+      displayName: 'Maria Nowak',
+      language: 'en',
+      unitSystem: 'metric',
+    });
+    saveReq.flush({ ...sampleUser, appMode: 'simple', displayName: 'Maria Nowak' });
+    httpTesting.verify();
+  });
+
+  it('should show an error toast when toggling Macro Mode fails', async () => {
+    const { fixture, el, httpTesting, toastService } = await setup({ appMode: 'simple' });
+
+    const modeSwitch = el.querySelector<HTMLButtonElement>(
+      '[data-testid="profile-macro-mode-switch"] button[role="switch"]'
+    );
+    modeSwitch?.click();
+    await fixture.whenStable();
+
+    httpTesting
+      .expectOne('/api/users/me')
+      .flush({ message: 'Update failed' }, { status: 500, statusText: 'Server Error' });
+    await fixture.whenStable();
+
+    expect(toastService.items().length).toBe(1);
+    expect(toastService.items()[0]?.variant).toBe('danger');
+    httpTesting.verify();
+  });
 });
