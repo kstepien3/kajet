@@ -219,7 +219,7 @@ model Recipe {
   totalTimeMinutes         Int                   @map("total_time_minutes")
   baseServings             Float                 @default(2) @map("base_servings")
   equipment                EquipmentType[]       @default([])
-  familyNote               String?               @map("family_note")
+  note                     String?
   unitConversions          Json                  @default("{}") @map("unit_conversions")
   ingredients              Json                  @default("[]")
   steps                    Json                  @default("[]")

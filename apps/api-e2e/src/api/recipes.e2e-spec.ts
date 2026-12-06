@@ -75,7 +75,7 @@ describe('Recipes endpoints (E2E)', () => {
       totalTimeMinutes: 10,
       baseServings: 2,
       equipment: ['bowl', 'knife_board'] as const,
-      familyNote: 'Best with fresh blueberries.',
+      note: 'Best with fresh blueberries.',
       unitConversions: {
         yieldLabel: '2 bowls',
         gramsPerPortion: 250,

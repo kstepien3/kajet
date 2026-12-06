@@ -111,7 +111,7 @@ function buildRecipeUpdateData(
     ...(input.equipment !== undefined
       ? { equipment: input.equipment.map(item => CONTRACT_TO_EQUIPMENT_TYPE[item]) }
       : {}),
-    ...(input.familyNote !== undefined ? { familyNote: input.familyNote } : {}),
+    ...(input.note !== undefined ? { note: input.note } : {}),
     ...(input.unitConversions !== undefined ? { unitConversions: toPrismaJson(input.unitConversions) } : {}),
     ...(input.ingredients !== undefined ? { ingredients: toPrismaJson(input.ingredients) } : {}),
     ...(input.steps !== undefined ? { steps: toPrismaJson(input.steps) } : {}),
@@ -197,7 +197,7 @@ export class RecipesService {
         totalTimeMinutes: input.totalTimeMinutes,
         baseServings: input.baseServings,
         equipment: input.equipment.map(item => CONTRACT_TO_EQUIPMENT_TYPE[item]),
-        familyNote: input.familyNote ?? null,
+        note: input.note ?? null,
         unitConversions: toPrismaJson(input.unitConversions),
         ingredients: toPrismaJson(input.ingredients),
         steps: toPrismaJson(input.steps),

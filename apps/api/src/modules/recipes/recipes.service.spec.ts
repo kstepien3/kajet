@@ -29,7 +29,7 @@ describe('RecipesService', () => {
       totalTimeMinutes: 10,
       baseServings: 2,
       equipment: [EquipmentType.bowl],
-      familyNote: 'Add berries right before serving.',
+      note: 'Add berries right before serving.',
       unitConversions: { gramsPerPortion: 250 },
       ingredients: [
         {

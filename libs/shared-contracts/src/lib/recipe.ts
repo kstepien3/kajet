@@ -145,7 +145,7 @@ const RecipeCoreObjectSchema = z.object({
   totalTimeMinutes: z.number().int().nonnegative(),
   baseServings: z.number().positive(),
   equipment: z.array(EquipmentTypeSchema),
-  familyNote: z.string().trim().max(1000).optional(),
+  note: z.string().trim().max(1000).optional(),
   unitConversions: UnitConversionsSchema,
   perPortionMacrosOverride: MacroProfileSchema.optional(),
   ingredients: z.array(RecipeIngredientSchema).min(1),
@@ -170,7 +170,7 @@ export const UpdateRecipeSchema = RecipeCoreObjectSchema.partial()
     imageUrl: RecipeCoreObjectSchema.shape.imageUrl.nullable(),
     emoji: RecipeCoreObjectSchema.shape.emoji.nullable(),
     bgTint: RecipeCoreObjectSchema.shape.bgTint.nullable(),
-    familyNote: RecipeCoreObjectSchema.shape.familyNote.nullable(),
+    note: RecipeCoreObjectSchema.shape.note.nullable(),
     perPortionMacrosOverride: RecipeCoreObjectSchema.shape.perPortionMacrosOverride.nullable(),
   })
   .superRefine(validateRecipeCrossFields);
@@ -196,7 +196,7 @@ export const RecipeResponseSchema = z.object({
   totalTimeMinutes: z.number().int().nonnegative(),
   baseServings: z.number().positive(),
   equipment: z.array(EquipmentTypeSchema),
-  familyNote: z.string().nullable(),
+  note: z.string().nullable(),
   unitConversions: UnitConversionsSchema,
   ingredients: z.array(RecipeIngredientSchema),
   steps: z.array(RecipeMicroStepSchema),

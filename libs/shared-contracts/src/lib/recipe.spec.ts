@@ -26,7 +26,7 @@ describe('recipe contracts', () => {
       totalTimeMinutes: 18,
       baseServings: 2,
       equipment: ['pan', 'knife_board'] as const,
-      familyNote: 'Keep heat low after cracking eggs.',
+      note: 'Keep heat low after cracking eggs.',
       unitConversions: {
         yieldLabel: '1 skillet (2 portions)',
         gramsPerPortion: 340,
