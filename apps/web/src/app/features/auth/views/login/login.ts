@@ -50,9 +50,8 @@ export default class LoginView {
 
   login(): void {
     if (this.isLoading() || this.form().invalid()) return;
-    const { email: userEmail, password } = this.model();
     this.#authStore.login({
-      credentials: { email: userEmail, password },
+      credentials: this.model(),
       redirectUrl: this.#redirectUrl,
     });
   }
