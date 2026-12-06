@@ -4,6 +4,14 @@
   "projectType": "application",
   "tags": ["scope:e2e", "type:e2e"],
   "implicitDependencies": ["api"],
+  "namedInputs": {
+    "default": [
+      "{projectRoot}/**/*",
+      "{workspaceRoot}/scripts/ensure-e2e-db.*",
+      "{workspaceRoot}/scripts/db-constraints.mjs",
+      "sharedGlobals"
+    ]
+  },
   "targets": {
     "e2e": {
       "command": "vitest run --config apps/api-e2e/vitest.config.mts",

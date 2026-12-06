@@ -17,11 +17,38 @@ concurrency:
 env:
   RETENTION_DAYS: 30
   NODE_OPTIONS: --max-old-space-size=6144
+  DATABASE_URL: postgresql://kajet:kajet_dev_password@localhost:5432/kajet
+  E2E_DATABASE_URL: postgresql://kajet:kajet_dev_password@localhost:5432/kajet_e2e
+  REDIS_URL: redis://localhost:6379
+  JWT_SECRET: kajet-ci-jwt-secret-at-least-32-chars
 
 jobs:
   verify:
     name: Lint, Typecheck, Test & Build
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:19-alpine
+        env:
+          POSTGRES_USER: kajet
+          POSTGRES_PASSWORD: kajet_dev_password
+          POSTGRES_DB: kajet
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U kajet -d kajet"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
     steps:
       - uses: actions/checkout@v7
         with:
@@ -72,6 +99,29 @@ jobs:
     needs: [verify]
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:19-alpine
+        env:
+          POSTGRES_USER: kajet
+          POSTGRES_PASSWORD: kajet_dev_password
+          POSTGRES_DB: kajet
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U kajet -d kajet"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
     steps:
       - uses: actions/checkout@v7
         with:
@@ -99,6 +149,9 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+
+      - name: Generate Prisma client
+        run: pnpm run db:generate
 
       - name: Cache Playwright browsers
         id: playwright-cache
