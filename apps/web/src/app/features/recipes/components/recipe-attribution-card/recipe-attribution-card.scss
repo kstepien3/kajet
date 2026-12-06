@@ -1,0 +1,118 @@
+:host {
+  display: block;
+}
+
+.attribution-box {
+  padding: 0.875rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-2xl);
+  background: var(--background);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+
+  &.is-original {
+    background: color-mix(in srgb, var(--sage) 12%, transparent);
+    border-color: color-mix(in srgb, var(--sage) 30%, var(--border));
+  }
+}
+
+.attribution-main {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.platform-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background: var(--card);
+  color: var(--primary);
+  flex-shrink: 0;
+}
+
+.attribution-copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.source-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  color: var(--foreground);
+  font-size: var(--text-sm);
+  font-weight: var(--font-extrabold);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+
+  &:hover {
+    color: var(--primary);
+  }
+}
+
+.source-name {
+  font-size: var(--text-sm);
+  font-weight: var(--font-extrabold);
+  color: var(--foreground);
+}
+
+.attribution-author {
+  font-size: var(--text-xs);
+  color: var(--muted-foreground);
+
+  strong {
+    color: var(--foreground);
+  }
+}
+
+.attribution-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.private-lock-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  padding: var(--space-1-5) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  background: var(--card);
+  color: var(--muted-foreground);
+  font-size: var(--text-xs);
+  font-weight: var(--font-bold);
+}
+
+.source-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.original-attribution {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--sage);
+  font-size: var(--text-sm);
+  font-weight: var(--font-extrabold);
+}
+
+.original-author {
+  color: var(--foreground);
+  font-weight: var(--font-bold);
+}

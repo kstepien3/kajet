@@ -1,0 +1,16 @@
+@if (shouldRender()) {
+  @if (scaledMacros(); as values) {
+    <span class="macro-pill" data-testid="macro-pill" [class.is-compact]="compact()">
+      {{ values.kcal }} {{ 'MACROS.KCAL_UNIT' | transloco }}
+      @if (!compact()) {
+        <span>
+          · {{ 'MACROS.PROTEIN_SHORT' | transloco }} {{ values.proteinG }}{{ 'MACROS.GRAM_UNIT' | transloco }} ·
+          {{ 'MACROS.CARBS_SHORT' | transloco }} {{ values.carbsG }}{{ 'MACROS.GRAM_UNIT' | transloco }} ·
+          {{ 'MACROS.FAT_SHORT' | transloco }} {{ values.fatG }}{{ 'MACROS.GRAM_UNIT' | transloco }}
+        </span>
+      }
+    </span>
+  } @else {
+    <span class="macro-pill is-empty" data-testid="macro-pill">{{ 'MACROS.NOT_PROVIDED' | transloco }}</span>
+  }
+}

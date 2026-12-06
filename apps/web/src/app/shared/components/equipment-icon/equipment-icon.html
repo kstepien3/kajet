@@ -1,0 +1,15 @@
+<span
+  class="equipment-item"
+  data-testid="equipment-icon"
+  [attr.aria-label]="showLabel() ? null : label()"
+  [attr.data-labeled]="showLabel() ? '' : null"
+  [attr.data-tone]="resolvedTone()"
+  [title]="label()"
+>
+  <span class="equipment-badge">
+    <zen-icon [icon]="meta().svg" [size]="size()" [strokeWidth]="1.8" />
+  </span>
+  @if (showLabel()) {
+    <span class="equipment-label" data-testid="equipment-icon-label">{{ label() }}</span>
+  }
+</span>

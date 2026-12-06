@@ -1,0 +1,283 @@
+:host {
+  display: block;
+}
+
+.recipe-detail-page,
+.kartka-article {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.detail-topbar,
+.detail-topbar-actions,
+.hero-badges,
+.hero-tags,
+.equipment-list,
+.scaling-card,
+.scaling-controls,
+.step-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.detail-topbar,
+.scaling-card {
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.detail-loading {
+  padding: var(--space-8);
+  text-align: center;
+  color: var(--muted-foreground);
+  font-weight: var(--font-semibold);
+}
+
+.kartka-card {
+  padding: var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-3xl);
+  background: var(--card);
+  box-shadow: var(--shadow-sm);
+
+  @media (width >= 40rem) {
+    padding: var(--space-6);
+  }
+}
+
+.hero-card,
+.hero-meta,
+.step-content,
+.steps-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.hero-card {
+  gap: var(--space-4);
+}
+
+.hero-top {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+
+  @media (width >= 40rem) {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: var(--space-5);
+  }
+}
+
+.hero-photo {
+  width: 100%;
+  height: 11rem;
+
+  --kajet-recipe-photo-emoji-size: 3rem;
+
+  @media (width >= 40rem) {
+    width: 7rem;
+    height: 7rem;
+  }
+}
+
+.hero-meta,
+.step-content {
+  flex: 1;
+  min-width: 0;
+  gap: var(--space-2);
+}
+
+.time-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  padding: var(--space-1) 0.625rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  background: var(--background);
+  color: var(--muted-foreground);
+  font-size: var(--text-xs);
+  font-weight: var(--font-bold);
+}
+
+.hero-title {
+  margin: 0;
+  font-size: clamp(1.5rem, 2.5vw, 1.875rem);
+  font-weight: var(--font-extrabold);
+  line-height: 1.2;
+}
+
+.hero-tag-chip {
+  font-size: var(--text-xs);
+  font-weight: var(--font-bold);
+
+  --zen-button-border-radius: var(--radius-full);
+}
+
+.section-heading {
+  margin: 0 0 0.875rem;
+  font-size: var(--text-xs);
+  font-weight: var(--font-extrabold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+.equipment-list,
+.scaling-controls {
+  gap: var(--space-3);
+}
+
+.scaling-label,
+.step-label {
+  font-size: var(--text-sm);
+  font-weight: var(--font-extrabold);
+}
+
+.stepper-group {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.yield-display {
+  min-width: 5.5rem;
+  text-align: center;
+  font-size: var(--text-base);
+  font-weight: var(--font-extrabold);
+  font-variant-numeric: tabular-nums;
+}
+
+.unit-select {
+  min-width: 6.5rem;
+}
+
+.ingredients-list,
+.steps-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ingredient-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--muted);
+  font-size: var(--text-sm);
+
+  &:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  &:first-child {
+    padding-top: 0;
+  }
+}
+
+.ingredient-name-col {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.ingredient-name {
+  font-weight: var(--font-bold);
+}
+
+.ingredient-badge {
+  padding: 0.15rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  background: var(--background);
+  color: var(--muted-foreground);
+  font-size: 0.6875rem;
+  font-weight: var(--font-bold);
+}
+
+.ingredient-qty {
+  flex-shrink: 0;
+  color: var(--primary);
+  font-weight: var(--font-extrabold);
+  font-variant-numeric: tabular-nums;
+}
+
+.step-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.875rem;
+}
+
+.step-number {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  background: var(--background);
+  color: var(--primary);
+  font-size: var(--text-xs);
+  font-weight: var(--font-extrabold);
+  flex-shrink: 0;
+}
+
+.step-timer-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0.15rem 0.5rem;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--primary) 13%, transparent);
+  color: var(--primary);
+  font-size: 0.6875rem;
+  font-weight: var(--font-bold);
+}
+
+.step-instruction {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.55;
+  color: var(--muted-foreground);
+}
+
+.family-note-card {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid color-mix(in srgb, var(--warning) 35%, var(--border));
+  border-radius: var(--radius-3xl);
+  background: color-mix(in srgb, var(--warning) 13%, transparent);
+}
+
+.family-note-icon {
+  color: var(--warning);
+  flex-shrink: 0;
+  margin-top: 0.125rem;
+}
+
+.family-note-heading {
+  font-size: var(--text-xs);
+  font-weight: var(--font-extrabold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--warning);
+}
+
+.family-note-body {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}

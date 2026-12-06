@@ -1,0 +1,44 @@
+:host {
+  display: inline-flex;
+}
+
+.meal-slot-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  padding: 0.2rem 0.65rem;
+  font-size: 0.6875rem;
+  font-weight: var(--font-bold);
+  line-height: 1.25;
+
+  &[data-size='md'] {
+    padding: var(--space-1) var(--space-3);
+    font-size: var(--text-xs);
+  }
+
+  &[data-slot='breakfast'] {
+    background: light-dark(#fef3c7, color-mix(in srgb, #e39a4b 18%, #25231f));
+    border-color: light-dark(#fde68a, color-mix(in srgb, #e39a4b 38%, #3c3730));
+    color: light-dark(#92400e, #f7c786);
+  }
+
+  &[data-slot='lunch_dinner'] {
+    background: light-dark(#fbece7, color-mix(in srgb, #e07852 18%, #25231f));
+    border-color: light-dark(#f5d0c5, color-mix(in srgb, #e07852 38%, #3c3730));
+    color: light-dark(#9a3412, #f5a689);
+  }
+
+  &[data-slot='supper'] {
+    background: light-dark(#e8f1ec, color-mix(in srgb, #6fa887 18%, #25231f));
+    border-color: light-dark(#c6dfd1, color-mix(in srgb, #6fa887 38%, #3c3730));
+    color: light-dark(#2f6f4e, #9ed0b4);
+  }
+
+  &[data-slot='snack_other'] {
+    background: var(--secondary);
+    border-color: var(--border);
+    color: var(--muted-foreground);
+  }
+}

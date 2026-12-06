@@ -1,0 +1,240 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
+import { TranslocoService } from '@jsverse/transloco';
+import type { RecipeResponse, UserProfile } from '@kajet/shared-contracts';
+import { ZenToastService } from '@ui/toast';
+import { BehaviorSubject, firstValueFrom } from 'rxjs';
+import { vi } from 'vitest';
+
+import { AuthStore, createMockUserProfile } from '@/core';
+
+import { RecipesStore } from '../../store/recipes.store';
+import { createMockOriginalRecipe, createMockRecipe } from '../../testing/mock-recipe';
+import RecipeDetailView from './recipe-detail';
+
+describe('RecipeDetailView', () => {
+  const importedRecipe = createMockRecipe({
+    unitConversions: {
+      yieldLabel: '2 portions',
+      gramsPerPortion: 340,
+      piecesPerPortion: 2,
+    },
+  });
+
+  const originalRecipe = createMockOriginalRecipe({
+    baseServings: 8,
+    equipment: ['oven', 'baking_sheet'],
+    cachedPerPortionMacros: null,
+  });
+
+  async function setup(options?: { recipe?: RecipeResponse; profile?: Partial<UserProfile> }) {
+    const recipe = options?.recipe ?? importedRecipe;
+    const paramMap$ = new BehaviorSubject(convertToParamMap({ id: recipe.id }));
+
+    await TestBed.configureTestingModule({
+      imports: [RecipeDetailView],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        {
+          provide: ActivatedRoute,
+          useValue: { paramMap: paramMap$.asObservable() },
+        },
+      ],
+    }).compileComponents();
+
+    const authStore = TestBed.inject(AuthStore);
+    const recipesStore = TestBed.inject(RecipesStore);
+    const httpTesting = TestBed.inject(HttpTestingController);
+    const router = TestBed.inject(Router);
+    const transloco = TestBed.inject(TranslocoService);
+    const toastService = TestBed.inject(ZenToastService);
+    const navigateSpy = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+
+    const hydratePromise = firstValueFrom(authStore.hydrateSession());
+    httpTesting.expectOne('/api/auth/me').flush(createMockUserProfile(options?.profile));
+    await hydratePromise;
+
+    const fixture = TestBed.createComponent(RecipeDetailView);
+    httpTesting.expectOne(`/api/recipes/${recipe.id}`).flush(recipe);
+    await fixture.whenStable();
+
+    return {
+      fixture,
+      el: fixture.nativeElement as HTMLElement,
+      authStore,
+      recipesStore,
+      httpTesting,
+      router,
+      transloco,
+      toastService,
+      navigateSpy,
+    };
+  }
+
+  it('should render imported attribution, equipment cards, Family Note, ingredients with pantry badge, and ordered micro-steps', async () => {
+    const { el, httpTesting } = await setup({ recipe: importedRecipe, profile: { appMode: 'simple' } });
+
+    expect(el.querySelector('h1')?.textContent?.trim()).toBe('Shakshuka with Feta');
+    expect(el.querySelector('[data-testid="recipe-attribution-imported"]')).not.toBeNull();
+    expect(el.textContent).toContain('Private (Imported)');
+    expect(el.textContent).toContain('kwestiasmaku.com');
+    expect(el.textContent).toContain('Joanna Nowak');
+
+    const sourceLink = el.querySelector<HTMLAnchorElement>('[data-testid="recipe-source-url-link"]');
+    expect(sourceLink?.getAttribute('href')).toBe('https://www.kwestiasmaku.com/przepis/szakszuka-z-feta');
+    expect(sourceLink?.getAttribute('target')).toBe('_blank');
+
+    expect(el.querySelectorAll('[data-testid="equipment-icon-label"]').length).toBe(2);
+    expect(el.querySelector('[data-testid="recipe-family-note"]')?.textContent).toContain(
+      'Cook eggs gently over low heat.'
+    );
+    expect(el.querySelector('[data-testid="ingredient-pantry-badge"]')).not.toBeNull();
+
+    const stepItems = el.querySelectorAll('[data-testid="recipe-step-item"]');
+    expect(stepItems.length).toBe(2);
+    expect(stepItems[0]?.textContent).toContain('Simmer sauce');
+    expect(stepItems[1]?.textContent).toContain('Set eggs');
+
+    expect(el.querySelector('[data-testid="macro-pill"]')).toBeNull();
+    httpTesting.verify();
+  });
+
+  it('should render Own recipe attribution for original recipes and handle null macros in Macro Mode', async () => {
+    const { el, httpTesting } = await setup({ recipe: originalRecipe, profile: { appMode: 'macro' } });
+
+    expect(el.querySelector('[data-testid="recipe-attribution-original"]')).not.toBeNull();
+    expect(el.textContent).toContain('Own recipe');
+    expect(el.textContent).toContain('Grandma Halina');
+    expect(el.querySelector('[data-testid="recipe-source-url-link"]')).toBeNull();
+    expect(el.querySelector('[data-testid="macro-pill"]')?.textContent?.trim()).toBe('Macros not provided');
+    httpTesting.verify();
+  });
+
+  it('should rescale ingredients, yield display, and macros via 0.5 stepper and unit select without NaN', async () => {
+    const { fixture, el, httpTesting } = await setup({ recipe: importedRecipe, profile: { appMode: 'macro' } });
+
+    const yieldText = (): string => el.querySelector('[data-testid="recipe-yield-display"]')?.textContent?.trim() ?? '';
+    const macroText = (): string => el.querySelector('[data-testid="macro-pill"]')?.textContent?.trim() ?? '';
+    const firstIngQty = (): string =>
+      el.querySelector('[data-testid="recipe-ingredient-quantity"]')?.textContent?.trim() ?? '';
+
+    expect(yieldText()).toBe('2 por.');
+    expect(firstIngQty()).toBe('400 g');
+    expect(macroText()).toContain('780 kcal');
+
+    el.querySelector<HTMLButtonElement>('[data-testid="recipe-scale-increase"]')?.click();
+    await fixture.whenStable();
+
+    expect(yieldText()).toBe('2.5 por.');
+    expect(firstIngQty()).toBe('500 g');
+    expect(macroText()).toContain('975 kcal');
+
+    const unitSelect = el.querySelector<HTMLSelectElement>('select[aria-label="Display unit"]');
+    expect(unitSelect).not.toBeNull();
+    if (unitSelect) {
+      unitSelect.value = 'g';
+      unitSelect.dispatchEvent(new Event('change'));
+    }
+    await fixture.whenStable();
+
+    expect(yieldText()).toBe('850 g');
+
+    if (unitSelect) {
+      unitSelect.value = 'piece';
+      unitSelect.dispatchEvent(new Event('change'));
+    }
+    await fixture.whenStable();
+
+    expect(yieldText()).toBe('5 pcs');
+
+    el.querySelector<HTMLButtonElement>('[data-testid="recipe-scale-decrease"]')?.click();
+    await fixture.whenStable();
+
+    expect(yieldText()).toBe('4 pcs');
+    expect(firstIngQty()).toBe('400 g');
+    expect(yieldText()).not.toContain('NaN');
+    httpTesting.verify();
+  });
+
+  it('should fetch PDF with portions, unit, and lang and share via navigator.share or fall back to download', async () => {
+    const { fixture, el, httpTesting, transloco } = await setup({ recipe: importedRecipe });
+    transloco.setActiveLang('pl');
+    await fixture.whenStable();
+
+    const shareMock = vi.fn().mockResolvedValue(undefined);
+    const canShareMock = vi.fn().mockReturnValue(true);
+    Object.defineProperty(navigator, 'canShare', { value: canShareMock, configurable: true });
+    Object.defineProperty(navigator, 'share', { value: shareMock, configurable: true });
+
+    el.querySelector<HTMLButtonElement>('[data-testid="recipe-pdf-button"]')?.click();
+    await fixture.whenStable();
+
+    const pdfReq = httpTesting.expectOne(
+      req =>
+        req.url === `/api/recipes/${importedRecipe.id}/pdf` &&
+        req.params.get('portions') === '2' &&
+        req.params.get('unit') === 'portion' &&
+        req.params.get('lang') === 'pl'
+    );
+    expect(pdfReq.request.responseType).toBe('blob');
+    pdfReq.flush(new Blob(['%PDF-1.4'], { type: 'application/pdf' }), {
+      headers: { 'Content-Disposition': 'attachment; filename="shakshuka-with-feta.pdf"' },
+    });
+    await vi.waitFor(() => {
+      expect(shareMock).toHaveBeenCalledTimes(1);
+    });
+    await fixture.whenStable();
+
+    expect(canShareMock).toHaveBeenCalledTimes(1);
+    const shareArg = shareMock.mock.calls[0]?.[0] as { files?: File[]; title?: string };
+    expect(shareArg.files?.[0]?.name).toBe('shakshuka-with-feta.pdf');
+    expect(shareArg.files?.[0]?.type).toBe('application/pdf');
+    expect(shareArg.title).toBe('Shakshuka with Feta');
+
+    Object.defineProperty(navigator, 'canShare', { value: undefined, configurable: true });
+    const createObjectUrlSpy = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:mock-pdf');
+    const revokeObjectUrlSpy = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
+    const anchorClickSpy = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+
+    el.querySelector<HTMLButtonElement>('[data-testid="recipe-pdf-button"]')?.click();
+    await fixture.whenStable();
+
+    const fallbackReq = httpTesting.expectOne(req => req.url === `/api/recipes/${importedRecipe.id}/pdf`);
+    fallbackReq.flush(new Blob(['%PDF-1.4'], { type: 'application/pdf' }));
+    await vi.waitFor(() => {
+      expect(anchorClickSpy).toHaveBeenCalledTimes(1);
+    });
+
+    expect(createObjectUrlSpy).toHaveBeenCalledTimes(1);
+    expect(revokeObjectUrlSpy).toHaveBeenCalledWith('blob:mock-pdf');
+    httpTesting.verify();
+  });
+
+  it('should show Slice 2C notice on Edit click and confirm before deleting a recipe', async () => {
+    const { fixture, el, httpTesting, toastService, navigateSpy } = await setup({ recipe: importedRecipe });
+
+    el.querySelector<HTMLButtonElement>('[data-testid="recipe-edit-button"]')?.click();
+    await fixture.whenStable();
+    expect(toastService.items().some(item => item.message.includes('next update'))).toBe(true);
+
+    el.querySelector<HTMLButtonElement>('[data-testid="recipe-delete-button"]')?.click();
+    await fixture.whenStable();
+
+    const confirmBtn = document.querySelector<HTMLButtonElement>('[data-testid="delete-recipe-confirm-button"]');
+    expect(confirmBtn).not.toBeNull();
+    confirmBtn?.click();
+    await fixture.whenStable();
+
+    const delReq = httpTesting.expectOne(`/api/recipes/${importedRecipe.id}`);
+    expect(delReq.request.method).toBe('DELETE');
+    delReq.flush(null, { status: 204, statusText: 'No Content' });
+    await fixture.whenStable();
+
+    expect(navigateSpy).toHaveBeenCalledWith(['/recipes']);
+    httpTesting.verify();
+  });
+});

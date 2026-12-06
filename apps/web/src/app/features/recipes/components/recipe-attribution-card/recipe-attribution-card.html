@@ -1,0 +1,76 @@
+@if (recipe().sourceType === 'imported') {
+  <div class="attribution-box is-imported" data-testid="recipe-attribution-imported">
+    <div class="attribution-main">
+      <span class="platform-icon">
+        <zen-icon [icon]="platformMeta().icon" [size]="20" />
+      </span>
+      <div class="attribution-copy">
+        @if (recipe().sourceUrl; as sourceUrl) {
+          <a
+            class="source-link"
+            data-testid="recipe-source-url-link"
+            rel="noopener noreferrer"
+            target="_blank"
+            [href]="sourceUrl"
+          >
+            <span>{{ recipe().sourceName || (platformMeta().labelKey | transloco) }}</span>
+            <zen-icon [icon]="externalLinkIcon" [size]="14" />
+          </a>
+        } @else {
+          <span class="source-name">{{ recipe().sourceName || (platformMeta().labelKey | transloco) }}</span>
+        }
+
+        @if (recipe().sourceAuthor) {
+          <div class="attribution-author">
+            {{ 'RECIPES.ATTRIBUTION_AUTHOR' | transloco }}
+            <strong>{{ recipe().sourceAuthor }}</strong>
+          </div>
+        }
+      </div>
+    </div>
+
+    <div class="attribution-actions">
+      <span class="private-lock-pill" data-testid="recipe-private-imported-pill">
+        <zen-icon [icon]="lockIcon" [size]="14" />
+        <span>{{ 'RECIPES.PRIVATE_IMPORTED' | transloco }}</span>
+      </span>
+
+      @if (recipe().sourceUrl; as sourceUrl) {
+        <div class="source-actions">
+          <button
+            data-testid="recipe-copy-source-button"
+            type="button"
+            variant="outline"
+            zen-button
+            (click)="copyUrl.emit(sourceUrl)"
+          >
+            <zen-icon [icon]="copyIcon" [size]="16" />
+            <span>{{ 'RECIPES.COPY_LINK' | transloco }}</span>
+          </button>
+          <button
+            data-testid="recipe-share-source-button"
+            type="button"
+            variant="outline"
+            zen-button
+            (click)="shareUrl.emit({ title: recipe().title, url: sourceUrl })"
+          >
+            <zen-icon [icon]="shareIcon" [size]="16" />
+            <span>{{ 'RECIPES.SHARE_SOURCE' | transloco }}</span>
+          </button>
+        </div>
+      }
+    </div>
+  </div>
+} @else {
+  <div class="attribution-box is-original" data-testid="recipe-attribution-original">
+    <div class="original-attribution">
+      <zen-icon [icon]="heartIcon" [size]="18" />
+      <span class="original-label">{{ 'RECIPES.OWN_RECIPE' | transloco }}</span>
+      @if (recipe().sourceAuthor) {
+        <span class="original-author">
+          · {{ 'RECIPES.ATTRIBUTION_FAMILY_AUTHOR' | transloco: { author: recipe().sourceAuthor } }}
+        </span>
+      }
+    </div>
+  </div>
+}

@@ -1,0 +1,242 @@
+<div class="recipe-detail-page">
+  <div class="detail-topbar">
+    <a class="back-link" data-testid="recipe-back-button" routerLink="/recipes" variant="outline" zen-button>
+      <zen-icon [icon]="arrowLeftIcon" [size]="18" />
+      <span>{{ 'RECIPES.BACK_TO_COOKBOOK' | transloco }}</span>
+    </a>
+
+    @if (recipe()) {
+      <div class="detail-topbar-actions">
+        <button
+          color="primary"
+          data-testid="recipe-pdf-button"
+          type="button"
+          variant="outline"
+          zen-button
+          [disabled]="isExportingPdf()"
+          (click)="downloadOrSharePdf()"
+        >
+          <zen-icon [icon]="downloadIcon" [size]="18" />
+          <span>
+            {{ (isExportingPdf() ? 'RECIPES.PDF_GENERATING' : 'RECIPES.DOWNLOAD_SHARE_PDF') | transloco }}
+          </span>
+        </button>
+
+        <button
+          color="primary"
+          data-testid="recipe-edit-button"
+          type="button"
+          variant="filled"
+          zen-button
+          (click)="openEditNotice()"
+        >
+          <zen-icon [icon]="pencilIcon" [size]="18" />
+          <span>{{ 'RECIPES.EDIT_RECIPE' | transloco }}</span>
+        </button>
+
+        <button
+          color="danger"
+          data-testid="recipe-delete-button"
+          type="button"
+          variant="outline"
+          zen-button
+          [disabled]="store.isDeleting()"
+          (click)="confirmDelete()"
+        >
+          <zen-icon [icon]="trashIcon" [size]="18" />
+          <span>{{ (store.isDeleting() ? 'RECIPES.DELETING' : 'RECIPES.DELETE_RECIPE') | transloco }}</span>
+        </button>
+      </div>
+    }
+  </div>
+
+  @if (store.error(); as errorKey) {
+    <zen-alert data-testid="recipe-detail-error" variant="danger">
+      {{ errorKey | transloco }}
+    </zen-alert>
+  } @else if (store.isLoadingDetail() && !recipe()) {
+    <div class="detail-loading" data-testid="recipe-detail-loading">
+      {{ 'RECIPES.LOADING_DETAIL' | transloco }}
+    </div>
+  } @else if (recipe(); as current) {
+    <article class="kartka-article" data-testid="recipe-detail-article">
+      <section class="kartka-card hero-card">
+        <div class="hero-top">
+          <app-recipe-photo
+            class="hero-photo"
+            [bgTint]="current.bgTint"
+            [emoji]="current.emoji"
+            [imageUrl]="current.imageUrl"
+            [title]="current.title"
+          />
+
+          <div class="hero-meta">
+            <div class="hero-badges">
+              <app-meal-slot-badge size="md" [slot]="current.defaultSlot" />
+              <span class="time-pill">
+                <zen-icon [icon]="clockIcon" [size]="14" />
+                <span>
+                  {{ 'RECIPES.ACTIVE_TIME_SHORT' | transloco: { min: current.activeTimeMinutes } }} ·
+                  {{ 'RECIPES.TOTAL_TIME_WITH_LABEL' | transloco: { min: current.totalTimeMinutes } }}
+                </span>
+              </span>
+            </div>
+
+            <h1 class="hero-title">{{ current.title }}</h1>
+
+            @if (current.tags.length > 0) {
+              <div class="hero-tags">
+                @for (tag of current.tags; track tag) {
+                  <button
+                    class="hero-tag-chip"
+                    color="success"
+                    type="button"
+                    variant="filled"
+                    zen-button
+                    [attr.data-testid]="'recipe-detail-tag-' + tag"
+                    (click)="selectTag(tag)"
+                  >
+                    {{ tag }}
+                  </button>
+                }
+              </div>
+            }
+          </div>
+        </div>
+
+        <app-recipe-attribution-card
+          [recipe]="current"
+          (copyUrl)="copySourceUrl($event)"
+          (shareUrl)="shareSourceUrl($event.title, $event.url)"
+        />
+      </section>
+
+      @if (current.equipment.length > 0) {
+        <section class="kartka-card" data-testid="recipe-equipment-section">
+          <h2 class="section-heading">{{ 'RECIPES.EQUIPMENT_HEADING' | transloco }}</h2>
+          <div class="equipment-list">
+            @for (eq of current.equipment; track eq) {
+              <app-equipment-icon showLabel [type]="eq" />
+            }
+          </div>
+        </section>
+      }
+
+      <section class="kartka-card scaling-card">
+        <div class="scaling-controls">
+          <span class="scaling-label">{{ 'RECIPES.SCALE_LABEL' | transloco }}</span>
+
+          <div class="stepper-group">
+            <button
+              data-testid="recipe-scale-decrease"
+              type="button"
+              variant="outline"
+              zen-button
+              [aria-label]="'RECIPES.SCALE_DECREASE' | transloco"
+              [disabled]="portions() <= 0.5"
+              (click)="decreasePortions()"
+            >
+              <zen-icon [icon]="minusIcon" [size]="16" />
+            </button>
+
+            <span class="yield-display" data-testid="recipe-yield-display">
+              {{ formattedYield() }}
+            </span>
+
+            <button
+              data-testid="recipe-scale-increase"
+              type="button"
+              variant="outline"
+              zen-button
+              [aria-label]="'RECIPES.SCALE_INCREASE' | transloco"
+              (click)="increasePortions()"
+            >
+              <zen-icon [icon]="plusIcon" [size]="16" />
+            </button>
+          </div>
+
+          @if (availableUnits().length > 1) {
+            <zen-select
+              class="unit-select"
+              data-testid="recipe-unit-select"
+              [ariaLabel]="'RECIPES.SCALE_UNIT_LABEL' | transloco"
+              [value]="selectedUnit()"
+              (valueChange)="onUnitChange($event)"
+            >
+              @for (unit of availableUnits(); track unit.id) {
+                <option [value]="unit.id">{{ unit.labelKey | transloco }}</option>
+              }
+            </zen-select>
+          }
+        </div>
+
+        <app-macro-pill
+          [isMacroMode]="isMacroMode()"
+          [macros]="current.cachedPerPortionMacros"
+          [portions]="portions()"
+        />
+      </section>
+
+      <section class="kartka-card" data-testid="recipe-ingredients-section">
+        <h2 class="section-heading">{{ 'RECIPES.INGREDIENTS_HEADING' | transloco }}</h2>
+        <ul class="ingredients-list">
+          @for (ing of scaledIngredients(); track ing.id) {
+            <li class="ingredient-row" data-testid="recipe-ingredient-row">
+              <div class="ingredient-name-col">
+                <span class="ingredient-name">{{ ing.name }}</span>
+                @if (ing.isStaple) {
+                  <span class="ingredient-badge" data-testid="ingredient-pantry-badge">
+                    {{ 'RECIPES.PANTRY_BADGE' | transloco }}
+                  </span>
+                }
+                @if (ing.optional) {
+                  <span class="ingredient-badge">{{ 'RECIPES.OPTIONAL_BADGE' | transloco }}</span>
+                }
+              </div>
+              <span class="ingredient-qty" data-testid="recipe-ingredient-quantity">
+                {{ ing.quantity }} {{ ing.unit }}
+              </span>
+            </li>
+          }
+        </ul>
+      </section>
+
+      <section class="kartka-card" data-testid="recipe-steps-section">
+        <h2 class="section-heading">
+          {{ 'RECIPES.STEPS_HEADING' | transloco: { count: orderedSteps().length } }}
+        </h2>
+        <ol class="steps-list">
+          @for (step of orderedSteps(); track step.id; let idx = $index) {
+            <li class="step-row" data-testid="recipe-step-item">
+              <span class="step-number">{{ idx + 1 }}</span>
+              <div class="step-content">
+                <div class="step-title-row">
+                  <span class="step-label">
+                    {{ step.label || ('RECIPES.STEP_DEFAULT_LABEL' | transloco: { number: idx + 1 }) }}
+                  </span>
+                  @if (step.timerSeconds; as timerSec) {
+                    <span class="step-timer-badge">
+                      <zen-icon [icon]="clockIcon" [size]="12" />
+                      <span>{{ 'RECIPES.TIMER_BADGE' | transloco: { min: stepTimerMinutes(timerSec) } }}</span>
+                    </span>
+                  }
+                </div>
+                <p class="step-instruction">{{ step.instruction }}</p>
+              </div>
+            </li>
+          }
+        </ol>
+      </section>
+
+      @if (current.note) {
+        <aside class="family-note-card" data-testid="recipe-family-note">
+          <zen-icon class="family-note-icon" [icon]="stickyNoteIcon" [size]="20" />
+          <div>
+            <div class="family-note-heading">{{ 'RECIPES.FAMILY_NOTE_HEADING' | transloco }}</div>
+            <p class="family-note-body">{{ current.note }}</p>
+          </div>
+        </aside>
+      }
+    </article>
+  }
+</div>

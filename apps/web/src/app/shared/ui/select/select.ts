@@ -1,4 +1,4 @@
-import { Component, computed, model } from '@angular/core';
+import { Component, computed, input, model } from '@angular/core';
 
 import { ZenFormControl } from '../form-control';
 import { ZenHint } from '../hint';
@@ -17,6 +17,7 @@ import { ZenLabel } from '../label';
         #selectRef
         [attr.aria-describedby]="describedBy() || null"
         [attr.aria-invalid]="shouldShowError() || null"
+        [attr.aria-label]="ariaLabel() || null"
         [disabled]="disabled()"
         [id]="id()"
         [required]="required()"
@@ -42,6 +43,7 @@ import { ZenLabel } from '../label';
 })
 export class ZenSelect extends ZenFormControl<string | number> {
   readonly value = model<string | number>('');
+  readonly ariaLabel = input<string | null>(null);
 
   protected readonly selectValue = computed(() => {
     const v = this.value();

@@ -1,0 +1,55 @@
+:host {
+  display: inline-flex;
+}
+
+.equipment-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--muted-foreground);
+
+  &[data-labeled] {
+    min-height: var(--kajet-touch-target);
+    padding: var(--space-2) var(--space-4) var(--space-2) 0.625rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-2xl);
+    background: var(--background);
+    color: var(--foreground);
+  }
+}
+
+.equipment-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--background);
+  color: var(--muted-foreground);
+  flex-shrink: 0;
+
+  .equipment-item[data-labeled] & {
+    width: 2.75rem;
+    height: 2.75rem;
+    border: none;
+    border-radius: var(--radius-xl);
+  }
+
+  .equipment-item[data-labeled][data-tone='terracotta'] & {
+    background: color-mix(in srgb, var(--primary) 13%, transparent);
+    color: var(--primary);
+  }
+
+  .equipment-item[data-labeled][data-tone='sage'] & {
+    background: color-mix(in srgb, var(--sage) 13%, transparent);
+    color: var(--sage);
+  }
+}
+
+.equipment-label {
+  font-size: var(--text-sm);
+  font-weight: var(--font-extrabold);
+  color: var(--foreground);
+}
