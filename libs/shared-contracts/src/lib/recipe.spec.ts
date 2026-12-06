@@ -2,6 +2,7 @@ import {
   CreateRecipeSchema,
   EquipmentTypeSchema,
   RecipeListQuerySchema,
+  RecipePdfQuerySchema,
   RecipeResponseSchema,
   RecipeSourcePlatformSchema,
   UpdateRecipeSchema,
@@ -248,5 +249,28 @@ describe('recipe contracts', () => {
       ],
     });
     expect(forwardByOrder.success).toBe(false);
+  });
+
+  it('should validate RecipePdfQuerySchema with coerced fractional portions, unit, and lang', () => {
+    expect(RecipePdfQuerySchema.parse({})).toEqual({});
+
+    expect(
+      RecipePdfQuerySchema.parse({
+        portions: '0.333333',
+        unit: 'piece',
+        lang: 'pl',
+      })
+    ).toEqual({
+      portions: 0.333333,
+      unit: 'piece',
+      lang: 'pl',
+    });
+
+    expect(RecipePdfQuerySchema.safeParse({ portions: '0' }).success).toBe(false);
+    expect(RecipePdfQuerySchema.safeParse({ portions: '-2' }).success).toBe(false);
+    expect(RecipePdfQuerySchema.safeParse({ portions: 'abc' }).success).toBe(false);
+    expect(RecipePdfQuerySchema.safeParse({ portions: '1001' }).success).toBe(false);
+    expect(RecipePdfQuerySchema.safeParse({ unit: 'cup' }).success).toBe(false);
+    expect(RecipePdfQuerySchema.safeParse({ lang: 'de' }).success).toBe(false);
   });
 });

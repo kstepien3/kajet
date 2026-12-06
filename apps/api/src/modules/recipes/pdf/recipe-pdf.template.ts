@@ -1,0 +1,254 @@
+import { join } from 'node:path';
+
+import type { MacroTotals, ScaledIngredient } from '@kajet/nutrition-engine';
+import type { Language, RecipeResponse } from '@kajet/shared-contracts';
+import PDFDocument from 'pdfkit';
+
+import { getPdfLabels } from './recipe-pdf.i18n';
+import {
+  drawAttributionFooter,
+  drawIngredientsSection,
+  drawStepsSection,
+  ensurePdfSpace,
+  type PdfRenderContext,
+} from './recipe-pdf.sections';
+import {
+  formatPdfNumber,
+  PDF_COLORS,
+  PDF_FONT_BOLD,
+  PDF_FONT_EMOJI,
+  PDF_FONT_REGULAR,
+  PDF_PAGE_MARGIN,
+  resolvePdfFontsDir,
+  sanitizeHexColor,
+} from './recipe-pdf.styles';
+
+export interface RecipePdfRenderInput {
+  recipe: RecipeResponse;
+  lang: Language;
+  yieldLabel: string;
+  scaledIngredients: readonly ScaledIngredient[];
+  scaledMacros: MacroTotals | null;
+  imageBuffer: Buffer | null;
+}
+
+function paintPageBackground(doc: PDFKit.PDFDocument): void {
+  doc.save();
+  doc.rect(0, 0, doc.page.width, doc.page.height).fill(PDF_COLORS.paperBg);
+  doc.restore();
+}
+
+function drawFallbackThumb(doc: PDFKit.PDFDocument, recipe: RecipeResponse, startY: number, thumbSize: number): void {
+  doc
+    .roundedRect(PDF_PAGE_MARGIN, startY, thumbSize, thumbSize, 10)
+    .fillAndStroke(sanitizeHexColor(recipe.bgTint), PDF_COLORS.border);
+  if (recipe.emoji) {
+    doc
+      .font(PDF_FONT_EMOJI)
+      .fontSize(34)
+      .fillColor(PDF_COLORS.ink)
+      .text(recipe.emoji, PDF_PAGE_MARGIN, startY + 22, { width: thumbSize, align: 'center' });
+  }
+}
+
+function drawRecipeThumb(
+  doc: PDFKit.PDFDocument,
+  recipe: RecipeResponse,
+  imageBuffer: Buffer | null,
+  startY: number,
+  thumbSize: number
+): boolean {
+  if (!imageBuffer) {
+    drawFallbackThumb(doc, recipe, startY, thumbSize);
+    return false;
+  }
+
+  doc.save();
+  try {
+    doc.roundedRect(PDF_PAGE_MARGIN, startY, thumbSize, thumbSize, 10).clip();
+    doc.image(imageBuffer, PDF_PAGE_MARGIN, startY, {
+      fit: [thumbSize, thumbSize],
+      align: 'center',
+      valign: 'center',
+    });
+    doc.restore();
+    doc
+      .roundedRect(PDF_PAGE_MARGIN, startY, thumbSize, thumbSize, 10)
+      .strokeColor(PDF_COLORS.border)
+      .lineWidth(1)
+      .stroke();
+    return true;
+  } catch {
+    doc.restore();
+    drawFallbackThumb(doc, recipe, startY, thumbSize);
+    return false;
+  }
+}
+
+function drawHeroHeader(ctx: PdfRenderContext, input: RecipePdfRenderInput): void {
+  const { doc, labels, contentWidth } = ctx;
+  const { recipe, yieldLabel, imageBuffer } = input;
+  const startY = doc.y;
+  const thumbSize = 84;
+  const textX = PDF_PAGE_MARGIN + thumbSize + 16;
+  const textWidth = contentWidth - thumbSize - 16;
+
+  const renderedPhoto = drawRecipeThumb(doc, recipe, imageBuffer, startY, thumbSize);
+
+  const originLabel = recipe.sourceType === 'imported' ? labels.originImported : labels.originOriginal;
+  const slotLabel = recipe.defaultSlot ? labels.slots[recipe.defaultSlot] : null;
+  const badgeLine = slotLabel ? `${slotLabel}  ·  ${originLabel}` : originLabel;
+
+  doc.font(PDF_FONT_BOLD).fontSize(9).fillColor(PDF_COLORS.terracotta).text(badgeLine.toUpperCase(), textX, startY, {
+    width: textWidth,
+  });
+
+  if (recipe.emoji && renderedPhoto) {
+    doc
+      .font(PDF_FONT_EMOJI)
+      .fontSize(16)
+      .fillColor(PDF_COLORS.ink)
+      .text(recipe.emoji, textX, doc.y + 3, { continued: true });
+    doc.font(PDF_FONT_BOLD).fontSize(18).fillColor(PDF_COLORS.ink).text(` ${recipe.title}`, { width: textWidth });
+  } else {
+    doc
+      .font(PDF_FONT_BOLD)
+      .fontSize(18)
+      .fillColor(PDF_COLORS.ink)
+      .text(recipe.title, textX, doc.y + 3, { width: textWidth });
+  }
+
+  const metaLine = [
+    `${labels.activeTime}: ${recipe.activeTimeMinutes} ${labels.minutesShort}`,
+    `${labels.totalTime}: ${recipe.totalTimeMinutes} ${labels.minutesShort}`,
+    `${labels.yieldLabel}: ${yieldLabel}`,
+  ].join('  ·  ');
+
+  doc
+    .font(PDF_FONT_REGULAR)
+    .fontSize(10)
+    .fillColor(PDF_COLORS.mutedInk)
+    .text(metaLine, textX, doc.y + 5, { width: textWidth });
+
+  if (recipe.tags.length > 0) {
+    doc
+      .font(PDF_FONT_REGULAR)
+      .fontSize(9)
+      .fillColor(PDF_COLORS.sage)
+      .text(recipe.tags.join('  '), textX, doc.y + 4, { width: textWidth });
+  }
+
+  doc.y = Math.max(doc.y + 12, startY + thumbSize + 14);
+}
+
+function drawMacroSummary(ctx: PdfRenderContext, macros: MacroTotals): void {
+  const { doc, labels, contentWidth } = ctx;
+  ensurePdfSpace(doc, 46);
+  const boxY = doc.y;
+  doc.roundedRect(PDF_PAGE_MARGIN, boxY, contentWidth, 34, 8).fillAndStroke(PDF_COLORS.sageTint, PDF_COLORS.border);
+
+  const summary =
+    `${labels.nutritionHeading}:  ` +
+    `${macros.kcal} ${labels.kcal}   ·   ` +
+    `${labels.protein}: ${formatPdfNumber(macros.proteinG)} g   ·   ` +
+    `${labels.carbs}: ${formatPdfNumber(macros.carbsG)} g   ·   ` +
+    `${labels.fat}: ${formatPdfNumber(macros.fatG)} g`;
+
+  doc
+    .font(PDF_FONT_BOLD)
+    .fontSize(9.5)
+    .fillColor(PDF_COLORS.sage)
+    .text(summary, PDF_PAGE_MARGIN + 12, boxY + 11, { width: contentWidth - 24 });
+
+  doc.y = boxY + 46;
+}
+
+function drawEquipmentSection(ctx: PdfRenderContext, equipment: RecipeResponse['equipment']): void {
+  if (equipment.length === 0) return;
+  const { doc, labels, contentWidth } = ctx;
+  const equipmentText = equipment.map(item => labels.equipment[item]).join('  ·  ');
+  ensurePdfSpace(doc, 32);
+  doc
+    .font(PDF_FONT_BOLD)
+    .fontSize(10)
+    .fillColor(PDF_COLORS.ink)
+    .text(`${labels.equipmentHeading}: `, PDF_PAGE_MARGIN, doc.y, { continued: true, width: contentWidth });
+  doc.font(PDF_FONT_REGULAR).fontSize(10).fillColor(PDF_COLORS.mutedInk).text(equipmentText);
+  doc.moveDown(0.5);
+}
+
+function drawFamilyNote(ctx: PdfRenderContext, note: string | null): void {
+  if (!note) return;
+  const { doc, labels, contentWidth } = ctx;
+  const textWidth = contentWidth - 28;
+  doc.font(PDF_FONT_REGULAR).fontSize(10);
+  const textHeight = doc.heightOfString(note, { width: textWidth });
+  const boxHeight = textHeight + 34;
+
+  ensurePdfSpace(doc, boxHeight + 10);
+  const boxY = doc.y;
+
+  doc
+    .roundedRect(PDF_PAGE_MARGIN, boxY, contentWidth, boxHeight, 8)
+    .fillAndStroke(PDF_COLORS.amberBg, PDF_COLORS.amberBorder);
+  doc
+    .font(PDF_FONT_BOLD)
+    .fontSize(9.5)
+    .fillColor(PDF_COLORS.terracotta)
+    .text(labels.familyNoteHeading, PDF_PAGE_MARGIN + 14, boxY + 10, { width: textWidth });
+  doc
+    .font(PDF_FONT_REGULAR)
+    .fontSize(10)
+    .fillColor(PDF_COLORS.ink)
+    .text(note, PDF_PAGE_MARGIN + 14, boxY + 24, { width: textWidth });
+
+  doc.y = boxY + boxHeight + 12;
+}
+
+/** Renders a full warm-paper "Kartka z Kajetu" PDF card buffer via PDFKit. */
+export async function renderRecipePdfBuffer(input: RecipePdfRenderInput): Promise<Buffer> {
+  const fontsDir = resolvePdfFontsDir();
+  const labels = getPdfLabels(input.lang);
+
+  return new Promise<Buffer>((resolve, reject) => {
+    const doc = new PDFDocument({
+      size: 'A4',
+      margin: PDF_PAGE_MARGIN,
+      info: {
+        Title: input.recipe.title,
+        Creator: 'Kajet',
+      },
+    });
+
+    const chunks: Buffer[] = [];
+    doc.on('data', (chunk: Uint8Array) => {
+      chunks.push(Buffer.from(chunk));
+    });
+    doc.on('end', () => resolve(Buffer.concat(chunks)));
+    doc.on('error', reject);
+    doc.on('pageAdded', () => paintPageBackground(doc));
+
+    doc.registerFont(PDF_FONT_REGULAR, join(fontsDir, 'NotoSans-Regular.ttf'));
+    doc.registerFont(PDF_FONT_BOLD, join(fontsDir, 'NotoSans-Bold.ttf'));
+    doc.registerFont(PDF_FONT_EMOJI, join(fontsDir, 'NotoEmoji-Regular.ttf'));
+
+    paintPageBackground(doc);
+    const ctx: PdfRenderContext = {
+      doc,
+      labels,
+      contentWidth: doc.page.width - PDF_PAGE_MARGIN * 2,
+    };
+
+    drawHeroHeader(ctx, input);
+    if (input.scaledMacros) {
+      drawMacroSummary(ctx, input.scaledMacros);
+    }
+    drawEquipmentSection(ctx, input.recipe.equipment);
+    drawFamilyNote(ctx, input.recipe.note);
+    drawIngredientsSection(ctx, input.recipe, input.scaledIngredients);
+    drawStepsSection(ctx, input.recipe, input.scaledIngredients);
+    drawAttributionFooter(ctx, input.recipe);
+
+    doc.end();
+  });
+}

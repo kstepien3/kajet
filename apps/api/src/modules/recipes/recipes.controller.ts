@@ -12,15 +12,20 @@ import {
   Patch,
   Post,
   Query,
+  Res,
+  StreamableFile,
   UseGuards,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiCookieAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiCookieAuth, ApiOperation, ApiProduces, ApiResponse, ApiTags } from '@nestjs/swagger';
+import type { Response } from 'express';
 import { ZodResponse } from 'nestjs-zod';
 
 import { CreateRecipeDto } from './dto/create-recipe.dto';
 import { RecipeListQueryDto } from './dto/recipe-list-query.dto';
+import { RecipePdfQueryDto } from './dto/recipe-pdf-query.dto';
 import { RecipeResponseDto } from './dto/recipe-response.dto';
 import { UpdateRecipeDto } from './dto/update-recipe.dto';
+import { RecipePdfService } from './recipe-pdf.service';
 import { RecipesService } from './recipes.service';
 
 @ApiTags('recipes')
@@ -30,9 +35,11 @@ import { RecipesService } from './recipes.service';
 @Controller('recipes')
 export class RecipesController {
   readonly #recipesService: RecipesService;
+  readonly #recipePdfService: RecipePdfService;
 
-  constructor(recipesService: RecipesService) {
+  constructor(recipesService: RecipesService, recipePdfService: RecipePdfService) {
     this.#recipesService = recipesService;
+    this.#recipePdfService = recipePdfService;
   }
 
   @Get()
@@ -60,6 +67,30 @@ export class RecipesController {
   @ApiResponse({ status: 404, description: 'Recipe not found' })
   getById(@CurrentUser() user: AuthenticatedUser, @Param('id', ParseUUIDPipe) id: string): Promise<RecipeResponseDto> {
     return this.#recipesService.getById(user.id, id);
+  }
+
+  @Get(':id/pdf')
+  @ApiOperation({
+    summary: 'Export recipe as PDF card',
+    description:
+      'Generates a warm-paper "Kartka z Kajetu" PDF for an owned recipe, scaled to optional portions/unit, ' +
+      'localized in en or pl, including macros when available and ADR-0002 source/author attribution.',
+  })
+  @ApiProduces('application/pdf')
+  @ApiResponse({ status: 200, description: 'Generated recipe PDF document' })
+  @ApiResponse({ status: 400, description: 'Invalid recipe UUID or PDF query parameters' })
+  @ApiResponse({ status: 401, description: 'Missing or invalid authentication token' })
+  @ApiResponse({ status: 404, description: 'Recipe not found' })
+  async getPdf(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Query() query: RecipePdfQueryDto,
+    @Res({ passthrough: true }) res: Response
+  ): Promise<StreamableFile> {
+    const { buffer, filename } = await this.#recipePdfService.generateRecipePdf(user.id, id, query);
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+    return new StreamableFile(buffer);
   }
 
   @Post()

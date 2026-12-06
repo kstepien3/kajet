@@ -119,6 +119,7 @@ describe('Recipes endpoints (E2E)', () => {
     try {
       await http.get('/api/recipes').expect(401);
       await http.get(`/api/recipes/${someId}`).expect(401);
+      await http.get(`/api/recipes/${someId}/pdf`).expect(401);
       await http.post('/api/recipes').send(makeOriginalRecipePayload()).expect(401);
       await http.patch(`/api/recipes/${someId}`).send({ title: 'Updated' }).expect(401);
       await http.delete(`/api/recipes/${someId}`).expect(401);
@@ -238,8 +239,32 @@ describe('Recipes endpoints (E2E)', () => {
       expect(bySlotAndTag.body.map((item: { id: string }) => item.id)).toEqual([oats.id]);
 
       await http.get(`/api/recipes/${oats.id}`).set('Authorization', `Bearer ${bob.accessToken}`).expect(404);
+      await http.get(`/api/recipes/${oats.id}/pdf`).set('Authorization', `Bearer ${bob.accessToken}`).expect(404);
 
       await http.get('/api/recipes/not-a-uuid').set('Authorization', `Bearer ${alice.accessToken}`).expect(400);
+      await http.get('/api/recipes/not-a-uuid/pdf').set('Authorization', `Bearer ${alice.accessToken}`).expect(400);
+      await http
+        .get(`/api/recipes/${oats.id}/pdf?portions=0`)
+        .set('Authorization', `Bearer ${alice.accessToken}`)
+        .expect(400);
+
+      const defaultPdfRes = await http
+        .get(`/api/recipes/${oats.id}/pdf`)
+        .set('Authorization', `Bearer ${alice.accessToken}`)
+        .expect(200);
+      expect(defaultPdfRes.headers['content-type']).toContain('application/pdf');
+      expect(defaultPdfRes.headers['content-disposition']).toBe('attachment; filename="overnight-berry-oats.pdf"');
+      expect(Buffer.isBuffer(defaultPdfRes.body)).toBe(true);
+      expect((defaultPdfRes.body as Buffer).subarray(0, 5).toString('ascii')).toBe('%PDF-');
+
+      const pdfRes = await http
+        .get(`/api/recipes/${soup.id}/pdf?portions=3&unit=g&lang=pl`)
+        .set('Authorization', `Bearer ${alice.accessToken}`)
+        .expect(200);
+      expect(pdfRes.headers['content-type']).toContain('application/pdf');
+      expect(pdfRes.headers['content-disposition']).toBe('attachment; filename="roasted-tomato-soup.pdf"');
+      expect(Buffer.isBuffer(pdfRes.body)).toBe(true);
+      expect((pdfRes.body as Buffer).subarray(0, 5).toString('ascii')).toBe('%PDF-');
 
       const fetched = await http
         .get(`/api/recipes/${oats.id}`)
@@ -339,6 +364,7 @@ describe('Recipes endpoints (E2E)', () => {
       expect(doc.paths['/api/recipes']?.get).toBeDefined();
       expect(doc.paths['/api/recipes']?.post).toBeDefined();
       expect(doc.paths['/api/recipes/{id}']?.get).toBeDefined();
+      expect(doc.paths['/api/recipes/{id}/pdf']?.get).toBeDefined();
       expect(doc.paths['/api/recipes/{id}']?.patch).toBeDefined();
       expect(doc.paths['/api/recipes/{id}']?.delete).toBeDefined();
     } finally {

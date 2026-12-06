@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { MealSlotSchema } from './meal-plan';
 import { MacroProfileSchema, UnitConversionsSchema } from './nutrition';
-import { IngredientUnitSchema, SupermarketAisleSchema } from './units';
+import { EatUnitSchema, IngredientUnitSchema, LanguageSchema, SupermarketAisleSchema } from './units';
 
 export const RecipeOriginTypeSchema = z.enum(['original', 'imported']);
 export type RecipeOriginType = z.infer<typeof RecipeOriginTypeSchema>;
@@ -224,3 +224,10 @@ export const RecipeListQuerySchema = z.object({
   tag: optionalTrimmedString(40),
 });
 export type RecipeListQuery = z.infer<typeof RecipeListQuerySchema>;
+
+export const RecipePdfQuerySchema = z.object({
+  portions: z.coerce.number().finite().positive().max(1000).optional(),
+  unit: EatUnitSchema.optional(),
+  lang: LanguageSchema.optional(),
+});
+export type RecipePdfQuery = z.infer<typeof RecipePdfQuerySchema>;
