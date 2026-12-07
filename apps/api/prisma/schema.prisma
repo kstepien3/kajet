@@ -45,14 +45,6 @@ enum EquipmentType {
   bowl
 }
 
-enum RecipeSourcePlatform {
-  blog
-  youtube
-  pdf
-  instagram
-  other
-}
-
 enum ProductSource {
   open_food_facts
   usda
@@ -98,9 +90,7 @@ enum SupermarketAisle {
 
 enum ImportSourceKind {
   link
-  pdf_plan
-  photo
-  raw_text
+  file
 }
 
 enum ImportJobStatus {
@@ -206,9 +196,8 @@ model Recipe {
   title                    String
   sourceType               RecipeOriginType      @map("source_type")
   sourceUrl                String?               @map("source_url")
-  sourcePlatform           RecipeSourcePlatform? @map("source_platform")
-  sourceName               String?               @map("source_name")
   sourceAuthor             String?               @map("source_author")
+  sourceAuthorUrl          String?               @map("source_author_url")
   isPublic                 Boolean               @default(false) @map("is_public")
   defaultSlot              MealSlot?             @map("default_slot")
   imageUrl                 String?               @map("image_url")
@@ -314,7 +303,6 @@ model ImportJob {
   sourceKind     ImportSourceKind @map("source_kind")
   status         ImportJobStatus  @default(queued)
   sourceUrl      String?          @map("source_url")
-  rawText        String?          @map("raw_text")
   targetLanguage Language         @default(en) @map("target_language")
   unitSystem     UnitSystem       @default(metric) @map("unit_system")
   resultRecipeId String?          @map("result_recipe_id") @db.Uuid

@@ -20,9 +20,6 @@ export const EquipmentTypeSchema = z.enum([
 ]);
 export type EquipmentType = z.infer<typeof EquipmentTypeSchema>;
 
-export const RecipeSourcePlatformSchema = z.enum(['blog', 'youtube', 'pdf', 'instagram', 'other']);
-export type RecipeSourcePlatform = z.infer<typeof RecipeSourcePlatformSchema>;
-
 export const RecipeIngredientSchema = z
   .object({
     id: z.string().trim().min(1),
@@ -132,9 +129,8 @@ const RecipeCoreObjectSchema = z.object({
   title: z.string().trim().min(1).max(180),
   sourceType: RecipeOriginTypeSchema,
   sourceUrl: z.string().trim().url().max(2000).optional(),
-  sourcePlatform: RecipeSourcePlatformSchema.optional(),
-  sourceName: z.string().trim().min(1).max(120).optional(),
   sourceAuthor: z.string().trim().min(1).max(120).optional(),
+  sourceAuthorUrl: z.string().trim().url().max(2000).optional(),
   isPublic: z.boolean(),
   defaultSlot: MealSlotSchema.optional(),
   imageUrl: z.string().trim().url().max(2000).optional(),
@@ -163,9 +159,8 @@ export type CreateRecipeInput = z.infer<typeof CreateRecipeSchema>;
 export const UpdateRecipeSchema = RecipeCoreObjectSchema.partial()
   .extend({
     sourceUrl: RecipeCoreObjectSchema.shape.sourceUrl.nullable(),
-    sourcePlatform: RecipeCoreObjectSchema.shape.sourcePlatform.nullable(),
-    sourceName: RecipeCoreObjectSchema.shape.sourceName.nullable(),
     sourceAuthor: RecipeCoreObjectSchema.shape.sourceAuthor.nullable(),
+    sourceAuthorUrl: RecipeCoreObjectSchema.shape.sourceAuthorUrl.nullable(),
     defaultSlot: RecipeCoreObjectSchema.shape.defaultSlot.nullable(),
     imageUrl: RecipeCoreObjectSchema.shape.imageUrl.nullable(),
     emoji: RecipeCoreObjectSchema.shape.emoji.nullable(),
@@ -183,9 +178,8 @@ export const RecipeResponseSchema = z.object({
   title: z.string().min(1).max(180),
   sourceType: RecipeOriginTypeSchema,
   sourceUrl: z.string().url().nullable(),
-  sourcePlatform: RecipeSourcePlatformSchema.nullable(),
-  sourceName: z.string().nullable(),
   sourceAuthor: z.string().nullable(),
+  sourceAuthorUrl: z.string().url().nullable(),
   isPublic: z.boolean(),
   defaultSlot: MealSlotSchema.nullable(),
   imageUrl: z.string().url().nullable(),

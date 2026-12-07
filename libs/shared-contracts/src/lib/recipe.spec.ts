@@ -4,7 +4,6 @@ import {
   RecipeListQuerySchema,
   RecipePdfQuerySchema,
   RecipeResponseSchema,
-  RecipeSourcePlatformSchema,
   UpdateRecipeSchema,
 } from '../index';
 
@@ -14,9 +13,8 @@ describe('recipe contracts', () => {
       title: 'Shakshuka with Feta',
       sourceType: 'imported' as const,
       sourceUrl: 'https://example.com/shakshuka',
-      sourcePlatform: 'blog' as const,
-      sourceName: 'Example Kitchen',
       sourceAuthor: 'Joanna Nowak',
+      sourceAuthorUrl: 'https://example.com/joanna',
       isPublic: false,
       defaultSlot: 'breakfast' as const,
       imageUrl: 'https://example.com/shakshuka.jpg',
@@ -74,7 +72,7 @@ describe('recipe contracts', () => {
     return { validRecipe };
   }
 
-  it('should accept EquipmentType, RecipeSourcePlatform, and extended CreateRecipeSchema fields', () => {
+  it('should accept EquipmentType and extended CreateRecipeSchema fields', () => {
     const { validRecipe } = setup();
 
     expect(EquipmentTypeSchema.options).toEqual([
@@ -88,14 +86,13 @@ describe('recipe contracts', () => {
       'knife_board',
       'bowl',
     ]);
-    expect(RecipeSourcePlatformSchema.options).toEqual(['blog', 'youtube', 'pdf', 'instagram', 'other']);
 
     const parsed = CreateRecipeSchema.parse(validRecipe);
 
     expect(parsed.defaultSlot).toBe('breakfast');
     expect(parsed.equipment).toEqual(['pan', 'knife_board']);
     expect(parsed.tags).toEqual(['#vegetarian', '#quick']);
-    expect(parsed.sourcePlatform).toBe('blog');
+    expect(parsed.sourceAuthorUrl).toBe('https://example.com/joanna');
     expect(parsed.ingredients[1]?.isStaple).toBe(true);
     expect(parsed.steps[0]?.label).toBe('Simmer sauce');
   });

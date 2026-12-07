@@ -128,48 +128,44 @@ export function drawAttributionFooter(ctx: PdfRenderContext, recipe: RecipeRespo
     .stroke();
   doc.y = lineY + 10;
 
-  if (recipe.sourceType === 'imported') {
-    const sourceDetails: string[] = [labels.originImported];
-    if (recipe.sourcePlatform) sourceDetails.push(labels.platforms[recipe.sourcePlatform]);
-    if (recipe.sourceName) sourceDetails.push(`${labels.attributionSource}: ${recipe.sourceName}`);
-    if (recipe.sourceAuthor) sourceDetails.push(`${labels.attributionAuthor}: ${recipe.sourceAuthor}`);
+  const isImported = recipe.sourceType === 'imported';
+  const originLabel = isImported ? labels.originImported : labels.originOriginal;
+  const noticeLabel = isImported ? labels.attributionImportedNotice : labels.attributionOriginalNotice;
 
-    doc
-      .font(PDF_FONT_BOLD)
-      .fontSize(9)
-      .fillColor(PDF_COLORS.ink)
-      .text(sourceDetails.join('  ·  '), PDF_PAGE_MARGIN, doc.y, { width: contentWidth });
-
-    if (recipe.sourceUrl) {
-      doc
-        .font(PDF_FONT_REGULAR)
-        .fontSize(8.5)
-        .fillColor(PDF_COLORS.terracotta)
-        .text(recipe.sourceUrl, PDF_PAGE_MARGIN, doc.y + 2, {
-          width: contentWidth,
-          link: recipe.sourceUrl,
-          underline: true,
-        });
+  // pdfkit stringifies the text argument (TextOptions[] would print "[object
+  // Object]"), so the bold line is drawn as chained chunks instead: with
+  // `lineBreak: false` each call renders at (doc.x, doc.y) and advances
+  // doc.x by the string width, so consecutive calls chain horizontally.
+  doc.font(PDF_FONT_BOLD).fontSize(9).fillColor(PDF_COLORS.ink);
+  doc.text(originLabel, PDF_PAGE_MARGIN, doc.y, { lineBreak: false });
+  if (recipe.sourceAuthor) {
+    doc.text('  ·  ', doc.x, doc.y, { lineBreak: false });
+    const authorOptions: PDFKit.Mixins.TextOptions = { lineBreak: false };
+    if (recipe.sourceAuthorUrl) {
+      authorOptions.link = recipe.sourceAuthorUrl;
+      authorOptions.underline = true;
     }
+    doc.text(`${labels.attributionAuthor}: ${recipe.sourceAuthor}`, doc.x, doc.y, authorOptions);
+  }
 
+  doc.x = PDF_PAGE_MARGIN;
+  doc.y += doc.currentLineHeight(true);
+
+  if (isImported && recipe.sourceUrl) {
     doc
       .font(PDF_FONT_REGULAR)
       .fontSize(8.5)
-      .fillColor(PDF_COLORS.mutedInk)
-      .text(labels.attributionImportedNotice, PDF_PAGE_MARGIN, doc.y + 3, { width: contentWidth });
-    return;
+      .fillColor(PDF_COLORS.terracotta)
+      .text(recipe.sourceUrl, PDF_PAGE_MARGIN, doc.y, {
+        width: contentWidth,
+        link: recipe.sourceUrl,
+        underline: true,
+      });
   }
 
-  const originalParts = [labels.originOriginal];
-  if (recipe.sourceAuthor) originalParts.push(`${labels.attributionAuthor}: ${recipe.sourceAuthor}`);
-  doc
-    .font(PDF_FONT_BOLD)
-    .fontSize(9)
-    .fillColor(PDF_COLORS.ink)
-    .text(originalParts.join('  ·  '), PDF_PAGE_MARGIN, doc.y, { width: contentWidth });
   doc
     .font(PDF_FONT_REGULAR)
     .fontSize(8.5)
     .fillColor(PDF_COLORS.mutedInk)
-    .text(labels.attributionOriginalNotice, PDF_PAGE_MARGIN, doc.y + 2, { width: contentWidth });
+    .text(noticeLabel, PDF_PAGE_MARGIN, doc.y + 3, { width: contentWidth });
 }

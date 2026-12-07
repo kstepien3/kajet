@@ -1,12 +1,6 @@
 import { NotFoundException } from '@nestjs/common';
 
-import {
-  EquipmentType,
-  Language,
-  MealSlot,
-  RecipeOriginType,
-  RecipeSourcePlatform,
-} from '../../generated/prisma/client';
+import { EquipmentType, Language, MealSlot, RecipeOriginType } from '../../generated/prisma/client';
 import * as recipePdfImage from './pdf/recipe-pdf.image';
 import { RecipePdfService } from './recipe-pdf.service';
 
@@ -31,9 +25,8 @@ describe('RecipePdfService', () => {
       title: 'Żurek Śląski z Kiełbasą',
       sourceType: RecipeOriginType.imported,
       sourceUrl: 'https://kuchnia.example.com/zurek-slaski',
-      sourcePlatform: RecipeSourcePlatform.blog,
-      sourceName: 'Kuchnia Polska',
       sourceAuthor: 'Zofia Kowalska',
+      sourceAuthorUrl: 'https://kuchnia.example.com/zofia',
       isPublic: false,
       defaultSlot: MealSlot.lunch_dinner,
       imageUrl: 'https://images.example.com/zurek.png',
@@ -167,9 +160,8 @@ describe('RecipePdfService', () => {
         title: 'Simple Toast',
         sourceType: RecipeOriginType.original,
         sourceUrl: null,
-        sourcePlatform: null,
-        sourceName: null,
         sourceAuthor: null,
+        sourceAuthorUrl: null,
         imageUrl: null,
         emoji: null,
         bgTint: null,

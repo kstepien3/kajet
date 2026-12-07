@@ -1,6 +1,6 @@
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 
-import { EquipmentType, MealSlot, Prisma, RecipeOriginType, RecipeSourcePlatform } from '../../generated/prisma/client';
+import { EquipmentType, MealSlot, Prisma, RecipeOriginType } from '../../generated/prisma/client';
 import { RecipesService } from './recipes.service';
 
 describe('RecipesService', () => {
@@ -16,9 +16,8 @@ describe('RecipesService', () => {
       title: 'Overnight Oats',
       sourceType: RecipeOriginType.original,
       sourceUrl: null,
-      sourcePlatform: null,
-      sourceName: null,
       sourceAuthor: 'Grandma',
+      sourceAuthorUrl: null,
       isPublic: false,
       defaultSlot: MealSlot.breakfast,
       imageUrl: null,
@@ -262,7 +261,6 @@ describe('RecipesService', () => {
       service.create(ownerId, {
         title: 'Illegal Public Import',
         sourceType: 'imported',
-        sourcePlatform: 'blog',
         sourceUrl: 'https://example.com/recipe',
         isPublic: true,
         tags: [],
@@ -304,7 +302,6 @@ describe('RecipesService', () => {
     await expect(
       service.update(ownerId, recipeId, {
         sourceType: 'imported',
-        sourcePlatform: 'youtube',
       })
     ).rejects.toThrow(BadRequestException);
 
@@ -315,7 +312,6 @@ describe('RecipesService', () => {
     const { service, prisma } = setup();
     const existing = makeRecipeRecord({
       sourceType: RecipeOriginType.imported,
-      sourcePlatform: RecipeSourcePlatform.blog,
       perPortionMacrosOverride: { kcal: 500, proteinG: 20, carbsG: 50, fatG: 20 },
       cachedPerPortionMacros: { kcal: 500, proteinG: 20, carbsG: 50, fatG: 20 },
     });

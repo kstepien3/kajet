@@ -8,12 +8,11 @@ import {
   RecipeMicroStepSchema,
   type RecipeOriginType as ContractRecipeOriginType,
   type RecipeResponse,
-  type RecipeSourcePlatform as ContractRecipeSourcePlatform,
   UnitConversionsSchema,
 } from '@kajet/shared-contracts';
 import { z } from 'zod';
 
-import { EquipmentType, MealSlot, Prisma, RecipeOriginType, RecipeSourcePlatform } from '../../generated/prisma/client';
+import { EquipmentType, MealSlot, Prisma, RecipeOriginType } from '../../generated/prisma/client';
 
 const RecipeIngredientsArraySchema = z.array(RecipeIngredientSchema);
 const RecipeMicroStepsArraySchema = z.array(RecipeMicroStepSchema);
@@ -25,9 +24,8 @@ export const RECIPE_SELECT = {
   title: true,
   sourceType: true,
   sourceUrl: true,
-  sourcePlatform: true,
-  sourceName: true,
   sourceAuthor: true,
+  sourceAuthorUrl: true,
   isPublic: true,
   defaultSlot: true,
   imageUrl: true,
@@ -84,22 +82,6 @@ export const EQUIPMENT_TYPE_TO_CONTRACT: Record<EquipmentType, ContractEquipment
   [EquipmentType.bowl]: 'bowl',
 };
 
-export const CONTRACT_TO_SOURCE_PLATFORM: Record<ContractRecipeSourcePlatform, RecipeSourcePlatform> = {
-  blog: RecipeSourcePlatform.blog,
-  youtube: RecipeSourcePlatform.youtube,
-  pdf: RecipeSourcePlatform.pdf,
-  instagram: RecipeSourcePlatform.instagram,
-  other: RecipeSourcePlatform.other,
-};
-
-export const SOURCE_PLATFORM_TO_CONTRACT: Record<RecipeSourcePlatform, ContractRecipeSourcePlatform> = {
-  [RecipeSourcePlatform.blog]: 'blog',
-  [RecipeSourcePlatform.youtube]: 'youtube',
-  [RecipeSourcePlatform.pdf]: 'pdf',
-  [RecipeSourcePlatform.instagram]: 'instagram',
-  [RecipeSourcePlatform.other]: 'other',
-};
-
 export const CONTRACT_TO_MEAL_SLOT: Record<ContractMealSlot, MealSlot> = {
   breakfast: MealSlot.breakfast,
   lunch_dinner: MealSlot.lunch_dinner,
@@ -135,9 +117,8 @@ export function mapRecipeToResponse(record: RecipeRecord): RecipeResponse {
     title: record.title,
     sourceType: ORIGIN_TYPE_TO_CONTRACT[record.sourceType],
     sourceUrl: record.sourceUrl,
-    sourcePlatform: record.sourcePlatform ? SOURCE_PLATFORM_TO_CONTRACT[record.sourcePlatform] : null,
-    sourceName: record.sourceName,
     sourceAuthor: record.sourceAuthor,
+    sourceAuthorUrl: record.sourceAuthorUrl,
     isPublic: record.isPublic,
     defaultSlot: record.defaultSlot ? MEAL_SLOT_TO_CONTRACT[record.defaultSlot] : null,
     imageUrl: record.imageUrl,

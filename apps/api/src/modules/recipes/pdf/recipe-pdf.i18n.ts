@@ -1,9 +1,8 @@
-import type { EquipmentType, Language, MealSlot, RecipeSourcePlatform } from '@kajet/shared-contracts';
+import type { EquipmentType, Language, MealSlot } from '@kajet/shared-contracts';
 
 export interface PdfLabels {
   slots: Record<MealSlot, string>;
   equipment: Record<EquipmentType, string>;
-  platforms: Record<RecipeSourcePlatform, string>;
   originImported: string;
   originOriginal: string;
   activeTime: string;
@@ -25,7 +24,6 @@ export interface PdfLabels {
   timerPrefix: string;
   stepIngredientsPrefix: string;
   attributionAuthor: string;
-  attributionSource: string;
   attributionImportedNotice: string;
   attributionOriginalNotice: string;
   ingredientFallback: string;
@@ -50,13 +48,6 @@ const EN_LABELS: PdfLabels = {
     knife_board: 'Knife & board',
     bowl: 'Bowl',
   },
-  platforms: {
-    blog: 'Blog',
-    youtube: 'YouTube',
-    pdf: 'PDF',
-    instagram: 'Instagram',
-    other: 'Other source',
-  },
   originImported: 'Private (Imported)',
   originOriginal: 'Own recipe',
   activeTime: 'Active',
@@ -78,7 +69,6 @@ const EN_LABELS: PdfLabels = {
   timerPrefix: 'Timer',
   stepIngredientsPrefix: 'Use',
   attributionAuthor: 'Author',
-  attributionSource: 'Source',
   attributionImportedNotice: 'Private personal copy in Kajet (ADR-0002) — do not redistribute publicly.',
   attributionOriginalNotice: 'Prepared with Kajet — family kitchen notebook.',
   ingredientFallback: 'Ingredient',
@@ -103,13 +93,6 @@ const PL_LABELS: PdfLabels = {
     knife_board: 'Deska i nóż',
     bowl: 'Miska',
   },
-  platforms: {
-    blog: 'Blog',
-    youtube: 'YouTube',
-    pdf: 'PDF',
-    instagram: 'Instagram',
-    other: 'Inne źródło',
-  },
   originImported: 'Prywatny (Zaimportowany)',
   originOriginal: 'Własny przepis',
   activeTime: 'Czas aktywny',
@@ -131,7 +114,6 @@ const PL_LABELS: PdfLabels = {
   timerPrefix: 'Minutnik',
   stepIngredientsPrefix: 'Użyj',
   attributionAuthor: 'Autor',
-  attributionSource: 'Źródło',
   attributionImportedNotice: 'Prywatna kopia w Kajecie (ADR-0002) — wyłącznie do użytku domowego.',
   attributionOriginalNotice: 'Wygenerowano w Kajecie — rodzinnym przepiśniku.',
   ingredientFallback: 'Składnik',

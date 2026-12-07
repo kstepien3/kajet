@@ -16,7 +16,6 @@ import {
   CONTRACT_TO_EQUIPMENT_TYPE,
   CONTRACT_TO_MEAL_SLOT,
   CONTRACT_TO_ORIGIN_TYPE,
-  CONTRACT_TO_SOURCE_PLATFORM,
   mapRecipeToResponse,
   ORIGIN_TYPE_TO_CONTRACT,
   parseOptionalMacrosJson,
@@ -83,11 +82,8 @@ function buildRecipeMetadataUpdate(input: UpdateRecipeInput): Prisma.RecipeUpdat
     ...(input.title !== undefined ? { title: input.title } : {}),
     ...(input.sourceType !== undefined ? { sourceType: CONTRACT_TO_ORIGIN_TYPE[input.sourceType] } : {}),
     ...(input.sourceUrl !== undefined ? { sourceUrl: input.sourceUrl } : {}),
-    ...(input.sourcePlatform !== undefined
-      ? { sourcePlatform: input.sourcePlatform === null ? null : CONTRACT_TO_SOURCE_PLATFORM[input.sourcePlatform] }
-      : {}),
-    ...(input.sourceName !== undefined ? { sourceName: input.sourceName } : {}),
     ...(input.sourceAuthor !== undefined ? { sourceAuthor: input.sourceAuthor } : {}),
+    ...(input.sourceAuthorUrl !== undefined ? { sourceAuthorUrl: input.sourceAuthorUrl } : {}),
     ...(input.isPublic !== undefined ? { isPublic: input.isPublic } : {}),
     ...(input.defaultSlot !== undefined
       ? { defaultSlot: input.defaultSlot === null ? null : CONTRACT_TO_MEAL_SLOT[input.defaultSlot] }
@@ -184,9 +180,8 @@ export class RecipesService {
         title: input.title,
         sourceType: CONTRACT_TO_ORIGIN_TYPE[input.sourceType],
         sourceUrl: input.sourceUrl ?? null,
-        sourcePlatform: input.sourcePlatform ? CONTRACT_TO_SOURCE_PLATFORM[input.sourcePlatform] : null,
-        sourceName: input.sourceName ?? null,
         sourceAuthor: input.sourceAuthor ?? null,
+        sourceAuthorUrl: input.sourceAuthorUrl ?? null,
         isPublic: input.isPublic,
         defaultSlot: input.defaultSlot ? CONTRACT_TO_MEAL_SLOT[input.defaultSlot] : null,
         imageUrl: input.imageUrl ?? null,
