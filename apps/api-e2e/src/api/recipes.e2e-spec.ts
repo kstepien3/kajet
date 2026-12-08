@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 
 import { AppModule } from '@api/app.module';
 import { buildSwaggerDocument, HttpExceptionFilter, PrismaService } from '@core/index';
-import { AuthSessionSchema, RecipeResponseSchema } from '@kajet/shared-contracts';
+import { AuthSessionSchema, makeCreateRecipePayload, RecipeResponseSchema } from '@kajet/shared-contracts';
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import cookieParser from 'cookie-parser';
@@ -63,16 +63,16 @@ describe('Recipes endpoints (E2E)', () => {
   }
 
   function makeOriginalRecipePayload() {
-    return {
+    return makeCreateRecipePayload({
       title: 'Overnight Berry Oats',
-      sourceType: 'original' as const,
+      sourceType: 'original',
       isPublic: false,
-      defaultSlot: 'breakfast' as const,
+      defaultSlot: 'breakfast',
       tags: ['#family', '#quick'],
       activeTimeMinutes: 5,
       totalTimeMinutes: 10,
       baseServings: 2,
-      equipment: ['bowl', 'knife_board'] as const,
+      equipment: ['bowl', 'knife_board'],
       note: 'Best with fresh blueberries.',
       unitConversions: {
         yieldLabel: '2 bowls',
@@ -83,8 +83,8 @@ describe('Recipes endpoints (E2E)', () => {
           id: 'ing-1',
           customName: 'Rolled oats',
           quantity: 100,
-          unit: 'g' as const,
-          aisle: 'dry_goods' as const,
+          unit: 'g',
+          aisle: 'dry_goods',
           isStaple: false,
           macrosPer100: { kcal: 380, proteinG: 13, carbsG: 66, fatG: 7 },
         },
@@ -92,8 +92,8 @@ describe('Recipes endpoints (E2E)', () => {
           id: 'ing-2',
           customName: 'Milk',
           quantity: 200,
-          unit: 'ml' as const,
-          aisle: 'dairy' as const,
+          unit: 'ml',
+          aisle: 'dairy',
           isStaple: false,
           macrosPer100: { kcal: 50, proteinG: 3.3, carbsG: 4.8, fatG: 2 },
         },
@@ -107,7 +107,7 @@ describe('Recipes endpoints (E2E)', () => {
           ingredientIds: ['ing-1', 'ing-2'],
         },
       ],
-    };
+    });
   }
 
   it('should enforce 401 when unauthenticated on all /api/recipes endpoints', async () => {

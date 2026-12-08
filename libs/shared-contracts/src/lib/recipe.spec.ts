@@ -6,23 +6,24 @@ import {
   RecipeResponseSchema,
   UpdateRecipeSchema,
 } from '../index';
+import { makeCreateRecipePayload } from './testing/recipe-fixtures';
 
 describe('recipe contracts', () => {
   function setup() {
-    const validRecipe = {
+    const validRecipe = makeCreateRecipePayload({
       title: 'Shakshuka with Feta',
-      sourceType: 'imported' as const,
+      sourceType: 'imported',
       sourceUrl: 'https://example.com/shakshuka',
       sourceAuthor: 'Joanna Nowak',
       sourceAuthorUrl: 'https://example.com/joanna',
       isPublic: false,
-      defaultSlot: 'breakfast' as const,
+      defaultSlot: 'breakfast',
       imageUrl: 'https://example.com/shakshuka.jpg',
       tags: ['#vegetarian', '#quick'],
       activeTimeMinutes: 8,
       totalTimeMinutes: 18,
       baseServings: 2,
-      equipment: ['pan', 'knife_board'] as const,
+      equipment: ['pan', 'knife_board'],
       note: 'Keep heat low after cracking eggs.',
       unitConversions: {
         yieldLabel: '1 skillet (2 portions)',
@@ -33,16 +34,16 @@ describe('recipe contracts', () => {
           id: 'ing-1',
           customName: 'Canned tomatoes',
           quantity: 400,
-          unit: 'g' as const,
-          aisle: 'dry_goods' as const,
+          unit: 'g',
+          aisle: 'dry_goods',
           isStaple: false,
         },
         {
           id: 'ing-2',
           customName: 'Olive oil',
           quantity: 10,
-          unit: 'ml' as const,
-          aisle: 'spices' as const,
+          unit: 'ml',
+          aisle: 'spices',
           isStaple: true,
         },
       ],
@@ -65,7 +66,7 @@ describe('recipe contracts', () => {
           ingredientIds: [],
         },
       ],
-    };
+    });
 
     return { validRecipe };
   }
