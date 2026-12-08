@@ -2,7 +2,7 @@ import { BadRequestException, NotFoundException } from '@nestjs/common';
 
 import { MealSlot, Prisma, RecipeOriginType } from '../../generated/prisma/client';
 import { RecipesService } from './recipes.service';
-import { FIXTURE_NOW, OWNER_ID, RECIPE_ID, makeRecipeRecord } from './test-fixtures';
+import { FIXTURE_NOW, makeRecipeRecord, OWNER_ID, RECIPE_ID } from './test-fixtures';
 
 describe('RecipesService', () => {
   const ownerId = OWNER_ID;
