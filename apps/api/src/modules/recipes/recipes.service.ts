@@ -25,117 +25,6 @@ import {
   type RecipeRecord,
 } from './recipe.mapper';
 
-function toNullablePrismaJson(value: unknown): Prisma.NullableJsonNullValueInput | Prisma.InputJsonValue {
-  return value === null ? Prisma.DbNull : toPrismaJson(value);
-}
-
-function assertPrivateImportedInvariant(sourceType: RecipeOriginType, isPublic: boolean): void {
-  if (sourceType === 'imported' && isPublic) {
-    throw new BadRequestException('Imported recipes are strictly private and cannot be published');
-  }
-}
-
-function assertStepIngredientReferences(
-  ingredients: readonly Pick<RecipeIngredient, 'id'>[],
-  steps: readonly Pick<RecipeMicroStep, 'id' | 'ingredientIds'>[]
-): void {
-  const ingredientIds = new Set(ingredients.map(item => item.id));
-  for (const step of steps) {
-    for (const ingredientId of step.ingredientIds) {
-      if (!ingredientIds.has(ingredientId)) {
-        throw new BadRequestException(`Step "${step.id}" references missing ingredientId "${ingredientId}"`);
-      }
-    }
-  }
-}
-
-function resolveValidatedUpdateMacros(
-  existing: RecipeRecord,
-  input: UpdateRecipeInput
-): RecipeResponse['cachedPerPortionMacros'] {
-  const nextSourceType = input.sourceType ?? ORIGIN_TYPE_TO_CONTRACT[existing.sourceType];
-  const nextIsPublic = input.isPublic ?? existing.isPublic;
-  assertPrivateImportedInvariant(nextSourceType, nextIsPublic);
-
-  const nextActiveTime = input.activeTimeMinutes ?? existing.activeTimeMinutes;
-  const nextTotalTime = input.totalTimeMinutes ?? existing.totalTimeMinutes;
-  if (nextTotalTime < nextActiveTime) {
-    throw new BadRequestException('totalTimeMinutes cannot be less than activeTimeMinutes');
-  }
-
-  const nextIngredients = input.ingredients ?? parseRecipeIngredientsJson(existing.ingredients);
-  const nextSteps = input.steps ?? parseRecipeStepsJson(existing.steps);
-  if (input.ingredients !== undefined || input.steps !== undefined) {
-    assertStepIngredientReferences(nextIngredients, nextSteps);
-  }
-
-  const nextOverride =
-    input.perPortionMacrosOverride === undefined
-      ? parseOptionalMacrosJson(existing.perPortionMacrosOverride)
-      : input.perPortionMacrosOverride;
-  const nextBaseServings = input.baseServings ?? existing.baseServings;
-  return nextOverride ?? calculateRecipePerPortionMacros(nextIngredients, nextBaseServings);
-}
-
-function buildRecipeMetadataUpdate(input: UpdateRecipeInput): Prisma.RecipeUpdateInput {
-  return {
-    ...(input.title !== undefined ? { title: input.title } : {}),
-    ...(input.sourceType !== undefined ? { sourceType: CONTRACT_TO_ORIGIN_TYPE[input.sourceType] } : {}),
-    ...(input.sourceUrl !== undefined ? { sourceUrl: input.sourceUrl } : {}),
-    ...(input.sourceAuthor !== undefined ? { sourceAuthor: input.sourceAuthor } : {}),
-    ...(input.sourceAuthorUrl !== undefined ? { sourceAuthorUrl: input.sourceAuthorUrl } : {}),
-    ...(input.isPublic !== undefined ? { isPublic: input.isPublic } : {}),
-    ...(input.defaultSlot !== undefined
-      ? { defaultSlot: input.defaultSlot === null ? null : CONTRACT_TO_MEAL_SLOT[input.defaultSlot] }
-      : {}),
-    ...(input.imageUrl !== undefined ? { imageUrl: input.imageUrl } : {}),
-    ...(input.emoji !== undefined ? { emoji: input.emoji } : {}),
-    ...(input.bgTint !== undefined ? { bgTint: input.bgTint } : {}),
-    ...(input.tags !== undefined ? { tags: input.tags } : {}),
-  };
-}
-
-function buildRecipeUpdateData(
-  input: UpdateRecipeInput,
-  cachedMacros: RecipeResponse['cachedPerPortionMacros']
-): Prisma.RecipeUpdateInput {
-  return {
-    ...buildRecipeMetadataUpdate(input),
-    ...(input.activeTimeMinutes !== undefined ? { activeTimeMinutes: input.activeTimeMinutes } : {}),
-    ...(input.totalTimeMinutes !== undefined ? { totalTimeMinutes: input.totalTimeMinutes } : {}),
-    ...(input.baseServings !== undefined ? { baseServings: input.baseServings } : {}),
-    ...(input.equipment !== undefined
-      ? { equipment: input.equipment.map(item => CONTRACT_TO_EQUIPMENT_TYPE[item]) }
-      : {}),
-    ...(input.note !== undefined ? { note: input.note } : {}),
-    ...(input.unitConversions !== undefined ? { unitConversions: toPrismaJson(input.unitConversions) } : {}),
-    ...(input.ingredients !== undefined ? { ingredients: toPrismaJson(input.ingredients) } : {}),
-    ...(input.steps !== undefined ? { steps: toPrismaJson(input.steps) } : {}),
-    ...(input.perPortionMacrosOverride !== undefined
-      ? { perPortionMacrosOverride: toNullablePrismaJson(input.perPortionMacrosOverride) }
-      : {}),
-    cachedPerPortionMacros: toNullablePrismaJson(cachedMacros),
-  };
-}
-
-function matchesQueryFilters(recipe: RecipeResponse, query: RecipeListQuery): boolean {
-  if (query.tag) {
-    const normalizedTag = query.tag.toLowerCase();
-    const hasTag = recipe.tags.some(tag => tag.toLowerCase() === normalizedTag);
-    if (!hasTag) return false;
-  }
-
-  if (query.search) {
-    const term = query.search.toLowerCase();
-    const titleMatches = recipe.title.toLowerCase().includes(term);
-    const tagMatches = recipe.tags.some(tag => tag.toLowerCase().includes(term));
-    const ingredientMatches = recipe.ingredients.some(ing => ing.customName?.toLowerCase().includes(term) ?? false);
-    if (!titleMatches && !tagMatches && !ingredientMatches) return false;
-  }
-
-  return true;
-}
-
 @Injectable()
 export class RecipesService {
   readonly #prisma: PrismaService;
@@ -156,7 +45,7 @@ export class RecipesService {
 
     const recipes = records.map(mapRecipeToResponse);
     if (!query.search && !query.tag) return recipes;
-    return recipes.filter(recipe => matchesQueryFilters(recipe, query));
+    return recipes.filter(recipe => this.#matchesQueryFilters(recipe, query));
   }
 
   async getById(userId: string, recipeId: string): Promise<RecipeResponse> {
@@ -169,7 +58,7 @@ export class RecipesService {
   }
 
   async create(userId: string, input: CreateRecipeInput): Promise<RecipeResponse> {
-    assertPrivateImportedInvariant(input.sourceType, input.isPublic);
+    this.#assertPrivateImportedInvariant(input.sourceType, input.isPublic);
 
     const cachedMacros =
       input.perPortionMacrosOverride ?? calculateRecipePerPortionMacros(input.ingredients, input.baseServings);
@@ -198,7 +87,7 @@ export class RecipesService {
         steps: toPrismaJson(input.steps),
         perPortionMacrosOverride:
           input.perPortionMacrosOverride !== undefined ? toPrismaJson(input.perPortionMacrosOverride) : Prisma.DbNull,
-        cachedPerPortionMacros: toNullablePrismaJson(cachedMacros),
+        cachedPerPortionMacros: this.#toNullablePrismaJson(cachedMacros),
       },
       select: RECIPE_SELECT,
     });
@@ -213,8 +102,8 @@ export class RecipesService {
     });
     if (!existing) throw new NotFoundException('Recipe not found');
 
-    const cachedMacros = resolveValidatedUpdateMacros(existing, input);
-    const data = buildRecipeUpdateData(input, cachedMacros);
+    const cachedMacros = this.#resolveValidatedUpdateMacros(existing, input);
+    const data = this.#buildRecipeUpdateData(input, cachedMacros);
 
     const updated = await this.#prisma.recipe.update({
       where: { id: recipeId },
@@ -235,5 +124,116 @@ export class RecipesService {
     await this.#prisma.recipe.delete({
       where: { id: recipeId },
     });
+  }
+
+  #toNullablePrismaJson(value: unknown): Prisma.NullableJsonNullValueInput | Prisma.InputJsonValue {
+    return value === null ? Prisma.DbNull : toPrismaJson(value);
+  }
+
+  #assertPrivateImportedInvariant(sourceType: RecipeOriginType, isPublic: boolean): void {
+    if (sourceType === 'imported' && isPublic) {
+      throw new BadRequestException('Imported recipes are strictly private and cannot be published');
+    }
+  }
+
+  #assertStepIngredientReferences(
+    ingredients: readonly Pick<RecipeIngredient, 'id'>[],
+    steps: readonly Pick<RecipeMicroStep, 'id' | 'ingredientIds'>[]
+  ): void {
+    const ingredientIds = new Set(ingredients.map(item => item.id));
+    for (const step of steps) {
+      for (const ingredientId of step.ingredientIds) {
+        if (!ingredientIds.has(ingredientId)) {
+          throw new BadRequestException(`Step "${step.id}" references missing ingredientId "${ingredientId}"`);
+        }
+      }
+    }
+  }
+
+  #resolveValidatedUpdateMacros(
+    existing: RecipeRecord,
+    input: UpdateRecipeInput
+  ): RecipeResponse['cachedPerPortionMacros'] {
+    const nextSourceType = input.sourceType ?? ORIGIN_TYPE_TO_CONTRACT[existing.sourceType];
+    const nextIsPublic = input.isPublic ?? existing.isPublic;
+    this.#assertPrivateImportedInvariant(nextSourceType, nextIsPublic);
+
+    const nextActiveTime = input.activeTimeMinutes ?? existing.activeTimeMinutes;
+    const nextTotalTime = input.totalTimeMinutes ?? existing.totalTimeMinutes;
+    if (nextTotalTime < nextActiveTime) {
+      throw new BadRequestException('totalTimeMinutes cannot be less than activeTimeMinutes');
+    }
+
+    const nextIngredients = input.ingredients ?? parseRecipeIngredientsJson(existing.ingredients);
+    const nextSteps = input.steps ?? parseRecipeStepsJson(existing.steps);
+    if (input.ingredients !== undefined || input.steps !== undefined) {
+      this.#assertStepIngredientReferences(nextIngredients, nextSteps);
+    }
+
+    const nextOverride =
+      input.perPortionMacrosOverride === undefined
+        ? parseOptionalMacrosJson(existing.perPortionMacrosOverride)
+        : input.perPortionMacrosOverride;
+    const nextBaseServings = input.baseServings ?? existing.baseServings;
+    return nextOverride ?? calculateRecipePerPortionMacros(nextIngredients, nextBaseServings);
+  }
+
+  #buildRecipeMetadataUpdate(input: UpdateRecipeInput): Prisma.RecipeUpdateInput {
+    return {
+      ...(input.title !== undefined ? { title: input.title } : {}),
+      ...(input.sourceType !== undefined ? { sourceType: CONTRACT_TO_ORIGIN_TYPE[input.sourceType] } : {}),
+      ...(input.sourceUrl !== undefined ? { sourceUrl: input.sourceUrl } : {}),
+      ...(input.sourceAuthor !== undefined ? { sourceAuthor: input.sourceAuthor } : {}),
+      ...(input.sourceAuthorUrl !== undefined ? { sourceAuthorUrl: input.sourceAuthorUrl } : {}),
+      ...(input.isPublic !== undefined ? { isPublic: input.isPublic } : {}),
+      ...(input.defaultSlot !== undefined
+        ? { defaultSlot: input.defaultSlot === null ? null : CONTRACT_TO_MEAL_SLOT[input.defaultSlot] }
+        : {}),
+      ...(input.imageUrl !== undefined ? { imageUrl: input.imageUrl } : {}),
+      ...(input.emoji !== undefined ? { emoji: input.emoji } : {}),
+      ...(input.bgTint !== undefined ? { bgTint: input.bgTint } : {}),
+      ...(input.tags !== undefined ? { tags: input.tags } : {}),
+    };
+  }
+
+  #buildRecipeUpdateData(
+    input: UpdateRecipeInput,
+    cachedMacros: RecipeResponse['cachedPerPortionMacros']
+  ): Prisma.RecipeUpdateInput {
+    return {
+      ...this.#buildRecipeMetadataUpdate(input),
+      ...(input.activeTimeMinutes !== undefined ? { activeTimeMinutes: input.activeTimeMinutes } : {}),
+      ...(input.totalTimeMinutes !== undefined ? { totalTimeMinutes: input.totalTimeMinutes } : {}),
+      ...(input.baseServings !== undefined ? { baseServings: input.baseServings } : {}),
+      ...(input.equipment !== undefined
+        ? { equipment: input.equipment.map(item => CONTRACT_TO_EQUIPMENT_TYPE[item]) }
+        : {}),
+      ...(input.note !== undefined ? { note: input.note } : {}),
+      ...(input.unitConversions !== undefined ? { unitConversions: toPrismaJson(input.unitConversions) } : {}),
+      ...(input.ingredients !== undefined ? { ingredients: toPrismaJson(input.ingredients) } : {}),
+      ...(input.steps !== undefined ? { steps: toPrismaJson(input.steps) } : {}),
+      ...(input.perPortionMacrosOverride !== undefined
+        ? { perPortionMacrosOverride: this.#toNullablePrismaJson(input.perPortionMacrosOverride) }
+        : {}),
+      cachedPerPortionMacros: this.#toNullablePrismaJson(cachedMacros),
+    };
+  }
+
+  #matchesQueryFilters(recipe: RecipeResponse, query: RecipeListQuery): boolean {
+    if (query.tag) {
+      const normalizedTag = query.tag.toLowerCase();
+      const hasTag = recipe.tags.some(tag => tag.toLowerCase() === normalizedTag);
+      if (!hasTag) return false;
+    }
+
+    if (query.search) {
+      const term = query.search.toLowerCase();
+      const titleMatches = recipe.title.toLowerCase().includes(term);
+      const tagMatches = recipe.tags.some(tag => tag.toLowerCase().includes(term));
+      const ingredientMatches = recipe.ingredients.some(ing => ing.customName?.toLowerCase().includes(term) ?? false);
+      if (!titleMatches && !tagMatches && !ingredientMatches) return false;
+    }
+
+    return true;
   }
 }
