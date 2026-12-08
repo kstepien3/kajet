@@ -64,7 +64,7 @@ describe('RecipePdfService', () => {
     expect(result.buffer.length).toBeGreaterThan(5000);
   });
 
-  it('should fall back gracefully to bgTint and emoji when downloaded raster bytes are corrupt', async () => {
+  it('should fall back gracefully to the neutral tint when downloaded raster bytes are corrupt', async () => {
     const { service, prisma } = setup(CORRUPT_PNG);
     prisma.recipe.findFirst.mockResolvedValueOnce(makeRecipeRecord('imported'));
 
@@ -87,8 +87,6 @@ describe('RecipePdfService', () => {
         sourceAuthor: null,
         sourceAuthorUrl: null,
         imageUrl: null,
-        emoji: null,
-        bgTint: null,
         tags: [],
         equipment: [],
         note: null,

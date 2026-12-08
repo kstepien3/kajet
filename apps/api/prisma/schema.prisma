@@ -201,8 +201,6 @@ model Recipe {
   isPublic                 Boolean               @default(false) @map("is_public")
   defaultSlot              MealSlot?             @map("default_slot")
   imageUrl                 String?               @map("image_url")
-  emoji                    String?
-  bgTint                   String?               @map("bg_tint")
   tags                     String[]              @default([])
   activeTimeMinutes        Int                   @map("active_time_minutes")
   totalTimeMinutes         Int                   @map("total_time_minutes")

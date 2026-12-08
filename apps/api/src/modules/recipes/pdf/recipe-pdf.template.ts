@@ -16,11 +16,9 @@ import {
   formatPdfNumber,
   PDF_COLORS,
   PDF_FONT_BOLD,
-  PDF_FONT_EMOJI,
   PDF_FONT_REGULAR,
   PDF_PAGE_MARGIN,
   resolvePdfFontsDir,
-  sanitizeHexColor,
 } from './recipe-pdf.styles';
 
 export interface RecipePdfRenderInput {
@@ -38,29 +36,35 @@ function paintPageBackground(doc: PDFKit.PDFDocument): void {
   doc.restore();
 }
 
-function drawFallbackThumb(doc: PDFKit.PDFDocument, recipe: RecipeResponse, startY: number, thumbSize: number): void {
+function drawFallbackThumb(doc: PDFKit.PDFDocument, startY: number, thumbSize: number): void {
   doc
     .roundedRect(PDF_PAGE_MARGIN, startY, thumbSize, thumbSize, 10)
-    .fillAndStroke(sanitizeHexColor(recipe.bgTint), PDF_COLORS.border);
-  if (recipe.emoji) {
-    doc
-      .font(PDF_FONT_EMOJI)
-      .fontSize(34)
-      .fillColor(PDF_COLORS.ink)
-      .text(recipe.emoji, PDF_PAGE_MARGIN, startY + 22, { width: thumbSize, align: 'center' });
-  }
+    .fillAndStroke(PDF_COLORS.defaultTint, PDF_COLORS.border);
+
+  // Minimal plate glyph: two concentric circles, no emoji font required.
+  const cx = PDF_PAGE_MARGIN + thumbSize / 2;
+  const cy = startY + thumbSize / 2;
+  doc
+    .lineWidth(2)
+    .strokeColor(PDF_COLORS.mutedInk)
+    .circle(cx, cy, thumbSize * 0.28)
+    .stroke();
+  doc
+    .lineWidth(1.5)
+    .strokeColor(PDF_COLORS.mutedInk)
+    .circle(cx, cy, thumbSize * 0.17)
+    .stroke();
 }
 
 function drawRecipeThumb(
   doc: PDFKit.PDFDocument,
-  recipe: RecipeResponse,
   imageBuffer: Buffer | null,
   startY: number,
   thumbSize: number
-): boolean {
+): void {
   if (!imageBuffer) {
-    drawFallbackThumb(doc, recipe, startY, thumbSize);
-    return false;
+    drawFallbackThumb(doc, startY, thumbSize);
+    return;
   }
 
   doc.save();
@@ -77,11 +81,10 @@ function drawRecipeThumb(
       .strokeColor(PDF_COLORS.border)
       .lineWidth(1)
       .stroke();
-    return true;
+    return;
   } catch {
     doc.restore();
-    drawFallbackThumb(doc, recipe, startY, thumbSize);
-    return false;
+    drawFallbackThumb(doc, startY, thumbSize);
   }
 }
 
@@ -93,7 +96,7 @@ function drawHeroHeader(ctx: PdfRenderContext, input: RecipePdfRenderInput): voi
   const textX = PDF_PAGE_MARGIN + thumbSize + 16;
   const textWidth = contentWidth - thumbSize - 16;
 
-  const renderedPhoto = drawRecipeThumb(doc, recipe, imageBuffer, startY, thumbSize);
+  drawRecipeThumb(doc, imageBuffer, startY, thumbSize);
 
   const originLabel = recipe.sourceType === 'imported' ? labels.originImported : labels.originOriginal;
   const slotLabel = recipe.defaultSlot ? labels.slots[recipe.defaultSlot] : null;
@@ -103,20 +106,11 @@ function drawHeroHeader(ctx: PdfRenderContext, input: RecipePdfRenderInput): voi
     width: textWidth,
   });
 
-  if (recipe.emoji && renderedPhoto) {
-    doc
-      .font(PDF_FONT_EMOJI)
-      .fontSize(16)
-      .fillColor(PDF_COLORS.ink)
-      .text(recipe.emoji, textX, doc.y + 3, { continued: true });
-    doc.font(PDF_FONT_BOLD).fontSize(18).fillColor(PDF_COLORS.ink).text(` ${recipe.title}`, { width: textWidth });
-  } else {
-    doc
-      .font(PDF_FONT_BOLD)
-      .fontSize(18)
-      .fillColor(PDF_COLORS.ink)
-      .text(recipe.title, textX, doc.y + 3, { width: textWidth });
-  }
+  doc
+    .font(PDF_FONT_BOLD)
+    .fontSize(18)
+    .fillColor(PDF_COLORS.ink)
+    .text(recipe.title, textX, doc.y + 3, { width: textWidth });
 
   const metaLine = [
     `${labels.activeTime}: ${recipe.activeTimeMinutes} ${labels.minutesShort}`,
@@ -230,7 +224,6 @@ export async function renderRecipePdfBuffer(input: RecipePdfRenderInput): Promis
 
     doc.registerFont(PDF_FONT_REGULAR, join(fontsDir, 'NotoSans-Regular.ttf'));
     doc.registerFont(PDF_FONT_BOLD, join(fontsDir, 'NotoSans-Bold.ttf'));
-    doc.registerFont(PDF_FONT_EMOJI, join(fontsDir, 'NotoEmoji-Regular.ttf'));
 
     paintPageBackground(doc);
     const ctx: PdfRenderContext = {

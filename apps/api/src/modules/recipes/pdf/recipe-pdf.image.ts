@@ -93,7 +93,7 @@ async function readBoundedBody(response: Response): Promise<Buffer | null> {
  * Fetches an external recipe photo for PDFKit embedding with strict SSRF,
  * HTTPS-only, 2s timeout, 2MB size, and JPEG/PNG magic-byte guards.
  * Returns `null` on any failure or unsupported format (e.g. WebP) so the
- * template gracefully falls back to `bgTint` + `emoji`.
+ * template gracefully falls back to the neutral title hero.
  */
 export async function fetchSafeRecipeImage(imageUrl: string): Promise<Buffer | null> {
   let parsed: URL;

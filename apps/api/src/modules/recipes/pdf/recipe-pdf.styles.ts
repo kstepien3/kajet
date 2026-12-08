@@ -17,7 +17,6 @@ export const PDF_COLORS = {
 export const PDF_PAGE_MARGIN = 40;
 export const PDF_FONT_REGULAR = 'NotoSans';
 export const PDF_FONT_BOLD = 'NotoSansBold';
-export const PDF_FONT_EMOJI = 'NotoEmoji';
 
 export function resolvePdfFontsDir(): string {
   const candidates = [
@@ -31,11 +30,6 @@ export function resolvePdfFontsDir(): string {
     throw new Error('Bundled PDF fonts directory not found');
   }
   return found;
-}
-
-export function sanitizeHexColor(value: string | null): string {
-  if (!value) return PDF_COLORS.defaultTint;
-  return /^#[\da-f]{6}$/i.test(value.trim()) ? value.trim() : PDF_COLORS.defaultTint;
 }
 
 export function formatPdfNumber(value: number): string {

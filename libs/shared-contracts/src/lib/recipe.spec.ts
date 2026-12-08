@@ -18,8 +18,6 @@ describe('recipe contracts', () => {
       isPublic: false,
       defaultSlot: 'breakfast' as const,
       imageUrl: 'https://example.com/shakshuka.jpg',
-      emoji: '🍳',
-      bgTint: '#FBECE8',
       tags: ['#vegetarian', '#quick'],
       activeTimeMinutes: 8,
       totalTimeMinutes: 18,

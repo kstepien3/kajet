@@ -74,8 +74,6 @@ export class RecipesService {
         isPublic: input.isPublic,
         defaultSlot: input.defaultSlot ? CONTRACT_TO_MEAL_SLOT[input.defaultSlot] : null,
         imageUrl: input.imageUrl ?? null,
-        emoji: input.emoji ?? null,
-        bgTint: input.bgTint ?? null,
         tags: input.tags,
         activeTimeMinutes: input.activeTimeMinutes,
         totalTimeMinutes: input.totalTimeMinutes,
@@ -190,8 +188,6 @@ export class RecipesService {
         ? { defaultSlot: input.defaultSlot === null ? null : CONTRACT_TO_MEAL_SLOT[input.defaultSlot] }
         : {}),
       ...(input.imageUrl !== undefined ? { imageUrl: input.imageUrl } : {}),
-      ...(input.emoji !== undefined ? { emoji: input.emoji } : {}),
-      ...(input.bgTint !== undefined ? { bgTint: input.bgTint } : {}),
       ...(input.tags !== undefined ? { tags: input.tags } : {}),
     };
   }

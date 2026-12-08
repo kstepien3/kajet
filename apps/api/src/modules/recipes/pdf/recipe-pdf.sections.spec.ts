@@ -7,7 +7,6 @@ import { getPdfLabels } from './recipe-pdf.i18n';
 import { drawAttributionFooter } from './recipe-pdf.sections';
 import {
   PDF_FONT_BOLD,
-  PDF_FONT_EMOJI,
   PDF_FONT_REGULAR,
   PDF_PAGE_MARGIN,
   resolvePdfFontsDir,
@@ -31,8 +30,6 @@ describe('drawAttributionFooter', () => {
       isPublic: false,
       defaultSlot: null,
       imageUrl: null,
-      emoji: null,
-      bgTint: null,
       tags: [],
       activeTimeMinutes: 20,
       totalTimeMinutes: 95,
@@ -64,7 +61,6 @@ describe('drawAttributionFooter', () => {
 
     doc.registerFont(PDF_FONT_REGULAR, join(resolvePdfFontsDir(), 'NotoSans-Regular.ttf'));
     doc.registerFont(PDF_FONT_BOLD, join(resolvePdfFontsDir(), 'NotoSans-Bold.ttf'));
-    doc.registerFont(PDF_FONT_EMOJI, join(resolvePdfFontsDir(), 'NotoColorEmoji.ttf'));
     doc.font(PDF_FONT_REGULAR);
 
     doc.y = 100;

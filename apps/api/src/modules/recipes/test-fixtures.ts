@@ -11,8 +11,6 @@ const SHARED_FIELDS = {
   ownerUserId: OWNER_ID,
   householdId: null,
   isPublic: false,
-  emoji: '🥣',
-  bgTint: '#F4F0E8',
   baseServings: 2,
   perPortionMacrosOverride: null,
 };
