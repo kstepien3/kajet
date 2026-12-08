@@ -4,6 +4,9 @@ import {
   aggregateShoppingIngredients,
   calculateMacrosFromPer100,
   calculateRecipeMealMacros,
+  calculateRecipePerPortionMacros,
+  formatConvertedEatAmount,
+  getEatStepIncrement,
   resolveEatPortionMultiplier,
   roundToHalfStep,
   scaleIngredientsForCookPortions,
@@ -138,5 +141,113 @@ describe('nutrition-engine', () => {
         memberIds: ['member-1', 'member-2'],
       },
     ]);
+  });
+
+  it('should calculate per-portion macros from ingredients including tbsp/tsp/pcs approximations', () => {
+    const macros = calculateRecipePerPortionMacros(
+      [
+        {
+          id: 'i1',
+          name: 'Oats',
+          quantity: 100,
+          unit: 'g',
+          aisle: 'dry_goods',
+          macrosPer100: { kcal: 380, proteinG: 13, carbsG: 66, fatG: 7 },
+        },
+        {
+          id: 'i2',
+          name: 'Milk',
+          quantity: 200,
+          unit: 'ml',
+          aisle: 'dairy',
+          macrosPer100: { kcal: 50, proteinG: 3.3, carbsG: 4.8, fatG: 2 },
+        },
+        {
+          id: 'i3',
+          name: 'Olive oil',
+          quantity: 1,
+          unit: 'tbsp',
+          aisle: 'spices',
+          macrosPer100: { kcal: 900, proteinG: 0, carbsG: 0, fatG: 100 },
+        },
+        {
+          id: 'i4',
+          name: 'Honey',
+          quantity: 1,
+          unit: 'tsp',
+          aisle: 'spices',
+          macrosPer100: { kcal: 300, proteinG: 0, carbsG: 80, fatG: 0 },
+        },
+        {
+          id: 'i5',
+          name: 'Egg',
+          quantity: 2,
+          unit: 'pcs',
+          aisle: 'dairy',
+          gramsPerPiece: 50,
+          macrosPer100: { kcal: 150, proteinG: 12, carbsG: 1, fatG: 11 },
+        },
+        {
+          id: 'i6',
+          name: 'Salt',
+          quantity: 1,
+          unit: 'pinch',
+          aisle: 'spices',
+        },
+      ],
+      2
+    );
+
+    expect(macros).toEqual({
+      kcal: 390,
+      proteinG: 15.8,
+      carbsG: 40.3,
+      fatG: 18.5,
+    });
+  });
+
+  it('should return null when required ingredient macro data is incomplete', () => {
+    const missingMacros = calculateRecipePerPortionMacros(
+      [{ id: 'i1', name: 'Oats', quantity: 100, unit: 'g', aisle: 'dry_goods' }],
+      1
+    );
+    expect(missingMacros).toBeNull();
+
+    const missingPieceWeight = calculateRecipePerPortionMacros(
+      [
+        {
+          id: 'i1',
+          name: 'Apple',
+          quantity: 2,
+          unit: 'pcs',
+          aisle: 'produce',
+          macrosPer100: { kcal: 52, proteinG: 0.3, carbsG: 14, fatG: 0.2 },
+        },
+      ],
+      1
+    );
+    expect(missingPieceWeight).toBeNull();
+  });
+
+  it('should format converted eat amounts and compute portion-space step increments', () => {
+    const conversions = {
+      yieldLabel: '1 tray (8 pcs)',
+      piecesPerPortion: 2,
+      gramsPerPiece: 90,
+      gramsPerPortion: 180,
+      mlPerPortion: 250,
+    };
+
+    expect(formatConvertedEatAmount(1.5, 'portion', conversions)).toBe('1.5 por.');
+    expect(formatConvertedEatAmount(1.5, 'piece', conversions)).toBe('3 pcs');
+    expect(formatConvertedEatAmount(1.5, 'g', conversions)).toBe('270 g');
+    expect(formatConvertedEatAmount(1.5, 'ml', conversions)).toBe('375 ml');
+    expect(formatConvertedEatAmount(1.5, 'g', {})).toBe('1.5 por.');
+
+    expect(getEatStepIncrement('portion', conversions)).toBe(0.5);
+    expect(getEatStepIncrement('piece', conversions)).toBe(0.5);
+    expect(getEatStepIncrement('g', { gramsPerPortion: 200 })).toBe(0.25);
+    expect(getEatStepIncrement('ml', { mlPerPortion: 250 })).toBe(0.2);
+    expect(getEatStepIncrement('g', {})).toBe(0.5);
   });
 });
