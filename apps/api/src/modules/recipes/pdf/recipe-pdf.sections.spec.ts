@@ -5,12 +5,7 @@ import PDFDocument from 'pdfkit';
 
 import { getPdfLabels } from './recipe-pdf.i18n';
 import { drawAttributionFooter } from './recipe-pdf.sections';
-import {
-  PDF_FONT_BOLD,
-  PDF_FONT_REGULAR,
-  PDF_PAGE_MARGIN,
-  resolvePdfFontsDir,
-} from './recipe-pdf.styles';
+import { PDF_FONT_BOLD, PDF_FONT_REGULAR, PDF_PAGE_MARGIN, resolvePdfFontsDir } from './recipe-pdf.styles';
 
 const SOURCE_URL = 'https://kuchnia.example.com/zurek-slaski';
 const AUTHOR_NAME = 'Zofia Kowalska';

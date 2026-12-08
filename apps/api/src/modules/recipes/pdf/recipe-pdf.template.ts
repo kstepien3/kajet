@@ -56,12 +56,7 @@ function drawFallbackThumb(doc: PDFKit.PDFDocument, startY: number, thumbSize: n
     .stroke();
 }
 
-function drawRecipeThumb(
-  doc: PDFKit.PDFDocument,
-  imageBuffer: Buffer | null,
-  startY: number,
-  thumbSize: number
-): void {
+function drawRecipeThumb(doc: PDFKit.PDFDocument, imageBuffer: Buffer | null, startY: number, thumbSize: number): void {
   if (!imageBuffer) {
     drawFallbackThumb(doc, startY, thumbSize);
     return;
