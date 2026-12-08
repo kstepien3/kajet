@@ -136,7 +136,10 @@ const KIND_DEFAULTS: Record<RecipeFixtureKind, Record<string, unknown>> = {
  * recipe with full attribution); `overrides` spreads last so tests can tweak
  * any field. Nested defaults are cloned per call so records stay independent.
  */
-export function makeRecipeRecord(kind: RecipeFixtureKind, overrides?: Record<string, unknown>): Record<string, unknown> {
+export function makeRecipeRecord(
+  kind: RecipeFixtureKind,
+  overrides?: Record<string, unknown>
+): Record<string, unknown> {
   return {
     ...structuredClone(SHARED_FIELDS),
     ...structuredClone(KIND_DEFAULTS[kind]),
