@@ -1,6 +1,8 @@
 import type {
   AggregatedShoppingItem,
   EatUnit,
+  IngredientUnit,
+  MacroCalculableIngredient,
   MacroTotals,
   PlannedShoppingSource,
   ScalableIngredient,
@@ -51,16 +53,9 @@ export function resolveEatPortionMultiplier(
       return eatAmount;
 
     case 'piece': {
-      if (conversions.piecesPerPortion && conversions.piecesPerPortion > 0) {
-        return eatAmount / conversions.piecesPerPortion;
-      }
-      if (
-        conversions.gramsPerPiece &&
-        conversions.gramsPerPiece > 0 &&
-        conversions.gramsPerPortion &&
-        conversions.gramsPerPortion > 0
-      ) {
-        return (eatAmount * conversions.gramsPerPiece) / conversions.gramsPerPortion;
+      const piecesPerPortion = resolvePiecesPerPortion(conversions);
+      if (piecesPerPortion) {
+        return eatAmount / piecesPerPortion;
       }
       throw new Error('Missing piece conversion metadata for recipe');
     }
@@ -129,6 +124,151 @@ export function sumMacros(entries: readonly MacroTotals[]): MacroTotals {
     carbsG: roundTo(totals.carbsG, 1),
     fatG: roundTo(totals.fatG, 1),
   };
+}
+
+const UNIT_TO_GRAMS_OR_ML: Partial<Record<IngredientUnit, number>> = {
+  g: 1,
+  ml: 1,
+  tbsp: 15,
+  tsp: 5,
+  pinch: 0.5,
+};
+
+function resolveIngredientGramsOrMl(ingredient: MacroCalculableIngredient): number | null {
+  if (!Number.isFinite(ingredient.quantity) || ingredient.quantity < 0) {
+    throw new RangeError('Ingredient quantity must be non-negative');
+  }
+  if (ingredient.unit === 'pcs') {
+    if (!ingredient.gramsPerPiece || ingredient.gramsPerPiece <= 0) return null;
+    return ingredient.quantity * ingredient.gramsPerPiece;
+  }
+  const factor = UNIT_TO_GRAMS_OR_ML[ingredient.unit];
+  return factor !== undefined ? ingredient.quantity * factor : null;
+}
+
+function resolvePiecesPerPortion(conversions: UnitConversionTable): number | null {
+  if (conversions.piecesPerPortion && conversions.piecesPerPortion > 0) {
+    return conversions.piecesPerPortion;
+  }
+  if (
+    conversions.gramsPerPiece &&
+    conversions.gramsPerPiece > 0 &&
+    conversions.gramsPerPortion &&
+    conversions.gramsPerPortion > 0
+  ) {
+    return conversions.gramsPerPortion / conversions.gramsPerPiece;
+  }
+  return null;
+}
+
+/**
+ * Estimates per-portion macros for a recipe from its ingredients' `macrosPer100` data.
+ * Uses culinary gram/ml approximations for `tbsp` (15), `tsp` (5), and `pinch` (0.5).
+ * Returns `null` when required macro data or piece weights are incomplete.
+ */
+export function calculateRecipePerPortionMacros(
+  ingredients: readonly MacroCalculableIngredient[],
+  baseServings: number
+): MacroTotals | null {
+  if (!Number.isFinite(baseServings) || baseServings <= 0) {
+    throw new RangeError('baseServings must be positive');
+  }
+  if (ingredients.length === 0) return null;
+
+  let totalKcal = 0;
+  let totalProtein = 0;
+  let totalCarbs = 0;
+  let totalFat = 0;
+  let includedCount = 0;
+
+  for (const ingredient of ingredients) {
+    if (!ingredient.macrosPer100) {
+      if (ingredient.unit === 'pinch') continue;
+      return null;
+    }
+
+    const gramsOrMl = resolveIngredientGramsOrMl(ingredient);
+    if (gramsOrMl === null) return null;
+
+    const factor = gramsOrMl / 100;
+    totalKcal += ingredient.macrosPer100.kcal * factor;
+    totalProtein += ingredient.macrosPer100.proteinG * factor;
+    totalCarbs += ingredient.macrosPer100.carbsG * factor;
+    totalFat += ingredient.macrosPer100.fatG * factor;
+    includedCount += 1;
+  }
+
+  if (includedCount === 0) return null;
+
+  return {
+    kcal: Math.round(totalKcal / baseServings),
+    proteinG: roundTo(totalProtein / baseServings, 1),
+    carbsG: roundTo(totalCarbs / baseServings, 1),
+    fatG: roundTo(totalFat / baseServings, 1),
+  };
+}
+
+/**
+ * Formats a portion count (`eatPortions`) into the requested display `eatUnit` using `conversions`.
+ * Falls back to `por.` if conversion metadata for the requested unit is missing.
+ */
+export function formatConvertedEatAmount(
+  eatPortions: number,
+  eatUnit: EatUnit,
+  conversions: UnitConversionTable
+): string {
+  if (!Number.isFinite(eatPortions) || eatPortions < 0) {
+    throw new RangeError('eatPortions must be a non-negative finite number');
+  }
+
+  switch (eatUnit) {
+    case 'portion':
+      return `${roundTo(eatPortions, 1)} por.`;
+
+    case 'piece': {
+      const piecesPerPortion = resolvePiecesPerPortion(conversions);
+      if (!piecesPerPortion) return `${roundTo(eatPortions, 1)} por.`;
+      return `${roundTo(eatPortions * piecesPerPortion, 1)} pcs`;
+    }
+
+    case 'g': {
+      if (!conversions.gramsPerPortion || conversions.gramsPerPortion <= 0) {
+        return `${roundTo(eatPortions, 1)} por.`;
+      }
+      return `${roundTo(eatPortions * conversions.gramsPerPortion, 1)} g`;
+    }
+
+    case 'ml': {
+      if (!conversions.mlPerPortion || conversions.mlPerPortion <= 0) {
+        return `${roundTo(eatPortions, 1)} por.`;
+      }
+      return `${roundTo(eatPortions * conversions.mlPerPortion, 1)} ml`;
+    }
+  }
+}
+
+/**
+ * Returns the stepper delta in portion-space for a given `eatUnit`
+ * (`0.5` for portions, `1` piece, or `50 g/ml` converted to portions).
+ */
+export function getEatStepIncrement(eatUnit: EatUnit, conversions: UnitConversionTable): number {
+  switch (eatUnit) {
+    case 'portion':
+      return 0.5;
+
+    case 'piece': {
+      const piecesPerPortion = resolvePiecesPerPortion(conversions);
+      return piecesPerPortion ? roundTo(1 / piecesPerPortion, 6) : 0.5;
+    }
+
+    case 'g':
+      return conversions.gramsPerPortion && conversions.gramsPerPortion > 0
+        ? roundTo(50 / conversions.gramsPerPortion, 6)
+        : 0.5;
+
+    case 'ml':
+      return conversions.mlPerPortion && conversions.mlPerPortion > 0 ? roundTo(50 / conversions.mlPerPortion, 6) : 0.5;
+  }
 }
 
 /**

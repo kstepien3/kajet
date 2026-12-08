@@ -17,7 +17,7 @@ describe('shared-contracts', () => {
     activeTimeMinutes: 15,
     totalTimeMinutes: 35,
     baseServings: 4,
-    equipment: ['Oven'],
+    equipment: ['oven'],
     unitConversions: {
       yieldLabel: '1 tray (8 pcs)',
       piecesPerPortion: 2,

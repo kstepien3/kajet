@@ -26,7 +26,7 @@ Open-source family cookbook, step-by-step cooking assistant, weekly meal planner
 - **Household vs. Content Sharing:** `Household` scopes physical-kitchen state (`ShoppingListItem`, `PantryStaple`); keep recipe and product sharing across households independent via user ownership.
 - **The Parents Test:** `Simple Mode` hides all calories, macros, and nutrition bars; `Macro Mode` reveals them. Enforce `>= 48px` touch targets, explicit text labels alongside icons, button/menu alternatives for every gesture, and the warm paper tokens in `apps/web/src/theme/`.
 - **i18n & units:** Support `pl` and `en` from day one, defaulting to metric (`g`, `ml`, `kcal`).
-- **AI imports:** Keep one canonical English prompt per import flow, parameterized with `target_language` and `unit_system`, validated against `@kajet/shared-contracts` Zod schemas, and paired with raw-text/screenshot fallback.
+- **AI imports:** Keep one canonical English prompt per import flow, parameterized with `target_language` and `unit_system`, validated against `@kajet/shared-contracts` Zod schemas, and paired with file-upload/screenshot fallback. Keep attribution minimal (`sourceUrl`, `sourceAuthor`, `sourceAuthorUrl`) — never categorize imported sources by platform.
 
 ## Tooling
 

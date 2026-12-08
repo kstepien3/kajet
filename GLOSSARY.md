@@ -109,5 +109,5 @@ _Avoid_: Pantry item, Home stock, Inventory item
 ### AI Import
 
 **Import Job**:
-An asynchronous extraction task converting a video/blog link, 7-day dietitian PDF, or recipe photo into a structured private `imported` Recipe or Meal Plan Entries.
+An asynchronous extraction task converting an AI Import source (`link` or `file` — a video/blog link, 7-day dietitian PDF, or recipe photo) into a structured private `imported` Recipe or Meal Plan Entries.
 _Avoid_: Scraper task, Extraction, Ingestion
