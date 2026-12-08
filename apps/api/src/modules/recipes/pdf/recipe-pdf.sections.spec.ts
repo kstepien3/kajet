@@ -44,8 +44,8 @@ describe('drawAttributionFooter', () => {
       steps: [],
       perPortionMacrosOverride: null,
       cachedPerPortionMacros: null,
-      createdAt: new Date('2026-12-06T12:00:00.000Z'),
-      updatedAt: new Date('2026-12-06T12:00:00.000Z'),
+      createdAt: '2026-12-06T12:00:00.000Z',
+      updatedAt: '2026-12-06T12:00:00.000Z',
       ...overrides,
     };
   }

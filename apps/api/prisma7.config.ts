@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 import { defineConfig } from 'prisma/config';
 
 const rootEnvPath = resolve(import.meta.dirname, '../../.env');
-if (!process.env.DATABASE_URL && existsSync(rootEnvPath)) {
+if (!process.env['DATABASE_URL'] && existsSync(rootEnvPath)) {
   process.loadEnvFile(rootEnvPath);
 }
 
@@ -14,6 +14,6 @@ export default defineConfig({
     path: 'prisma/migrations',
   },
   datasource: {
-    url: process.env.DATABASE_URL,
+    url: process.env['DATABASE_URL'],
   },
 });

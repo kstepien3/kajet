@@ -1,74 +1,13 @@
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 
-import { EquipmentType, MealSlot, Prisma, RecipeOriginType } from '../../generated/prisma/client';
+import { MealSlot, Prisma, RecipeOriginType } from '../../generated/prisma/client';
 import { RecipesService } from './recipes.service';
+import { FIXTURE_NOW, OWNER_ID, RECIPE_ID, makeRecipeRecord } from './test-fixtures';
 
 describe('RecipesService', () => {
-  const ownerId = '550e8400-e29b-41d4-a716-446655440001';
-  const recipeId = '550e8400-e29b-41d4-a716-446655440010';
-  const now = new Date('2026-12-06T12:00:00.000Z');
-
-  function makeRecipeRecord(overrides?: Record<string, unknown>) {
-    return {
-      id: recipeId,
-      ownerUserId: ownerId,
-      householdId: null,
-      title: 'Overnight Oats',
-      sourceType: RecipeOriginType.original,
-      sourceUrl: null,
-      sourceAuthor: 'Grandma',
-      sourceAuthorUrl: null,
-      isPublic: false,
-      defaultSlot: MealSlot.breakfast,
-      imageUrl: null,
-      emoji: '🥣',
-      bgTint: '#F4F0E8',
-      tags: ['#quick', '#family'],
-      activeTimeMinutes: 5,
-      totalTimeMinutes: 10,
-      baseServings: 2,
-      equipment: [EquipmentType.bowl],
-      note: 'Add berries right before serving.',
-      unitConversions: { gramsPerPortion: 250 },
-      ingredients: [
-        {
-          id: 'ing-1',
-          customName: 'Rolled oats',
-          quantity: 100,
-          unit: 'g',
-          aisle: 'dry_goods',
-          optional: false,
-          isStaple: false,
-          macrosPer100: { kcal: 380, proteinG: 13, carbsG: 66, fatG: 7 },
-        },
-        {
-          id: 'ing-2',
-          customName: 'Milk',
-          quantity: 200,
-          unit: 'ml',
-          aisle: 'dairy',
-          optional: false,
-          isStaple: false,
-          macrosPer100: { kcal: 50, proteinG: 3.3, carbsG: 4.8, fatG: 2 },
-        },
-      ],
-      steps: [
-        {
-          id: 'step-1',
-          order: 0,
-          label: 'Mix base',
-          instruction: 'Stir oats and milk in a bowl.',
-          isBackground: false,
-          ingredientIds: ['ing-1', 'ing-2'],
-        },
-      ],
-      perPortionMacrosOverride: null,
-      cachedPerPortionMacros: { kcal: 240, proteinG: 9.8, carbsG: 37.8, fatG: 5.5 },
-      createdAt: now,
-      updatedAt: now,
-      ...overrides,
-    };
-  }
+  const ownerId = OWNER_ID;
+  const recipeId = RECIPE_ID;
+  const now = FIXTURE_NOW;
 
   function setup() {
     const prisma = {
@@ -86,8 +25,8 @@ describe('RecipesService', () => {
 
   it('should list recipes scoped to ownerUserId and filter by slot, tag, and search', async () => {
     const { service, prisma } = setup();
-    const oats = makeRecipeRecord();
-    const soup = makeRecipeRecord({
+    const oats = makeRecipeRecord('original');
+    const soup = makeRecipeRecord('original', {
       id: '550e8400-e29b-41d4-a716-446655440011',
       title: 'Roasted Tomato Soup',
       defaultSlot: MealSlot.lunch_dinner,
@@ -128,7 +67,7 @@ describe('RecipesService', () => {
 
   it('should get recipe by id for owner and throw NotFoundException when missing', async () => {
     const { service, prisma } = setup();
-    prisma.recipe.findFirst.mockResolvedValueOnce(makeRecipeRecord());
+    prisma.recipe.findFirst.mockResolvedValueOnce(makeRecipeRecord('original'));
 
     const recipe = await service.getById(ownerId, recipeId);
 
@@ -146,7 +85,7 @@ describe('RecipesService', () => {
 
   it('should compute cachedPerPortionMacros on create and prefer perPortionMacrosOverride when supplied', async () => {
     const { service, prisma } = setup();
-    const createdRecord = makeRecipeRecord();
+    const createdRecord = makeRecipeRecord('original');
     prisma.recipe.create.mockResolvedValueOnce(createdRecord);
 
     await service.create(ownerId, {
@@ -205,7 +144,7 @@ describe('RecipesService', () => {
 
     const overrideMacros = { kcal: 310, proteinG: 12, carbsG: 40, fatG: 9 };
     prisma.recipe.create.mockResolvedValueOnce(
-      makeRecipeRecord({
+      makeRecipeRecord('original', {
         perPortionMacrosOverride: overrideMacros,
         cachedPerPortionMacros: overrideMacros,
       })
@@ -293,7 +232,7 @@ describe('RecipesService', () => {
     ).rejects.toThrow(BadRequestException);
 
     prisma.recipe.findFirst.mockResolvedValueOnce(
-      makeRecipeRecord({
+      makeRecipeRecord('original', {
         sourceType: RecipeOriginType.original,
         isPublic: true,
       })
@@ -310,14 +249,14 @@ describe('RecipesService', () => {
 
   it('should recompute cachedPerPortionMacros and persist DbNull when clearing nullable fields on update', async () => {
     const { service, prisma } = setup();
-    const existing = makeRecipeRecord({
+    const existing = makeRecipeRecord('original', {
       sourceType: RecipeOriginType.imported,
       perPortionMacrosOverride: { kcal: 500, proteinG: 20, carbsG: 50, fatG: 20 },
       cachedPerPortionMacros: { kcal: 500, proteinG: 20, carbsG: 50, fatG: 20 },
     });
     prisma.recipe.findFirst.mockResolvedValueOnce(existing);
     prisma.recipe.update.mockResolvedValueOnce(
-      makeRecipeRecord({
+      makeRecipeRecord('original', {
         defaultSlot: null,
         perPortionMacrosOverride: null,
         cachedPerPortionMacros: { kcal: 240, proteinG: 9.8, carbsG: 37.8, fatG: 5.5 },

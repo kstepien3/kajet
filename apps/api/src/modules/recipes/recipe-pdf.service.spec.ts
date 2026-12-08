@@ -1,8 +1,9 @@
 import { NotFoundException } from '@nestjs/common';
 
-import { EquipmentType, Language, MealSlot, RecipeOriginType } from '../../generated/prisma/client';
+import { Language, RecipeOriginType } from '../../generated/prisma/client';
 import * as recipePdfImage from './pdf/recipe-pdf.image';
 import { RecipePdfService } from './recipe-pdf.service';
+import { makeRecipeRecord, OWNER_ID, RECIPE_ID } from './test-fixtures';
 
 const ONE_PIXEL_PNG = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
@@ -13,85 +14,8 @@ const CORRUPT_PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
 const WEBP_HEADER = Buffer.from('524946461800000057454250', 'hex');
 
 describe('RecipePdfService', () => {
-  const ownerId = '550e8400-e29b-41d4-a716-446655440001';
-  const recipeId = '550e8400-e29b-41d4-a716-446655440010';
-  const now = new Date('2026-12-06T12:00:00.000Z');
-
-  function makeRecipeRecord(overrides?: Record<string, unknown>) {
-    return {
-      id: recipeId,
-      ownerUserId: ownerId,
-      householdId: null,
-      title: 'Żurek Śląski z Kiełbasą',
-      sourceType: RecipeOriginType.imported,
-      sourceUrl: 'https://kuchnia.example.com/zurek-slaski',
-      sourceAuthor: 'Zofia Kowalska',
-      sourceAuthorUrl: 'https://kuchnia.example.com/zofia',
-      isPublic: false,
-      defaultSlot: MealSlot.lunch_dinner,
-      imageUrl: 'https://images.example.com/zurek.png',
-      emoji: '🥣',
-      bgTint: '#F4F0E8',
-      tags: ['#obiad', '#tradycyjne'],
-      activeTimeMinutes: 20,
-      totalTimeMinutes: 55,
-      baseServings: 2,
-      equipment: [EquipmentType.pot, EquipmentType.knife_board],
-      note: 'Podawać z jajkiem ugotowanym na twardo i świeżym chlebem.',
-      unitConversions: {
-        yieldLabel: '2 miski',
-        gramsPerPortion: 350,
-        piecesPerPortion: 1,
-      },
-      ingredients: [
-        {
-          id: 'ing-1',
-          customName: 'Zakwas żytni',
-          quantity: 400,
-          unit: 'ml',
-          aisle: 'beverages',
-          optional: false,
-          isStaple: false,
-          macrosPer100: { kcal: 45, proteinG: 1.2, carbsG: 9.5, fatG: 0.2 },
-        },
-        {
-          id: 'ing-2',
-          customName: 'Majeranek suszony',
-          quantity: 1,
-          unit: 'tbsp',
-          aisle: 'spices',
-          optional: false,
-          isStaple: true,
-          notes: 'Rozetrzeć w dłoniach',
-        },
-      ],
-      steps: [
-        {
-          id: 'step-2',
-          order: 1,
-          label: 'Dodaj zakwas',
-          instruction: 'Wlej zakwas i gotuj na małym ogniu przez 10 minut.',
-          timerSeconds: 600,
-          isBackground: true,
-          dependsOnStepId: 'step-1',
-          ingredientIds: ['ing-1', 'ing-2'],
-        },
-        {
-          id: 'step-1',
-          order: 0,
-          label: 'Wywar',
-          instruction: 'Zagotuj wywar z białą kiełbasą i liściem laurowym.',
-          isBackground: false,
-          ingredientIds: [],
-        },
-      ],
-      perPortionMacrosOverride: null,
-      cachedPerPortionMacros: { kcal: 420, proteinG: 21.5, carbsG: 28, fatG: 24 },
-      createdAt: now,
-      updatedAt: now,
-      ...overrides,
-    };
-  }
+  const ownerId = OWNER_ID;
+  const recipeId = RECIPE_ID;
 
   function setup(imageBuffer: Buffer | null = null) {
     const prisma = {
@@ -125,7 +49,7 @@ describe('RecipePdfService', () => {
 
   it('should default portions, unit, and lang from recipe and Member profile when query params are omitted', async () => {
     const { service, prisma, fetchImageSpy } = setup(ONE_PIXEL_PNG);
-    prisma.recipe.findFirst.mockResolvedValueOnce(makeRecipeRecord());
+    prisma.recipe.findFirst.mockResolvedValueOnce(makeRecipeRecord('imported'));
     prisma.user.findUnique.mockResolvedValueOnce({ language: Language.pl });
 
     const result = await service.generateRecipePdf(ownerId, recipeId, {});
@@ -142,7 +66,7 @@ describe('RecipePdfService', () => {
 
   it('should fall back gracefully to bgTint and emoji when downloaded raster bytes are corrupt', async () => {
     const { service, prisma } = setup(CORRUPT_PNG);
-    prisma.recipe.findFirst.mockResolvedValueOnce(makeRecipeRecord());
+    prisma.recipe.findFirst.mockResolvedValueOnce(makeRecipeRecord('imported'));
 
     const result = await service.generateRecipePdf(ownerId, recipeId, {
       lang: 'pl',
@@ -156,7 +80,7 @@ describe('RecipePdfService', () => {
   it('should use explicit query lang without querying user preferences and render cleanly without photo or macros', async () => {
     const { service, prisma, fetchImageSpy } = setup(null);
     prisma.recipe.findFirst.mockResolvedValueOnce(
-      makeRecipeRecord({
+      makeRecipeRecord('imported', {
         title: 'Simple Toast',
         sourceType: RecipeOriginType.original,
         sourceUrl: null,
