@@ -11,6 +11,7 @@ import { ZenSelect } from '@ui/select';
 import { ZenSwitch } from '@ui/switch';
 import { ZenTextarea } from '@ui/textarea';
 
+import { errorsWhenDirtyOrTouched } from '../../models/recipe-editor.field-errors';
 import type { RecipeStepFormRow } from '../../models/recipe-editor.form';
 
 export interface NamedIngredientOption {
@@ -46,10 +47,7 @@ export class EditorStepsSection {
 
   protected readonly steps = computed(() => this.stepsField()().value());
 
-  protected readonly collectionErrors = computed(() => {
-    const state = this.stepsField()();
-    return state.invalid() && (state.touched() || state.dirty()) ? state.errors() : [];
-  });
+  protected readonly collectionErrors = computed(() => errorsWhenDirtyOrTouched(this.stepsField()()));
 
   protected readonly arrowDownIcon = ArrowDownIcon;
   protected readonly arrowUpIcon = ArrowUpIcon;

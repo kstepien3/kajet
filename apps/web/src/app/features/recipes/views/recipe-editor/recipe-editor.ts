@@ -3,7 +3,13 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { form, FormField, FormRoot, submit } from '@angular/forms/signals';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import { type EquipmentType, type MealSlot, MealSlotSchema, type RecipeOriginType } from '@kajet/shared-contracts';
+import {
+  type EquipmentType,
+  type MealSlot,
+  MealSlotSchema,
+  type RecipeOriginType,
+  type RecipeResponse,
+} from '@kajet/shared-contracts';
 import { EquipmentIcon, RecipePhoto } from '@shared/components';
 import { applyZodSchema } from '@shared/forms';
 import { ZenAlert } from '@ui/alert';
@@ -72,10 +78,7 @@ export default class RecipeEditorView {
   readonly model = signal<RecipeFormModel>(createEmptyRecipeFormModel());
 
   readonly recipeForm = form(this.model, schemaPath => {
-    applyZodSchema(
-      schemaPath,
-      createRecipeFormSchema(() => true)
-    );
+    applyZodSchema(schemaPath, createRecipeFormSchema());
   });
 
   readonly namedIngredients = computed(() =>
@@ -329,31 +332,22 @@ export default class RecipeEditorView {
     const current = this.model();
     const editId = this.editRecipeId();
 
+    const onSuccess = (recipe: RecipeResponse): void => {
+      this.#toast.success(
+        this.#transloco.translate(editId ? 'RECIPE_EDITOR.SAVE_UPDATED_TOAST' : 'RECIPE_EDITOR.SAVE_CREATED_TOAST')
+      );
+      void this.#router.navigate(['/recipes', recipe.id]);
+    };
+    const onError = (message: string): void => {
+      this.submitError.set(this.#resolveErrorMessage(message));
+    };
+
     if (editId) {
-      this.store.updateRecipe({
-        id: editId,
-        input: toUpdateRecipePayload(current, true),
-        onSuccess: saved => {
-          this.#toast.success(this.#transloco.translate('RECIPE_EDITOR.SAVE_UPDATED_TOAST'));
-          void this.#router.navigate(['/recipes', saved.id]);
-        },
-        onError: message => {
-          this.submitError.set(this.#resolveErrorMessage(message));
-        },
-      });
+      this.store.updateRecipe({ id: editId, input: toUpdateRecipePayload(current), onSuccess, onError });
       return;
     }
 
-    this.store.createRecipe({
-      input: toCreateRecipePayload(current, true),
-      onSuccess: saved => {
-        this.#toast.success(this.#transloco.translate('RECIPE_EDITOR.SAVE_CREATED_TOAST'));
-        void this.#router.navigate(['/recipes', saved.id]);
-      },
-      onError: message => {
-        this.submitError.set(this.#resolveErrorMessage(message));
-      },
-    });
+    this.store.createRecipe({ input: toCreateRecipePayload(current), onSuccess, onError });
   }
 
   #resequenceSteps(steps: readonly RecipeStepFormRow[]): RecipeStepFormRow[] {

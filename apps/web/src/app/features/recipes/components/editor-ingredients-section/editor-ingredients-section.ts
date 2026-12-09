@@ -10,6 +10,7 @@ import { ZenSelect } from '@ui/select';
 import { ZenSwitch } from '@ui/switch';
 import { ZenTextarea } from '@ui/textarea';
 
+import { errorsWhenDirtyOrTouched } from '../../models/recipe-editor.field-errors';
 import type { RecipeIngredientFormRow } from '../../models/recipe-editor.form';
 import {
   AISLE_LABEL_KEYS,
@@ -37,10 +38,7 @@ export class EditorIngredientsSection {
 
   protected readonly rows = computed(() => this.ingredientsField()().value());
 
-  protected readonly collectionErrors = computed(() => {
-    const state = this.ingredientsField()();
-    return state.invalid() && (state.touched() || state.dirty()) ? state.errors() : [];
-  });
+  protected readonly collectionErrors = computed(() => errorsWhenDirtyOrTouched(this.ingredientsField()()));
 
   protected readonly ingredientUnits = INGREDIENT_UNITS;
   protected readonly supermarketAisles = SUPERMARKET_AISLES;
@@ -51,8 +49,7 @@ export class EditorIngredientsSection {
   protected readonly trashIcon = Trash2Icon;
 
   protected rowErrors(field: FieldTree<RecipeIngredientFormRow, number>): readonly { readonly message?: string }[] {
-    const state = field();
-    return state.invalid() && (state.touched() || state.dirty()) ? state.errors() : [];
+    return errorsWhenDirtyOrTouched(field());
   }
 
   protected togglePasteHelper(): void {

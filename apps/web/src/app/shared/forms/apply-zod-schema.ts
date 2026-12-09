@@ -70,6 +70,7 @@ function readConstraints(node: JsonSchemaNode, required: boolean): FieldConstrai
     required: required && !nullable,
     minLength: branch.minLength,
     maxLength: branch.maxLength,
+    // Signal Forms bound metadata is inclusive-only, so exclusive bounds fold onto minimum/maximum.
     minimum: branch.minimum ?? branch.exclusiveMinimum,
     maximum: branch.maximum ?? branch.exclusiveMaximum,
   };
