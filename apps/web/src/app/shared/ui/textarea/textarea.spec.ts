@@ -8,14 +8,14 @@ describe('ZenTextarea', () => {
   @Component({
     selector: 'zen-textarea-host',
     template: `
-      <zen-textarea hint="Optional tip" id="step-instruction" label="Instruction" [formField]="form.instruction" />
+      <zen-textarea hint="Optional tip" id="step-instruction" label="Description" [formField]="form.instruction" />
     `,
     imports: [ZenTextarea, FormField],
   })
   class HostComponent {
     readonly model = signal({ instruction: '' });
     readonly form = form(this.model, path => {
-      required(path.instruction, { message: 'Instruction is required' });
+      required(path.instruction, { message: 'Description is required' });
       metadata(path.instruction, MAX_LENGTH, () => 600);
     });
   }
@@ -37,7 +37,7 @@ describe('ZenTextarea', () => {
     const { fixture, component, textarea, label } = await setup();
 
     expect(label.getAttribute('for')).toBe('step-instruction');
-    expect(label.textContent).toContain('Instruction');
+    expect(label.textContent).toContain('Description');
     expect(textarea.getAttribute('maxlength')).toBe('600');
     expect(textarea.required).toBe(true);
 
@@ -50,7 +50,7 @@ describe('ZenTextarea', () => {
     textarea.dispatchEvent(new Event('input'));
     await fixture.whenStable();
     expect(fixture.nativeElement.querySelector('zen-hint[data-severity="error"]')?.textContent?.trim()).toBe(
-      'Instruction is required'
+      'Description is required'
     );
   });
 });
