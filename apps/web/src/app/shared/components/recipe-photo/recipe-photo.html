@@ -1,7 +1,7 @@
 @if (showImage()) {
   <img class="recipe-photo-img" fill [alt]="title()" [ngSrc]="imageUrl()!" (error)="onImageError()" />
 } @else {
-  <div class="recipe-photo-fallback" data-testid="recipe-photo-fallback" [style.background]="resolvedBgTint()">
-    <span aria-hidden="true">{{ fallbackEmoji() }}</span>
+  <div class="recipe-photo-fallback" data-testid="recipe-photo-fallback">
+    <zen-icon aria-hidden="true" [icon]="fallbackIcon" [size]="fallbackIconSize()" />
   </div>
 }

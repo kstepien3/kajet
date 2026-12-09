@@ -15,14 +15,11 @@ test.describe('Kajet Slice 2B - Cookbook Grid, Tag/Slot Filtering & Kartka z Kaj
       title: 'Shakshuka with Feta',
       sourceType: 'imported',
       sourceUrl: 'https://www.kwestiasmaku.com/przepis/szakszuka-z-feta',
-      sourcePlatform: 'blog',
-      sourceName: 'kwestiasmaku.com',
       sourceAuthor: 'Joanna Nowak',
+      sourceAuthorUrl: 'https://www.kwestiasmaku.com/autor/joanna-nowak',
       isPublic: false,
       defaultSlot: 'breakfast',
       imageUrl: 'http://127.0.0.1:9/broken-shakshuka.jpg',
-      emoji: '🍳',
-      bgTint: '#FBECE8',
       tags: ['#vegetarian', '#quick'],
       activeTimeMinutes: 8,
       totalTimeMinutes: 18,
@@ -88,8 +85,6 @@ test.describe('Kajet Slice 2B - Cookbook Grid, Tag/Slot Filtering & Kartka z Kaj
       sourceAuthor: 'Grandma Halina',
       isPublic: false,
       defaultSlot: 'snack_other',
-      emoji: '🥧',
-      bgTint: '#FEF3C7',
       tags: ['#family', '#dessert'],
       activeTimeMinutes: 15,
       totalTimeMinutes: 60,
@@ -129,7 +124,7 @@ test.describe('Kajet Slice 2B - Cookbook Grid, Tag/Slot Filtering & Kartka z Kaj
 
     await expect(shakshukaCard).toContainText('Breakfast');
     await expect(shakshukaCard).toContainText('Private');
-    await expect(shakshukaCard.getByTestId('recipe-photo-fallback')).toContainText('🍳');
+    await expect(shakshukaCard.getByTestId('recipe-photo-fallback')).toBeVisible();
     await expect(shakshukaCard).not.toContainText('kcal');
     await expect(pieCard).not.toContainText('Private');
 
@@ -155,6 +150,7 @@ test.describe('Kajet Slice 2B - Cookbook Grid, Tag/Slot Filtering & Kartka z Kaj
       'href',
       'https://www.kwestiasmaku.com/przepis/szakszuka-z-feta'
     );
+    await expect(recipes.sourceAuthorLink).toHaveAttribute('href', 'https://www.kwestiasmaku.com/autor/joanna-nowak');
     await expect(recipes.attributionImported).toContainText('Joanna Nowak');
     await expect(recipes.equipmentSection).toContainText('Skillet / Pan');
     await expect(recipes.equipmentSection).toContainText('Knife & board');

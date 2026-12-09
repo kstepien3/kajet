@@ -19,6 +19,7 @@ export class RecipesPage {
   readonly attributionImported: Locator;
   readonly attributionOriginal: Locator;
   readonly sourceUrlLink: Locator;
+  readonly sourceAuthorLink: Locator;
   readonly equipmentSection: Locator;
   readonly familyNote: Locator;
   readonly pantryBadge: Locator;
@@ -44,6 +45,7 @@ export class RecipesPage {
     this.attributionImported = this.#page.getByTestId('recipe-attribution-imported');
     this.attributionOriginal = this.#page.getByTestId('recipe-attribution-original');
     this.sourceUrlLink = this.#page.getByTestId('recipe-source-url-link');
+    this.sourceAuthorLink = this.#page.getByTestId('recipe-source-author-link');
     this.equipmentSection = this.#page.getByTestId('recipe-equipment-section');
     this.familyNote = this.#page.getByTestId('recipe-family-note');
     this.pantryBadge = this.#page.getByTestId('ingredient-pantry-badge');

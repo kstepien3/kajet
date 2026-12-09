@@ -81,12 +81,17 @@ describe('RecipeDetailView', () => {
     expect(el.querySelector('h1')?.textContent?.trim()).toBe('Shakshuka with Feta');
     expect(el.querySelector('[data-testid="recipe-attribution-imported"]')).not.toBeNull();
     expect(el.textContent).toContain('Private (Imported)');
-    expect(el.textContent).toContain('kwestiasmaku.com');
     expect(el.textContent).toContain('Joanna Nowak');
 
     const sourceLink = el.querySelector<HTMLAnchorElement>('[data-testid="recipe-source-url-link"]');
     expect(sourceLink?.getAttribute('href')).toBe('https://www.kwestiasmaku.com/przepis/szakszuka-z-feta');
+    expect(sourceLink?.textContent).toContain('https://www.kwestiasmaku.com/przepis/szakszuka-z-feta');
     expect(sourceLink?.getAttribute('target')).toBe('_blank');
+
+    const authorLink = el.querySelector<HTMLAnchorElement>('[data-testid="recipe-source-author-link"]');
+    expect(authorLink?.getAttribute('href')).toBe('https://www.kwestiasmaku.com/autor/joanna-nowak');
+    expect(authorLink?.textContent).toContain('Joanna Nowak');
+    expect(authorLink?.getAttribute('target')).toBe('_blank');
 
     expect(el.querySelectorAll('[data-testid="equipment-icon-label"]').length).toBe(2);
     expect(el.querySelector('[data-testid="recipe-family-note"]')?.textContent).toContain(
@@ -110,8 +115,37 @@ describe('RecipeDetailView', () => {
     expect(el.textContent).toContain('Own recipe');
     expect(el.textContent).toContain('Grandma Halina');
     expect(el.querySelector('[data-testid="recipe-source-url-link"]')).toBeNull();
+    expect(el.querySelector('[data-testid="recipe-source-author-link"]')).toBeNull();
     expect(el.querySelector('[data-testid="macro-pill"]')?.textContent?.trim()).toBe('Macros not provided');
     httpTesting.verify();
+  });
+
+  it('should hyperlink sourceAuthorUrl on original recipes and omit link actions for file-imported recipes without sourceUrl', async () => {
+    const linkedOriginal = createMockOriginalRecipe({
+      sourceAuthorUrl: 'https://family.example.com/halina',
+    });
+    const { el: originalEl, httpTesting: originalHttp } = await setup({ recipe: linkedOriginal });
+
+    const originalAuthorLink = originalEl.querySelector<HTMLAnchorElement>('[data-testid="recipe-source-author-link"]');
+    expect(originalAuthorLink?.getAttribute('href')).toBe('https://family.example.com/halina');
+    expect(originalAuthorLink?.textContent).toContain('Grandma Halina');
+    originalHttp.verify();
+
+    TestBed.resetTestingModule();
+
+    const fileImported = createMockRecipe({
+      id: '33333333-3333-4333-8333-333333333333',
+      sourceUrl: null,
+      sourceAuthor: null,
+      sourceAuthorUrl: null,
+    });
+    const { el: fileEl, httpTesting: fileHttp } = await setup({ recipe: fileImported });
+
+    expect(fileEl.querySelector('[data-testid="recipe-private-imported-pill"]')).not.toBeNull();
+    expect(fileEl.querySelector('[data-testid="recipe-source-url-link"]')).toBeNull();
+    expect(fileEl.querySelector('[data-testid="recipe-copy-source-button"]')).toBeNull();
+    expect(fileEl.querySelector('[data-testid="recipe-share-source-button"]')).toBeNull();
+    fileHttp.verify();
   });
 
   it('should rescale ingredients, yield display, and macros via 0.5 stepper and unit select without NaN', async () => {

@@ -1,22 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import type { HttpResponse } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
-import { marker } from '@jsverse/transloco-keys-manager/marker';
-import type { RecipeResponse, RecipeSourcePlatform } from '@kajet/shared-contracts';
-import { CameraIcon, FileTextIcon, GlobeIcon, LinkIcon, VideoIcon } from '@ui/icon/icons';
-
-export interface SourcePlatformMeta {
-  readonly icon: string;
-  readonly labelKey: string;
-}
-
-export const SOURCE_PLATFORM_META: Record<RecipeSourcePlatform, SourcePlatformMeta> = {
-  blog: { icon: GlobeIcon, labelKey: marker('RECIPES.PLATFORM_BLOG') },
-  youtube: { icon: VideoIcon, labelKey: marker('RECIPES.PLATFORM_YOUTUBE') },
-  pdf: { icon: FileTextIcon, labelKey: marker('RECIPES.PLATFORM_PDF') },
-  instagram: { icon: CameraIcon, labelKey: marker('RECIPES.PLATFORM_INSTAGRAM') },
-  other: { icon: LinkIcon, labelKey: marker('RECIPES.PLATFORM_OTHER') },
-};
+import type { RecipeResponse } from '@kajet/shared-contracts';
 
 const CONTENT_DISPOSITION_FILENAME_RE = /filename="?([^";\n]+)"?/i;
 

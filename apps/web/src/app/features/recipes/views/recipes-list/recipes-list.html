@@ -137,13 +137,7 @@
       @for (recipe of store.recipes(); track recipe.id) {
         <a class="recipe-card" data-testid="recipe-card" [attr.data-recipe-id]="recipe.id" [routerLink]="[recipe.id]">
           <div class="recipe-card-main">
-            <app-recipe-photo
-              class="recipe-card-photo"
-              [bgTint]="recipe.bgTint"
-              [emoji]="recipe.emoji"
-              [imageUrl]="recipe.imageUrl"
-              [title]="recipe.title"
-            />
+            <app-recipe-photo class="recipe-card-photo" [imageUrl]="recipe.imageUrl" [title]="recipe.title" />
             <div class="recipe-card-info">
               <div class="recipe-card-badges">
                 <app-meal-slot-badge [slot]="recipe.defaultSlot" />

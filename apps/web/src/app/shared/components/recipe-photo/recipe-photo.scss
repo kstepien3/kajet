@@ -20,7 +20,7 @@
   justify-content: center;
   width: 100%;
   height: 100%;
-  font-size: var(--kajet-recipe-photo-emoji-size, 1.875rem);
-  line-height: 1;
+  background: var(--muted);
+  color: var(--muted-foreground);
   user-select: none;
 }
