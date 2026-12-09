@@ -75,12 +75,12 @@ test.describe('Kajet Slice 2C - Full Recipe Editor (Create / Edit & Private Impo
 
     await editor.stepLabelInput(0).fill('Simmer tomatoes');
     await editor.stepTimerInput(0).fill('00:10:00');
-    await editor.stepInstructionInput(0).fill('Simmer tomatoes in vegetable stock.');
+    await editor.stepDescriptionInput(0).fill('Simmer tomatoes in vegetable stock.');
 
     await editor.addStepButton.click();
     await editor.stepLabelInput(1).fill('Blend smooth');
     await editor.stepDependencySelect(1).selectOption({ index: 1 });
-    await editor.stepInstructionInput(1).fill('Blend until smooth and serve hot.');
+    await editor.stepDescriptionInput(1).fill('Blend until smooth and serve hot.');
 
     await editor.submitButton.click();
     await expect(page).toHaveURL(/\/recipes\/[0-9a-f-]{36}$/);
@@ -139,7 +139,7 @@ test.describe('Kajet Slice 2C - Full Recipe Editor (Create / Edit & Private Impo
     await editor.sourceUrlInput.fill('invalid-url');
     await editor.ingredientNameInput(0).fill('Fusilli pasta');
     await editor.ingredientQtyInput(0).fill('250');
-    await editor.stepInstructionInput(0).fill('Boil pasta al dente and toss with pesto.');
+    await editor.stepDescriptionInput(0).fill('Boil pasta al dente and toss with pesto.');
 
     await editor.submitButton.click();
     await expect(editor.validationText('Enter a valid URL')).toBeVisible();

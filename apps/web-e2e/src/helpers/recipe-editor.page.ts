@@ -112,8 +112,8 @@ export class RecipeEditorPage {
       .getByLabel(/Timer \(hh:mm:ss\)|Minutnik \(godz:min:sek\)/);
   }
 
-  stepInstructionInput(index: number): Locator {
-    return this.#page.getByTestId(`editor-step-row-${index}`).getByLabel(/Instruction|Instrukcja/);
+  stepDescriptionInput(index: number): Locator {
+    return this.#page.getByTestId(`editor-step-row-${index}`).getByLabel(/Step description|Opis kroku/);
   }
 
   stepDependencySelect(index: number): Locator {
