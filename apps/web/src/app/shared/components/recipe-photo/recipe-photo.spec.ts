@@ -30,18 +30,19 @@ describe('RecipePhoto', () => {
     expect(el.querySelector('[data-testid="recipe-photo-fallback"]')).toBeNull();
   });
 
-  it('should render neutral placeholder fallback when imageUrl is missing', async () => {
+  it('should render decorative placeholder photo when imageUrl is missing', async () => {
     const { el } = await setup({
       imageUrl: null,
     });
 
-    expect(el.querySelector('img')).toBeNull();
-    const fallback = el.querySelector<HTMLElement>('[data-testid="recipe-photo-fallback"]');
+    const fallback = el.querySelector<HTMLImageElement>('img[data-testid="recipe-photo-fallback"]');
     expect(fallback).not.toBeNull();
-    expect(fallback?.querySelector('svg')).not.toBeNull();
+    expect(fallback?.getAttribute('src')).toBe('/images/recipe-placeholder.jpeg');
+    expect(fallback?.getAttribute('alt')).toBe('');
+    expect(fallback?.getAttribute('aria-hidden')).toBe('true');
   });
 
-  it('should fall back gracefully to placeholder and reset when imageUrl changes', async () => {
+  it('should fall back to placeholder photo on image error, fall back to icon if placeholder fails, and reset when imageUrl changes', async () => {
     const { fixture, el } = await setup({
       imageUrl: 'https://example.com/broken.jpg',
     });
@@ -51,10 +52,15 @@ describe('RecipePhoto', () => {
     img?.dispatchEvent(new Event('error'));
     await fixture.whenStable();
 
-    expect(el.querySelector('img')).toBeNull();
-    const fallback = el.querySelector<HTMLElement>('[data-testid="recipe-photo-fallback"]');
+    const fallback = el.querySelector<HTMLImageElement>('img[data-testid="recipe-photo-fallback"]');
     expect(fallback).not.toBeNull();
-    expect(fallback?.querySelector('svg')).not.toBeNull();
+    expect(fallback?.getAttribute('src')).toBe('/images/recipe-placeholder.jpeg');
+
+    fallback?.dispatchEvent(new Event('error'));
+    await fixture.whenStable();
+
+    expect(el.querySelector('img')).toBeNull();
+    expect(el.querySelector('[data-testid="recipe-photo-fallback-icon"] svg')).not.toBeNull();
 
     fixture.componentRef.setInput('imageUrl', 'https://example.com/working.jpg');
     await fixture.whenStable();

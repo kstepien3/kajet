@@ -1,7 +1,17 @@
 @if (showImage()) {
   <img class="recipe-photo-img" fill [alt]="title()" [ngSrc]="imageUrl()!" (error)="onImageError()" />
+} @else if (showPlaceholderPhoto()) {
+  <img
+    alt=""
+    aria-hidden="true"
+    class="recipe-photo-img"
+    data-testid="recipe-photo-fallback"
+    fill
+    [ngSrc]="placeholderSrc"
+    (error)="onPlaceholderError()"
+  />
 } @else {
-  <div class="recipe-photo-fallback" data-testid="recipe-photo-fallback">
+  <div class="recipe-photo-fallback" data-testid="recipe-photo-fallback-icon">
     <zen-icon aria-hidden="true" [icon]="fallbackIcon" [size]="fallbackIconSize()" />
   </div>
 }

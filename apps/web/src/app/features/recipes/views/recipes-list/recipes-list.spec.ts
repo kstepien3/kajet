@@ -63,7 +63,8 @@ describe('RecipesListView', () => {
 
     const secondCard = cards[1];
     expect(secondCard.querySelector('[data-testid="recipe-card-private-badge"]')).toBeNull();
-    expect(secondCard.querySelector('[data-testid="recipe-photo-fallback"] svg')).not.toBeNull();
+    const fallbackImg = secondCard.querySelector<HTMLImageElement>('img[data-testid="recipe-photo-fallback"]');
+    expect(fallbackImg?.getAttribute('src')).toBe('/images/recipe-placeholder.jpeg');
     httpTesting.verify();
   });
 
