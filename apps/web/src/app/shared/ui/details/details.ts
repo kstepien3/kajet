@@ -1,6 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   contentChild,
@@ -10,11 +9,10 @@ import {
   input,
   model,
   signal,
-  TemplateRef,
   viewChild,
 } from '@angular/core';
 
-import { ZenDetailsHint, type ZenDetailsHintContext } from './details-hint';
+import { ZenDetailsHint } from './details-hint';
 
 /**
  * Accessible disclosure widget backed by the native HTML `<details>` and `<summary>` elements.
@@ -24,7 +22,6 @@ import { ZenDetailsHint, type ZenDetailsHintContext } from './details-hint';
   imports: [NgTemplateOutlet],
   templateUrl: './details.html',
   styleUrl: './details.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '[attr.data-open]': 'open() && !isClosing() ? "" : null',
     '[attr.data-closing]': 'isClosing() ? "" : null',
@@ -37,15 +34,12 @@ export class ZenDetails {
   readonly hide = input<string>('Hide');
   readonly open = model(false);
   readonly isClosing = signal(false);
-  readonly hintTemplate = input<TemplateRef<ZenDetailsHintContext> | null>(null);
 
   protected readonly detailsRef = viewChild<ElementRef<HTMLDetailsElement>>('details');
   protected readonly wrapperRef = viewChild<ElementRef<HTMLElement>>('wrapper');
   protected readonly hintDirective = contentChild(ZenDetailsHint);
 
-  protected readonly effectiveHintTemplate = computed(
-    () => this.hintTemplate() ?? this.hintDirective()?.templateRef ?? null
-  );
+  protected readonly effectiveHintTemplate = computed(() => this.hintDirective()?.templateRef ?? null);
 
   readonly #destroyRef = inject(DestroyRef);
   #closeTimeout: ReturnType<typeof setTimeout> | null = null;

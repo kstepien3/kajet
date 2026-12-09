@@ -311,9 +311,9 @@ function normalizeStepForValidation(row: RecipeStepFormRow, index: number): unkn
  * Converts UI form state (which holds `''` / `null` for blank optional inputs)
  * into a shape compatible with `@kajet/shared-contracts` `CreateRecipeSchema`.
  */
-export function toValidatableCreateInput(model: RecipeFormModel, includeMacros: boolean): unknown {
+export function toValidatableCreateInput(model: RecipeFormModel): unknown {
   const isImported = model.sourceType === 'imported';
-  const macrosActive = includeMacros && hasAnyMacroValue(model.perPortionMacrosOverride);
+  const macrosActive = hasAnyMacroValue(model.perPortionMacrosOverride);
   const sourceUrl = isImported ? optionalTrimmed(model.sourceUrl) : undefined;
   const sourceAuthor = optionalTrimmed(model.sourceAuthor);
   const sourceAuthorUrl = isImported ? optionalTrimmed(model.sourceAuthorUrl) : undefined;
@@ -342,19 +342,19 @@ export function toValidatableCreateInput(model: RecipeFormModel, includeMacros: 
   };
 }
 
-export function createRecipeFormSchema(includeMacros: () => boolean): z.ZodType<CreateRecipeInput, RecipeFormModel> {
+export function createRecipeFormSchema(): z.ZodType<CreateRecipeInput, RecipeFormModel> {
   return z.preprocess<unknown, typeof CreateRecipeSchema, RecipeFormModel>(
-    model => toValidatableCreateInput(model, includeMacros()),
+    model => toValidatableCreateInput(model),
     CreateRecipeSchema
   );
 }
 
-export function toCreateRecipePayload(model: RecipeFormModel, includeMacros: boolean): CreateRecipeInput {
-  return CreateRecipeSchema.parse(toValidatableCreateInput(model, includeMacros));
+export function toCreateRecipePayload(model: RecipeFormModel): CreateRecipeInput {
+  return CreateRecipeSchema.parse(toValidatableCreateInput(model));
 }
 
-export function toUpdateRecipePayload(model: RecipeFormModel, includeMacros: boolean): UpdateRecipeInput {
-  const created = toCreateRecipePayload(model, includeMacros);
+export function toUpdateRecipePayload(model: RecipeFormModel): UpdateRecipeInput {
+  const created = toCreateRecipePayload(model);
   const isImported = created.sourceType === 'imported';
 
   return {
@@ -375,6 +375,6 @@ export function toUpdateRecipePayload(model: RecipeFormModel, includeMacros: boo
     unitConversions: created.unitConversions,
     ingredients: created.ingredients,
     steps: created.steps,
-    ...(includeMacros ? { perPortionMacrosOverride: created.perPortionMacrosOverride ?? null } : {}),
+    perPortionMacrosOverride: created.perPortionMacrosOverride ?? null,
   };
 }
