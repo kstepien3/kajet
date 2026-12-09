@@ -1,28 +1,54 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
+import { ZEN_DIALOG_REF, type ZenDialogRef } from '@ui/dialog';
+import { vi } from 'vitest';
 
 import { AddRecipeDialog } from './add-recipe-dialog';
 
 describe('AddRecipeDialog', () => {
   async function setup() {
+    const closeSpy = vi.fn();
+    const mockDialogRef: Pick<ZenDialogRef<void>, 'close'> = {
+      close: closeSpy,
+    };
+
     await TestBed.configureTestingModule({
       imports: [AddRecipeDialog],
+      providers: [provideRouter([]), { provide: ZEN_DIALOG_REF, useValue: mockDialogRef }],
     }).compileComponents();
+
+    const router = TestBed.inject(Router);
+    const navigateSpy = vi.spyOn(router, 'navigate').mockResolvedValue(true);
 
     const fixture = TestBed.createComponent(AddRecipeDialog);
     await fixture.whenStable();
-    return { fixture, el: fixture.nativeElement as HTMLElement };
+    return { fixture, el: fixture.nativeElement as HTMLElement, closeSpy, navigateSpy };
   }
 
-  it('should render all four recipe import tabs disabled with the next-slice notice', async () => {
+  it('should keep AI import tabs disabled and enable the Manual tab', async () => {
     const { el } = await setup();
 
-    const tabs = Array.from(el.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
-    expect(tabs.length).toBe(4);
-    expect(tabs.every(tab => tab.disabled)).toBe(true);
-    expect(tabs.map(tab => tab.textContent?.trim())).toEqual(['Link', 'PDF', 'Photo', 'Manual']);
+    const linkTab = el.querySelector<HTMLButtonElement>('[data-testid="add-recipe-tab-link"]');
+    const pdfTab = el.querySelector<HTMLButtonElement>('[data-testid="add-recipe-tab-pdf"]');
+    const photoTab = el.querySelector<HTMLButtonElement>('[data-testid="add-recipe-tab-photo"]');
+    const manualTab = el.querySelector<HTMLButtonElement>('[data-testid="add-recipe-tab-manual"]');
+
+    expect(linkTab?.disabled).toBe(true);
+    expect(pdfTab?.disabled).toBe(true);
+    expect(photoTab?.disabled).toBe(true);
+    expect(manualTab?.disabled).toBe(false);
 
     const notice = el.querySelector('[data-testid="add-recipe-dialog-placeholder"]');
     expect(notice?.textContent).toContain('New Recipe');
-    expect(notice?.textContent).toContain('Recipe creation and AI import flows arrive in the next slice.');
+  });
+
+  it('should close the dialog and navigate to /recipes/new when Manual tab is clicked', async () => {
+    const { fixture, el, closeSpy, navigateSpy } = await setup();
+
+    el.querySelector<HTMLButtonElement>('[data-testid="add-recipe-tab-manual"]')?.click();
+    await fixture.whenStable();
+
+    expect(closeSpy).toHaveBeenCalledTimes(1);
+    expect(navigateSpy).toHaveBeenCalledWith(['/recipes', 'new']);
   });
 });

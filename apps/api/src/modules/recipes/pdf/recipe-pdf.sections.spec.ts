@@ -23,7 +23,7 @@ describe('drawAttributionFooter', () => {
       sourceAuthor: AUTHOR_NAME,
       sourceAuthorUrl: AUTHOR_URL,
       isPublic: false,
-      defaultSlot: null,
+      defaultSlots: [],
       imageUrl: null,
       tags: [],
       activeTimeMinutes: 20,

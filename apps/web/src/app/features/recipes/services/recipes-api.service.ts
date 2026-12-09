@@ -1,7 +1,13 @@
 import { HttpClient, HttpParams, type HttpResponse } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { environment } from '@env/environment';
-import type { RecipeListQuery, RecipePdfQuery, RecipeResponse } from '@kajet/shared-contracts';
+import type {
+  CreateRecipeInput,
+  RecipeListQuery,
+  RecipePdfQuery,
+  RecipeResponse,
+  UpdateRecipeInput,
+} from '@kajet/shared-contracts';
 import type { Observable } from 'rxjs';
 
 @Service()
@@ -20,6 +26,14 @@ export class RecipesApiService {
 
   getById(id: string): Observable<RecipeResponse> {
     return this.#http.get<RecipeResponse>(`${this.#apiBase}/recipes/${id}`);
+  }
+
+  create(input: CreateRecipeInput): Observable<RecipeResponse> {
+    return this.#http.post<RecipeResponse>(`${this.#apiBase}/recipes`, input);
+  }
+
+  update(id: string, input: UpdateRecipeInput): Observable<RecipeResponse> {
+    return this.#http.patch<RecipeResponse>(`${this.#apiBase}/recipes/${id}`, input);
   }
 
   delete(id: string): Observable<void> {

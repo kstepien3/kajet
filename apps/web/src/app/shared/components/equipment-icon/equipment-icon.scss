@@ -16,6 +16,17 @@
     background: var(--background);
     color: var(--foreground);
   }
+
+  &[data-layout='tile'] {
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--space-2);
+    width: 100%;
+    padding: var(--space-2) var(--space-1);
+    border: none;
+    background: transparent;
+    text-align: center;
+  }
 }
 
 .equipment-badge {
@@ -37,14 +48,29 @@
     border-radius: var(--radius-xl);
   }
 
-  .equipment-item[data-labeled][data-tone='terracotta'] & {
+  .equipment-item[data-layout='tile'] & {
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    background: var(--card);
+    color: var(--foreground);
+  }
+
+  .equipment-item[data-labeled]:not([data-layout='tile'])[data-tone='terracotta'] & {
     background: color-mix(in srgb, var(--primary) 13%, transparent);
     color: var(--primary);
   }
 
-  .equipment-item[data-labeled][data-tone='sage'] & {
+  .equipment-item[data-labeled]:not([data-layout='tile'])[data-tone='sage'] & {
     background: color-mix(in srgb, var(--sage) 13%, transparent);
     color: var(--sage);
+  }
+
+  .equipment-item[data-layout='tile'][data-selected] & {
+    border-color: var(--primary);
+    background: var(--primary);
+    color: var(--primary-foreground);
   }
 }
 
@@ -52,4 +78,16 @@
   font-size: var(--text-sm);
   font-weight: var(--font-extrabold);
   color: var(--foreground);
+
+  .equipment-item[data-layout='tile'] & {
+    font-size: 0.75rem;
+    font-weight: var(--font-semibold);
+    line-height: 1.2;
+    color: var(--muted-foreground);
+  }
+
+  .equipment-item[data-layout='tile'][data-selected] & {
+    font-weight: var(--font-extrabold);
+    color: var(--primary);
+  }
 }

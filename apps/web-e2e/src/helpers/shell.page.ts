@@ -49,7 +49,11 @@ export class ShellPage {
     await this.#page.getByTestId(`desktop-nav-${key}`).click();
   }
 
-  async navigateMobileTo(key: 'meal-plan' | 'recipes' | 'add-recipe' | 'shopping-list' | 'profile'): Promise<void> {
-    await this.#page.getByTestId(`mobile-nav-${key}`).click();
+  navigateMobileTo(key: 'meal-plan' | 'recipes' | 'add-recipe' | 'shopping-list' | 'profile'): Promise<void> {
+    return this.#page.getByTestId(`mobile-nav-${key}`).click();
+  }
+
+  addRecipeTab(tab: 'link' | 'pdf' | 'photo' | 'manual'): Locator {
+    return this.addRecipeDialog.getByTestId(`add-recipe-tab-${tab}`);
   }
 }

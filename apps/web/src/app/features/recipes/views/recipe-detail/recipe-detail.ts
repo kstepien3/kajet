@@ -225,8 +225,10 @@ export default class RecipeDetailView {
     void this.#router.navigate(['/recipes']);
   }
 
-  openEditNotice(): void {
-    this.#toast.info(this.#transloco.translate('RECIPES.EDIT_COMING_SOON'));
+  editRecipe(): void {
+    const current = this.recipe();
+    if (!current) return;
+    void this.#router.navigate(['/recipes', current.id, 'edit']);
   }
 
   async copySourceUrl(url: string): Promise<void> {

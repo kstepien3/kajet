@@ -1,0 +1,31 @@
+@if (label()) {
+  <zen-label [disabled]="disabled()" [for]="id()" [required]="required()">{{ label() }}</zen-label>
+}
+<div
+  class="zen-textarea-container"
+  [class.zen-textarea-disabled]="disabled()"
+  [class.zen-textarea-invalid]="shouldShowError()"
+>
+  <textarea
+    #textareaRef
+    [aria-invalid]="shouldShowError() || null"
+    [attr.aria-describedby]="describedBy() || null"
+    [attr.aria-label]="ariaLabel() || null"
+    [attr.maxlength]="maxLength() ?? null"
+    [disabled]="disabled()"
+    [id]="id()"
+    [placeholder]="placeholder()"
+    [readOnly]="readonly()"
+    [required]="required()"
+    [rows]="rows()"
+    [value]="textareaValue()"
+    (input)="onNativeInput(textareaRef.value)"
+  ></textarea>
+</div>
+@if (shouldShowError()) {
+  @for (error of errors(); track $index) {
+    <zen-hint severity="error">{{ error.message }}</zen-hint>
+  }
+} @else if (hint()) {
+  <zen-hint>{{ hint() }}</zen-hint>
+}

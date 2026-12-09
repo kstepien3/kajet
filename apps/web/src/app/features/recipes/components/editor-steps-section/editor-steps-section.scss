@@ -1,0 +1,112 @@
+@use '../../styles/editor-card' as editor;
+
+:host {
+  display: block;
+}
+
+@include editor.editor-card-base;
+
+.section-header-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.header-action-link {
+  font-size: 0.75rem;
+  font-weight: 800;
+  padding-inline: var(--space-2);
+}
+
+.rows-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.step-row-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2-5);
+  padding: var(--space-3-5);
+  border: 1px solid var(--border);
+  border-radius: 0.875rem;
+  background: var(--background);
+
+  --zen-input-bg: var(--card);
+  --zen-textarea-bg: var(--card);
+  --zen-select-bg: var(--card);
+  --zen-input-font-weight: 700;
+}
+
+.step-card-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.step-label-input {
+  flex: 1 1 12rem;
+}
+
+.step-header-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1-5);
+}
+
+.step-icon-btn {
+  min-width: var(--kajet-touch-target, 3rem);
+  padding-inline: 0;
+
+  --zen-button-bg: var(--card);
+  --zen-button-border-color: var(--border);
+  --zen-button-color: var(--muted-foreground);
+}
+
+.step-remove-btn:hover {
+  --zen-button-color: var(--destructive);
+}
+
+.step-options-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+  align-items: end;
+
+  @media (width >= 36rem) {
+    grid-template-columns: minmax(10rem, 11.5rem) minmax(0, 1fr);
+  }
+}
+
+.step-background-switch {
+  display: flex;
+  align-items: center;
+  min-height: var(--kajet-touch-target, 3rem);
+
+  @media (width >= 36rem) {
+    grid-column: 1 / -1;
+  }
+}
+
+.step-ingredients-picker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1-5);
+  margin-top: var(--space-1);
+}
+
+.step-ingredient-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1-5);
+}
+
+.step-ing-chip {
+  --zen-chip-bg: var(--card);
+  --zen-chip-border-color: var(--border);
+  --zen-chip-color: var(--muted-foreground);
+}

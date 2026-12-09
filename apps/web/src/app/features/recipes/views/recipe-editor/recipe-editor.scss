@@ -1,0 +1,226 @@
+@use '../../styles/editor-card' as editor;
+
+:host {
+  display: block;
+}
+
+@include editor.editor-card-base;
+
+.recipe-editor-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: 51rem;
+  margin: 0 auto;
+  padding: var(--space-4);
+
+  @media (width >= 48rem) {
+    padding: var(--space-6);
+  }
+}
+
+.editor-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.editor-loading {
+  padding: var(--space-8);
+  text-align: center;
+  color: var(--muted-foreground);
+}
+
+.editor-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.section-header-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.three-col-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+
+  @media (width < 32rem) {
+    grid-template-columns: 1fr;
+  }
+}
+
+zen-details {
+  --zen-input-bg: var(--card);
+}
+
+.disclosure-chevron {
+  color: var(--muted-foreground);
+  transition: transform 0.15s ease;
+
+  &.is-open {
+    transform: rotate(180deg);
+  }
+}
+
+.appearance-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+
+  @media (width >= 36rem) {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+}
+
+.editor-photo-preview {
+  width: 5.5rem;
+  height: 5.5rem;
+  flex-shrink: 0;
+}
+
+.appearance-fields {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.conversions-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  gap: var(--space-3);
+}
+
+.macros-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+
+  @media (width >= 40rem) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.slot-selector-group {
+  --zen-chip-group-gap: var(--space-2);
+}
+
+.slot-choice-chip {
+  min-height: var(--kajet-touch-target, 3rem);
+  flex: 1 1 calc(50% - var(--space-2));
+  min-width: 0;
+  border-radius: 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 800;
+  white-space: normal;
+  text-align: center;
+
+  --zen-chip-padding: var(--space-1-5) var(--space-2);
+  --zen-chip-bg: var(--background);
+  --zen-chip-border-color: var(--border);
+  --zen-chip-color: var(--muted-foreground);
+
+  @media (width >= 36rem) {
+    flex: 1 1 0;
+  }
+
+  &.is-selected {
+    background-color: var(--primary);
+    border-color: var(--primary);
+    color: var(--primary-foreground);
+    box-shadow: var(--shadow-xs);
+  }
+}
+
+.tag-entry-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.tag-input-flex {
+  flex: 1 1 12rem;
+}
+
+.tag-add-btn {
+  flex-shrink: 0;
+  border-radius: 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 800;
+}
+
+.selected-tags-row,
+.suggested-tags-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1-5);
+}
+
+.selected-tag-chip {
+  font-weight: 800;
+}
+
+.suggested-tag-pill {
+  font-weight: 700;
+
+  --zen-chip-bg: var(--card);
+  --zen-chip-border-color: var(--border);
+  --zen-chip-color: var(--muted-foreground);
+}
+
+.equipment-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2-5);
+
+  @media (width >= 38rem) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+.equipment-tile-btn {
+  width: 100%;
+  height: auto;
+  min-height: 5.75rem;
+  padding: var(--space-2) var(--space-1-5);
+  border-radius: var(--radius-2xl, 1rem);
+  white-space: normal;
+
+  --zen-button-bg: var(--background);
+  --zen-button-border-color: var(--border);
+
+  &.is-selected {
+    box-shadow: var(--shadow-xs);
+
+    --zen-button-bg: color-mix(in srgb, var(--primary) 10%, var(--card));
+    --zen-button-border-color: var(--primary);
+  }
+}
+
+.editor-submit-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  padding: var(--space-2) 0 var(--space-6);
+}
+
+.cancel-btn {
+  border-radius: var(--radius-2xl, 1rem);
+  font-weight: 700;
+
+  --zen-button-bg: var(--background);
+}
+
+.submit-btn {
+  border-radius: var(--radius-2xl, 1rem);
+  font-weight: 800;
+}
