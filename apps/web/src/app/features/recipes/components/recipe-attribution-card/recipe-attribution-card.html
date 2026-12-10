@@ -1,8 +1,8 @@
-@if (recipe().sourceType === 'imported') {
+@if (isImported()) {
   <div class="attribution-box is-imported" data-testid="recipe-attribution-imported">
-    @if (recipe().sourceUrl || recipe().sourceAuthor) {
+    @if (hasSourceCopy()) {
       <div class="attribution-copy">
-        @if (recipe().sourceUrl; as sourceUrl) {
+        @if (sourceUrl(); as sourceUrl) {
           <a
             class="source-link"
             data-testid="recipe-source-url-link"
@@ -15,23 +15,10 @@
           </a>
         }
 
-        @if (recipe().sourceAuthor; as author) {
+        @if (sourceAuthor(); as author) {
           <div class="attribution-author">
             <span>{{ 'RECIPES.ATTRIBUTION_AUTHOR' | transloco }}</span>
-            @if (recipe().sourceAuthorUrl; as authorUrl) {
-              <a
-                class="author-link"
-                data-testid="recipe-source-author-link"
-                rel="noopener noreferrer"
-                target="_blank"
-                [href]="authorUrl"
-              >
-                <strong>{{ author }}</strong>
-                <zen-icon [icon]="externalLinkIcon" [size]="12" />
-              </a>
-            } @else {
-              <strong>{{ author }}</strong>
-            }
+            <app-recipe-source-author [author]="author" [authorUrl]="sourceAuthorUrl()" />
           </div>
         }
       </div>
@@ -43,7 +30,7 @@
         <span>{{ 'RECIPES.PRIVATE_IMPORTED' | transloco }}</span>
       </span>
 
-      @if (recipe().sourceUrl; as sourceUrl) {
+      @if (sourceUrl(); as sourceUrl) {
         <div class="source-actions">
           <button
             data-testid="recipe-copy-source-button"
@@ -74,23 +61,10 @@
     <div class="original-attribution">
       <zen-icon [icon]="heartIcon" [size]="18" />
       <span class="original-label">{{ 'RECIPES.OWN_RECIPE' | transloco }}</span>
-      @if (recipe().sourceAuthor; as author) {
+      @if (sourceAuthor(); as author) {
         <span class="original-author">
           · {{ 'RECIPES.ATTRIBUTION_AUTHOR' | transloco }}
-          @if (recipe().sourceAuthorUrl; as authorUrl) {
-            <a
-              class="author-link"
-              data-testid="recipe-source-author-link"
-              rel="noopener noreferrer"
-              target="_blank"
-              [href]="authorUrl"
-            >
-              <strong>{{ author }}</strong>
-              <zen-icon [icon]="externalLinkIcon" [size]="12" />
-            </a>
-          } @else {
-            <strong>{{ author }}</strong>
-          }
+          <app-recipe-source-author [author]="author" [authorUrl]="sourceAuthorUrl()" />
         </span>
       }
     </div>

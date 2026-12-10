@@ -133,7 +133,7 @@
 .recipe-card-main {
   display: flex;
   align-items: flex-start;
-  gap: 0.875rem;
+  gap: var(--space-3-5);
 }
 
 .recipe-card-photo {
@@ -169,7 +169,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
-  padding: 0.15rem 0.5rem;
+  padding: var(--space-0-5) var(--space-2);
   border: 1px solid var(--border);
   border-radius: var(--radius-full);
   background: var(--background);
@@ -198,7 +198,7 @@
 }
 
 .recipe-card-footer {
-  padding-top: 0.625rem;
+  padding-top: var(--space-3);
   border-top: 1px solid var(--muted);
 }
 
@@ -217,7 +217,7 @@
 }
 
 .recipe-card-tag {
-  padding: 0.15rem 0.5rem;
+  padding: var(--space-0-5) var(--space-2);
   border-radius: var(--radius-full);
   background: color-mix(in srgb, var(--sage) 13%, transparent);
   color: var(--sage);

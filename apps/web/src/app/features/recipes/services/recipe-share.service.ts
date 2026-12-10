@@ -5,23 +5,6 @@ import type { RecipeResponse } from '@kajet/shared-contracts';
 
 const CONTENT_DISPOSITION_FILENAME_RE = /filename="?([^";\n]+)"?/i;
 
-function extractPdfFilename(response: HttpResponse<Blob>, recipe: RecipeResponse): string {
-  const header = response.headers.get('Content-Disposition');
-  const match = header ? CONTENT_DISPOSITION_FILENAME_RE.exec(header) : null;
-  if (match?.[1]) return match[1].trim();
-
-  const slug = recipe.title
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 60);
-  return `${slug || `recipe-${recipe.id.slice(0, 8)}`}.pdf`;
-}
-
-function isAbortError(err: unknown): boolean {
-  return err instanceof Error && err.name === 'AbortError';
-}
-
 @Service()
 export class RecipeShareService {
   readonly #document = inject(DOCUMENT);
@@ -30,7 +13,7 @@ export class RecipeShareService {
     const blob = response.body;
     if (!blob) throw new Error('Empty PDF response');
 
-    const filename = extractPdfFilename(response, recipe);
+    const filename = this.#extractPdfFilename(response, recipe);
     const file = new File([blob], filename, { type: 'application/pdf' });
 
     if (typeof navigator.canShare === 'function' && typeof navigator.share === 'function') {
@@ -40,7 +23,7 @@ export class RecipeShareService {
           return;
         }
       } catch (err) {
-        if (isAbortError(err)) return;
+        if (this.#isAbortError(err)) return;
       }
     }
 
@@ -63,12 +46,29 @@ export class RecipeShareService {
         await navigator.share({ title, url });
         return 'shared';
       } catch (err) {
-        if (isAbortError(err)) return 'shared';
+        if (this.#isAbortError(err)) return 'shared';
       }
     }
 
     const copied = await this.copyText(url);
     return copied ? 'copied' : 'failed';
+  }
+
+  #extractPdfFilename(response: HttpResponse<Blob>, recipe: RecipeResponse): string {
+    const header = response.headers.get('Content-Disposition');
+    const match = header ? CONTENT_DISPOSITION_FILENAME_RE.exec(header) : null;
+    if (match?.[1]) return match[1].trim();
+
+    const slug = recipe.title
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 60);
+    return `${slug || `recipe-${recipe.id.slice(0, 8)}`}.pdf`;
+  }
+
+  #isAbortError(err: unknown): boolean {
+    return err instanceof Error && err.name === 'AbortError';
   }
 
   #triggerDownload(blob: Blob, filename: string): void {

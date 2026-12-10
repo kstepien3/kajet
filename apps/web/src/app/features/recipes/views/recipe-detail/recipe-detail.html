@@ -83,23 +83,21 @@
 
             <h1 class="hero-title">{{ current.title }}</h1>
 
-            @if (current.tags.length > 0) {
-              <div class="hero-tags">
-                @for (tag of current.tags; track tag) {
-                  <button
-                    class="hero-tag-chip"
-                    color="success"
-                    type="button"
-                    variant="filled"
-                    zen-button
-                    [attr.data-testid]="'recipe-detail-tag-' + tag"
-                    (click)="selectTag(tag)"
-                  >
-                    {{ tag }}
-                  </button>
-                }
-              </div>
-            }
+            <div class="hero-tags">
+              @for (tag of current.tags; track tag) {
+                <button
+                  class="hero-tag-chip"
+                  color="success"
+                  type="button"
+                  variant="filled"
+                  zen-button
+                  [attr.data-testid]="'recipe-detail-tag-' + tag"
+                  (click)="selectTag(tag)"
+                >
+                  {{ tag }}
+                </button>
+              }
+            </div>
           </div>
         </div>
 
@@ -110,16 +108,16 @@
         />
       </section>
 
-      @if (current.equipment.length > 0) {
-        <section class="kartka-card" data-testid="recipe-equipment-section">
-          <h2 class="section-heading">{{ 'RECIPES.EQUIPMENT_HEADING' | transloco }}</h2>
-          <div class="equipment-list">
-            @for (eq of current.equipment; track eq) {
-              <app-equipment-icon showLabel [type]="eq" />
-            }
-          </div>
-        </section>
-      }
+      <section class="kartka-card" data-testid="recipe-equipment-section">
+        <h2 class="section-heading">{{ 'RECIPES.EQUIPMENT_HEADING' | transloco }}</h2>
+        <div class="equipment-list">
+          @for (eq of current.equipment; track eq) {
+            <app-equipment-icon showLabel [type]="eq" />
+          } @empty {
+            <span class="equipment-empty">{{ 'RECIPES.EQUIPMENT_EMPTY' | transloco }}</span>
+          }
+        </div>
+      </section>
 
       <section class="kartka-card scaling-card">
         <div class="scaling-controls">
