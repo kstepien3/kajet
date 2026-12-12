@@ -138,12 +138,16 @@ $text-aligns: (left, center, right);
 
 // Line-height ratios mirror the `text-*` mixins in theme/typography.
 $text-sizes: (
+  2xs: calc(var(--text-2xs) * 14 / 11),
   xs: calc(var(--text-xs) * 4 / 3),
+  caption: calc(var(--text-caption) * 18 / 13),
   sm: calc(var(--text-sm) * 10 / 7),
+  body: calc(var(--text-body) * 4 / 3),
   base: calc(var(--text-base) * 3 / 2),
   lg: calc(var(--text-lg) * 14 / 9),
   xl: calc(var(--text-xl) * 7 / 5),
   2xl: calc(var(--text-2xl) * 4 / 3),
+  3xl: calc(var(--text-3xl) * 6 / 5),
 );
 
 @each $name, $line-height in $text-sizes {

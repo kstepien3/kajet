@@ -28,6 +28,6 @@
 
 @media (width <= 48rem) {
   .shell-content {
-    padding: var(--space-5) var(--space-4) 5.5rem;
+    padding: var(--space-5) var(--space-4) var(--kajet-bottom-nav-clearance);
   }
 }

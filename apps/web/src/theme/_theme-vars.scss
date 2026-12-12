@@ -77,6 +77,11 @@ $space-scale: (
   // Parents Test minimum touch target (48px)
   --kajet-touch-target: 3rem;
 
+  // Bottom clearance for content above the fixed mobile bottom nav:
+  // nav height (~3rem touch target + ~0.9rem padding) plus breathing room;
+  // keep in sync with app-shell-bottom-nav.
+  --kajet-bottom-nav-clearance: 5.5rem;
+
   // Motion & shadows
   --transition-fast: 150ms ease;
   --transition-normal: 200ms ease;

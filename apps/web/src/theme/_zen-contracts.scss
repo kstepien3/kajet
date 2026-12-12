@@ -38,12 +38,12 @@
   --zen-card-color: var(--card-foreground);
   --zen-card-border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
   --zen-card-border-radius: var(--radius-2xl, 1rem);
-  --zen-card-padding: 1rem;
+  --zen-card-padding: var(--space-4);
   --zen-card-body-padding: var(--zen-card-padding);
   --zen-card-body-flex: 1;
-  --zen-card-gap: 1rem;
+  --zen-card-gap: var(--space-4);
   --zen-card-title-font-weight: 600;
-  --zen-card-subtitle-font-size: 0.9375rem;
+  --zen-card-subtitle-font-size: var(--text-body);
   --zen-card-subtitle-color: var(--muted-foreground);
   --zen-card-ring: 0 0 0 1px color-mix(in srgb, var(--border) 70%, transparent);
   --zen-card-shadow-color-1: light-dark(rgb(43 38 34 / 4%), rgb(0 0 0 / 25%));
@@ -77,7 +77,7 @@
   --zen-input-border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
   --zen-input-border-radius: var(--radius-xl, 0.875rem);
   --zen-input-height: var(--kajet-touch-target, 3rem);
-  --zen-input-padding: 0 0.875rem;
+  --zen-input-padding: 0 var(--space-3-5);
   --zen-input-focus-shadow: 0 0 0 2px color-mix(in srgb, var(--ring) 25%, transparent);
   --zen-input-placeholder-color: var(--muted-foreground);
   --zen-placeholder-color: var(--muted-foreground);
@@ -154,7 +154,7 @@
 
 [card-subtitle] {
   margin: 0;
-  font-size: var(--zen-card-subtitle-font-size, 0.9375rem);
+  font-size: var(--zen-card-subtitle-font-size, var(--text-body));
   color: var(--zen-card-subtitle-color, var(--muted-foreground));
   line-height: 1.5;
 }

@@ -1,9 +1,16 @@
 {
   "extends": ["stylelint-config-standard-scss"],
+  "ignoreFiles": ["**/src/theme/**"],
   "rules": {
     "no-empty-source": null,
     "selector-pseudo-element-no-unknown": null,
     "selector-pseudo-element-disallowed-list": ["ng-deep"],
-    "scss/at-use-no-unnamespaced": true
+    "scss/at-use-no-unnamespaced": true,
+    "declaration-property-value-disallowed-list": {
+      "/^font-size$/": ["/\\d+(\\.\\d+)?(rem|px|em)\\b/"],
+      "/^(padding|margin|gap|row-gap|column-gap)(-(inline|block|start|end|top|bottom))*$/": [
+        "/\\d+(\\.\\d+)?(rem|px|em)\\b/"
+      ]
+    }
   }
 }
