@@ -1,0 +1,8 @@
+@if (authorUrl(); as url) {
+  <a class="author-link" data-testid="recipe-source-author-link" rel="noopener noreferrer" target="_blank" [href]="url">
+    <strong>{{ author() }}</strong>
+    <zen-icon [icon]="externalLinkIcon" [size]="12" />
+  </a>
+} @else {
+  <strong>{{ author() }}</strong>
+}

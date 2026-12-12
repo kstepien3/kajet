@@ -5,7 +5,7 @@
   --zen-hint-warning: var(--zen-warning, var(--warning));
   --zen-hint-danger: var(--zen-danger, var(--destructive));
   --zen-hint-info: var(--zen-info, var(--info));
-  --zen-hint-font-size: 0.8125rem;
+  --zen-hint-font-size: var(--text-caption);
 }
 
 /* stylelint-disable-next-line no-duplicate-selectors -- separate variables and styles */

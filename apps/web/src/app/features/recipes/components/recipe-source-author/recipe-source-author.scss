@@ -1,0 +1,24 @@
+:host {
+  display: contents;
+}
+
+strong {
+  color: var(--foreground);
+}
+
+.author-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--foreground);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+
+  &:hover {
+    color: var(--primary);
+
+    strong {
+      color: var(--primary);
+    }
+  }
+}

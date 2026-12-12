@@ -17,6 +17,7 @@ $disabled-opacity: var(--zen-disabled-opacity, 0.5);
   --zen-badge-danger-fg: #fff;
   --zen-badge-info: var(--zen-info, var(--info));
   --zen-badge-info-fg: #fff;
+  --zen-badge-font-size: var(--text-xs);
 }
 
 $colors: (
@@ -64,7 +65,7 @@ $colors: (
   border: 1px solid transparent;
   padding: var(--space-0-5) var(--space-3);
   font-family: var(--zen-badge-font-family, inherit);
-  font-size: 0.75rem;
+  font-size: var(--zen-badge-font-size);
   font-weight: 500;
   line-height: 1.2;
   white-space: nowrap;
@@ -91,12 +92,12 @@ $sizes: (
   sm: (
     min-height: var(--zen-badge-sm-height, 1.25rem),
     padding: var(--zen-badge-sm-padding, var(--space-0-5) var(--space-2)),
-    font-size: var(--zen-badge-sm-font-size, 0.6875rem),
+    font-size: var(--zen-badge-sm-font-size, var(--text-2xs)),
   ),
   md: (
     min-height: var(--zen-badge-md-height, var(--zen-badge-height, 1.5rem)),
     padding: var(--zen-badge-md-padding, var(--space-0-5) var(--space-3)),
-    font-size: var(--zen-badge-md-font-size, 0.75rem),
+    font-size: var(--zen-badge-md-font-size, var(--text-xs)),
   ),
 );
 

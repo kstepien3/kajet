@@ -1,0 +1,187 @@
+<div class="recipes-page">
+  <zen-page-header
+    [subtitle]="'RECIPES.LIST_SUBTITLE' | transloco: { count: store.recipeCount() }"
+    [title]="'NAV.RECIPES' | transloco"
+  >
+    <button
+      actions
+      color="primary"
+      data-testid="recipes-add-recipe-button"
+      type="button"
+      variant="solid"
+      zen-button
+      (click)="openAddRecipeDialog()"
+    >
+      <zen-icon [icon]="plusIcon" [size]="18" />
+      <span>{{ 'NAV.ADD_RECIPE' | transloco }}</span>
+    </button>
+  </zen-page-header>
+
+  <section class="recipes-filters" [attr.aria-label]="'NAV.RECIPES' | transloco">
+    <zen-input
+      clearable
+      data-testid="recipes-search-input"
+      type="search"
+      [ariaLabel]="'RECIPES.SEARCH_PLACEHOLDER' | transloco"
+      [clearLabel]="'COMMON.CLOSE' | transloco"
+      [placeholder]="'RECIPES.SEARCH_PLACEHOLDER' | transloco"
+      [prefixIcon]="searchIcon"
+      [value]="store.search()"
+      (valueChange)="onSearchChange($event)"
+    />
+
+    <div class="slot-filter-row" role="group" [attr.aria-label]="'RECIPES.FILTER_BY_SLOT' | transloco">
+      <button
+        class="filter-pill"
+        color="neutral"
+        data-testid="recipes-slot-filter-all"
+        type="button"
+        zen-button
+        [attr.aria-pressed]="store.slot() === null"
+        [class.is-active]="store.slot() === null"
+        [variant]="store.slot() === null ? 'solid' : 'outline'"
+        (click)="store.setSlotFilter(null)"
+      >
+        <span>{{ 'MEAL_SLOT.ALL' | transloco }}</span>
+      </button>
+
+      @for (slotOption of slotOptions; track slotOption.id) {
+        <button
+          class="filter-pill"
+          color="neutral"
+          type="button"
+          zen-button
+          [attr.aria-pressed]="store.slot() === slotOption.id"
+          [attr.data-testid]="'recipes-slot-filter-' + slotOption.id"
+          [class.is-active]="store.slot() === slotOption.id"
+          [variant]="store.slot() === slotOption.id ? 'solid' : 'outline'"
+          (click)="store.setSlotFilter(slotOption.id)"
+        >
+          <zen-icon [icon]="slotOption.icon" [size]="16" />
+          <span>{{ slotOption.labelKey | transloco }}</span>
+        </button>
+      }
+    </div>
+
+    @if (store.allTags().length > 0) {
+      <div class="tag-filter-row" role="group" [attr.aria-label]="'RECIPES.FILTER_BY_TAG' | transloco">
+        <span aria-hidden="true" class="tag-filter-icon">
+          <zen-icon [icon]="tagIcon" [size]="16" />
+        </span>
+        @for (tag of store.allTags(); track tag) {
+          <button
+            class="tag-chip"
+            color="success"
+            type="button"
+            zen-button
+            [attr.aria-pressed]="store.tag() === tag"
+            [attr.data-testid]="'recipes-tag-filter-' + tag"
+            [class.is-active]="store.tag() === tag"
+            [variant]="store.tag() === tag ? 'solid' : 'outline'"
+            (click)="toggleTag(tag)"
+          >
+            {{ tag }}
+          </button>
+        }
+      </div>
+    }
+  </section>
+
+  @if (store.error(); as errorKey) {
+    <zen-alert data-testid="recipes-error-alert" variant="danger">
+      <div class="error-banner-row">
+        <span>{{ errorKey | transloco }}</span>
+        <button color="danger" type="button" variant="outline" zen-button (click)="store.loadRecipes()">
+          {{ 'RECIPES.RETRY' | transloco }}
+        </button>
+      </div>
+    </zen-alert>
+  } @else if (store.isLoadingList() && store.recipes().length === 0) {
+    <div class="recipes-loading" data-testid="recipes-loading">
+      {{ 'RECIPES.LOADING_LIST' | transloco }}
+    </div>
+  } @else if (store.recipes().length === 0) {
+    <zen-card class="recipes-empty-card" variant="outlined">
+      <div
+        class="recipes-empty-state"
+        [attr.data-testid]="store.hasActiveFilters() ? 'recipes-empty-filtered' : 'recipes-empty'"
+      >
+        <div class="empty-icon">
+          <zen-icon [icon]="bookIcon" [size]="28" />
+        </div>
+        @if (store.hasActiveFilters()) {
+          <h2>{{ 'RECIPES.EMPTY_FILTERED_TITLE' | transloco }}</h2>
+          <p>{{ 'RECIPES.EMPTY_FILTERED_BODY' | transloco }}</p>
+          <button
+            color="primary"
+            data-testid="recipes-clear-filters"
+            type="button"
+            variant="outline"
+            zen-button
+            (click)="store.clearFilters()"
+          >
+            {{ 'RECIPES.CLEAR_FILTERS' | transloco }}
+          </button>
+        } @else {
+          <h2>{{ 'RECIPES.EMPTY_TITLE' | transloco }}</h2>
+          <p>{{ 'RECIPES.EMPTY_BODY' | transloco }}</p>
+          <button color="primary" type="button" variant="solid" zen-button (click)="openAddRecipeDialog()">
+            <zen-icon [icon]="plusIcon" [size]="18" />
+            <span>{{ 'NAV.ADD_RECIPE' | transloco }}</span>
+          </button>
+        }
+      </div>
+    </zen-card>
+  } @else {
+    <div class="recipes-grid" data-testid="recipes-grid">
+      @for (recipe of store.recipes(); track recipe.id) {
+        <a class="recipe-card" data-testid="recipe-card" [attr.data-recipe-id]="recipe.id" [routerLink]="[recipe.id]">
+          <div class="recipe-card-main">
+            <app-recipe-photo class="recipe-card-photo" [imageUrl]="recipe.imageUrl" [title]="recipe.title" />
+            <div class="recipe-card-info">
+              <div class="recipe-card-badges">
+                <app-meal-slot-badge [slot]="recipe.defaultSlot" />
+                @if (recipe.sourceType === 'imported') {
+                  <span
+                    class="private-badge"
+                    data-testid="recipe-card-private-badge"
+                    [title]="'RECIPES.PRIVATE_IMPORTED' | transloco"
+                  >
+                    <zen-icon [icon]="lockIcon" [size]="12" />
+                    <span>{{ 'RECIPES.PRIVATE_IMPORTED_SHORT' | transloco }}</span>
+                  </span>
+                }
+              </div>
+
+              <h3 class="recipe-card-title">{{ recipe.title }}</h3>
+
+              <div class="recipe-card-meta">
+                <span class="recipe-card-time">
+                  <zen-icon [icon]="clockIcon" [size]="14" />
+                  <span>{{ 'RECIPES.TOTAL_TIME_SHORT' | transloco: { min: recipe.totalTimeMinutes } }}</span>
+                </span>
+                <app-macro-pill compact [isMacroMode]="isMacroMode()" [macros]="recipe.cachedPerPortionMacros" />
+              </div>
+            </div>
+          </div>
+
+          @if (recipe.equipment.length > 0 || recipe.tags.length > 0) {
+            <div class="recipe-card-footer">
+              <div class="recipe-card-equipment">
+                @for (eq of recipe.equipment; track eq) {
+                  <app-equipment-icon [size]="16" [type]="eq" />
+                }
+              </div>
+
+              <div class="recipe-card-tags">
+                @for (tag of recipe.tags.slice(0, 2); track tag) {
+                  <span class="recipe-card-tag">{{ tag }}</span>
+                }
+              </div>
+            </div>
+          }
+        </a>
+      }
+    </div>
+  }
+</div>

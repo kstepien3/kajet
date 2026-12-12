@@ -6,7 +6,7 @@ $disabled-opacity: var(--zen-disabled-opacity, 0.5);
   --zen-input-border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
   --zen-input-border-radius: var(--radius-xl, 0.875rem);
   --zen-input-height: var(--kajet-touch-target, 3rem);
-  --zen-input-padding: 0 0.875rem;
+  --zen-input-padding: 0 var(--space-3-5);
   --zen-input-focus-shadow: 0 0 0 2px color-mix(in srgb, var(--ring) 25%, transparent);
   --zen-input-placeholder-color: var(--muted-foreground);
 
@@ -61,7 +61,7 @@ $disabled-opacity: var(--zen-disabled-opacity, 0.5);
     background: transparent;
     color: inherit;
     font-family: var(--zen-input-font-family, inherit);
-    font-size: var(--zen-input-font-size, 0.9375rem);
+    font-size: var(--zen-input-font-size, var(--text-body));
     font-weight: var(--zen-input-font-weight, inherit);
 
     &:disabled {

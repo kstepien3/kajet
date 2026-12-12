@@ -8,13 +8,15 @@ $sizes: (
 );
 
 :host {
-  --zen-dialog-padding: 1.25rem;
+  --zen-dialog-padding: var(--space-5);
   --zen-dialog-border-radius: var(--radius-xl, 0.875rem);
   --zen-dialog-max-height: 90vh;
   --zen-dialog-max-width: 90vw;
-  --zen-dialog-header-gap: 1rem;
-  --zen-dialog-header-padding-bottom: 0.75rem;
+  --zen-dialog-header-gap: var(--space-4);
+  --zen-dialog-header-padding-bottom: var(--space-3);
   --zen-dialog-close-btn-size: var(--kajet-touch-target, 3rem);
+  --zen-dialog-title-font-size: var(--text-lg);
+  --zen-dialog-description-font-size: var(--text-sm);
 }
 
 /* stylelint-disable-next-line no-duplicate-selectors -- separate variables and styles */
@@ -114,7 +116,7 @@ $sizes: (
 
   h2 {
     margin: 0;
-    font-size: 1.125rem;
+    font-size: var(--zen-dialog-title-font-size);
     font-weight: 600;
     line-height: 1.4;
     color: var(--foreground);
@@ -135,7 +137,7 @@ $sizes: (
 
 .zen-dialog-description {
   margin: 0;
-  font-size: 0.875rem;
+  font-size: var(--zen-dialog-description-font-size);
   color: var(--muted-foreground);
   line-height: 1.4;
 }

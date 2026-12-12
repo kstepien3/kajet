@@ -4,6 +4,7 @@
   --zen-select-border: var(--zen-input-border, 1px solid color-mix(in srgb, var(--border) 80%, transparent));
   --zen-select-bg: var(--zen-input-bg, var(--card));
   --zen-select-color: var(--zen-text-main, var(--foreground));
+  --zen-select-font-size: var(--zen-input-font-size, var(--text-body));
 
   display: flex;
   flex-direction: column;
@@ -38,7 +39,7 @@ select {
   background: var(--zen-select-bg);
   color: var(--zen-select-color);
   font: inherit;
-  font-size: 0.9375rem;
+  font-size: var(--zen-select-font-size);
   outline: none;
   cursor: pointer;
   transition:

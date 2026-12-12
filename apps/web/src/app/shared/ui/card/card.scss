@@ -4,12 +4,13 @@
   --zen-card-shadow: 0 1px 2px var(--shadow-xs-color), 0 8px 24px var(--shadow-sm-color);
   --zen-card-bg: var(--card);
   --zen-card-color: var(--card-foreground);
-  --zen-card-padding: 1.25rem;
+  --zen-card-padding: var(--space-5);
   --zen-card-body-padding: var(--zen-card-padding);
   --zen-card-body-flex: 1;
-  --zen-card-gap: 1rem;
+  --zen-card-gap: var(--space-4);
   --zen-card-title-font-weight: 600;
-  --zen-card-subtitle-font-size: 0.9375rem;
+  --zen-card-font-size: var(--text-body);
+  --zen-card-subtitle-font-size: var(--text-body);
   --zen-card-subtitle-color: var(--muted-foreground);
   --zen-card-border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
   --zen-card-footer-padding: var(--zen-card-padding);
@@ -18,14 +19,14 @@
 }
 
 :host([data-size='sm']) {
-  --zen-card-padding: 0.875rem;
-  --zen-card-gap: 0.75rem;
+  --zen-card-padding: var(--space-3-5);
+  --zen-card-gap: var(--space-3);
   --zen-card-border-radius: var(--radius-lg, 0.625rem);
 }
 
 :host([data-size='lg']) {
-  --zen-card-padding: 1.5rem;
-  --zen-card-gap: 1.25rem;
+  --zen-card-padding: var(--space-6);
+  --zen-card-gap: var(--space-5);
   --zen-card-border-radius: var(--radius-2xl, 1.125rem);
 }
 
@@ -33,7 +34,7 @@
 :host {
   display: flex;
   flex-direction: column;
-  font-size: 0.9375rem;
+  font-size: var(--zen-card-font-size);
   border-radius: var(--zen-card-border-radius);
   box-shadow: var(--zen-card-ring), var(--zen-card-shadow);
   background: var(--zen-card-bg);

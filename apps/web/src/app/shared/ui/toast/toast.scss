@@ -4,6 +4,7 @@
   --zen-toast-border: 1px solid var(--border);
   --zen-toast-radius: var(--radius-xl, 0.875rem);
   --zen-toast-shadow: var(--zen-card-shadow);
+  --zen-toast-font-size: var(--text-body);
 
   position: fixed;
   inset-block-end: 1.25rem;
@@ -35,7 +36,7 @@
   border-inline-start-width: 4px;
   border-radius: var(--zen-toast-radius);
   box-shadow: var(--zen-toast-shadow);
-  font-size: 0.9375rem;
+  font-size: var(--zen-toast-font-size);
   line-height: 1.35;
 
   &[data-variant='success'] {
