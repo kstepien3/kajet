@@ -1,5 +1,5 @@
 import { Component, computed, DestroyRef, effect, inject, signal, untracked } from '@angular/core';
-import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { form, FormField, FormRoot, submit } from '@angular/forms/signals';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
@@ -8,10 +8,9 @@ import { EquipmentIcon, MealSlotPicker, RecipePhoto } from '@shared/components';
 import { applyZodSchema } from '@shared/forms';
 import { ZenAlert } from '@ui/alert';
 import { ZenButton } from '@ui/button';
-import { ZenChip } from '@ui/chip';
 import { ZenDetails, ZenDetailsHint } from '@ui/details';
 import { ZenIcon } from '@ui/icon';
-import { ArrowLeftIcon, CheckIcon, ChevronDownIcon, PlusIcon, XIcon } from '@ui/icon/icons';
+import { ArrowLeftIcon, CheckIcon, ChevronDownIcon } from '@ui/icon/icons';
 import { ZenInput } from '@ui/input';
 import { ZenPageHeader } from '@ui/page-header';
 import { ZenTextarea } from '@ui/textarea';
@@ -21,6 +20,7 @@ import { map } from 'rxjs';
 import { EditorAttributionSection } from '../../components/editor-attribution-section/editor-attribution-section';
 import { EditorIngredientsSection } from '../../components/editor-ingredients-section/editor-ingredients-section';
 import { EditorStepsSection } from '../../components/editor-steps-section/editor-steps-section';
+import { RecipeTagInput } from '../../components/recipe-tags';
 import {
   createDefaultIngredientRow,
   createDefaultStepRow,
@@ -33,7 +33,7 @@ import {
   toCreateRecipePayload,
   toUpdateRecipePayload,
 } from '../../models/recipe-editor.form';
-import { EQUIPMENT_TYPES, normalizeRecipeTag, SUGGESTED_TAG_KEYS } from '../../models/recipe-editor.meta';
+import { EQUIPMENT_TYPES } from '../../models/recipe-editor.meta';
 import { RecipesStore } from '../../store/recipes.store';
 
 @Component({
@@ -45,7 +45,6 @@ import { RecipesStore } from '../../store/recipes.store';
     FormField,
     ZenPageHeader,
     ZenButton,
-    ZenChip,
     ZenDetails,
     ZenDetailsHint,
     ZenIcon,
@@ -58,6 +57,7 @@ import { RecipesStore } from '../../store/recipes.store';
     EditorAttributionSection,
     EditorIngredientsSection,
     EditorStepsSection,
+    RecipeTagInput,
   ],
   templateUrl: './recipe-editor.html',
   styleUrl: './recipe-editor.scss',
@@ -67,7 +67,6 @@ export default class RecipeEditorView {
   readonly editRecipeId = signal<string | null>(null);
   readonly isEditMode = computed(() => this.editRecipeId() !== null);
   readonly submitError = signal<string | null>(null);
-  readonly tagDraft = signal<string>('');
   readonly model = signal<RecipeFormModel>(createEmptyRecipeFormModel());
 
   readonly recipeForm = form(this.model, schemaPath => {
@@ -89,18 +88,9 @@ export default class RecipeEditorView {
     return equipmentMap;
   });
 
-  protected readonly unselectedSuggestedTags = computed(() => {
-    void this.#activeLang();
-    return SUGGESTED_TAG_KEYS.map(key => this.#transloco.translate(key).trim()).filter(
-      label => label.length > 0 && !this.hasTag(label)
-    );
-  });
-
   protected readonly arrowLeftIcon = ArrowLeftIcon;
   protected readonly checkIcon = CheckIcon;
   protected readonly chevronDownIcon = ChevronDownIcon;
-  protected readonly plusIcon = PlusIcon;
-  protected readonly xIcon = XIcon;
 
   protected readonly backLink = computed(() => {
     const id = this.editRecipeId();
@@ -117,7 +107,6 @@ export default class RecipeEditorView {
   readonly #transloco = inject(TranslocoService);
   readonly #toast = inject(ZenToastService);
   readonly #destroyRef = inject(DestroyRef);
-  readonly #activeLang = toSignal(this.#transloco.langChanges$, { initialValue: this.#transloco.getActiveLang() });
   #loadedRecipeId: string | null = null;
 
   constructor() {
@@ -175,42 +164,6 @@ export default class RecipeEditorView {
         equipment: exists ? current.equipment.filter(item => item !== type) : [...current.equipment, type],
       };
     });
-  }
-
-  onTagDraftInput(value: string | number | null): void {
-    this.tagDraft.set(value === null ? '' : String(value));
-  }
-
-  onTagKeydown(event: KeyboardEvent): void {
-    if (event.key !== 'Enter' && event.key !== ',') return;
-    event.preventDefault();
-    this.addTagFromDraft();
-  }
-
-  addTagFromDraft(): void {
-    const normalized = normalizeRecipeTag(this.tagDraft());
-    if (!normalized) return;
-    this.addTagValue(normalized);
-    this.tagDraft.set('');
-  }
-
-  addSuggestedTag(label: string): void {
-    const normalized = normalizeRecipeTag(label);
-    if (!normalized) return;
-    this.addTagValue(normalized);
-  }
-
-  hasTag(tag: string): boolean {
-    const lower = tag.toLowerCase();
-    return this.model().tags.some(item => item.toLowerCase() === lower);
-  }
-
-  removeTag(tag: string): void {
-    const lower = tag.toLowerCase();
-    this.model.update(current => ({
-      ...current,
-      tags: current.tags.filter(item => item.toLowerCase() !== lower),
-    }));
   }
 
   addIngredient(): void {
@@ -296,18 +249,6 @@ export default class RecipeEditorView {
     void submit(this.recipeForm, () => {
       this.#persistRecipe();
       return Promise.resolve(undefined);
-    });
-  }
-
-  addTagValue(tag: string): void {
-    this.model.update(current => {
-      if (current.tags.length >= 20) return current;
-      const lower = tag.toLowerCase();
-      if (current.tags.some(item => item.toLowerCase() === lower)) return current;
-      return {
-        ...current,
-        tags: [...current.tags, tag],
-      };
     });
   }
 

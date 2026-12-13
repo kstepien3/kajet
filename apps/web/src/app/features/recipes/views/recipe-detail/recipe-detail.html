@@ -85,21 +85,12 @@
 
             <h1 class="hero-title">{{ current.title }}</h1>
 
-            <div class="hero-tags">
-              @for (tag of current.tags; track tag) {
-                <button
-                  class="hero-tag-chip"
-                  color="success"
-                  type="button"
-                  variant="filled"
-                  zen-button
-                  [attr.data-testid]="'recipe-detail-tag-' + tag"
-                  (click)="selectTag(tag)"
-                >
-                  {{ tag }}
-                </button>
-              }
-            </div>
+            <app-recipe-tags
+              interactive
+              testIdPrefix="recipe-detail-tag-"
+              [tags]="current.tags"
+              (tagClick)="selectTag($event)"
+            />
           </div>
         </div>
 

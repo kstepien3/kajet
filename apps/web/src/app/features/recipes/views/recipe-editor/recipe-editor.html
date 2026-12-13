@@ -154,71 +154,7 @@
       <section class="editor-card" data-testid="recipe-editor-tags-section">
         <h2 class="section-heading">{{ 'RECIPE_EDITOR.TAGS_HEADING' | transloco }}</h2>
 
-        @if (model().tags.length > 0) {
-          <div class="selected-tags-row" data-testid="editor-selected-tags">
-            @for (tag of model().tags; track tag) {
-              <button
-                class="selected-tag-chip"
-                color="success"
-                size="sm"
-                type="button"
-                variant="filled"
-                zen-chip
-                [attr.aria-label]="'RECIPE_EDITOR.TAGS_REMOVE_BUTTON' | transloco: { tag }"
-                [attr.data-testid]="'editor-tag-chip-' + tag"
-                [selected]="true"
-                (click)="removeTag(tag)"
-              >
-                <span>{{ tag }}</span>
-                <zen-icon [icon]="xIcon" [size]="12" />
-              </button>
-            }
-          </div>
-        }
-
-        <div class="tag-entry-row">
-          <zen-input
-            class="tag-input-flex"
-            id="recipe-tag-input"
-            [ariaLabel]="'RECIPE_EDITOR.TAGS_INPUT_LABEL' | transloco"
-            [label]="''"
-            [placeholder]="'RECIPE_EDITOR.TAGS_INPUT_PLACEHOLDER' | transloco"
-            [value]="tagDraft()"
-            (keydown)="onTagKeydown($event)"
-            (valueChange)="onTagDraftInput($event)"
-          />
-          <button
-            class="tag-add-btn"
-            color="success"
-            data-testid="editor-tag-add"
-            type="button"
-            variant="solid"
-            zen-button
-            (click)="addTagFromDraft()"
-          >
-            <zen-icon [icon]="plusIcon" [size]="16" />
-            <span>{{ 'RECIPE_EDITOR.TAGS_ADD_BUTTON' | transloco }}</span>
-          </button>
-        </div>
-
-        @if (unselectedSuggestedTags().length > 0) {
-          <div class="suggested-tags-row">
-            @for (label of unselectedSuggestedTags(); track label) {
-              <button
-                class="suggested-tag-pill"
-                color="neutral"
-                size="sm"
-                type="button"
-                variant="outline"
-                zen-chip
-                [attr.data-testid]="'editor-suggested-tag-' + label"
-                (click)="addSuggestedTag(label)"
-              >
-                <span>+ {{ label }}</span>
-              </button>
-            }
-          </div>
-        }
+        <app-recipe-tag-input id="recipe-tag-input" [formField]="recipeForm.tags" />
       </section>
 
       <section class="editor-card" data-testid="recipe-editor-equipment-section">

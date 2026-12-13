@@ -35,6 +35,7 @@ import { AuthStore } from '@/core/auth';
 
 import { DeleteRecipeConfirmDialog } from '../../components/delete-recipe-confirm-dialog/delete-recipe-confirm-dialog';
 import { RecipeAttributionCard } from '../../components/recipe-attribution-card/recipe-attribution-card';
+import { RecipeTags } from '../../components/recipe-tags';
 import { RecipeShareService } from '../../services/recipe-share.service';
 import { RecipesApiService } from '../../services/recipes-api.service';
 import { RecipesStore } from '../../store/recipes.store';
@@ -72,6 +73,7 @@ interface UnitOption {
     EquipmentIcon,
     MealSlotBadge,
     RecipeAttributionCard,
+    RecipeTags,
   ],
   templateUrl: './recipe-detail.html',
   styleUrl: './recipe-detail.scss',

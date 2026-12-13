@@ -118,43 +118,6 @@ zen-details {
   }
 }
 
-.tag-entry-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.tag-input-flex {
-  flex: 1 1 12rem;
-}
-
-.tag-add-btn {
-  flex-shrink: 0;
-  border-radius: 0.75rem;
-  font-size: var(--text-caption);
-  font-weight: 800;
-}
-
-.selected-tags-row,
-.suggested-tags-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1-5);
-}
-
-.selected-tag-chip {
-  font-weight: 800;
-}
-
-.suggested-tag-pill {
-  font-weight: 700;
-
-  --zen-chip-bg: var(--card);
-  --zen-chip-border-color: var(--border);
-  --zen-chip-color: var(--muted-foreground);
-}
-
 .equipment-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

@@ -61,6 +61,11 @@ describe('RecipesListView', () => {
     expect(firstCard.querySelector('[data-testid="macro-pill"]')).toBeNull();
     expect(firstCard.textContent).not.toContain('kcal');
 
+    const cardTagBadges = firstCard.querySelectorAll('.recipe-card-tags zen-badge');
+    expect(cardTagBadges.length).toBe(2);
+    expect(cardTagBadges[0]?.textContent?.trim()).toBe('#vegetarian');
+    expect(cardTagBadges[1]?.textContent?.trim()).toBe('#quick');
+
     const secondCard = cards[1];
     expect(secondCard.querySelector('[data-testid="recipe-card-private-badge"]')).toBeNull();
     const fallbackImg = secondCard.querySelector<HTMLImageElement>('img[data-testid="recipe-photo-fallback"]');
@@ -92,8 +97,12 @@ describe('RecipesListView', () => {
     expect(el.querySelectorAll('[data-testid="recipe-card"]').length).toBe(1);
 
     const tagChip = el.querySelector<HTMLButtonElement>('[data-testid="recipes-tag-filter-#dessert"]');
+    expect(tagChip?.hasAttribute('zen-chip')).toBe(true);
+    expect(tagChip?.getAttribute('data-variant')).toBe('outline');
     tagChip?.click();
     await fixture.whenStable();
+    expect(tagChip?.getAttribute('data-variant')).toBe('filled');
+    expect(tagChip?.getAttribute('data-color')).toBe('success');
 
     const tagReq = httpTesting.expectOne(
       req =>

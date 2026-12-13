@@ -1,0 +1,22 @@
+<div class="recipe-tag-filter-row" role="group" [attr.aria-label]="ariaLabel()">
+  @if (showFilterIcon()) {
+    <span aria-hidden="true" class="recipe-tag-filter-icon">
+      <zen-icon [icon]="tagIcon" [size]="16" />
+    </span>
+  }
+  @for (item of filterItems(); track item.tag) {
+    <button
+      class="recipe-tag-chip"
+      size="sm"
+      type="button"
+      zen-chip
+      [attr.data-testid]="item.testId"
+      [color]="item.color"
+      [selected]="item.active"
+      [variant]="item.variant"
+      (click)="toggleTag(item.tag)"
+    >
+      {{ item.tag }}
+    </button>
+  }
+</div>

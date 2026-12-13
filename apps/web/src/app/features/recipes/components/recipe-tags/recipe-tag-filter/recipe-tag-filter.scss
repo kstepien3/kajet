@@ -1,0 +1,24 @@
+:host {
+  display: block;
+}
+
+:host([hidden]) {
+  display: none;
+}
+
+.recipe-tag-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1-5);
+}
+
+.recipe-tag-filter-icon {
+  display: inline-flex;
+  color: var(--muted-foreground);
+  margin-inline-end: var(--space-0-5);
+}
+
+.recipe-tag-chip {
+  font-weight: var(--font-bold);
+}

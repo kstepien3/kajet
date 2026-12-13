@@ -39,26 +39,14 @@
     />
 
     @if (store.allTags().length > 0) {
-      <div class="tag-filter-row" role="group" [attr.aria-label]="'RECIPES.FILTER_BY_TAG' | transloco">
-        <span aria-hidden="true" class="tag-filter-icon">
-          <zen-icon [icon]="tagIcon" [size]="16" />
-        </span>
-        @for (tag of store.allTags(); track tag) {
-          <button
-            class="tag-chip"
-            color="success"
-            type="button"
-            zen-button
-            [attr.aria-pressed]="store.tag() === tag"
-            [attr.data-testid]="'recipes-tag-filter-' + tag"
-            [class.is-active]="store.tag() === tag"
-            [variant]="store.tag() === tag ? 'solid' : 'outline'"
-            (click)="toggleTag(tag)"
-          >
-            {{ tag }}
-          </button>
-        }
-      </div>
+      <app-recipe-tag-filter
+        showIcon
+        testIdPrefix="recipes-tag-filter-"
+        [ariaLabel]="'RECIPES.FILTER_BY_TAG' | transloco"
+        [selectedTag]="store.tag()"
+        [tags]="store.allTags()"
+        (selectedTagChange)="store.setTagFilter($event)"
+      />
     }
   </section>
 
@@ -150,11 +138,7 @@
                 }
               </div>
 
-              <div class="recipe-card-tags">
-                @for (tag of recipe.tags | slice: 0 : 2; track tag) {
-                  <span class="recipe-card-tag">{{ tag }}</span>
-                }
-              </div>
+              <app-recipe-tags class="recipe-card-tags" [maxTags]="2" [tags]="recipe.tags" />
             </div>
           }
         </a>

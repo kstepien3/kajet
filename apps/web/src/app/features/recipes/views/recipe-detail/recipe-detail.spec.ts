@@ -105,6 +105,24 @@ describe('RecipeDetailView', () => {
     expect(stepItems[1]?.textContent).toContain('Set eggs');
 
     expect(el.querySelector('[data-testid="macro-pill"]')).toBeNull();
+
+    const tagChip = el.querySelector<HTMLButtonElement>('[data-testid="recipe-detail-tag-#quick"]');
+    expect(tagChip?.hasAttribute('zen-chip')).toBe(true);
+    expect(tagChip?.getAttribute('data-variant')).toBe('filled');
+    expect(tagChip?.getAttribute('data-color')).toBe('success');
+
+    httpTesting.verify();
+  });
+
+  it('should filter by tag and navigate to /recipes when a hero tag chip is clicked', async () => {
+    const { fixture, el, httpTesting, recipesStore, navigateSpy } = await setup({ recipe: importedRecipe });
+
+    el.querySelector<HTMLButtonElement>('[data-testid="recipe-detail-tag-#vegetarian"]')?.click();
+    await fixture.whenStable();
+
+    expect(recipesStore.tag()).toBe('#vegetarian');
+    expect(navigateSpy).toHaveBeenCalledWith(['/recipes']);
+    httpTesting.expectOne(req => req.url === '/api/recipes' && req.params.get('tag') === '#vegetarian').flush([]);
     httpTesting.verify();
   });
 
