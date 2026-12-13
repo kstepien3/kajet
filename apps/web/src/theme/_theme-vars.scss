@@ -78,11 +78,11 @@ $space-scale: (
   --sidebar-border: var(--border);
   --sidebar-ring: var(--ring);
 
-  // Diurnal MealSlot tokens (morning sky -> midday sage -> twilight indigo -> stone)
-  --meal-slot-breakfast-bg: light-dark(var(--sky-100), color-mix(in oklch, var(--sky-400) 18%, var(--card)));
-  --meal-slot-breakfast-border: light-dark(var(--sky-200), color-mix(in oklch, var(--sky-400) 38%, var(--border)));
-  --meal-slot-breakfast-fg: light-dark(var(--sky-800), var(--sky-200));
-  --meal-slot-breakfast-icon: light-dark(var(--sky-600), var(--sky-400));
+  // Diurnal MealSlot tokens (morning gold -> midday sage -> twilight indigo -> stone)
+  --meal-slot-breakfast-bg: light-dark(var(--gold-100), color-mix(in oklch, var(--gold-400) 18%, var(--card)));
+  --meal-slot-breakfast-border: light-dark(var(--gold-200), color-mix(in oklch, var(--gold-400) 38%, var(--border)));
+  --meal-slot-breakfast-fg: light-dark(var(--gold-800), var(--gold-200));
+  --meal-slot-breakfast-icon: light-dark(var(--gold-600), var(--gold-400));
 
   --meal-slot-lunch_dinner-bg: light-dark(var(--sage-100), color-mix(in oklch, var(--sage-400) 18%, var(--card)));
   --meal-slot-lunch_dinner-border: light-dark(var(--sage-200), color-mix(in oklch, var(--sage-400) 38%, var(--border)));
