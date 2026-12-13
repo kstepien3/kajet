@@ -1,0 +1,70 @@
+// Primitive 100–900 color scales aligned to Kajet's warm paper palette.
+// Consumed by semantic light-dark() tokens in _theme-vars.scss.
+
+:root {
+  // Warm Stone (neutral paper-to-ink midtones)
+  --stone-100: #f2ede4;
+  --stone-200: #eee8de;
+  --stone-300: #e4dbce;
+  --stone-400: #d6cfc5;
+  --stone-500: #9e9487;
+  --stone-600: #6d6459;
+  --stone-700: #4a443c;
+  --stone-800: #3c3730;
+  --stone-900: #2b2622;
+
+  // Morning Sky (breakfast, info)
+  --sky-100: #e6f0f8;
+  --sky-200: #c7dff1;
+  --sky-300: #9cc4e3;
+  --sky-400: #6ba4d0;
+  --sky-500: #4885b3;
+  --sky-600: #2f6690;
+  --sky-700: #255174;
+  --sky-800: #1c3e59;
+  --sky-900: #132b3e;
+
+  // Midday Sage (lunch_dinner, sage/success)
+  --sage-100: #e8f1ec;
+  --sage-200: #c6dfd1;
+  --sage-300: #9bc5ae;
+  --sage-400: #6fa887;
+  --sage-500: #52896a;
+  --sage-600: #3d6b52;
+  --sage-700: #2f5641;
+  --sage-800: #224130;
+  --sage-900: #141c17;
+
+  // Sunset Amber (supper, warning)
+  --amber-100: #fef3c7;
+  --amber-200: #f9db9f;
+  --amber-300: #f7c786;
+  --amber-400: #e39a4b;
+  --amber-500: #cf812c;
+  --amber-600: #b86b1c;
+  --amber-700: #92400e;
+  --amber-800: #73330c;
+  --amber-900: #4d2208;
+
+  // Terracotta (primary brand accent)
+  --terracotta-100: #fbece7;
+  --terracotta-200: #f5d0c5;
+  --terracotta-300: #f5a689;
+  --terracotta-400: #e07852;
+  --terracotta-500: #d46840;
+  --terracotta-600: #c85a32;
+  --terracotta-700: #9a3412;
+  --terracotta-800: #7a290e;
+  --terracotta-900: #541c09;
+
+  // Crimson (destructive)
+  --crimson-100: #fdebe9;
+  --crimson-200: #fad1cd;
+  --crimson-300: #f5a69e;
+  --crimson-400: #ef7b6e;
+  --crimson-500: #dc584b;
+  --crimson-600: #c43d32;
+  --crimson-700: #9c2d24;
+  --crimson-800: #78211a;
+  --crimson-900: #521611;
+}

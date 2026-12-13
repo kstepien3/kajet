@@ -1,19 +1,26 @@
 import { Component, computed, input } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import type { MealSlot } from '@kajet/shared-contracts';
+import { ZenBadge } from '@ui/badge';
 import { ZenIcon } from '@ui/icon';
 
-import { MEAL_SLOT_META } from '../../models/meal-slot.meta';
+import { MEAL_SLOT_META } from '../meal-slot.meta';
 
 @Component({
   selector: 'app-meal-slot-badge',
-  imports: [TranslocoPipe, ZenIcon],
+  imports: [TranslocoPipe, ZenBadge, ZenIcon],
   template: `
     @if (meta(); as info) {
-      <span class="meal-slot-badge" data-testid="meal-slot-badge" [attr.data-size]="size()" [attr.data-slot]="info.id">
-        <zen-icon [icon]="info.icon" [size]="size() === 'md' ? 14 : 12" />
+      <zen-badge
+        class="meal-slot-badge"
+        data-testid="meal-slot-badge"
+        variant="subtle"
+        [attr.data-slot]="info.id"
+        [size]="size()"
+      >
+        <zen-icon class="meal-slot-icon" [icon]="info.icon" [size]="size() === 'md' ? 14 : 12" />
         <span>{{ info.labelKey | transloco }}</span>
-      </span>
+      </zen-badge>
     }
   `,
   styleUrl: './meal-slot-badge.scss',

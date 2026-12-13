@@ -30,38 +30,13 @@
       (valueChange)="onSearchChange($event)"
     />
 
-    <div class="slot-filter-row" role="group" [attr.aria-label]="'RECIPES.FILTER_BY_SLOT' | transloco">
-      <button
-        class="filter-pill"
-        color="neutral"
-        data-testid="recipes-slot-filter-all"
-        type="button"
-        zen-button
-        [attr.aria-pressed]="store.slot() === null"
-        [class.is-active]="store.slot() === null"
-        [variant]="store.slot() === null ? 'solid' : 'outline'"
-        (click)="store.setSlotFilter(null)"
-      >
-        <span>{{ 'MEAL_SLOT.ALL' | transloco }}</span>
-      </button>
-
-      @for (slotOption of slotOptions; track slotOption.id) {
-        <button
-          class="filter-pill"
-          color="neutral"
-          type="button"
-          zen-button
-          [attr.aria-pressed]="store.slot() === slotOption.id"
-          [attr.data-testid]="'recipes-slot-filter-' + slotOption.id"
-          [class.is-active]="store.slot() === slotOption.id"
-          [variant]="store.slot() === slotOption.id ? 'solid' : 'outline'"
-          (click)="store.setSlotFilter(slotOption.id)"
-        >
-          <zen-icon [icon]="slotOption.icon" [size]="16" />
-          <span>{{ slotOption.labelKey | transloco }}</span>
-        </button>
-      }
-    </div>
+    <app-meal-slot-picker
+      showAll
+      testIdPrefix="recipes-slot-filter"
+      [ariaLabel]="'RECIPES.FILTER_BY_SLOT' | transloco"
+      [value]="store.slot()"
+      (valueChange)="store.setSlotFilter($event)"
+    />
 
     @if (store.allTags().length > 0) {
       <div class="tag-filter-row" role="group" [attr.aria-label]="'RECIPES.FILTER_BY_TAG' | transloco">

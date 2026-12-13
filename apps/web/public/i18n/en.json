@@ -74,6 +74,7 @@
   "MEAL_SLOT": {
     "ALL": "All",
     "BREAKFAST": "Breakfast",
+    "LABEL": "Meal slot",
     "LUNCH_DINNER": "Lunch / Dinner",
     "SNACK_OTHER": "Snack / Other",
     "SUPPER": "Supper"

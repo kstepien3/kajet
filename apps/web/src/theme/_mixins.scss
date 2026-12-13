@@ -20,6 +20,8 @@
   justify-content: center;
 }
 
+$meal-slots: ('breakfast', 'lunch_dinner', 'supper', 'snack_other');
+
 @mixin touch-target($min: 3rem) {
   min-width: $min;
   min-height: $min;

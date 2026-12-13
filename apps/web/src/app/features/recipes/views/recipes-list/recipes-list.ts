@@ -1,7 +1,7 @@
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { EquipmentIcon, MacroPill, RecipePhoto } from '@shared/components';
+import { EquipmentIcon, MacroPill, MealSlotBadge, MealSlotPicker, RecipePhoto } from '@shared/components';
 import { ZenAlert } from '@ui/alert';
 import { ZenButton } from '@ui/button';
 import { ZenCard } from '@ui/card';
@@ -12,8 +12,6 @@ import { ZenPageHeader } from '@ui/page-header';
 
 import { AuthStore } from '@/core/auth';
 
-import { MealSlotBadge } from '../../components/meal-slot-badge/meal-slot-badge';
-import { MEAL_SLOT_OPTIONS } from '../../models/meal-slot.meta';
 import { AddRecipeDialogService } from '../../services/add-recipe-dialog.service';
 import { RecipesStore } from '../../store/recipes.store';
 
@@ -32,6 +30,7 @@ import { RecipesStore } from '../../store/recipes.store';
     MacroPill,
     EquipmentIcon,
     MealSlotBadge,
+    MealSlotPicker,
   ],
   templateUrl: './recipes-list.html',
   styleUrl: './recipes-list.scss',
@@ -39,7 +38,6 @@ import { RecipesStore } from '../../store/recipes.store';
 export default class RecipesListView {
   readonly store = inject(RecipesStore);
   readonly isMacroMode = computed(() => this.#authStore.isMacroMode());
-  readonly slotOptions = MEAL_SLOT_OPTIONS;
 
   protected readonly bookIcon = BookOpenIcon;
   protected readonly clockIcon = ClockIcon;

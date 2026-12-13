@@ -74,6 +74,7 @@
   "MEAL_SLOT": {
     "ALL": "Wszystkie",
     "BREAKFAST": "Śniadanie",
+    "LABEL": "Pora posiłku",
     "LUNCH_DINNER": "Obiad",
     "SNACK_OTHER": "Przekąska / Inne",
     "SUPPER": "Kolacja"

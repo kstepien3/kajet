@@ -143,8 +143,8 @@ $sizes: (
   border-color: var(--zen-badge-border-color, color-mix(in srgb, var(--zen-badge-bg-color) 28%, transparent));
 
   &[data-color='neutral'] {
-    color: var(--foreground);
-    border-color: var(--border);
+    color: var(--zen-badge-color, var(--foreground));
+    border-color: var(--zen-badge-border-color, var(--border));
   }
 }
 

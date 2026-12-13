@@ -12,7 +12,7 @@ import {
   type RecipeIngredient,
   type RecipeMicroStep,
 } from '@kajet/shared-contracts';
-import { EquipmentIcon, MacroPill, RecipePhoto } from '@shared/components';
+import { EquipmentIcon, MacroPill, MealSlotBadge, RecipePhoto } from '@shared/components';
 import { ZenAlert } from '@ui/alert';
 import { ZenButton } from '@ui/button';
 import { ZenDialogService } from '@ui/dialog';
@@ -34,7 +34,6 @@ import { firstValueFrom, map } from 'rxjs';
 import { AuthStore } from '@/core/auth';
 
 import { DeleteRecipeConfirmDialog } from '../../components/delete-recipe-confirm-dialog/delete-recipe-confirm-dialog';
-import { MealSlotBadge } from '../../components/meal-slot-badge/meal-slot-badge';
 import { RecipeAttributionCard } from '../../components/recipe-attribution-card/recipe-attribution-card';
 import { RecipeShareService } from '../../services/recipe-share.service';
 import { RecipesApiService } from '../../services/recipes-api.service';

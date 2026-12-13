@@ -1,0 +1,59 @@
+@use 'theme/mixins';
+
+:host {
+  --kajet-meal-slot-picker-gap: var(--space-2);
+  --kajet-meal-slot-picker-pill-radius: var(--radius-xl);
+  --kajet-meal-slot-picker-pill-font-size: var(--text-xs);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1-5);
+}
+
+.slot-picker-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--kajet-meal-slot-picker-gap);
+}
+
+.slot-pill {
+  --zen-button-bg: var(--card);
+  --zen-button-border-radius: var(--kajet-meal-slot-picker-pill-radius);
+  --zen-button-font-size: var(--kajet-meal-slot-picker-pill-font-size);
+  --zen-button-hover-bg: var(--secondary);
+  --zen-button-active-bg: var(--secondary);
+
+  padding: var(--space-2) var(--space-3-5);
+  font-weight: var(--font-extrabold);
+
+  &[data-slot='all'][data-active] {
+    --zen-button-bg: var(--foreground);
+    --zen-button-border-color: var(--foreground);
+    --zen-button-color: var(--background);
+    --zen-button-hover-bg: var(--foreground);
+    --zen-button-active-bg: var(--foreground);
+  }
+
+  @each $slot in mixins.$meal-slots {
+    &[data-slot='#{$slot}'] {
+      --slot-pill-icon-color: var(--meal-slot-#{$slot}-icon);
+
+      &[data-active] {
+        --zen-button-bg: var(--meal-slot-#{$slot}-bg);
+        --zen-button-border-color: var(--meal-slot-#{$slot}-border);
+        --zen-button-color: var(--meal-slot-#{$slot}-fg);
+        --zen-button-hover-bg: var(--meal-slot-#{$slot}-bg);
+        --zen-button-active-bg: var(--meal-slot-#{$slot}-bg);
+      }
+    }
+  }
+}
+
+.slot-pill-icon {
+  color: var(--slot-pill-icon-color, var(--muted-foreground));
+}
+
+.slot-picker-group.is-invalid .slot-pill {
+  --zen-button-border-color: var(--destructive);
+}
