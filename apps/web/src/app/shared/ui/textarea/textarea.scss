@@ -55,7 +55,7 @@ $disabled-opacity: var(--zen-disabled-opacity, 0.5);
     background: transparent;
     color: inherit;
     font-family: inherit;
-    font-size: 0.9375rem;
+    font-size: var(--text-body);
     line-height: 1.5;
 
     &:disabled {

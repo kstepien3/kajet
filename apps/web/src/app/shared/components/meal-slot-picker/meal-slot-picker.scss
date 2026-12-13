@@ -2,6 +2,9 @@
 
 :host {
   --kajet-meal-slot-picker-gap: var(--space-2);
+  --kajet-meal-slot-picker-pill-bg: var(--card);
+  --kajet-meal-slot-picker-pill-flex: 0 1 auto;
+  --kajet-meal-slot-picker-pill-min-width: auto;
   --kajet-meal-slot-picker-pill-radius: var(--radius-xl);
   --kajet-meal-slot-picker-pill-font-size: var(--text-xs);
 
@@ -18,12 +21,14 @@
 }
 
 .slot-pill {
-  --zen-button-bg: var(--card);
+  --zen-button-bg: var(--kajet-meal-slot-picker-pill-bg);
   --zen-button-border-radius: var(--kajet-meal-slot-picker-pill-radius);
   --zen-button-font-size: var(--kajet-meal-slot-picker-pill-font-size);
   --zen-button-hover-bg: var(--secondary);
   --zen-button-active-bg: var(--secondary);
 
+  flex: var(--kajet-meal-slot-picker-pill-flex);
+  min-width: var(--kajet-meal-slot-picker-pill-min-width);
   padding: var(--space-2) var(--space-3-5);
   font-weight: var(--font-extrabold);
 

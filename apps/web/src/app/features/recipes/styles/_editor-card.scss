@@ -24,7 +24,7 @@
 
   .section-heading {
     margin: 0;
-    font-size: 0.75rem;
+    font-size: var(--text-xs);
     font-weight: 800;
     letter-spacing: 0.05em;
     text-transform: uppercase;
@@ -34,7 +34,7 @@
   .section-hint,
   .field-caption {
     margin: 0;
-    font-size: 0.75rem;
+    font-size: var(--text-xs);
     font-weight: 600;
     color: var(--muted-foreground);
   }

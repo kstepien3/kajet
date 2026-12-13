@@ -17,12 +17,21 @@ import { MEAL_SLOT_OPTIONS } from '../meal-slot.meta';
 })
 export class MealSlotPicker extends ZenFormControl<MealSlot | null> {
   readonly value = model<MealSlot | null>(null);
+  readonly selectedSlots = model<readonly MealSlot[]>([]);
+  readonly multiple = input(false, { transform: booleanAttribute });
   readonly showAll = input(false, { transform: booleanAttribute });
   readonly ariaLabel = input<string | null>(null);
   readonly testIdPrefix = input('meal-slot-picker');
 
   protected readonly slotOptions = MEAL_SLOT_OPTIONS;
   protected readonly labelId = computed(() => `${this.id()}-label`);
+  protected readonly isAllActive = computed(() =>
+    this.multiple() ? this.selectedSlots().length === 0 : this.value() === null
+  );
+
+  protected isSlotSelected(slot: MealSlot): boolean {
+    return this.multiple() ? this.selectedSlots().includes(slot) : this.value() === slot;
+  }
 
   protected selectSlot(slot: MealSlot | null): void {
     if (this.disabled() || this.readonly()) return;
@@ -30,7 +39,17 @@ export class MealSlotPicker extends ZenFormControl<MealSlot | null> {
     this.touch.emit();
 
     if (slot === null) {
-      this.onInput(null);
+      if (this.multiple()) {
+        this.selectedSlots.set([]);
+      } else {
+        this.onInput(null);
+      }
+      return;
+    }
+
+    if (this.multiple()) {
+      const current = this.selectedSlots();
+      this.selectedSlots.set(current.includes(slot) ? current.filter(item => item !== slot) : [...current, slot]);
       return;
     }
 

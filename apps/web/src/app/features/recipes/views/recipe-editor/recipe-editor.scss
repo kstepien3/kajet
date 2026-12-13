@@ -107,34 +107,14 @@ zen-details {
   }
 }
 
-.slot-selector-group {
-  --zen-chip-group-gap: var(--space-2);
-}
-
-.slot-choice-chip {
-  min-height: var(--kajet-touch-target, 3rem);
-  flex: 1 1 calc(50% - var(--space-2));
-  min-width: 0;
-  border-radius: 0.75rem;
-  font-size: 0.8125rem;
-  font-weight: 800;
-  white-space: normal;
-  text-align: center;
-
-  --zen-chip-padding: var(--space-1-5) var(--space-2);
-  --zen-chip-bg: var(--background);
-  --zen-chip-border-color: var(--border);
-  --zen-chip-color: var(--muted-foreground);
+.editor-slot-picker {
+  --kajet-meal-slot-picker-pill-bg: var(--background);
+  --kajet-meal-slot-picker-pill-flex: 1 1 calc(50% - var(--space-2));
+  --kajet-meal-slot-picker-pill-min-width: 0;
+  --kajet-meal-slot-picker-pill-font-size: var(--text-caption);
 
   @media (width >= 36rem) {
-    flex: 1 1 0;
-  }
-
-  &.is-selected {
-    background-color: var(--primary);
-    border-color: var(--primary);
-    color: var(--primary-foreground);
-    box-shadow: var(--shadow-xs);
+    --kajet-meal-slot-picker-pill-flex: 1 1 0;
   }
 }
 
@@ -152,7 +132,7 @@ zen-details {
 .tag-add-btn {
   flex-shrink: 0;
   border-radius: 0.75rem;
-  font-size: 0.8125rem;
+  font-size: var(--text-caption);
   font-weight: 800;
 }
 

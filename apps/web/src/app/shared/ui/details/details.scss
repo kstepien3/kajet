@@ -17,7 +17,7 @@
   align-items: center;
   min-height: var(--zen-details-summary-min-height, var(--kajet-touch-target, 3rem));
   padding: var(--zen-details-summary-padding, var(--space-2) var(--space-3-5));
-  font-size: var(--zen-details-summary-font-size, 0.8125rem);
+  font-size: var(--zen-details-summary-font-size, var(--text-caption));
   font-weight: var(--zen-details-summary-font-weight, 700);
   background: var(--zen-details-summary-bg, transparent);
   color: var(--zen-details-summary-color, var(--foreground));
@@ -53,7 +53,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
-  font-size: var(--zen-details-hint-font-size, 0.75rem);
+  font-size: var(--zen-details-hint-font-size, var(--text-xs));
   font-weight: var(--zen-details-hint-font-weight, 600);
   color: var(--zen-details-hint-color, var(--muted-foreground));
 }

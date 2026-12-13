@@ -165,4 +165,32 @@ describe('MealSlotPicker', () => {
 
     expect(instance.value()).toBe('breakfast');
   });
+
+  it('should toggle multiple selectedSlots in multiple mode', async () => {
+    await TestBed.configureTestingModule({
+      imports: [MealSlotPicker],
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(MealSlotPicker);
+    fixture.componentRef.setInput('multiple', true);
+    fixture.componentRef.setInput('selectedSlots', ['breakfast']);
+    await fixture.whenStable();
+
+    const el = fixture.nativeElement as HTMLElement;
+    const breakfastBtn = el.querySelector<HTMLButtonElement>('[data-testid="meal-slot-picker-breakfast"]');
+    const lunchBtn = el.querySelector<HTMLButtonElement>('[data-testid="meal-slot-picker-lunch_dinner"]');
+    expect(breakfastBtn?.getAttribute('aria-pressed')).toBe('true');
+
+    lunchBtn?.click();
+    await fixture.whenStable();
+
+    expect(fixture.componentInstance.selectedSlots()).toEqual(['breakfast', 'lunch_dinner']);
+    expect(lunchBtn?.getAttribute('aria-pressed')).toBe('true');
+
+    breakfastBtn?.click();
+    await fixture.whenStable();
+
+    expect(fixture.componentInstance.selectedSlots()).toEqual(['lunch_dinner']);
+    expect(breakfastBtn?.getAttribute('aria-pressed')).toBe('false');
+  });
 });

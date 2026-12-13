@@ -3,18 +3,12 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { form, FormField, FormRoot, submit } from '@angular/forms/signals';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import {
-  type EquipmentType,
-  type MealSlot,
-  MealSlotSchema,
-  type RecipeOriginType,
-  type RecipeResponse,
-} from '@kajet/shared-contracts';
-import { EquipmentIcon, RecipePhoto } from '@shared/components';
+import { type EquipmentType, type MealSlot, type RecipeOriginType, type RecipeResponse } from '@kajet/shared-contracts';
+import { EquipmentIcon, MealSlotPicker, RecipePhoto } from '@shared/components';
 import { applyZodSchema } from '@shared/forms';
 import { ZenAlert } from '@ui/alert';
 import { ZenButton } from '@ui/button';
-import { type ChipGroupValue, ZenChip, ZenChipGroup } from '@ui/chip';
+import { ZenChip } from '@ui/chip';
 import { ZenDetails, ZenDetailsHint } from '@ui/details';
 import { ZenIcon } from '@ui/icon';
 import { ArrowLeftIcon, CheckIcon, ChevronDownIcon, PlusIcon, XIcon } from '@ui/icon/icons';
@@ -27,7 +21,6 @@ import { map } from 'rxjs';
 import { EditorAttributionSection } from '../../components/editor-attribution-section/editor-attribution-section';
 import { EditorIngredientsSection } from '../../components/editor-ingredients-section/editor-ingredients-section';
 import { EditorStepsSection } from '../../components/editor-steps-section/editor-steps-section';
-import { MEAL_SLOT_OPTIONS } from '../../models/meal-slot.meta';
 import {
   createDefaultIngredientRow,
   createDefaultStepRow,
@@ -53,7 +46,6 @@ import { RecipesStore } from '../../store/recipes.store';
     ZenPageHeader,
     ZenButton,
     ZenChip,
-    ZenChipGroup,
     ZenDetails,
     ZenDetailsHint,
     ZenIcon,
@@ -62,6 +54,7 @@ import { RecipesStore } from '../../store/recipes.store';
     ZenAlert,
     RecipePhoto,
     EquipmentIcon,
+    MealSlotPicker,
     EditorAttributionSection,
     EditorIngredientsSection,
     EditorStepsSection,
@@ -87,7 +80,6 @@ export default class RecipeEditorView {
       .map(ing => ({ id: ing.id, label: ing.customName.trim() }))
   );
 
-  protected readonly mealSlotOptions = MEAL_SLOT_OPTIONS;
   protected readonly equipmentTypes = EQUIPMENT_TYPES;
 
   protected readonly unselectedSuggestedTags = computed(() => {
@@ -156,19 +148,7 @@ export default class RecipeEditorView {
     });
   }
 
-  isMealSlotSelected(slot: MealSlot): boolean {
-    return this.model().defaultSlots.includes(slot);
-  }
-
-  onMealSlotsChange(value: ChipGroupValue): void {
-    const items = Array.isArray(value) ? value : value ? [value] : [];
-    const nextSlots: MealSlot[] = [];
-    for (const item of items) {
-      const parsed = MealSlotSchema.safeParse(item);
-      if (parsed.success && !nextSlots.includes(parsed.data)) {
-        nextSlots.push(parsed.data);
-      }
-    }
+  onMealSlotsChange(nextSlots: readonly MealSlot[]): void {
     this.model.update(current => ({ ...current, defaultSlots: nextSlots }));
   }
 

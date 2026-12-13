@@ -19,8 +19,8 @@
       type="button"
       variant="outline"
       zen-button
-      [attr.aria-pressed]="value() === null"
-      [attr.data-active]="value() === null ? '' : null"
+      [attr.aria-pressed]="isAllActive()"
+      [attr.data-active]="isAllActive() ? '' : null"
       [attr.data-testid]="testIdPrefix() + '-all'"
       [disabled]="disabled()"
       (click)="selectSlot(null)"
@@ -36,8 +36,8 @@
       type="button"
       variant="outline"
       zen-button
-      [attr.aria-pressed]="value() === option.id"
-      [attr.data-active]="value() === option.id ? '' : null"
+      [attr.aria-pressed]="isSlotSelected(option.id)"
+      [attr.data-active]="isSlotSelected(option.id) ? '' : null"
       [attr.data-slot]="option.id"
       [attr.data-testid]="testIdPrefix() + '-' + option.id"
       [disabled]="disabled()"

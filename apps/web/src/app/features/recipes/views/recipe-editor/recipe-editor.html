@@ -141,29 +141,14 @@
           <h2 class="section-heading">{{ 'RECIPE_EDITOR.MEAL_SLOT_HEADING' | transloco }}</h2>
           <p class="section-hint">{{ 'RECIPE_EDITOR.MEAL_SLOT_HINT' | transloco }}</p>
         </div>
-        <zen-chip-group
-          class="slot-selector-group"
-          color="primary"
-          selectionMode="multiple"
-          size="md"
-          variant="outline"
+        <app-meal-slot-picker
+          class="editor-slot-picker"
+          multiple
+          testIdPrefix="editor-slot"
           [ariaLabel]="'RECIPE_EDITOR.MEAL_SLOT_HEADING' | transloco"
-          [value]="model().defaultSlots"
-          (valueChange)="onMealSlotsChange($event)"
-        >
-          @for (slot of mealSlotOptions; track slot.id) {
-            <button
-              class="slot-choice-chip"
-              type="button"
-              zen-chip
-              [attr.data-testid]="'editor-slot-' + slot.id"
-              [value]="slot.id"
-            >
-              <zen-icon [icon]="slot.icon" [size]="16" />
-              <span>{{ slot.labelKey | transloco }}</span>
-            </button>
-          }
-        </zen-chip-group>
+          [selectedSlots]="model().defaultSlots"
+          (selectedSlotsChange)="onMealSlotsChange($event)"
+        />
       </section>
 
       <section class="editor-card" data-testid="recipe-editor-tags-section">
