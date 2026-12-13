@@ -80,12 +80,12 @@ describe('RecipeDetailView', () => {
 
     expect(el.querySelector('h1')?.textContent?.trim()).toBe('Shakshuka with Feta');
     expect(el.querySelector('[data-testid="recipe-attribution-imported"]')).not.toBeNull();
-    expect(el.textContent).toContain('Private (Imported)');
+    expect(el.textContent).toContain('Private import');
     expect(el.textContent).toContain('Joanna Nowak');
 
     const sourceLink = el.querySelector<HTMLAnchorElement>('[data-testid="recipe-source-url-link"]');
     expect(sourceLink?.getAttribute('href')).toBe('https://www.kwestiasmaku.com/przepis/szakszuka-z-feta');
-    expect(sourceLink?.textContent).toContain('https://www.kwestiasmaku.com/przepis/szakszuka-z-feta');
+    expect(sourceLink?.textContent).toContain('kwestiasmaku.com');
     expect(sourceLink?.getAttribute('target')).toBe('_blank');
 
     const authorLink = el.querySelector<HTMLAnchorElement>('[data-testid="recipe-source-author-link"]');
@@ -131,7 +131,7 @@ describe('RecipeDetailView', () => {
 
     expect(el.querySelector('[data-testid="recipe-attribution-original"]')).not.toBeNull();
     expect(el.textContent).toContain('Own recipe');
-    expect(el.textContent).toContain('Grandma Halina');
+    expect(el.textContent).toContain('Recipe by: Grandma Halina');
     expect(el.querySelector('[data-testid="recipe-source-url-link"]')).toBeNull();
     expect(el.querySelector('[data-testid="recipe-source-author-link"]')).toBeNull();
     expect(el.querySelector('[data-testid="macro-pill"]')?.textContent?.trim()).toBe('Macros not provided');
@@ -160,6 +160,8 @@ describe('RecipeDetailView', () => {
     const { el: fileEl, httpTesting: fileHttp } = await setup({ recipe: fileImported });
 
     expect(fileEl.querySelector('[data-testid="recipe-private-imported-pill"]')).not.toBeNull();
+    expect(fileEl.querySelector('[data-testid="recipe-source-icon-tile"]')).not.toBeNull();
+    expect(fileEl.querySelector('[data-testid="recipe-source-label"]')?.textContent?.trim()).toBe('Imported recipe');
     expect(fileEl.querySelector('[data-testid="recipe-source-url-link"]')).toBeNull();
     expect(fileEl.querySelector('[data-testid="recipe-copy-source-button"]')).toBeNull();
     expect(fileEl.querySelector('[data-testid="recipe-share-source-button"]')).toBeNull();

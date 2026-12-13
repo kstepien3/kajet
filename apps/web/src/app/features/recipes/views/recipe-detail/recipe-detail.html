@@ -95,11 +95,7 @@
           </div>
         </div>
 
-        <app-recipe-attribution-card
-          [recipe]="current"
-          (copyUrl)="copySourceUrl($event)"
-          (shareUrl)="shareSourceUrl($event.title, $event.url)"
-        />
+        <app-recipe-attribution-card [recipe]="current" />
       </section>
 
       <section class="detail-card" data-testid="recipe-equipment-section">

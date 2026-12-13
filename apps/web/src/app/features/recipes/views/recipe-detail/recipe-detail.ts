@@ -261,24 +261,6 @@ export default class RecipeDetailView {
     void this.#router.navigate(['/recipes', current.id, 'edit']);
   }
 
-  async copySourceUrl(url: string): Promise<void> {
-    const copied = await this.#shareService.copyText(url);
-    if (copied) {
-      this.#toast.success(this.#transloco.translate('RECIPES.COPY_LINK_SUCCESS'));
-    } else {
-      this.#toast.error(this.#transloco.translate('RECIPES.COPY_LINK_FAILED'));
-    }
-  }
-
-  async shareSourceUrl(title: string, url: string): Promise<void> {
-    const result = await this.#shareService.shareSourceUrl(title, url);
-    if (result === 'copied') {
-      this.#toast.success(this.#transloco.translate('RECIPES.COPY_LINK_SUCCESS'));
-    } else if (result === 'failed') {
-      this.#toast.error(this.#transloco.translate('RECIPES.COPY_LINK_FAILED'));
-    }
-  }
-
   async downloadOrSharePdf(): Promise<void> {
     const current = this.recipe();
     if (!current || this.isExportingPdf()) return;
