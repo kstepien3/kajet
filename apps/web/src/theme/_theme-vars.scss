@@ -78,7 +78,7 @@ $space-scale: (
   --sidebar-border: var(--border);
   --sidebar-ring: var(--ring);
 
-  // Diurnal MealSlot tokens (morning blue -> midday sage -> sunset amber -> stone)
+  // Diurnal MealSlot tokens (morning sky -> midday sage -> twilight indigo -> stone)
   --meal-slot-breakfast-bg: light-dark(var(--sky-100), color-mix(in oklch, var(--sky-400) 18%, var(--card)));
   --meal-slot-breakfast-border: light-dark(var(--sky-200), color-mix(in oklch, var(--sky-400) 38%, var(--border)));
   --meal-slot-breakfast-fg: light-dark(var(--sky-800), var(--sky-200));
@@ -89,10 +89,10 @@ $space-scale: (
   --meal-slot-lunch_dinner-fg: light-dark(var(--sage-800), var(--sage-200));
   --meal-slot-lunch_dinner-icon: light-dark(var(--sage-600), var(--sage-400));
 
-  --meal-slot-supper-bg: light-dark(var(--amber-100), color-mix(in oklch, var(--amber-400) 18%, var(--card)));
-  --meal-slot-supper-border: light-dark(var(--amber-200), color-mix(in oklch, var(--amber-400) 38%, var(--border)));
-  --meal-slot-supper-fg: light-dark(var(--amber-800), var(--amber-200));
-  --meal-slot-supper-icon: light-dark(var(--amber-600), var(--amber-400));
+  --meal-slot-supper-bg: light-dark(var(--indigo-100), color-mix(in oklch, var(--indigo-400) 18%, var(--card)));
+  --meal-slot-supper-border: light-dark(var(--indigo-200), color-mix(in oklch, var(--indigo-400) 38%, var(--border)));
+  --meal-slot-supper-fg: light-dark(var(--indigo-800), var(--indigo-200));
+  --meal-slot-supper-icon: light-dark(var(--indigo-600), var(--indigo-400));
 
   --meal-slot-snack_other-bg: var(--secondary);
   --meal-slot-snack_other-border: var(--border);

@@ -44,7 +44,7 @@
   --sage-800: oklch(34% 0.042 158);
   --sage-900: oklch(25% 0.032 158);
 
-  // Sunset Amber — hue 62° (supper, warning)
+  // Sunset Amber — hue 62° (warning)
   --amber-100: oklch(94% 0.02 62);
   --amber-200: oklch(88% 0.043 62);
   --amber-300: oklch(78% 0.082 62);
@@ -54,6 +54,17 @@
   --amber-700: oklch(42% 0.086 62);
   --amber-800: oklch(34% 0.067 62);
   --amber-900: oklch(25% 0.05 62);
+
+  // Twilight Indigo — hue 285° (supper, night)
+  --indigo-100: oklch(94% 0.022 285);
+  --indigo-200: oklch(88% 0.042 285);
+  --indigo-300: oklch(78% 0.075 285);
+  --indigo-400: oklch(69% 0.097 285);
+  --indigo-500: oklch(60% 0.11 285);
+  --indigo-600: oklch(51% 0.097 285);
+  --indigo-700: oklch(42% 0.079 285);
+  --indigo-800: oklch(34% 0.064 285);
+  --indigo-900: oklch(25% 0.046 285);
 
   // Terracotta — hue 40° (primary brand accent)
   --terracotta-100: oklch(94% 0.025 40);
