@@ -1,90 +1,79 @@
-@use 'sass:map';
-
-// Base hue & chroma channels per color family (Sajid-style hue-driven system)
-// paired with a gamut-safe OKLCH lightness/chroma curve (100-900).
-$palette-families: (
-  'stone': (
-    h: 76,
-    c: 0.018,
-  ),
-  'sky': (
-    h: 244,
-    c: 0.09,
-  ),
-  'sage': (
-    h: 158,
-    c: 0.075,
-  ),
-  'amber': (
-    h: 62,
-    c: 0.12,
-  ),
-  'terracotta': (
-    h: 40,
-    c: 0.148,
-  ),
-  'crimson': (
-    h: 28,
-    c: 0.16,
-  ),
-);
-
-$oklch-steps: (
-  '100': (
-    l: 94%,
-    c-factor: 0.17,
-  ),
-  '200': (
-    l: 88%,
-    c-factor: 0.36,
-  ),
-  '300': (
-    l: 78%,
-    c-factor: 0.68,
-  ),
-  '400': (
-    l: 69%,
-    c-factor: 0.9,
-  ),
-  '500': (
-    l: 60%,
-    c-factor: 1,
-  ),
-  '600': (
-    l: 51%,
-    c-factor: 0.88,
-  ),
-  '700': (
-    l: 42%,
-    c-factor: 0.72,
-  ),
-  '800': (
-    l: 34%,
-    c-factor: 0.56,
-  ),
-  '900': (
-    l: 25%,
-    c-factor: 0.42,
-  ),
-);
+// Primitive 100–900 color scales in OKLCH: oklch(Lightness% Chroma Hue).
+// OKLCH keeps perceptual brightness uniform across hues and renders live color
+// swatches directly in editors and browser DevTools.
 
 :root {
-  @each $family, $channels in $palette-families {
-    --#{$family}-h: #{map.get($channels, h)};
-    --#{$family}-c: #{map.get($channels, c)};
-
-    @each $step, $curve in $oklch-steps {
-      --#{$family}-#{$step}: oklch(
-        #{map.get($curve, l)} calc(var(--#{$family}-c) * #{map.get($curve, c-factor)}) var(--#{$family}-h)
-      );
-    }
-  }
-
-  // Neutral surface endpoints on the monotonic warm-stone lightness ladder
+  // Neutral extreme & dark surface endpoints (warm stone, hue 76°)
   --white: oklch(100% 0 0);
   --black: oklch(0% 0 0);
-  --paper: oklch(98% calc(var(--stone-c) * 0.3) var(--stone-h));
-  --ink: oklch(22% calc(var(--stone-c) * 0.33) var(--stone-h));
-  --ink-muted: oklch(28% calc(var(--stone-c) * 0.52) var(--stone-h));
-  --ink-elevated: oklch(31% calc(var(--stone-c) * 0.65) var(--stone-h));
+  --paper: oklch(98% 0.005 76);
+  --ink: oklch(22% 0.006 76);
+  --ink-muted: oklch(28% 0.009 76);
+  --ink-elevated: oklch(31% 0.012 76);
+
+  // Warm Stone — hue 76° (neutral paper-to-ink scale)
+  --stone-100: oklch(94% 0.003 76);
+  --stone-200: oklch(88% 0.006 76);
+  --stone-300: oklch(78% 0.012 76);
+  --stone-400: oklch(69% 0.016 76);
+  --stone-500: oklch(60% 0.018 76);
+  --stone-600: oklch(51% 0.016 76);
+  --stone-700: oklch(42% 0.013 76);
+  --stone-800: oklch(34% 0.01 76);
+  --stone-900: oklch(25% 0.008 76);
+
+  // Morning Sky — hue 244° (breakfast, info)
+  --sky-100: oklch(94% 0.015 244);
+  --sky-200: oklch(88% 0.032 244);
+  --sky-300: oklch(78% 0.061 244);
+  --sky-400: oklch(69% 0.081 244);
+  --sky-500: oklch(60% 0.09 244);
+  --sky-600: oklch(51% 0.079 244);
+  --sky-700: oklch(42% 0.065 244);
+  --sky-800: oklch(34% 0.05 244);
+  --sky-900: oklch(25% 0.038 244);
+
+  // Midday Sage — hue 158° (lunch_dinner, sage/success)
+  --sage-100: oklch(94% 0.013 158);
+  --sage-200: oklch(88% 0.027 158);
+  --sage-300: oklch(78% 0.051 158);
+  --sage-400: oklch(69% 0.068 158);
+  --sage-500: oklch(60% 0.075 158);
+  --sage-600: oklch(51% 0.066 158);
+  --sage-700: oklch(42% 0.054 158);
+  --sage-800: oklch(34% 0.042 158);
+  --sage-900: oklch(25% 0.032 158);
+
+  // Sunset Amber — hue 62° (supper, warning)
+  --amber-100: oklch(94% 0.02 62);
+  --amber-200: oklch(88% 0.043 62);
+  --amber-300: oklch(78% 0.082 62);
+  --amber-400: oklch(69% 0.108 62);
+  --amber-500: oklch(60% 0.12 62);
+  --amber-600: oklch(51% 0.106 62);
+  --amber-700: oklch(42% 0.086 62);
+  --amber-800: oklch(34% 0.067 62);
+  --amber-900: oklch(25% 0.05 62);
+
+  // Terracotta — hue 40° (primary brand accent)
+  --terracotta-100: oklch(94% 0.025 40);
+  --terracotta-200: oklch(88% 0.053 40);
+  --terracotta-300: oklch(78% 0.101 40);
+  --terracotta-400: oklch(69% 0.133 40);
+  --terracotta-500: oklch(60% 0.148 40);
+  --terracotta-600: oklch(51% 0.13 40);
+  --terracotta-700: oklch(42% 0.107 40);
+  --terracotta-800: oklch(34% 0.083 40);
+  --terracotta-900: oklch(25% 0.062 40);
+
+  // Crimson — hue 28° (destructive)
+  --crimson-100: oklch(94% 0.027 28);
+  --crimson-200: oklch(88% 0.058 28);
+  --crimson-300: oklch(78% 0.109 28);
+  --crimson-400: oklch(69% 0.144 28);
+  --crimson-500: oklch(60% 0.16 28);
+  --crimson-600: oklch(51% 0.141 28);
+  --crimson-700: oklch(42% 0.115 28);
+  --crimson-800: oklch(34% 0.09 28);
+  --crimson-900: oklch(25% 0.067 28);
 }
