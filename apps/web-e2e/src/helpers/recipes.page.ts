@@ -24,6 +24,7 @@ export class RecipesPage {
   readonly familyNote: Locator;
   readonly pantryBadge: Locator;
   readonly stepItems: Locator;
+  readonly mealSlotBadges: Locator;
   readonly #page: Page;
 
   constructor(page: Page) {
@@ -50,6 +51,7 @@ export class RecipesPage {
     this.familyNote = this.#page.getByTestId('recipe-family-note');
     this.pantryBadge = this.#page.getByTestId('ingredient-pantry-badge');
     this.stepItems = this.#page.getByTestId('recipe-step-item');
+    this.mealSlotBadges = this.#page.getByTestId('meal-slot-badge');
   }
 
   async createRecipeViaApi(payload: CreateRecipeInput): Promise<RecipeResponse> {

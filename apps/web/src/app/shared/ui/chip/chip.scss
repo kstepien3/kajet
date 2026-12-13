@@ -11,6 +11,8 @@
   align-items: center;
   justify-content: center;
   gap: var(--space-1-5);
+  min-height: var(--zen-chip-height, var(--kajet-touch-target, 3rem));
+  box-sizing: border-box;
   border: var(--zen-chip-border-width) solid transparent;
   border-radius: var(--zen-chip-radius);
   padding: var(--zen-chip-padding);

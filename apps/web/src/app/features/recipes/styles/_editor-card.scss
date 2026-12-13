@@ -17,7 +17,7 @@
     --zen-input-border-radius: 0.75rem;
     --zen-textarea-border-radius: 0.75rem;
     --zen-input-font-weight: 600;
-    --zen-label-font-size: 0.75rem;
+    --zen-label-font-size: var(--text-xs);
     --zen-label-font-weight: 700;
     --zen-label-color: var(--muted-foreground);
   }

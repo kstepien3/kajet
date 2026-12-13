@@ -76,7 +76,7 @@ describe('RecipeEditorView', () => {
   it('should validate required/cross-field inputs via Signal Forms and create a new original recipe via POST /api/recipes', async () => {
     const { fixture, el, httpTesting, navigateSpy } = await setup({ profile: { appMode: 'simple' } });
 
-    expect(el.querySelector('[data-testid="recipe-editor-macros-section"]')).not.toBeNull();
+    expect(el.querySelector('[data-testid="recipe-editor-macros-section"]')).toBeNull();
 
     setInputValue(el, 'recipe-active-time', '30');
     setInputValue(el, 'recipe-total-time', '15');

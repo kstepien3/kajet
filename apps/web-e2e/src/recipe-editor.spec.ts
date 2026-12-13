@@ -23,7 +23,7 @@ test.describe('Kajet Slice 2C - Full Recipe Editor (Create / Edit & Private Impo
     await shell.addRecipeTab('manual').click();
     await expect(page).toHaveURL(/\/recipes\/new$/);
     await expect(editor.pageHeading).toHaveText('New Recipe');
-    await expect(editor.macrosSection).toBeVisible();
+    await expect(editor.macrosSection).toBeHidden();
 
     for (const control of [
       editor.titleInput,
@@ -86,7 +86,7 @@ test.describe('Kajet Slice 2C - Full Recipe Editor (Create / Edit & Private Impo
     await expect(page).toHaveURL(/\/recipes\/[0-9a-f-]{36}$/);
     const createdUrl = page.url();
 
-    await expect(page.getByTestId('meal-slot-badge')).toHaveCount(2);
+    await expect(recipes.mealSlotBadges).toHaveCount(2);
     await expect(recipes.attributionOriginal).toContainText('Grandma Halina');
     await expect(recipes.equipmentSection).toContainText('Pot');
     await expect(recipes.equipmentSection).toContainText('Blender');

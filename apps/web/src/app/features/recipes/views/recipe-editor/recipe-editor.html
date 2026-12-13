@@ -193,39 +193,41 @@
         (sourceTypeChange)="setOriginType($event)"
       />
 
-      <section class="editor-card" data-testid="recipe-editor-macros-section">
-        <div class="section-header-stack">
-          <h2 class="section-heading">{{ 'RECIPE_EDITOR.MACROS_HEADING' | transloco }}</h2>
-          <p class="section-hint">{{ 'RECIPE_EDITOR.MACROS_HINT' | transloco }}</p>
-        </div>
+      @if (isMacroMode()) {
+        <section class="editor-card" data-testid="recipe-editor-macros-section">
+          <div class="section-header-stack">
+            <h2 class="section-heading">{{ 'RECIPE_EDITOR.MACROS_HEADING' | transloco }}</h2>
+            <p class="section-hint">{{ 'RECIPE_EDITOR.MACROS_HINT' | transloco }}</p>
+          </div>
 
-        <div class="macros-grid">
-          <zen-input
-            id="recipe-macro-kcal"
-            type="number"
-            [formField]="recipeForm.perPortionMacrosOverride.kcal"
-            [label]="'RECIPE_EDITOR.MACROS_KCAL_LABEL' | transloco"
-          />
-          <zen-input
-            id="recipe-macro-protein"
-            type="number"
-            [formField]="recipeForm.perPortionMacrosOverride.proteinG"
-            [label]="'RECIPE_EDITOR.MACROS_PROTEIN_LABEL' | transloco"
-          />
-          <zen-input
-            id="recipe-macro-carbs"
-            type="number"
-            [formField]="recipeForm.perPortionMacrosOverride.carbsG"
-            [label]="'RECIPE_EDITOR.MACROS_CARBS_LABEL' | transloco"
-          />
-          <zen-input
-            id="recipe-macro-fat"
-            type="number"
-            [formField]="recipeForm.perPortionMacrosOverride.fatG"
-            [label]="'RECIPE_EDITOR.MACROS_FAT_LABEL' | transloco"
-          />
-        </div>
-      </section>
+          <div class="macros-grid">
+            <zen-input
+              id="recipe-macro-kcal"
+              type="number"
+              [formField]="recipeForm.perPortionMacrosOverride.kcal"
+              [label]="'RECIPE_EDITOR.MACROS_KCAL_LABEL' | transloco"
+            />
+            <zen-input
+              id="recipe-macro-protein"
+              type="number"
+              [formField]="recipeForm.perPortionMacrosOverride.proteinG"
+              [label]="'RECIPE_EDITOR.MACROS_PROTEIN_LABEL' | transloco"
+            />
+            <zen-input
+              id="recipe-macro-carbs"
+              type="number"
+              [formField]="recipeForm.perPortionMacrosOverride.carbsG"
+              [label]="'RECIPE_EDITOR.MACROS_CARBS_LABEL' | transloco"
+            />
+            <zen-input
+              id="recipe-macro-fat"
+              type="number"
+              [formField]="recipeForm.perPortionMacrosOverride.fatG"
+              [label]="'RECIPE_EDITOR.MACROS_FAT_LABEL' | transloco"
+            />
+          </div>
+        </section>
+      }
 
       <app-editor-ingredients-section
         [ingredientsField]="recipeForm.ingredients"
