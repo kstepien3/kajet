@@ -12,11 +12,11 @@ $disabled-opacity: var(--zen-disabled-opacity, 0.5);
   --zen-badge-success: var(--zen-success, var(--sage));
   --zen-badge-success-fg: var(--sage-foreground);
   --zen-badge-warning: var(--zen-warning, var(--warning));
-  --zen-badge-warning-fg: #fff;
+  --zen-badge-warning-fg: var(--white);
   --zen-badge-danger: var(--zen-danger, var(--destructive));
-  --zen-badge-danger-fg: #fff;
+  --zen-badge-danger-fg: var(--white);
   --zen-badge-info: var(--zen-info, var(--info));
-  --zen-badge-info-fg: #fff;
+  --zen-badge-info-fg: var(--white);
   --zen-badge-font-size: var(--text-xs);
 }
 

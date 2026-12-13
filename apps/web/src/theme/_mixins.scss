@@ -6,7 +6,7 @@
 }
 
 @mixin quiet-divider {
-  border-color: color-mix(in srgb, var(--border) 72%, transparent);
+  border-color: color-mix(in oklch, var(--border) 72%, transparent);
 }
 
 @mixin focus-ring($offset: 2px) {

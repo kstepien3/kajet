@@ -15,33 +15,40 @@ $space-scale: (
   '12': 3rem,
 );
 
+@function shadow-tint($light-pct, $dark-pct) {
+  @return light-dark(
+    color-mix(in oklch, var(--stone-900) $light-pct, transparent),
+    color-mix(in oklch, var(--black) $dark-pct, transparent)
+  );
+}
+
 :root {
   color-scheme: light dark;
 
-  // Kajet warm paper palette (Light -> Dark; paper/ink extreme endpoints stay outside 100-900)
-  --background: light-dark(#faf8f4, #1c1b18);
+  // Kajet warm paper palette (Light -> Dark on unified OKLCH stone ladder)
+  --background: light-dark(var(--paper), var(--ink));
   --foreground: light-dark(var(--stone-900), var(--stone-100));
-  --card: light-dark(#fff, #25231f);
-  --card-foreground: light-dark(var(--stone-900), var(--stone-100));
-  --popover: light-dark(#fff, #25231f);
-  --popover-foreground: light-dark(var(--stone-900), var(--stone-100));
-  --primary: light-dark(var(--terracotta-600), var(--terracotta-400));
-  --primary-foreground: light-dark(#faf8f4, #1c1b18);
+  --card: light-dark(var(--white), var(--stone-900));
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --primary: light-dark(var(--terracotta-500), var(--terracotta-400));
+  --primary-foreground: light-dark(var(--paper), var(--ink));
   --sage: light-dark(var(--sage-600), var(--sage-400));
-  --sage-foreground: light-dark(#faf8f4, var(--sage-900));
-  --secondary: light-dark(var(--stone-200), #332f29);
-  --secondary-foreground: light-dark(var(--stone-900), var(--stone-100));
-  --muted: light-dark(var(--stone-100), #2b2924);
-  --muted-foreground: light-dark(var(--stone-600), #aaa095);
-  --faint: light-dark(var(--stone-500), #776e64);
-  --accent: light-dark(#efe7db, #332f29);
-  --accent-foreground: light-dark(var(--stone-900), var(--stone-100));
+  --sage-foreground: light-dark(var(--paper), var(--sage-900));
+  --secondary: light-dark(var(--stone-100), var(--ink-elevated));
+  --secondary-foreground: var(--foreground);
+  --muted: light-dark(var(--stone-100), var(--ink-muted));
+  --muted-foreground: light-dark(var(--stone-600), var(--stone-400));
+  --faint: var(--stone-500);
+  --accent: var(--secondary);
+  --accent-foreground: var(--foreground);
   --destructive: light-dark(var(--crimson-600), var(--crimson-400));
-  --warning: light-dark(var(--amber-600), var(--amber-400));
+  --warning: light-dark(var(--amber-500), var(--amber-400));
   --info: light-dark(var(--sky-600), var(--sky-400));
-  --border: light-dark(var(--stone-300), var(--stone-800));
-  --input: light-dark(var(--stone-300), var(--stone-800));
-  --ring: light-dark(var(--terracotta-600), var(--terracotta-400));
+  --border: light-dark(var(--stone-200), var(--stone-800));
+  --input: var(--border);
+  --ring: var(--primary);
 
   // Radius scale
   --radius: 0.625rem;
@@ -60,30 +67,30 @@ $space-scale: (
   }
 
   // Sidebar tokens
-  --sidebar: light-dark(#fff, #25231f);
-  --sidebar-foreground: light-dark(var(--stone-900), var(--stone-100));
+  --sidebar: var(--card);
+  --sidebar-foreground: var(--foreground);
   --sidebar-primary: var(--primary);
   --sidebar-primary-foreground: var(--primary-foreground);
-  --sidebar-accent: light-dark(#f8ece6, color-mix(in srgb, var(--terracotta-400) 18%, #25231f));
+  --sidebar-accent: light-dark(var(--terracotta-100), color-mix(in oklch, var(--terracotta-400) 18%, var(--card)));
   --sidebar-accent-foreground: var(--primary);
-  --sidebar-sage-accent: light-dark(#ebf2ee, color-mix(in srgb, var(--sage-400) 18%, #25231f));
+  --sidebar-sage-accent: light-dark(var(--sage-100), color-mix(in oklch, var(--sage-400) 18%, var(--card)));
   --sidebar-sage-accent-foreground: var(--sage);
-  --sidebar-border: light-dark(#e8e3d9, var(--stone-800));
+  --sidebar-border: var(--border);
   --sidebar-ring: var(--ring);
 
   // Diurnal MealSlot tokens (morning blue -> midday sage -> sunset amber -> stone)
-  --meal-slot-breakfast-bg: light-dark(var(--sky-100), color-mix(in srgb, var(--sky-400) 18%, var(--card)));
-  --meal-slot-breakfast-border: light-dark(var(--sky-200), color-mix(in srgb, var(--sky-400) 38%, var(--border)));
+  --meal-slot-breakfast-bg: light-dark(var(--sky-100), color-mix(in oklch, var(--sky-400) 18%, var(--card)));
+  --meal-slot-breakfast-border: light-dark(var(--sky-200), color-mix(in oklch, var(--sky-400) 38%, var(--border)));
   --meal-slot-breakfast-fg: light-dark(var(--sky-800), var(--sky-200));
   --meal-slot-breakfast-icon: light-dark(var(--sky-600), var(--sky-400));
 
-  --meal-slot-lunch_dinner-bg: light-dark(var(--sage-100), color-mix(in srgb, var(--sage-400) 18%, var(--card)));
-  --meal-slot-lunch_dinner-border: light-dark(var(--sage-200), color-mix(in srgb, var(--sage-400) 38%, var(--border)));
+  --meal-slot-lunch_dinner-bg: light-dark(var(--sage-100), color-mix(in oklch, var(--sage-400) 18%, var(--card)));
+  --meal-slot-lunch_dinner-border: light-dark(var(--sage-200), color-mix(in oklch, var(--sage-400) 38%, var(--border)));
   --meal-slot-lunch_dinner-fg: light-dark(var(--sage-800), var(--sage-200));
   --meal-slot-lunch_dinner-icon: light-dark(var(--sage-600), var(--sage-400));
 
-  --meal-slot-supper-bg: light-dark(var(--amber-100), color-mix(in srgb, var(--amber-400) 18%, var(--card)));
-  --meal-slot-supper-border: light-dark(var(--amber-200), color-mix(in srgb, var(--amber-400) 38%, var(--border)));
+  --meal-slot-supper-bg: light-dark(var(--amber-100), color-mix(in oklch, var(--amber-400) 18%, var(--card)));
+  --meal-slot-supper-border: light-dark(var(--amber-200), color-mix(in oklch, var(--amber-400) 38%, var(--border)));
   --meal-slot-supper-fg: light-dark(var(--amber-800), var(--amber-200));
   --meal-slot-supper-icon: light-dark(var(--amber-600), var(--amber-400));
 
@@ -93,7 +100,7 @@ $space-scale: (
   --meal-slot-snack_other-icon: var(--muted-foreground);
 
   // Switch off-state contrast track
-  --switch-track-off: light-dark(var(--stone-400), var(--stone-700));
+  --switch-track-off: light-dark(var(--stone-200), var(--stone-700));
 
   // Parents Test minimum touch target (48px)
   --kajet-touch-target: 3rem;
@@ -106,9 +113,9 @@ $space-scale: (
   // Motion & shadows
   --transition-fast: 150ms ease;
   --transition-normal: 200ms ease;
-  --shadow-xs-color: light-dark(rgb(43 38 34 / 5%), rgb(0 0 0 / 25%));
+  --shadow-xs-color: #{shadow-tint(5%, 25%)};
   --shadow-xs: 0 1px 2px var(--shadow-xs-color);
-  --shadow-sm-color: light-dark(rgb(43 38 34 / 7%), rgb(0 0 0 / 32%));
+  --shadow-sm-color: #{shadow-tint(7%, 32%)};
   --shadow-sm: 0 2px 6px var(--shadow-sm-color);
 
   // Canonical Kajet token aliases
