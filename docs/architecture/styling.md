@@ -10,6 +10,15 @@
 
 ---
 
+## Typography & Spacing Tokens
+
+- **Font sizes:** `apps/web/src/theme/_typography.scss` owns the canonical scale (`$text-scale` → `--text-2xs` … `--text-3xl` on `:root`), the `text-*` mixins (size + line-height), and the `.text-*` utilities emitted from `_utilities.scss`. Component and feature styles must reference `var(--text-*)` (or the utility classes) — never raw `rem`/`px`/`em` values.
+- **`@ui/*` primitives** keep the `--zen-<component>-font-size` contract (principle 3): their defaults must reference `--text-*` tokens, and consumers customize by overriding the token on the component selector.
+- **Spacing:** padding/margin/gap use the `--space-*` scale defined in `_theme-vars.scss`; the fixed mobile bottom-nav clearance is `--kajet-bottom-nav-clearance`.
+- **Enforced by stylelint:** `declaration-property-value-disallowed-list` rejects raw `rem`/`px`/`em` values on `font-size`, `padding*`, `margin*`, and `gap` (incl. logical/individual variants) outside `apps/web/src/theme/`; run `nx run web:stylelint`.
+
+---
+
 ## Warm Paper Theme & `light-dark()`
 
 - `apps/web/src/theme/_theme-vars.scss` sets `color-scheme: light dark` on `:root` and defines semantic tokens via CSS `light-dark(lightValue, darkValue)`.

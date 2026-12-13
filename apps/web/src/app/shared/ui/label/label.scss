@@ -1,7 +1,7 @@
 $disabled-opacity: var(--zen-disabled-opacity, 0.5);
 
 :host {
-  --zen-label-font-size: 0.9375rem;
+  --zen-label-font-size: var(--text-body);
   --zen-label-font-weight: 500;
   --zen-label-color: var(--zen-label-color, var(--foreground));
   --zen-label-required-color: var(--zen-danger, var(--destructive));
@@ -18,15 +18,15 @@ $disabled-opacity: var(--zen-disabled-opacity, 0.5);
   user-select: none;
 
   &[data-size='sm'] {
-    --zen-label-font-size: 0.8125rem;
+    --zen-label-font-size: var(--text-caption);
   }
 
   &[data-size='md'] {
-    --zen-label-font-size: 0.9375rem;
+    --zen-label-font-size: var(--text-body);
   }
 
   &[data-size='lg'] {
-    --zen-label-font-size: 1rem;
+    --zen-label-font-size: var(--text-base);
   }
 
   &[data-disabled] {

@@ -13,11 +13,12 @@ $disabled-opacity: var(--zen-disabled-opacity, 0.5);
   --zen-button-success: var(--zen-success, var(--sage));
   --zen-button-success-fg: var(--sage-foreground);
   --zen-button-warning: var(--zen-warning, var(--warning));
-  --zen-button-warning-fg: #fff;
+  --zen-button-warning-fg: var(--white);
   --zen-button-danger: var(--zen-danger, var(--destructive));
-  --zen-button-danger-fg: #fff;
+  --zen-button-danger-fg: var(--white);
   --zen-button-info: var(--zen-info, var(--info));
-  --zen-button-info-fg: #fff;
+  --zen-button-info-fg: var(--white);
+  --zen-button-font-size: var(--text-body);
   --zen-button-bg-color: var(--zen-button-neutral);
   --zen-button-fg-color: var(--zen-button-neutral-fg);
 
@@ -28,7 +29,7 @@ $disabled-opacity: var(--zen-disabled-opacity, 0.5);
   justify-content: center;
   min-height: var(--zen-button-height, var(--kajet-touch-target, 3rem));
   padding: 0 var(--space-5);
-  font-size: 0.9375rem;
+  font-size: var(--zen-button-font-size);
   gap: var(--space-2);
   box-sizing: border-box;
   line-height: 1.2;
@@ -70,16 +71,18 @@ $disabled-opacity: var(--zen-disabled-opacity, 0.5);
 }
 
 :host([data-size='sm']) {
+  --zen-button-font-size: var(--text-sm);
+
   padding: 0 var(--space-4);
-  font-size: 0.875rem;
   gap: var(--space-1-5);
   border-radius: var(--radius-md, 0.5rem);
 }
 
 :host([data-size='lg']) {
+  --zen-button-font-size: var(--text-base);
+
   min-height: 3.25rem;
   padding: 0 var(--space-6);
-  font-size: 1rem;
 }
 
 $colors: (

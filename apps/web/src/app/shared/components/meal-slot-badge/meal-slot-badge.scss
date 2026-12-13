@@ -1,0 +1,32 @@
+@use 'theme/mixins';
+
+:host {
+  --kajet-meal-slot-badge-gap: var(--space-1-5);
+  --kajet-meal-slot-badge-padding: var(--space-1) var(--space-3);
+  --kajet-meal-slot-badge-font-weight: var(--font-bold);
+
+  display: inline-flex;
+}
+
+.meal-slot-badge {
+  --zen-badge-font-family: inherit;
+  --zen-badge-sm-padding: var(--kajet-meal-slot-badge-padding);
+  --zen-badge-md-padding: var(--kajet-meal-slot-badge-padding);
+
+  gap: var(--kajet-meal-slot-badge-gap);
+  font-weight: var(--kajet-meal-slot-badge-font-weight);
+  line-height: 1.25;
+
+  @each $slot in mixins.$meal-slots {
+    &[data-slot='#{$slot}'] {
+      --zen-badge-bg-color-subtle: var(--meal-slot-#{$slot}-bg);
+      --zen-badge-border-color: var(--meal-slot-#{$slot}-border);
+      --zen-badge-color: var(--meal-slot-#{$slot}-fg);
+      --meal-slot-icon-color: var(--meal-slot-#{$slot}-icon);
+    }
+  }
+}
+
+.meal-slot-icon {
+  color: var(--meal-slot-icon-color);
+}

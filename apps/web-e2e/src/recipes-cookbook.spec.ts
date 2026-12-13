@@ -1,0 +1,217 @@
+import { expect, test } from './helpers/e2e-fixtures';
+import { RecipesPage } from './helpers/recipes.page';
+import { ShellPage } from './helpers/shell.page';
+
+test.describe('Kajet Slice 2B - Cookbook Grid, Tag/Slot Filtering & Kartka z Kajetu', () => {
+  test('should browse and filter cookbook, scale Kartka z Kajetu, toggle Simple/Macro Mode, download PDF, and delete recipe', async ({
+    page,
+    signedInMember,
+  }) => {
+    void signedInMember;
+    const recipes = new RecipesPage(page);
+    const shell = new ShellPage(page);
+
+    const shakshuka = await recipes.createRecipeViaApi({
+      title: 'Shakshuka with Feta',
+      sourceType: 'imported',
+      sourceUrl: 'https://www.kwestiasmaku.com/przepis/szakszuka-z-feta',
+      sourceAuthor: 'Joanna Nowak',
+      sourceAuthorUrl: 'https://www.kwestiasmaku.com/autor/joanna-nowak',
+      isPublic: false,
+      defaultSlot: 'breakfast',
+      imageUrl: 'http://127.0.0.1:9/broken-shakshuka.jpg',
+      tags: ['#vegetarian', '#quick'],
+      activeTimeMinutes: 8,
+      totalTimeMinutes: 18,
+      baseServings: 2,
+      equipment: ['pan', 'knife_board'],
+      note: 'Simmer gently until whites are set.',
+      unitConversions: {
+        yieldLabel: '2 portions',
+        gramsPerPortion: 340,
+        piecesPerPortion: 2,
+      },
+      perPortionMacrosOverride: {
+        kcal: 390,
+        proteinG: 22,
+        carbsG: 26,
+        fatG: 21,
+      },
+      ingredients: [
+        {
+          id: 'ing-1',
+          customName: 'Plum tomatoes',
+          quantity: 400,
+          unit: 'g',
+          aisle: 'produce',
+          optional: false,
+          isStaple: false,
+        },
+        {
+          id: 'ing-2',
+          customName: 'Olive oil',
+          quantity: 10,
+          unit: 'ml',
+          aisle: 'dry_goods',
+          optional: false,
+          isStaple: true,
+        },
+      ],
+      steps: [
+        {
+          id: 'step-1',
+          order: 0,
+          label: 'Simmer sauce',
+          instruction: 'Warm olive oil and simmer tomatoes.',
+          timerSeconds: 360,
+          isBackground: true,
+          ingredientIds: ['ing-1', 'ing-2'],
+        },
+        {
+          id: 'step-2',
+          order: 1,
+          label: 'Set eggs',
+          instruction: 'Crack eggs into the sauce and cover.',
+          isBackground: false,
+          dependsOnStepId: 'step-1',
+          ingredientIds: [],
+        },
+      ],
+    });
+
+    await recipes.createRecipeViaApi({
+      title: 'Grandma Apple Pie',
+      sourceType: 'original',
+      sourceAuthor: 'Grandma Halina',
+      isPublic: false,
+      defaultSlot: 'snack_other',
+      tags: ['#family', '#dessert'],
+      activeTimeMinutes: 15,
+      totalTimeMinutes: 60,
+      baseServings: 8,
+      equipment: ['oven', 'baking_sheet'],
+      note: 'Best with tart apples.',
+      unitConversions: {},
+      ingredients: [
+        {
+          id: 'ing-pie-1',
+          customName: 'Tart apples',
+          quantity: 1000,
+          unit: 'g',
+          aisle: 'produce',
+          optional: false,
+          isStaple: false,
+        },
+      ],
+      steps: [
+        {
+          id: 'step-pie-1',
+          order: 0,
+          label: 'Bake pie',
+          instruction: 'Layer dry mix with grated apples and bake.',
+          timerSeconds: 2700,
+          isBackground: true,
+          ingredientIds: ['ing-pie-1'],
+        },
+      ],
+    });
+
+    await recipes.goto();
+    await expect(recipes.cards).toHaveCount(2);
+
+    const shakshukaCard = recipes.cardByTitle('Shakshuka with Feta');
+    const pieCard = recipes.cardByTitle('Grandma Apple Pie');
+
+    await expect(shakshukaCard).toContainText('Breakfast');
+    await expect(shakshukaCard).toContainText('Private');
+    await expect(shakshukaCard.getByTestId('recipe-photo-fallback')).toHaveAttribute(
+      'src',
+      '/images/recipe-placeholder.jpeg'
+    );
+    await expect(shakshukaCard).not.toContainText('kcal');
+    await expect(pieCard.getByTestId('recipe-photo-fallback')).toHaveAttribute(
+      'src',
+      '/images/recipe-placeholder.jpeg'
+    );
+    await expect(pieCard).not.toContainText('Private');
+
+    await recipes.slotFilter('breakfast').click();
+    await expect(recipes.cards).toHaveCount(1);
+    await expect(shakshukaCard).toBeVisible();
+
+    await recipes.tagFilter('#dessert').click();
+    await expect(recipes.emptyFiltered).toBeVisible();
+    await recipes.clearFiltersButton.click();
+    await expect(recipes.cards).toHaveCount(2);
+
+    await recipes.searchInput.fill('apples');
+    await expect(recipes.cards).toHaveCount(1);
+    await expect(pieCard).toBeVisible();
+    await recipes.searchInput.fill('');
+    await expect(recipes.cards).toHaveCount(2);
+
+    await shakshukaCard.click();
+    await expect(page).toHaveURL(new RegExp(`/recipes/${shakshuka.id}$`));
+    await expect(recipes.attributionImported).toBeVisible();
+    await expect(recipes.sourceUrlLink).toHaveAttribute(
+      'href',
+      'https://www.kwestiasmaku.com/przepis/szakszuka-z-feta'
+    );
+    await expect(recipes.sourceAuthorLink).toHaveAttribute('href', 'https://www.kwestiasmaku.com/autor/joanna-nowak');
+    await expect(recipes.attributionImported).toContainText('Joanna Nowak');
+    await expect(recipes.equipmentSection).toContainText('Skillet / Pan');
+    await expect(recipes.equipmentSection).toContainText('Knife & board');
+    await expect(recipes.familyNote).toContainText('Simmer gently until whites are set.');
+    await expect(recipes.pantryBadge).toBeVisible();
+    await expect(recipes.stepItems).toHaveCount(2);
+    await expect(recipes.macroPill).toBeHidden();
+
+    for (const control of [
+      recipes.backButton,
+      recipes.pdfButton,
+      recipes.editButton,
+      recipes.deleteButton,
+      recipes.scaleDecreaseButton,
+      recipes.scaleIncreaseButton,
+      recipes.unitSelect,
+    ]) {
+      const box = await control.boundingBox();
+      expect(box?.height ?? 0).toBeGreaterThanOrEqual(48);
+    }
+
+    await expect(recipes.yieldDisplay).toHaveText('2 por.');
+    await expect(recipes.ingredientQuantities().first()).toHaveText('400 g');
+
+    await recipes.scaleIncreaseButton.click();
+    await expect(recipes.yieldDisplay).toHaveText('2.5 por.');
+    await expect(recipes.ingredientQuantities().first()).toHaveText('500 g');
+
+    await recipes.unitSelect.selectOption('g');
+    await expect(recipes.yieldDisplay).toHaveText('850 g');
+
+    await recipes.unitSelect.selectOption('piece');
+    await expect(recipes.yieldDisplay).toHaveText('5 pcs');
+
+    await shell.desktopMacroSwitch.click();
+    await expect(recipes.macroPill).toBeVisible();
+    await expect(recipes.macroPill).toContainText('975 kcal');
+
+    await shell.desktopMacroSwitch.click();
+    await expect(recipes.macroPill).toBeHidden();
+
+    const downloadPromise = page.waitForEvent('download');
+    await recipes.pdfButton.click();
+    const download = await downloadPromise;
+    expect(download.suggestedFilename()).toBe('shakshuka-with-feta.pdf');
+
+    await recipes.deleteButton.click();
+    await recipes.deleteConfirmButton.click();
+    await expect(page).toHaveURL(/\/recipes$/);
+    await expect(recipes.cards).toHaveCount(1);
+    await expect(shakshukaCard).toHaveCount(0);
+
+    await page.reload();
+    await expect(recipes.cards).toHaveCount(1);
+    await expect(pieCard).toBeVisible();
+  });
+});

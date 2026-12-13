@@ -79,7 +79,7 @@ button[role='switch'] {
 }
 
 .zen-switch-track {
-  background: var(--zen-switch-background, var(--switch-track-off, #d6cfc5));
+  background: var(--zen-switch-background, var(--switch-track-off));
   height: var(--zen-switch-height);
   width: var(--zen-switch-width);
   border-radius: var(--radius-full, 9999px);
@@ -93,7 +93,7 @@ button[role='switch'] {
     height: var(--zen-switch-thumb-size);
     width: var(--zen-switch-thumb-size);
     position: absolute;
-    background-color: #fff;
+    background-color: var(--white);
     box-shadow: var(--shadow-xs);
     border-radius: var(--radius-full, 9999px);
     left: $thumb-x-center-position;

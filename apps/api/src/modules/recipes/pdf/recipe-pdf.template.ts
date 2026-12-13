@@ -14,6 +14,7 @@ import {
 } from './recipe-pdf.sections';
 import {
   formatPdfNumber,
+  loadPdfPlaceholderImage,
   PDF_COLORS,
   PDF_FONT_BOLD,
   PDF_FONT_REGULAR,
@@ -36,12 +37,12 @@ function paintPageBackground(doc: PDFKit.PDFDocument): void {
   doc.restore();
 }
 
-function drawFallbackThumb(doc: PDFKit.PDFDocument, startY: number, thumbSize: number): void {
+function drawVectorPlateFallback(doc: PDFKit.PDFDocument, startY: number, thumbSize: number): void {
   doc
     .roundedRect(PDF_PAGE_MARGIN, startY, thumbSize, thumbSize, 10)
     .fillAndStroke(PDF_COLORS.defaultTint, PDF_COLORS.border);
 
-  // Minimal plate glyph: two concentric circles, no emoji font required.
+  // Minimal plate glyph fallback if the bundled placeholder image is unavailable.
   const cx = PDF_PAGE_MARGIN + thumbSize / 2;
   const cy = startY + thumbSize / 2;
   doc
@@ -56,34 +57,51 @@ function drawFallbackThumb(doc: PDFKit.PDFDocument, startY: number, thumbSize: n
     .stroke();
 }
 
-function drawRecipeThumb(doc: PDFKit.PDFDocument, imageBuffer: Buffer | null, startY: number, thumbSize: number): void {
-  if (!imageBuffer) {
-    drawFallbackThumb(doc, startY, thumbSize);
-    return;
-  }
-
+function drawImageThumb(
+  doc: PDFKit.PDFDocument,
+  imageBuffer: Buffer,
+  startY: number,
+  thumbSize: number,
+  mode: 'fit' | 'cover'
+): boolean {
   doc.save();
   try {
     doc.roundedRect(PDF_PAGE_MARGIN, startY, thumbSize, thumbSize, 10).clip();
-    doc.image(imageBuffer, PDF_PAGE_MARGIN, startY, {
-      fit: [thumbSize, thumbSize],
-      align: 'center',
-      valign: 'center',
-    });
+    const imageOptions: PDFKit.Mixins.ImageOption =
+      mode === 'cover'
+        ? { cover: [thumbSize, thumbSize], align: 'center', valign: 'center' }
+        : { fit: [thumbSize, thumbSize], align: 'center', valign: 'center' };
+    doc.image(imageBuffer, PDF_PAGE_MARGIN, startY, imageOptions);
     doc.restore();
     doc
       .roundedRect(PDF_PAGE_MARGIN, startY, thumbSize, thumbSize, 10)
       .strokeColor(PDF_COLORS.border)
       .lineWidth(1)
       .stroke();
-    return;
+    return true;
   } catch {
     doc.restore();
-    drawFallbackThumb(doc, startY, thumbSize);
+    return false;
   }
 }
 
-function drawHeroHeader(ctx: PdfRenderContext, input: RecipePdfRenderInput): void {
+function drawRecipeThumb(
+  doc: PDFKit.PDFDocument,
+  imageBuffer: Buffer | null,
+  placeholderBuffer: Buffer | null,
+  startY: number,
+  thumbSize: number
+): void {
+  if (imageBuffer && drawImageThumb(doc, imageBuffer, startY, thumbSize, 'fit')) {
+    return;
+  }
+  if (placeholderBuffer && drawImageThumb(doc, placeholderBuffer, startY, thumbSize, 'cover')) {
+    return;
+  }
+  drawVectorPlateFallback(doc, startY, thumbSize);
+}
+
+function drawHeroHeader(ctx: PdfRenderContext, input: RecipePdfRenderInput, placeholderBuffer: Buffer | null): void {
   const { doc, labels, contentWidth } = ctx;
   const { recipe, yieldLabel, imageBuffer } = input;
   const startY = doc.y;
@@ -91,7 +109,7 @@ function drawHeroHeader(ctx: PdfRenderContext, input: RecipePdfRenderInput): voi
   const textX = PDF_PAGE_MARGIN + thumbSize + 16;
   const textWidth = contentWidth - thumbSize - 16;
 
-  drawRecipeThumb(doc, imageBuffer, startY, thumbSize);
+  drawRecipeThumb(doc, imageBuffer, placeholderBuffer, startY, thumbSize);
 
   const originLabel = recipe.sourceType === 'imported' ? labels.originImported : labels.originOriginal;
   const slotLabel = recipe.defaultSlot ? labels.slots[recipe.defaultSlot] : null;
@@ -197,6 +215,7 @@ function drawFamilyNote(ctx: PdfRenderContext, note: string | null): void {
 /** Renders a full warm-paper "Kartka z Kajetu" PDF card buffer via PDFKit. */
 export async function renderRecipePdfBuffer(input: RecipePdfRenderInput): Promise<Buffer> {
   const fontsDir = resolvePdfFontsDir();
+  const placeholderBuffer = loadPdfPlaceholderImage();
   const labels = getPdfLabels(input.lang);
 
   return new Promise<Buffer>((resolve, reject) => {
@@ -227,7 +246,7 @@ export async function renderRecipePdfBuffer(input: RecipePdfRenderInput): Promis
       contentWidth: doc.page.width - PDF_PAGE_MARGIN * 2,
     };
 
-    drawHeroHeader(ctx, input);
+    drawHeroHeader(ctx, input, placeholderBuffer);
     if (input.scaledMacros) {
       drawMacroSummary(ctx, input.scaledMacros);
     }

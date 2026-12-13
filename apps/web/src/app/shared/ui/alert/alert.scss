@@ -1,11 +1,11 @@
 :host {
-  --zen-alert-padding: 0.75rem 1rem;
+  --zen-alert-padding: var(--space-3) var(--space-4);
   --zen-alert-border-radius: var(--radius-lg, 0.625rem);
   --zen-alert-bg: color-mix(in srgb, var(--secondary) 60%, transparent);
   --zen-alert-color: var(--foreground);
   --zen-alert-border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
-  --zen-alert-gap: 0.75rem;
-  --zen-alert-font-size: 0.9375rem;
+  --zen-alert-gap: var(--space-3);
+  --zen-alert-font-size: var(--text-body);
   --zen-alert-align: flex-start;
 
   display: flex;
@@ -23,10 +23,10 @@
 }
 
 :host([data-size='sm']) {
-  --zen-alert-padding: 0.5rem 0.75rem;
+  --zen-alert-padding: var(--space-2) var(--space-3);
   --zen-alert-border-radius: var(--radius-md, 0.5rem);
-  --zen-alert-gap: 0.5rem;
-  --zen-alert-font-size: 0.875rem;
+  --zen-alert-gap: var(--space-2);
+  --zen-alert-font-size: var(--text-sm);
   --zen-alert-align: center;
 }
 

@@ -64,7 +64,7 @@ describe('RecipePdfService', () => {
     expect(result.buffer.length).toBeGreaterThan(5000);
   });
 
-  it('should fall back gracefully to the neutral tint when downloaded raster bytes are corrupt', async () => {
+  it('should fall back gracefully to the bundled placeholder photo when downloaded raster bytes are corrupt', async () => {
     const { service, prisma } = setup(CORRUPT_PNG);
     prisma.recipe.findFirst.mockResolvedValueOnce(makeRecipeRecord('imported'));
 
@@ -75,9 +75,10 @@ describe('RecipePdfService', () => {
     });
 
     expect(result.buffer.subarray(0, 5).toString('ascii')).toBe('%PDF-');
+    expect(result.buffer.toString('latin1')).toContain('/DCTDecode');
   });
 
-  it('should use explicit query lang without querying user preferences and render cleanly without photo or macros', async () => {
+  it('should use explicit query lang without querying user preferences and embed placeholder photo when imageUrl is missing', async () => {
     const { service, prisma, fetchImageSpy } = setup(null);
     prisma.recipe.findFirst.mockResolvedValueOnce(
       makeRecipeRecord('imported', {
@@ -104,6 +105,7 @@ describe('RecipePdfService', () => {
     expect(fetchImageSpy).not.toHaveBeenCalled();
     expect(result.filename).toBe('simple-toast.pdf');
     expect(result.buffer.subarray(0, 5).toString('ascii')).toBe('%PDF-');
+    expect(result.buffer.toString('latin1')).toContain('/DCTDecode');
   });
 
   it('should block non-HTTPS, localhost, bracketed IPv6, and private IP URLs in fetchSafeRecipeImage', async () => {
