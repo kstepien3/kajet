@@ -293,6 +293,11 @@
   color: var(--muted-foreground);
 }
 
+.step-mention-inline {
+  font-weight: var(--font-extrabold);
+  color: var(--foreground);
+}
+
 .family-note-card {
   display: flex;
   align-items: flex-start;

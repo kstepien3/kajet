@@ -76,12 +76,13 @@
           </div>
         </div>
 
-        <zen-textarea
+        <app-step-mention-input
           [ariaLabel]="'RECIPE_EDITOR.STEP_DESCRIPTION_LABEL' | transloco"
           [formField]="stepField.instruction"
+          [hint]="'RECIPE_EDITOR.STEP_MENTION_HINT' | transloco"
           [id]="'step-instruction-' + idx"
+          [ingredients]="ingredients()"
           [placeholder]="'RECIPE_EDITOR.STEP_DESCRIPTION_PLACEHOLDER' | transloco"
-          [rows]="2"
         />
 
         <div class="step-options-grid">
@@ -113,12 +114,13 @@
           </div>
         </div>
 
-        @if (namedIngredients().length > 0) {
+        @if (ingredients().length > 0) {
           <div class="step-ingredients-picker">
             <span class="field-caption">{{ 'RECIPE_EDITOR.STEP_INGREDIENTS_LABEL' | transloco }}</span>
             <div class="step-ingredient-chips">
-              @for (ing of namedIngredients(); track ing.id) {
+              @for (ing of ingredients(); track ing.id) {
                 <button
+                  #ingChip
                   class="step-ing-chip"
                   color="primary"
                   size="sm"
@@ -127,9 +129,9 @@
                   zen-chip
                   [attr.data-testid]="'editor-step-' + idx + '-ing-' + ing.id"
                   [selected]="!!stepViewModels()[idx].ingredientSelectedMap[ing.id]"
-                  (click)="toggleIngredient.emit({ stepId: step.id, ingredientId: ing.id })"
+                  (click)="insertStepIngredient(idx, ing.id, ingChip)"
                 >
-                  <span>{{ ing.label }}</span>
+                  <span>@{{ ing.name }}</span>
                 </button>
               }
             </div>

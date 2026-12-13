@@ -207,7 +207,16 @@
                     </span>
                   }
                 </div>
-                <p class="step-instruction">{{ step.instruction }}</p>
+                <p class="step-instruction">
+                  @for (seg of step.segments; track $index) {
+                    <span
+                      [attr.data-testid]="seg.kind === 'mention' ? 'step-mention-inline' : null"
+                      [class.step-mention-inline]="seg.kind === 'mention'"
+                    >
+                      {{ seg.text }}
+                    </span>
+                  }
+                </p>
               </div>
             </li>
           }

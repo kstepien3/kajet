@@ -1,7 +1,8 @@
-import { Component, computed, inject, input, output } from '@angular/core';
+import { Component, computed, inject, input, output, viewChildren } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { type FieldTree, FormField } from '@angular/forms/signals';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import type { StepMentionIngredientInput } from '@kajet/nutrition-engine';
 import { ZenAlert } from '@ui/alert';
 import { ZenButton } from '@ui/button';
 import { ZenChip } from '@ui/chip';
@@ -10,15 +11,10 @@ import { ArrowDownIcon, ArrowUpIcon, PlusIcon, Trash2Icon } from '@ui/icon/icons
 import { ZenInput } from '@ui/input';
 import { ZenSelect } from '@ui/select';
 import { ZenSwitch } from '@ui/switch';
-import { ZenTextarea } from '@ui/textarea';
 
 import { errorsWhenDirtyOrTouched } from '../../models/recipe-editor.field-errors';
 import type { RecipeStepFormRow } from '../../models/recipe-editor.form';
-
-export interface NamedIngredientOption {
-  readonly id: string;
-  readonly label: string;
-}
+import { StepMentionInput } from '../step-mention-input/step-mention-input';
 
 interface StepViewModel {
   readonly earlierOptions: readonly { readonly id: string; readonly label: string }[];
@@ -37,19 +33,20 @@ interface StepViewModel {
     ZenInput,
     ZenSelect,
     ZenSwitch,
-    ZenTextarea,
+    StepMentionInput,
   ],
   templateUrl: './editor-steps-section.html',
   styleUrl: './editor-steps-section.scss',
 })
 export class EditorStepsSection {
   readonly stepsField = input.required<FieldTree<readonly RecipeStepFormRow[]>>();
-  readonly namedIngredients = input.required<readonly NamedIngredientOption[]>();
+  readonly ingredients = input.required<readonly StepMentionIngredientInput[]>();
 
   readonly addStep = output<void>();
   readonly removeStep = output<string>();
   readonly moveStep = output<{ readonly index: number; readonly delta: -1 | 1 }>();
-  readonly toggleIngredient = output<{ readonly stepId: string; readonly ingredientId: string }>();
+
+  protected readonly mentionInputs = viewChildren(StepMentionInput);
 
   protected readonly steps = computed(() => this.stepsField()().value());
 
@@ -83,4 +80,10 @@ export class EditorStepsSection {
   readonly #activeLang = toSignal(this.#transloco.langChanges$, {
     initialValue: this.#transloco.getActiveLang(),
   });
+
+  protected insertStepIngredient(stepIndex: number, ingredientId: string, chip?: ZenChip): void {
+    const inputCmp = this.mentionInputs().at(stepIndex);
+    inputCmp?.insertIngredient(ingredientId);
+    chip?.selected.set(true);
+  }
 }

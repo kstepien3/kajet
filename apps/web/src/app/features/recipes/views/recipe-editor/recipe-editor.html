@@ -237,12 +237,11 @@
       />
 
       <app-editor-steps-section
-        [namedIngredients]="namedIngredients()"
+        [ingredients]="stepIngredients()"
         [stepsField]="recipeForm.steps"
         (addStep)="addStep()"
         (moveStep)="moveStep($event.index, $event.delta)"
         (removeStep)="removeStep($event)"
-        (toggleIngredient)="toggleStepIngredient($event.stepId, $event.ingredientId)"
       />
 
       <div class="editor-submit-bar">

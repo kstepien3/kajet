@@ -289,4 +289,34 @@ describe('RecipeDetailView', () => {
     expect(navigateSpy).toHaveBeenCalledWith(['/recipes']);
     httpTesting.verify();
   });
+
+  it('should render inline bold scaled ingredient mentions inside preparation steps without @ prefix', async () => {
+    const mentionRecipe: RecipeResponse = {
+      ...importedRecipe,
+      steps: [
+        {
+          id: 'step-m1',
+          order: 0,
+          label: 'Prep',
+          instruction: 'Simmer @{ing:ing-1|200} with @{ing:ing-2} gently.',
+          isBackground: false,
+          ingredientIds: ['ing-1', 'ing-2'],
+        },
+      ],
+    };
+    const { fixture, el, httpTesting } = await setup({ recipe: mentionRecipe });
+
+    const stepMentions = () =>
+      Array.from(el.querySelectorAll<HTMLElement>('.step-mention-inline')).map(node => node.textContent?.trim());
+
+    expect(stepMentions()).toEqual(['200 g Chopped tomatoes', 'Olive oil']);
+    expect(el.querySelector('[data-testid="recipe-step-item"]')?.textContent).not.toContain('@{ing:');
+    expect(el.querySelector('[data-testid="recipe-step-item"]')?.textContent).not.toContain('@');
+
+    el.querySelector<HTMLButtonElement>('[data-testid="recipe-scale-increase"]')?.click();
+    await fixture.whenStable();
+
+    expect(stepMentions()).toEqual(['250 g Chopped tomatoes', 'Olive oil']);
+    httpTesting.verify();
+  });
 });

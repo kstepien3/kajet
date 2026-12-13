@@ -1,8 +1,13 @@
 import { Component, computed, DestroyRef, effect, inject, signal, untracked } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { form, FormField, FormRoot, hidden, submit } from '@angular/forms/signals';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import {
+  extractMentionedIngredientIds,
+  type StepMentionIngredientInput,
+  stripDeletedIngredientMentions,
+} from '@kajet/nutrition-engine';
 import { type EquipmentType, type MealSlot, type RecipeOriginType, type RecipeResponse } from '@kajet/shared-contracts';
 import { EquipmentIcon, MealSlotPicker, RecipePhoto } from '@shared/components';
 import { applyZodSchema } from '@shared/forms';
@@ -35,7 +40,7 @@ import {
   toCreateRecipePayload,
   toUpdateRecipePayload,
 } from '../../models/recipe-editor.form';
-import { EQUIPMENT_TYPES } from '../../models/recipe-editor.meta';
+import { EQUIPMENT_TYPES, UNIT_LABEL_KEYS } from '../../models/recipe-editor.meta';
 import { RecipesStore } from '../../store/recipes.store';
 
 @Component({
@@ -77,11 +82,17 @@ export default class RecipeEditorView {
     hidden(schemaPath.perPortionMacrosOverride, { when: () => !this.isMacroMode() });
   });
 
-  readonly namedIngredients = computed(() =>
-    this.model()
+  readonly stepIngredients = computed<readonly StepMentionIngredientInput[]>(() => {
+    void this.#activeLang();
+    return this.model()
       .ingredients.filter(ing => ing.customName.trim().length > 0)
-      .map(ing => ({ id: ing.id, label: ing.customName.trim() }))
-  );
+      .map(ing => ({
+        id: ing.id,
+        name: ing.customName.trim(),
+        unit: ing.unit,
+        unitLabel: this.#transloco.translate(UNIT_LABEL_KEYS[ing.unit]),
+      }));
+  });
 
   protected readonly equipmentTypes = EQUIPMENT_TYPES;
   protected readonly selectedEquipmentMap = computed<Partial<Record<EquipmentType, boolean>>>(() => {
@@ -110,9 +121,13 @@ export default class RecipeEditorView {
   readonly #route = inject(ActivatedRoute);
   readonly #router = inject(Router);
   readonly #transloco = inject(TranslocoService);
+  readonly #activeLang = toSignal(this.#transloco.langChanges$, {
+    initialValue: this.#transloco.getActiveLang(),
+  });
   readonly #toast = inject(ZenToastService);
   readonly #destroyRef = inject(DestroyRef);
   #loadedRecipeId: string | null = null;
+  #lastMentionedByStepId = new Map<string, readonly string[]>();
 
   constructor() {
     this.#route.paramMap
@@ -129,6 +144,7 @@ export default class RecipeEditorView {
           this.store.loadRecipeById(id);
         } else {
           this.store.clearSelectedRecipe();
+          this.#lastMentionedByStepId.clear();
           this.model.set(createEmptyRecipeFormModel());
         }
       });
@@ -139,7 +155,33 @@ export default class RecipeEditorView {
       if (targetId && loaded?.id === targetId && this.#loadedRecipeId !== loaded.id) {
         this.#loadedRecipeId = loaded.id;
         untracked(() => {
+          this.#lastMentionedByStepId.clear();
           this.model.set(recipeResponseToFormModel(loaded));
+        });
+      }
+    });
+
+    effect(() => {
+      const steps = this.model().steps;
+      let changed = false;
+      const nextSteps = steps.map(step => {
+        const mentioned = extractMentionedIngredientIds(step.instruction);
+        const prevMentioned = this.#lastMentionedByStepId.get(step.id) ?? [];
+        const removedFromMentions = new Set(prevMentioned.filter(id => !mentioned.includes(id)));
+        const preservedLegacy = step.ingredientIds.filter(
+          id => !mentioned.includes(id) && !removedFromMentions.has(id)
+        );
+        const nextIds = [...mentioned, ...preservedLegacy];
+        this.#lastMentionedByStepId.set(step.id, mentioned);
+        const same =
+          nextIds.length === step.ingredientIds.length && nextIds.every((id, i) => id === step.ingredientIds[i]);
+        if (same) return step;
+        changed = true;
+        return { ...step, ingredientIds: nextIds };
+      });
+      if (changed) {
+        untracked(() => {
+          this.model.update(current => ({ ...current, steps: nextSteps }));
         });
       }
     });
@@ -179,14 +221,22 @@ export default class RecipeEditorView {
   }
 
   removeIngredient(id: string): void {
-    this.model.update(current => ({
-      ...current,
-      ingredients: current.ingredients.filter(item => item.id !== id),
-      steps: current.steps.map(step => ({
-        ...step,
-        ingredientIds: step.ingredientIds.filter(ingId => ingId !== id),
-      })),
-    }));
+    this.model.update(current => {
+      const removed = current.ingredients.find(item => item.id === id);
+      const trimmedName = removed?.customName.trim() ?? '';
+      const removedName =
+        trimmedName.length > 0 ? trimmedName : this.#transloco.translate('RECIPES.INGREDIENT_FALLBACK');
+      const removedUnit = removed ? this.#transloco.translate(UNIT_LABEL_KEYS[removed.unit]) : undefined;
+      return {
+        ...current,
+        ingredients: current.ingredients.filter(item => item.id !== id),
+        steps: current.steps.map(step => ({
+          ...step,
+          instruction: stripDeletedIngredientMentions(step.instruction, id, removedName, removedUnit),
+          ingredientIds: step.ingredientIds.filter(ingId => ingId !== id),
+        })),
+      };
+    });
   }
 
   appendParsedIngredients(parsed: readonly RecipeIngredientFormRow[]): void {
@@ -231,22 +281,6 @@ export default class RecipeEditorView {
         steps: this.#resequenceSteps(copy),
       };
     });
-  }
-
-  toggleStepIngredient(stepId: string, ingredientId: string): void {
-    this.model.update(current => ({
-      ...current,
-      steps: current.steps.map(step => {
-        if (step.id !== stepId) return step;
-        const exists = step.ingredientIds.includes(ingredientId);
-        return {
-          ...step,
-          ingredientIds: exists
-            ? step.ingredientIds.filter(id => id !== ingredientId)
-            : [...step.ingredientIds, ingredientId],
-        };
-      }),
-    }));
   }
 
   onSubmit(): void {

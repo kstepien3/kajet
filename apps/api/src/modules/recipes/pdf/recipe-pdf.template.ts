@@ -26,6 +26,7 @@ export interface RecipePdfRenderInput {
   recipe: RecipeResponse;
   lang: Language;
   yieldLabel: string;
+  portions?: number;
   scaledIngredients: readonly ScaledIngredient[];
   scaledMacros: MacroTotals | null;
   imageBuffer: Buffer | null;
@@ -254,7 +255,7 @@ export async function renderRecipePdfBuffer(input: RecipePdfRenderInput): Promis
     drawEquipmentSection(ctx, input.recipe.equipment);
     drawFamilyNote(ctx, input.recipe.note);
     drawIngredientsSection(ctx, input.recipe, input.scaledIngredients);
-    drawStepsSection(ctx, input.recipe, input.scaledIngredients);
+    drawStepsSection(ctx, input.recipe, input.scaledIngredients, input.portions);
     drawAttributionFooter(ctx, input.recipe);
 
     doc.end();

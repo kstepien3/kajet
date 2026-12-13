@@ -86,4 +86,8 @@ export class RecipesPage {
   ingredientQuantities(): Locator {
     return this.#page.getByTestId('recipe-ingredient-quantity');
   }
+
+  stepMentions(index: number): Locator {
+    return this.stepItems.nth(index).getByTestId('step-mention-inline');
+  }
 }

@@ -30,6 +30,9 @@ export class RecipeEditorPage {
   readonly pasteApplyButton: Locator;
   readonly addIngredientButton: Locator;
   readonly addStepButton: Locator;
+  readonly stepMentionAutocomplete: Locator;
+  readonly stepMentionPopover: Locator;
+  readonly stepMentionQtyInput: Locator;
   readonly submitButton: Locator;
   readonly submitErrorAlert: Locator;
   readonly #page: Page;
@@ -66,6 +69,9 @@ export class RecipeEditorPage {
     this.pasteApplyButton = this.#page.getByTestId('editor-paste-apply');
     this.addIngredientButton = this.#page.getByTestId('editor-add-ingredient');
     this.addStepButton = this.#page.getByTestId('editor-add-step');
+    this.stepMentionAutocomplete = this.#page.getByTestId('step-mention-autocomplete');
+    this.stepMentionPopover = this.#page.getByTestId('step-mention-popover');
+    this.stepMentionQtyInput = this.stepMentionPopover.getByLabel(/Amount in this step|Ilość w tym kroku/);
     this.submitButton = this.#page.getByTestId('recipe-editor-submit');
     this.submitErrorAlert = this.#page.getByTestId('recipe-editor-submit-error');
   }
@@ -118,6 +124,14 @@ export class RecipeEditorPage {
 
   stepDescriptionInput(index: number): Locator {
     return this.#page.getByTestId(`editor-step-row-${index}`).getByLabel(/Step description|Opis kroku/);
+  }
+
+  stepIngredientChips(index: number): Locator {
+    return this.#page.getByTestId(new RegExp(`^editor-step-${index}-ing-`));
+  }
+
+  stepMentionTokens(index: number): Locator {
+    return this.#page.getByTestId(`editor-step-row-${index}`).getByTestId('step-mention-token');
   }
 
   stepDependencySelect(index: number): Locator {

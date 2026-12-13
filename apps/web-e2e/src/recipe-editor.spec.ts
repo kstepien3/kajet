@@ -81,7 +81,21 @@ test.describe('Kajet Slice 2C - Full Recipe Editor (Create / Edit & Private Impo
 
     await editor.stepLabelInput(0).fill('Simmer tomatoes');
     await editor.stepTimerInput(0).fill('00:10:00');
-    await editor.stepDescriptionInput(0).fill('Simmer tomatoes in vegetable stock.');
+    const stepIngChipBox = await editor.stepIngredientChips(0).first().boundingBox();
+    expect(stepIngChipBox?.height ?? 0).toBeLessThanOrEqual(32);
+
+    await editor.stepDescriptionInput(0).click();
+    await editor.stepDescriptionInput(0).pressSequentially('Simmer ');
+    await editor.stepIngredientChips(0).filter({ hasText: 'Plum tomatoes' }).click();
+    await editor.stepMentionTokens(0).first().click();
+    await expect(editor.stepMentionPopover).toBeVisible();
+    await editor.stepMentionQtyInput.fill('400');
+
+    await editor.stepDescriptionInput(0).click();
+    await editor.stepDescriptionInput(0).press('End');
+    await editor.stepDescriptionInput(0).pressSequentially(' with @Veg');
+    await expect(editor.stepMentionAutocomplete).toBeVisible();
+    await editor.stepMentionAutocomplete.getByRole('option', { name: /Vegetable stock/ }).click();
 
     await editor.addStepButton.click();
     await editor.stepLabelInput(1).fill('Blend smooth');
@@ -98,6 +112,13 @@ test.describe('Kajet Slice 2C - Full Recipe Editor (Create / Edit & Private Impo
     await expect(recipes.equipmentSection).toContainText('Blender');
     await expect(recipes.familyNote).toContainText('Serve with fresh basil.');
     await expect(recipes.stepItems).toHaveCount(2);
+    const firstStepMentions = recipes.stepMentions(0);
+    await expect(firstStepMentions).toHaveText(['400 g Plum tomatoes', 'Vegetable stock']);
+    await expect(recipes.stepItems.nth(0)).not.toContainText('@');
+
+    await recipes.scaleIncreaseButton.click();
+    await expect(firstStepMentions).toHaveText(['450 g Plum tomatoes', 'Vegetable stock']);
+    await recipes.scaleDecreaseButton.click();
 
     await shell.navigateDesktopTo('recipes');
     await expect(recipes.cardByTitle('Grandma Tomato Soup')).toBeVisible();

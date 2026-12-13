@@ -67,10 +67,15 @@ describe('RecipeEditorView', () => {
   }
 
   function setTextareaValue(el: HTMLElement, id: string, value: string): void {
-    const textarea = el.querySelector<HTMLTextAreaElement>(`#${id}`);
-    if (!textarea) throw new Error(`Expected textarea #${id}`);
-    textarea.value = value;
-    textarea.dispatchEvent(new Event('input'));
+    const target = el.querySelector<HTMLElement>(`#${id}`);
+    if (!target) throw new Error(`Expected field #${id}`);
+    if (target instanceof HTMLTextAreaElement) {
+      target.value = value;
+      target.dispatchEvent(new Event('input'));
+      return;
+    }
+    target.textContent = value;
+    target.dispatchEvent(new Event('input', { bubbles: true }));
   }
 
   it('should validate required/cross-field inputs via Signal Forms and create a new original recipe via POST /api/recipes', async () => {
@@ -103,7 +108,19 @@ describe('RecipeEditorView', () => {
     setInputValue(el, 'ing-name-0', 'Carrots');
     setInputValue(el, 'ing-qty-0', '300');
     setInputValue(el, 'step-label-0', 'Simmer broth');
-    setTextareaValue(el, 'step-instruction-0', 'Simmer carrots gently.');
+    setTextareaValue(el, 'step-instruction-0', 'Simmer ');
+    await fixture.whenStable();
+
+    el.querySelector<HTMLButtonElement>('[data-testid^="editor-step-0-ing-"]')?.click();
+    await fixture.whenStable();
+
+    el.querySelector<HTMLElement>('[data-testid="step-mention-editor"] .step-mention-token')?.click();
+    await fixture.whenStable();
+    const qtyInput = el.querySelector<HTMLInputElement>('[data-testid="step-mention-qty-input"] input');
+    if (qtyInput) {
+      qtyInput.value = '150';
+      qtyInput.dispatchEvent(new Event('input'));
+    }
     await fixture.whenStable();
 
     el.querySelector<HTMLButtonElement>('[data-testid="recipe-editor-submit"]')?.click();
@@ -122,6 +139,8 @@ describe('RecipeEditorView', () => {
       baseServings: 4,
       equipment: ['pot'],
     });
+    expect(postReq.request.body.steps[0].ingredientIds).toHaveLength(1);
+    expect(postReq.request.body.steps[0].instruction).toMatch(/^Simmer @\{ing:[^|]+\|150\}$/);
     postReq.flush({ ...existingOriginal, id: '33333333-3333-4333-8333-333333333333', title: 'Sunday Broth' });
     await fixture.whenStable();
 

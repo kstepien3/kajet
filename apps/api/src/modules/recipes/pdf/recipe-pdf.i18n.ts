@@ -1,4 +1,4 @@
-import type { EquipmentType, Language, MealSlot } from '@kajet/shared-contracts';
+import type { EquipmentType, IngredientUnit, Language, MealSlot } from '@kajet/shared-contracts';
 
 export interface PdfLabels {
   slots: Record<MealSlot, string>;
@@ -28,6 +28,7 @@ export interface PdfLabels {
   attributionOriginalNotice: string;
   ingredientFallback: string;
   pieceUnitSuffix: string;
+  units: Record<IngredientUnit, string>;
 }
 
 const EN_LABELS: PdfLabels = {
@@ -73,6 +74,14 @@ const EN_LABELS: PdfLabels = {
   attributionOriginalNotice: 'Prepared with Kajet — family kitchen notebook.',
   ingredientFallback: 'Ingredient',
   pieceUnitSuffix: 'pcs',
+  units: {
+    g: 'g',
+    ml: 'ml',
+    pcs: 'pcs',
+    tbsp: 'tbsp',
+    tsp: 'tsp',
+    pinch: 'pinch',
+  },
 };
 
 const PL_LABELS: PdfLabels = {
@@ -118,6 +127,14 @@ const PL_LABELS: PdfLabels = {
   attributionOriginalNotice: 'Wygenerowano w Kajecie — rodzinnym przepiśniku.',
   ingredientFallback: 'Składnik',
   pieceUnitSuffix: 'szt.',
+  units: {
+    g: 'g',
+    ml: 'ml',
+    pcs: 'szt.',
+    tbsp: 'łyżka',
+    tsp: 'łyżeczka',
+    pinch: 'szczypta',
+  },
 };
 
 export function getPdfLabels(lang: Language): PdfLabels {

@@ -3,7 +3,14 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { marker } from '@jsverse/transloco-keys-manager/marker';
-import { formatConvertedEatAmount, roundToHalfStep, scaleIngredientsForCookPortions } from '@kajet/nutrition-engine';
+import {
+  formatConvertedEatAmount,
+  parseStepInstructionSegments,
+  roundToHalfStep,
+  scaleIngredientsForCookPortions,
+  type StepInstructionSegment,
+  type StepMentionIngredientInput,
+} from '@kajet/nutrition-engine';
 import {
   type EatUnit,
   EatUnitSchema,
@@ -36,6 +43,7 @@ import { AuthStore } from '@/core/auth';
 import { DeleteRecipeConfirmDialog } from '../../components/delete-recipe-confirm-dialog/delete-recipe-confirm-dialog';
 import { RecipeAttributionCard } from '../../components/recipe-attribution-card/recipe-attribution-card';
 import { RecipeTags } from '../../components/recipe-tags';
+import { UNIT_LABEL_KEYS } from '../../models/recipe-editor.meta';
 import { RecipeShareService } from '../../services/recipe-share.service';
 import { RecipesApiService } from '../../services/recipes-api.service';
 import { RecipesStore } from '../../store/recipes.store';
@@ -52,6 +60,7 @@ interface ScaledIngredientView {
 
 interface OrderedStepView extends RecipeMicroStep {
   readonly timerMinutes: number | null;
+  readonly segments: readonly StepInstructionSegment[];
 }
 
 interface UnitOption {
@@ -156,11 +165,22 @@ export default class RecipeDetailView {
   protected readonly orderedSteps = computed<readonly OrderedStepView[]>(() => {
     const current = this.recipe();
     if (!current) return [];
+    void this.#activeLang();
+    const fallbackName = this.#transloco.translate('RECIPES.INGREDIENT_FALLBACK');
+    const scaleFactor = current.baseServings > 0 ? this.portions() / current.baseServings : 1;
+    const mentionIngredients: StepMentionIngredientInput[] = current.ingredients.map(ing => ({
+      id: ing.id,
+      name: ing.customName ?? ing.productId ?? fallbackName,
+      unit: ing.unit,
+      unitLabel: this.#transloco.translate(UNIT_LABEL_KEYS[ing.unit]),
+    }));
+
     return [...current.steps]
       .sort((a, b) => a.order - b.order)
       .map(step => ({
         ...step,
         timerMinutes: step.timerSeconds !== undefined ? Math.max(1, Math.round(step.timerSeconds / 60)) : null,
+        segments: parseStepInstructionSegments(step.instruction, mentionIngredients, scaleFactor, fallbackName),
       }));
   });
 
