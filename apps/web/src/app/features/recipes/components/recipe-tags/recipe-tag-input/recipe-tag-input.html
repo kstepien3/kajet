@@ -15,7 +15,6 @@
         [attr.aria-label]="'RECIPE_EDITOR.TAGS_REMOVE_BUTTON' | transloco: { tag }"
         [attr.data-testid]="'editor-tag-chip-' + tag"
         [disabled]="isInteractiveDisabled()"
-        [selected]="true"
         (click)="removeTag(tag)"
       >
         <span>{{ tag }}</span>

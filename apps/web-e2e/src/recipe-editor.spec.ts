@@ -64,6 +64,10 @@ test.describe('Kajet Slice 2C - Full Recipe Editor (Create / Edit & Private Impo
     await editor.tagInput.fill('comfort');
     await editor.tagAddButton.click();
     await expect(editor.tagChip('#comfort')).toBeVisible();
+    const selectedTagBox = await editor.tagChip('#comfort').boundingBox();
+    const suggestedTagBox = await editor.suggestedTagButton('#quick').boundingBox();
+    expect(selectedTagBox?.height ?? 0).toBeLessThanOrEqual(32);
+    expect(suggestedTagBox?.height ?? 0).toBeLessThanOrEqual(32);
 
     await editor.sourceAuthorInput.fill('Grandma Halina');
 

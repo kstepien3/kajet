@@ -1,0 +1,6 @@
+@mixin compact-tag-chip($padding: var(--space-1) var(--space-3), $weight: var(--font-bold)) {
+  --zen-chip-height: 1.75rem;
+  --zen-chip-padding: #{$padding};
+
+  font-weight: #{$weight};
+}

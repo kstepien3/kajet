@@ -1,3 +1,5 @@
+@use '../recipe-tag-pill' as tag;
+
 :host {
   display: flex;
   flex-direction: column;
@@ -13,7 +15,18 @@
 }
 
 .selected-tag-chip {
-  font-weight: var(--font-bold);
+  @include tag.compact-tag-chip(var(--space-1) var(--space-3), var(--font-extrabold));
+}
+
+.suggested-tag-pill {
+  @include tag.compact-tag-chip(var(--space-1) var(--space-2-5));
+
+  font-size: var(--text-2xs);
+
+  --zen-chip-bg: var(--background);
+  --zen-chip-hover-bg: var(--background);
+  --zen-chip-hover-color: var(--sage);
+  --zen-chip-hover-border-color: var(--sage);
 }
 
 .tag-entry-row {
