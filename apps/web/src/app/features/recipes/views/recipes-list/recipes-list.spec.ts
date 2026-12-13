@@ -12,7 +12,9 @@ import { createMockOriginalRecipe, createMockRecipe } from '../../testing/mock-r
 import RecipesListView from './recipes-list';
 
 describe('RecipesListView', () => {
-  const shakshuka = createMockRecipe();
+  const shakshuka = createMockRecipe({
+    tags: ['#vegetarian', '#quick', '#test', '#custom'],
+  });
   const applePie = createMockOriginalRecipe();
 
   async function setup(profileOverrides?: Partial<UserProfile>) {
@@ -62,9 +64,11 @@ describe('RecipesListView', () => {
     expect(firstCard.textContent).not.toContain('kcal');
 
     const cardTagBadges = firstCard.querySelectorAll('.recipe-card-tags zen-badge');
-    expect(cardTagBadges.length).toBe(2);
+    expect(cardTagBadges.length).toBe(4);
     expect(cardTagBadges[0]?.textContent?.trim()).toBe('#vegetarian');
     expect(cardTagBadges[1]?.textContent?.trim()).toBe('#quick');
+    expect(cardTagBadges[2]?.textContent?.trim()).toBe('#test');
+    expect(cardTagBadges[3]?.textContent?.trim()).toBe('#custom');
 
     const secondCard = cards[1];
     expect(secondCard.querySelector('[data-testid="recipe-card-private-badge"]')).toBeNull();

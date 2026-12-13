@@ -144,12 +144,16 @@
   gap: var(--space-2);
 }
 
-.recipe-card-badges,
+.recipe-card-badges {
+  gap: var(--space-1-5);
+}
+
 .recipe-card-footer {
   justify-content: space-between;
 }
 
 .private-badge {
+  margin-inline-start: auto;
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
@@ -197,5 +201,5 @@
   min-width: 0;
 
   --kajet-recipe-tags-gap: var(--space-1);
-  --kajet-recipe-tags-justify: flex-end;
+  --kajet-recipe-tags-justify: flex-start;
 }
