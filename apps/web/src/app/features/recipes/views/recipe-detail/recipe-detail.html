@@ -59,8 +59,8 @@
       {{ 'RECIPES.LOADING_DETAIL' | transloco }}
     </div>
   } @else if (recipe(); as current) {
-    <article class="kartka-article" data-testid="recipe-detail-article">
-      <section class="kartka-card hero-card">
+    <article class="recipe-detail-article" data-testid="recipe-detail-article">
+      <section class="detail-card hero-card">
         <div class="hero-top">
           <app-recipe-photo
             class="hero-photo"
@@ -108,7 +108,7 @@
         />
       </section>
 
-      <section class="kartka-card" data-testid="recipe-equipment-section">
+      <section class="detail-card" data-testid="recipe-equipment-section">
         <h2 class="section-heading">{{ 'RECIPES.EQUIPMENT_HEADING' | transloco }}</h2>
         <div class="equipment-list">
           @for (eq of current.equipment; track eq) {
@@ -119,7 +119,7 @@
         </div>
       </section>
 
-      <section class="kartka-card scaling-card">
+      <section class="detail-card scaling-card">
         <div class="scaling-controls">
           <span class="scaling-label">{{ 'RECIPES.SCALE_LABEL' | transloco }}</span>
 
@@ -174,7 +174,7 @@
         />
       </section>
 
-      <section class="kartka-card" data-testid="recipe-ingredients-section">
+      <section class="detail-card" data-testid="recipe-ingredients-section">
         <h2 class="section-heading">{{ 'RECIPES.INGREDIENTS_HEADING' | transloco }}</h2>
         <ul class="ingredients-list">
           @for (ing of scaledIngredients(); track ing.id) {
@@ -198,7 +198,7 @@
         </ul>
       </section>
 
-      <section class="kartka-card" data-testid="recipe-steps-section">
+      <section class="detail-card" data-testid="recipe-steps-section">
         <h2 class="section-heading">
           {{ 'RECIPES.STEPS_HEADING' | transloco: { count: orderedSteps().length } }}
         </h2>

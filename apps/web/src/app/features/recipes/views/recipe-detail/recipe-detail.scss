@@ -3,7 +3,7 @@
 }
 
 .recipe-detail-page,
-.kartka-article {
+.recipe-detail-article {
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
@@ -41,7 +41,7 @@
   font-weight: var(--font-semibold);
 }
 
-.kartka-card {
+.detail-card {
   padding: var(--space-5);
   border: 1px solid var(--border);
   border-radius: var(--radius-3xl);
