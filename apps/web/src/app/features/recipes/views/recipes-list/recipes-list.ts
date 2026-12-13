@@ -1,3 +1,4 @@
+import { SlicePipe } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
@@ -19,6 +20,7 @@ import { RecipesStore } from '../../store/recipes.store';
   selector: 'app-recipes-list',
   imports: [
     RouterLink,
+    SlicePipe,
     TranslocoPipe,
     ZenPageHeader,
     ZenButton,

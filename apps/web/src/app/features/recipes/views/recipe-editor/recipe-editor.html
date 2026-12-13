@@ -231,16 +231,16 @@
               type="button"
               variant="outline"
               zen-button
-              [attr.aria-pressed]="isEquipmentSelected(eq)"
+              [attr.aria-pressed]="!!selectedEquipmentMap()[eq]"
               [attr.data-testid]="'editor-equipment-' + eq"
-              [class.is-selected]="isEquipmentSelected(eq)"
-              [color]="isEquipmentSelected(eq) ? 'primary' : 'neutral'"
+              [class.is-selected]="!!selectedEquipmentMap()[eq]"
+              [color]="selectedEquipmentMap()[eq] ? 'primary' : 'neutral'"
               (click)="toggleEquipment(eq)"
             >
               <app-equipment-icon
                 layout="tile"
                 showLabel
-                [selected]="isEquipmentSelected(eq)"
+                [selected]="!!selectedEquipmentMap()[eq]"
                 [size]="20"
                 [type]="eq"
               />

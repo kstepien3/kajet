@@ -151,7 +151,7 @@
               </div>
 
               <div class="recipe-card-tags">
-                @for (tag of recipe.tags.slice(0, 2); track tag) {
+                @for (tag of recipe.tags | slice: 0 : 2; track tag) {
                   <span class="recipe-card-tag">{{ tag }}</span>
                 }
               </div>

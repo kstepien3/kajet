@@ -36,8 +36,8 @@
       type="button"
       variant="outline"
       zen-button
-      [attr.aria-pressed]="isSlotSelected(option.id)"
-      [attr.data-active]="isSlotSelected(option.id) ? '' : null"
+      [attr.aria-pressed]="!!selectedSlotMap()[option.id]"
+      [attr.data-active]="selectedSlotMap()[option.id] ? '' : null"
       [attr.data-slot]="option.id"
       [attr.data-testid]="testIdPrefix() + '-' + option.id"
       [disabled]="disabled()"

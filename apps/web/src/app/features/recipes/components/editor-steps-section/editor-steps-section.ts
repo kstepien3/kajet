@@ -1,4 +1,5 @@
 import { Component, computed, inject, input, output } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { type FieldTree, FormField } from '@angular/forms/signals';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { ZenAlert } from '@ui/alert';
@@ -17,6 +18,11 @@ import type { RecipeStepFormRow } from '../../models/recipe-editor.form';
 export interface NamedIngredientOption {
   readonly id: string;
   readonly label: string;
+}
+
+interface StepViewModel {
+  readonly earlierOptions: readonly { readonly id: string; readonly label: string }[];
+  readonly ingredientSelectedMap: Partial<Record<string, boolean>>;
 }
 
 @Component({
@@ -54,18 +60,27 @@ export class EditorStepsSection {
   protected readonly plusIcon = PlusIcon;
   protected readonly trashIcon = Trash2Icon;
 
+  protected readonly stepViewModels = computed<readonly StepViewModel[]>(() => {
+    void this.#activeLang();
+    const allSteps = this.steps();
+    return allSteps.map((step, idx) => {
+      const earlierOptions = allSteps.slice(0, idx).map((earlier, eIdx) => {
+        const base = this.#transloco.translate('RECIPE_EDITOR.STEP_NUMBER_TITLE', { number: eIdx + 1 });
+        return {
+          id: earlier.id,
+          label: earlier.label ? `${base} — ${earlier.label}` : base,
+        };
+      });
+      const ingredientSelectedMap: Partial<Record<string, boolean>> = {};
+      for (const id of step.ingredientIds) {
+        ingredientSelectedMap[id] = true;
+      }
+      return { earlierOptions, ingredientSelectedMap };
+    });
+  });
+
   readonly #transloco = inject(TranslocoService);
-
-  protected earlierStepsFor(index: number): readonly RecipeStepFormRow[] {
-    return this.steps().slice(0, index);
-  }
-
-  protected earlierStepOptionLabel(step: RecipeStepFormRow, index: number): string {
-    const base = this.#transloco.translate('RECIPE_EDITOR.STEP_NUMBER_TITLE', { number: index + 1 });
-    return step.label ? `${base} — ${step.label}` : base;
-  }
-
-  protected stepUsesIngredient(step: RecipeStepFormRow, ingredientId: string): boolean {
-    return step.ingredientIds.includes(ingredientId);
-  }
+  readonly #activeLang = toSignal(this.#transloco.langChanges$, {
+    initialValue: this.#transloco.getActiveLang(),
+  });
 }

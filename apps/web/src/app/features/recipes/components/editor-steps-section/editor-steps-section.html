@@ -99,8 +99,8 @@
             [label]="'RECIPE_EDITOR.STEP_DEPENDENCY_LABEL' | transloco"
           >
             <option value="">{{ 'RECIPE_EDITOR.STEP_DEPENDENCY_NONE' | transloco }}</option>
-            @for (earlier of earlierStepsFor(idx); track earlier.id; let eIdx = $index) {
-              <option [value]="earlier.id">{{ earlierStepOptionLabel(earlier, eIdx) }}</option>
+            @for (earlier of stepViewModels()[idx].earlierOptions; track earlier.id) {
+              <option [value]="earlier.id">{{ earlier.label }}</option>
             }
           </zen-select>
 
@@ -126,7 +126,7 @@
                   variant="outline"
                   zen-chip
                   [attr.data-testid]="'editor-step-' + idx + '-ing-' + ing.id"
-                  [selected]="stepUsesIngredient(step, ing.id)"
+                  [selected]="!!stepViewModels()[idx].ingredientSelectedMap[ing.id]"
                   (click)="toggleIngredient.emit({ stepId: step.id, ingredientId: ing.id })"
                 >
                   <span>{{ ing.label }}</span>

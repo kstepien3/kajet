@@ -213,10 +213,10 @@
                   <span class="step-label">
                     {{ step.label || ('RECIPES.STEP_DEFAULT_LABEL' | transloco: { number: idx + 1 }) }}
                   </span>
-                  @if (step.timerSeconds; as timerSec) {
+                  @if (step.timerMinutes; as timerMin) {
                     <span class="step-timer-badge">
                       <zen-icon [icon]="clockIcon" [size]="12" />
-                      <span>{{ 'RECIPES.TIMER_BADGE' | transloco: { min: stepTimerMinutes(timerSec) } }}</span>
+                      <span>{{ 'RECIPES.TIMER_BADGE' | transloco: { min: timerMin } }}</span>
                     </span>
                   }
                 </div>

@@ -81,6 +81,13 @@ export default class RecipeEditorView {
   );
 
   protected readonly equipmentTypes = EQUIPMENT_TYPES;
+  protected readonly selectedEquipmentMap = computed<Partial<Record<EquipmentType, boolean>>>(() => {
+    const equipmentMap: Partial<Record<EquipmentType, boolean>> = {};
+    for (const eq of this.model().equipment) {
+      equipmentMap[eq] = true;
+    }
+    return equipmentMap;
+  });
 
   protected readonly unselectedSuggestedTags = computed(() => {
     void this.#activeLang();
@@ -158,10 +165,6 @@ export default class RecipeEditorView {
       sourceType,
       isPublic: sourceType === 'imported' ? false : current.isPublic,
     }));
-  }
-
-  isEquipmentSelected(type: EquipmentType): boolean {
-    return this.model().equipment.includes(type);
   }
 
   toggleEquipment(type: EquipmentType): void {

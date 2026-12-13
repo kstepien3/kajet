@@ -7,6 +7,62 @@ import { createTypeScriptImportResolver } from 'eslint-import-resolver-typescrip
 import prettierRecommended from 'eslint-plugin-prettier/recommended';
 import baseConfig from '../../eslint.config.mjs';
 
+const ZERO_ARG_PROTOTYPE_METHODS = new Set([
+  'entries',
+  'join',
+  'keys',
+  'pop',
+  'reverse',
+  'shift',
+  'slice',
+  'sort',
+  'toLowerCase',
+  'toString',
+  'toUpperCase',
+  'trim',
+  'valueOf',
+  'values',
+]);
+
+const noTemplateMethodCallsRule = {
+  meta: {
+    type: 'problem',
+    docs: {
+      description: 'Disallow method calls in templates outside event output bindings.',
+    },
+    schema: [],
+    messages: {
+      noTemplateMethodCall:
+        'Method calls are not allowed in templates outside event bindings. Use computed signals, lookup maps, or pipes instead.',
+    },
+  },
+  create(context) {
+    const sourceCode = context.sourceCode;
+    return {
+      'Call[receiver.name!="$any"]'(node) {
+        if (sourceCode.getAncestors(node).some(ancestor => ancestor.type === 'BoundEvent')) return;
+
+        const hasArgs = Array.isArray(node.args) && node.args.length > 0;
+        const isZeroArgBuiltinMethod =
+          node.receiver?.type === 'PropertyRead' &&
+          node.receiver.receiver?.type !== 'ImplicitReceiver' &&
+          ZERO_ARG_PROTOTYPE_METHODS.has(node.receiver.name);
+
+        if (!hasArgs && !isZeroArgBuiltinMethod) return;
+
+        const { start, end } = node.sourceSpan;
+        context.report({
+          loc: {
+            start: sourceCode.getLocFromIndex(start),
+            end: sourceCode.getLocFromIndex(end),
+          },
+          messageId: 'noTemplateMethodCall',
+        });
+      },
+    };
+  },
+};
+
 export default defineConfig([
   ...nx.configs['flat/angular'],
   ...nx.configs['flat/angular-template'],
@@ -65,7 +121,15 @@ export default defineConfig([
   {
     files: ['**/*.html'],
     extends: [prettierRecommended],
+    plugins: {
+      kajet: {
+        rules: {
+          'no-template-method-calls': noTemplateMethodCallsRule,
+        },
+      },
+    },
     rules: {
+      'kajet/no-template-method-calls': 'error',
       '@angular-eslint/template/attributes-order': [
         'error',
         {

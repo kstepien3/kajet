@@ -39,6 +39,12 @@ export class EditorIngredientsSection {
   protected readonly rows = computed(() => this.ingredientsField()().value());
 
   protected readonly collectionErrors = computed(() => errorsWhenDirtyOrTouched(this.ingredientsField()()));
+  protected readonly rowErrorsByIndex = computed(() => {
+    const rowsField = this.ingredientsField();
+    return rowsField()
+      .value()
+      .map((_, idx) => errorsWhenDirtyOrTouched(rowsField[idx]()));
+  });
 
   protected readonly ingredientUnits = INGREDIENT_UNITS;
   protected readonly supermarketAisles = SUPERMARKET_AISLES;
@@ -47,10 +53,6 @@ export class EditorIngredientsSection {
   protected readonly pasteIcon = ClipboardPasteIcon;
   protected readonly plusIcon = PlusIcon;
   protected readonly trashIcon = Trash2Icon;
-
-  protected rowErrors(field: FieldTree<RecipeIngredientFormRow, number>): readonly { readonly message?: string }[] {
-    return errorsWhenDirtyOrTouched(field());
-  }
 
   protected togglePasteHelper(): void {
     this.showPasteHelper.update(open => !open);

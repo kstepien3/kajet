@@ -49,6 +49,10 @@ interface ScaledIngredientView {
   readonly notes?: string;
 }
 
+interface OrderedStepView extends RecipeMicroStep {
+  readonly timerMinutes: number | null;
+}
+
 interface UnitOption {
   readonly id: EatUnit;
   readonly labelKey: string;
@@ -147,10 +151,15 @@ export default class RecipeDetailView {
     });
   });
 
-  protected readonly orderedSteps = computed<readonly RecipeMicroStep[]>(() => {
+  protected readonly orderedSteps = computed<readonly OrderedStepView[]>(() => {
     const current = this.recipe();
     if (!current) return [];
-    return [...current.steps].sort((a, b) => a.order - b.order);
+    return [...current.steps]
+      .sort((a, b) => a.order - b.order)
+      .map(step => ({
+        ...step,
+        timerMinutes: step.timerSeconds !== undefined ? Math.max(1, Math.round(step.timerSeconds / 60)) : null,
+      }));
   });
 
   protected readonly arrowLeftIcon = ArrowLeftIcon;
@@ -298,9 +307,5 @@ export default class RecipeDetailView {
         this.#toast.error(this.#transloco.translate('ERRORS.RECIPE_DELETE_FAILED'));
       },
     });
-  }
-
-  stepTimerMinutes(timerSeconds: number): number {
-    return Math.max(1, Math.round(timerSeconds / 60));
   }
 }

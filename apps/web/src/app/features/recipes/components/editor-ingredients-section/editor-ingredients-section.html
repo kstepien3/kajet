@@ -128,7 +128,7 @@
           </div>
         </div>
 
-        @for (rowErr of rowErrors(ingField); track $index) {
+        @for (rowErr of rowErrorsByIndex()[idx]; track $index) {
           <zen-alert size="sm" variant="danger">{{ rowErr.message }}</zen-alert>
         }
       </div>

@@ -28,10 +28,17 @@ export class MealSlotPicker extends ZenFormControl<MealSlot | null> {
   protected readonly isAllActive = computed(() =>
     this.multiple() ? this.selectedSlots().length === 0 : this.value() === null
   );
-
-  protected isSlotSelected(slot: MealSlot): boolean {
-    return this.multiple() ? this.selectedSlots().includes(slot) : this.value() === slot;
-  }
+  protected readonly selectedSlotMap = computed<Partial<Record<MealSlot, boolean>>>(() => {
+    if (!this.multiple()) {
+      const active = this.value();
+      return active ? { [active]: true } : {};
+    }
+    const map: Partial<Record<MealSlot, boolean>> = {};
+    for (const slot of this.selectedSlots()) {
+      map[slot] = true;
+    }
+    return map;
+  });
 
   protected selectSlot(slot: MealSlot | null): void {
     if (this.disabled() || this.readonly()) return;
