@@ -12,7 +12,7 @@ import {
   type RecipeIngredient,
   type RecipeMicroStep,
 } from '@kajet/shared-contracts';
-import { EquipmentIcon, MacroPill, MealSlotBadge, RecipePhoto } from '@shared/components';
+import { EquipmentIcon, MacroPill, MealSlotBadges, RecipePhoto } from '@shared/components';
 import { ZenAlert } from '@ui/alert';
 import { ZenButton } from '@ui/button';
 import { ZenDialogService } from '@ui/dialog';
@@ -71,7 +71,7 @@ interface UnitOption {
     RecipePhoto,
     MacroPill,
     EquipmentIcon,
-    MealSlotBadge,
+    MealSlotBadges,
     RecipeAttributionCard,
     RecipeTags,
   ],

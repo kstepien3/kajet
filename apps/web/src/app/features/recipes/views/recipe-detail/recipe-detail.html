@@ -74,9 +74,7 @@
 
           <div class="hero-meta">
             <div class="hero-badges">
-              @for (slot of current.defaultSlots; track slot) {
-                <app-meal-slot-badge size="md" [slot]="slot" />
-              }
+              <app-meal-slot-badges size="md" [slots]="current.defaultSlots" />
               <span class="time-pill">
                 <zen-icon class="time-pill-icon" [icon]="clockIcon" [size]="14" />
                 <span class="time-pill-text">

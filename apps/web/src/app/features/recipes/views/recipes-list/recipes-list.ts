@@ -1,7 +1,7 @@
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { EquipmentIcon, MacroPill, MealSlotBadge, MealSlotPicker, RecipePhoto } from '@shared/components';
+import { EquipmentIcon, MacroPill, MealSlotBadges, MealSlotPicker, RecipePhoto } from '@shared/components';
 import { ZenAlert } from '@ui/alert';
 import { ZenButton } from '@ui/button';
 import { ZenCard } from '@ui/card';
@@ -30,7 +30,7 @@ import { RecipesStore } from '../../store/recipes.store';
     RecipePhoto,
     MacroPill,
     EquipmentIcon,
-    MealSlotBadge,
+    MealSlotBadges,
     MealSlotPicker,
     RecipeTagFilter,
     RecipeTags,

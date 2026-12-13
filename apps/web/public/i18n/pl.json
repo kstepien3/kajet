@@ -105,6 +105,7 @@
   },
   "MEAL_SLOT": {
     "ALL": "Wszystkie",
+    "ANY_MEAL": "Dowolny posiłek",
     "BREAKFAST": "Śniadanie",
     "LABEL": "Pora posiłku",
     "LUNCH_DINNER": "Obiad",

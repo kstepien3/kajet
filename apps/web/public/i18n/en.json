@@ -105,6 +105,7 @@
   },
   "MEAL_SLOT": {
     "ALL": "All",
+    "ANY_MEAL": "Any meal",
     "BREAKFAST": "Breakfast",
     "LABEL": "Meal slot",
     "LUNCH_DINNER": "Dinner",

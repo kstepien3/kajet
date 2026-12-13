@@ -4,7 +4,7 @@ import type { MealSlot } from '@kajet/shared-contracts';
 import { ZenBadge } from '@ui/badge';
 import { ZenIcon } from '@ui/icon';
 
-import { MEAL_SLOT_META } from '../meal-slot.meta';
+import { MEAL_SLOT_ALL_META, MEAL_SLOT_META } from '../meal-slot.meta';
 
 @Component({
   selector: 'app-meal-slot-badge',
@@ -18,7 +18,7 @@ import { MEAL_SLOT_META } from '../meal-slot.meta';
         [attr.data-slot]="info.id"
         [size]="size()"
       >
-        <zen-icon class="meal-slot-icon" [icon]="info.icon" [size]="size() === 'md' ? 14 : 12" />
+        <zen-icon class="meal-slot-icon" [icon]="info.icon" [size]="size() === 'md' ? 14 : 11" />
         <span>{{ info.labelKey | transloco }}</span>
       </zen-badge>
     }
@@ -26,11 +26,12 @@ import { MEAL_SLOT_META } from '../meal-slot.meta';
   styleUrl: './meal-slot-badge.scss',
 })
 export class MealSlotBadge {
-  readonly slot = input<MealSlot | null>(null);
+  readonly slot = input<MealSlot | 'all' | null>(null);
   readonly size = input<'sm' | 'md'>('sm');
 
   protected readonly meta = computed(() => {
     const mealSlot = this.slot();
-    return mealSlot ? MEAL_SLOT_META[mealSlot] : null;
+    if (!mealSlot) return null;
+    return mealSlot === 'all' ? MEAL_SLOT_ALL_META : MEAL_SLOT_META[mealSlot];
   });
 }

@@ -15,7 +15,9 @@ describe('RecipesListView', () => {
   const shakshuka = createMockRecipe({
     tags: ['#vegetarian', '#quick', '#test', '#custom'],
   });
-  const applePie = createMockOriginalRecipe();
+  const applePie = createMockOriginalRecipe({
+    defaultSlots: ['snack_other', 'supper', 'lunch_dinner', 'breakfast'],
+  });
 
   async function setup(profileOverrides?: Partial<UserProfile>) {
     await TestBed.configureTestingModule({
@@ -72,6 +74,10 @@ describe('RecipesListView', () => {
 
     const secondCard = cards[1];
     expect(secondCard.querySelector('[data-testid="recipe-card-private-badge"]')).toBeNull();
+    const secondCardSlots = secondCard.querySelectorAll('[data-testid="meal-slot-badge"]');
+    expect(secondCardSlots.length).toBe(1);
+    expect(secondCardSlots[0]?.getAttribute('data-slot')).toBe('all');
+    expect(secondCardSlots[0]?.textContent?.trim()).toBe('Any meal');
     const fallbackImg = secondCard.querySelector<HTMLImageElement>('img[data-testid="recipe-photo-fallback"]');
     expect(fallbackImg?.getAttribute('src')).toBe('/images/recipe-placeholder.jpeg');
     httpTesting.verify();
