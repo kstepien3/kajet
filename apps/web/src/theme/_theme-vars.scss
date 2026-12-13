@@ -94,10 +94,13 @@ $space-scale: (
   --meal-slot-supper-fg: light-dark(var(--indigo-800), var(--indigo-200));
   --meal-slot-supper-icon: light-dark(var(--indigo-600), var(--indigo-400));
 
-  --meal-slot-snack_other-bg: var(--secondary);
-  --meal-slot-snack_other-border: var(--border);
-  --meal-slot-snack_other-fg: var(--muted-foreground);
-  --meal-slot-snack_other-icon: var(--muted-foreground);
+  --meal-slot-snack_other-bg: light-dark(var(--stone-200), color-mix(in oklch, var(--stone-400) 20%, var(--card)));
+  --meal-slot-snack_other-border: light-dark(
+    var(--stone-500),
+    color-mix(in oklch, var(--stone-400) 45%, var(--border))
+  );
+  --meal-slot-snack_other-fg: var(--foreground);
+  --meal-slot-snack_other-icon: light-dark(var(--stone-700), var(--stone-300));
 
   // Switch off-state contrast track
   --switch-track-off: light-dark(var(--stone-200), var(--stone-700));
