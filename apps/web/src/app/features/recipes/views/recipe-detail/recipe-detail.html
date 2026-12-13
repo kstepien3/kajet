@@ -1,6 +1,6 @@
 <div class="recipe-detail-page">
   <div class="detail-topbar">
-    <a class="back-link" data-testid="recipe-back-button" routerLink="/recipes" variant="outline" zen-button>
+    <a class="back-link topbar-btn" data-testid="recipe-back-button" routerLink="/recipes" variant="outline" zen-button>
       <zen-icon [icon]="arrowLeftIcon" [size]="18" />
       <span>{{ 'RECIPES.BACK_TO_COOKBOOK' | transloco }}</span>
     </a>
@@ -8,6 +8,7 @@
     @if (recipe()) {
       <div class="detail-topbar-actions">
         <button
+          class="topbar-btn"
           color="primary"
           data-testid="recipe-pdf-button"
           type="button"
@@ -18,11 +19,12 @@
         >
           <zen-icon [icon]="downloadIcon" [size]="18" />
           <span>
-            {{ (isExportingPdf() ? 'RECIPES.PDF_GENERATING' : 'RECIPES.DOWNLOAD_SHARE_PDF') | transloco }}
+            {{ (isExportingPdf() ? 'RECIPES.PDF_GENERATING' : 'RECIPES.EXPORT_PDF') | transloco }}
           </span>
         </button>
 
         <button
+          class="topbar-btn edit-btn"
           color="primary"
           data-testid="recipe-edit-button"
           type="button"
@@ -35,6 +37,7 @@
         </button>
 
         <button
+          class="topbar-btn"
           color="danger"
           data-testid="recipe-delete-button"
           type="button"
@@ -75,8 +78,8 @@
                 <app-meal-slot-badge size="md" [slot]="slot" />
               }
               <span class="time-pill">
-                <zen-icon [icon]="clockIcon" [size]="14" />
-                <span>
+                <zen-icon class="time-pill-icon" [icon]="clockIcon" [size]="14" />
+                <span class="time-pill-text">
                   {{ 'RECIPES.ACTIVE_TIME_SHORT' | transloco: { min: current.activeTimeMinutes } }} ·
                   {{ 'RECIPES.TOTAL_TIME_WITH_LABEL' | transloco: { min: current.totalTimeMinutes } }}
                 </span>
@@ -174,11 +177,6 @@
             <li class="ingredient-row" data-testid="recipe-ingredient-row">
               <div class="ingredient-name-col">
                 <span class="ingredient-name">{{ ing.name }}</span>
-                @if (ing.isStaple) {
-                  <span class="ingredient-badge" data-testid="ingredient-pantry-badge">
-                    {{ 'RECIPES.PANTRY_BADGE' | transloco }}
-                  </span>
-                }
                 @if (ing.optional) {
                   <span class="ingredient-badge">{{ 'RECIPES.OPTIONAL_BADGE' | transloco }}</span>
                 }

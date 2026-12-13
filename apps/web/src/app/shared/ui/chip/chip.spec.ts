@@ -6,52 +6,56 @@ import { type ChipGroupValue, type ChipOption } from './chip.tokens';
 import { ZenChipGroup } from './chip-group';
 
 describe('ZenChip and ZenChipGroup', () => {
-  @Component({
-    template: `
-      <zen-chip-group
-        ariaLabel="Meal slots"
-        [clearable]="clearable()"
-        [color]="color()"
-        [disabled]="disabled()"
-        [options]="options()"
-        [selectionMode]="selectionMode()"
-        [(value)]="groupValue"
-      />
-      <button
-        class="standalone-chip"
-        color="success"
-        type="button"
-        variant="filled"
-        zen-chip
-        [(selected)]="standaloneSelected"
-      >
-        #quick
-      </button>
-    `,
-    imports: [ZenChip, ZenChipGroup],
-  })
-  class HostComponent {
-    readonly selectionMode = signal<'single' | 'multiple'>('single');
-    readonly clearable = signal(true);
-    readonly disabled = signal(false);
-    readonly color = signal<'primary' | 'success' | 'neutral'>('primary');
-    readonly options = signal<readonly ChipOption[]>([
-      { value: 'breakfast', label: 'Breakfast' },
-      { value: 'lunch_dinner', label: 'Lunch' },
-    ]);
-    readonly groupValue = signal<ChipGroupValue>('breakfast');
-    readonly standaloneSelected = signal(false);
-  }
+  async function setup(options?: {
+    selectionMode?: 'single' | 'multiple';
+    value?: ChipGroupValue;
+    standaloneVariant?: 'filled' | 'solid';
+  }) {
+    @Component({
+      template: `
+        <zen-chip-group
+          ariaLabel="Meal slots"
+          [clearable]="clearable()"
+          [color]="color()"
+          [disabled]="disabled()"
+          [options]="options()"
+          [selectionMode]="selectionMode()"
+          [(value)]="groupValue"
+        />
+        <button
+          class="standalone-chip"
+          color="success"
+          size="sm"
+          type="button"
+          zen-chip
+          [variant]="standaloneVariant()"
+          [(selected)]="standaloneSelected"
+        >
+          #quick
+        </button>
+      `,
+      imports: [ZenChip, ZenChipGroup],
+    })
+    class LocalHostComponent {
+      readonly selectionMode = signal<'single' | 'multiple'>(options?.selectionMode ?? 'single');
+      readonly clearable = signal(true);
+      readonly disabled = signal(false);
+      readonly color = signal<'primary' | 'success' | 'neutral'>('primary');
+      readonly options = signal<readonly ChipOption[]>([
+        { value: 'breakfast', label: 'Breakfast' },
+        { value: 'lunch_dinner', label: 'Lunch' },
+      ]);
+      readonly groupValue = signal<ChipGroupValue>(options?.value ?? 'breakfast');
+      readonly standaloneVariant = signal<'filled' | 'solid'>(options?.standaloneVariant ?? 'filled');
+      readonly standaloneSelected = signal(false);
+    }
 
-  async function setup(options?: { selectionMode?: 'single' | 'multiple'; value?: ChipGroupValue }) {
     await TestBed.configureTestingModule({
-      imports: [HostComponent],
+      imports: [LocalHostComponent],
     }).compileComponents();
 
-    const fixture = TestBed.createComponent(HostComponent);
+    const fixture = TestBed.createComponent(LocalHostComponent);
     const host = fixture.componentInstance;
-    if (options?.selectionMode) host.selectionMode.set(options.selectionMode);
-    if (options?.value !== undefined) host.groupValue.set(options.value);
     await fixture.whenStable();
 
     const groupChips = fixture.nativeElement.querySelectorAll(
@@ -91,5 +95,13 @@ describe('ZenChip and ZenChipGroup', () => {
 
     expect(host.standaloneSelected()).toBe(true);
     expect(standalone.getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('should support solid variant attribute for active filter pills', async () => {
+    const { standalone } = await setup({ standaloneVariant: 'solid' });
+
+    expect(standalone.getAttribute('data-variant')).toBe('solid');
+    expect(standalone.getAttribute('data-color')).toBe('success');
+    expect(standalone.getAttribute('data-size')).toBe('sm');
   });
 });

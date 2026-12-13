@@ -47,14 +47,10 @@
   --zen-card-subtitle-color: var(--muted-foreground);
   --zen-card-ring: 0 0 0 1px color-mix(in oklch, var(--border) 70%, transparent);
   --zen-card-shadow-color-1: light-dark(
-    color-mix(in oklch, var(--stone-900) 4%, transparent),
-    color-mix(in oklch, var(--black) 25%, transparent)
+    color-mix(in oklch, var(--stone-900) 5%, transparent),
+    color-mix(in oklch, var(--black) 24%, transparent)
   );
-  --zen-card-shadow-color-2: light-dark(
-    color-mix(in oklch, var(--stone-900) 4%, transparent),
-    color-mix(in oklch, var(--black) 35%, transparent)
-  );
-  --zen-card-shadow: 0 1px 2px var(--zen-card-shadow-color-1), 0 8px 24px var(--zen-card-shadow-color-2);
+  --zen-card-shadow: 0 1px 2px var(--zen-card-shadow-color-1);
   --zen-card-footer-padding: var(--zen-card-padding);
   --zen-card-footer-border: var(--zen-card-border);
   --zen-card-footer-bg: color-mix(in oklch, var(--card) 94%, var(--muted));

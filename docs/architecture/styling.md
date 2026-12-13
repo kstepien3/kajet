@@ -29,7 +29,7 @@
 
 ## The Parents Test Requirements
 
-- **Minimum `48px` (`3rem`) touch targets** on interactive controls (`button[zen-button]` default height, `zen-input`, `zen-select`, switches, steppers, and Cooking Mode actions).
+- **Minimum `48px` (`3rem`) touch targets** on interactive controls (`button[zen-button]` default height, `zen-input`, `zen-select`, switches, steppers, and Cooking Mode actions). Compact filter pills (`app-meal-slot-picker` at `40px` / `2.5rem`) and tag chips (`app-recipe-tag-filter`, `app-recipe-tags`) are explicit prototype-aligned exceptions.
 - **Explicit text labels alongside icons** on navigation, toolbars, and primary actions.
 - **Button/menu alternatives for every gesture** (never rely on swipe-only or hover-only interactions).
 - **Vendored Icons:** Import icons exclusively from `@ui/icon/icons` (`lucide-static/icons/*.svg` re-exported in PascalCase). Direct `lucide-static` imports outside `icons.ts` are blocked by ESLint.

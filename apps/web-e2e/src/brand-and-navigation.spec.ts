@@ -76,7 +76,7 @@ test.describe('Kajet Brand Lockup, Static Assets & Route Guards', () => {
 
     await shell.navigateDesktopTo('recipes');
     await expect(page).toHaveURL(/\/recipes$/);
-    await expect(shell.mainHeading).toHaveText('Recipes');
+    await expect(shell.mainHeading).toHaveText('Your Recipe Notebook');
     await expect(shell.breadcrumbsNav).toHaveCount(0);
 
     await shell.addRecipeCta.click();

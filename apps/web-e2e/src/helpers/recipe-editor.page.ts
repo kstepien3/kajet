@@ -102,6 +102,10 @@ export class RecipeEditorPage {
     return this.#page.getByTestId(`editor-ingredient-row-${index}`).getByLabel(/Quantity|Ilość/);
   }
 
+  ingredientPantrySwitch(index: number): Locator {
+    return this.#page.getByTestId(`editor-ingredient-row-${index}`).getByRole('switch');
+  }
+
   stepLabelInput(index: number): Locator {
     return this.#page.getByTestId(`editor-step-row-${index}`).getByLabel(/Step label|Etykieta kroku/);
   }

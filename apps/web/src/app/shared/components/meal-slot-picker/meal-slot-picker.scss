@@ -21,16 +21,23 @@
 }
 
 .slot-pill {
+  --zen-button-height: 2.5rem;
   --zen-button-bg: var(--kajet-meal-slot-picker-pill-bg);
   --zen-button-border-radius: var(--kajet-meal-slot-picker-pill-radius);
+  --zen-button-color: var(--muted-foreground);
   --zen-button-font-size: var(--kajet-meal-slot-picker-pill-font-size);
-  --zen-button-hover-bg: var(--secondary);
+  --zen-button-hover-bg: var(--card);
   --zen-button-active-bg: var(--secondary);
 
   flex: var(--kajet-meal-slot-picker-pill-flex);
   min-width: var(--kajet-meal-slot-picker-pill-min-width);
-  padding: var(--space-2) var(--space-3-5);
+  padding: 0 var(--space-3-5);
   font-weight: var(--font-extrabold);
+
+  &:hover:not([data-active]) {
+    --zen-button-border-color: color-mix(in srgb, var(--foreground) 40%, transparent);
+    --zen-button-color: var(--foreground);
+  }
 
   &[data-slot='all'][data-active] {
     --zen-button-bg: var(--foreground);

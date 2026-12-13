@@ -72,6 +72,8 @@ test.describe('Kajet Slice 2C - Full Recipe Editor (Create / Edit & Private Impo
     await editor.pasteApplyButton.click();
     await expect(editor.ingredientNameInput(0)).toHaveValue('Plum tomatoes');
     await expect(editor.ingredientNameInput(1)).toHaveValue('Vegetable stock');
+    await expect(editor.ingredientPantrySwitch(0)).toHaveCount(0);
+    await expect(editor.ingredientPantrySwitch(1)).toHaveCount(0);
 
     await editor.stepLabelInput(0).fill('Simmer tomatoes');
     await editor.stepTimerInput(0).fill('00:10:00');

@@ -75,7 +75,7 @@ describe('RecipeDetailView', () => {
     };
   }
 
-  it('should render imported attribution, equipment cards, Family Note, ingredients with pantry badge, and ordered micro-steps', async () => {
+  it('should render imported attribution, equipment cards, Family Note, ingredients without pantry badge, and ordered micro-steps', async () => {
     const { el, httpTesting } = await setup({ recipe: importedRecipe, profile: { appMode: 'simple' } });
 
     expect(el.querySelector('h1')?.textContent?.trim()).toBe('Shakshuka with Feta');
@@ -97,7 +97,7 @@ describe('RecipeDetailView', () => {
     expect(el.querySelector('[data-testid="recipe-family-note"]')?.textContent).toContain(
       'Cook eggs gently over low heat.'
     );
-    expect(el.querySelector('[data-testid="ingredient-pantry-badge"]')).not.toBeNull();
+    expect(el.querySelector('[data-testid="ingredient-pantry-badge"]')).toBeNull();
 
     const stepItems = el.querySelectorAll('[data-testid="recipe-step-item"]');
     expect(stepItems.length).toBe(2);

@@ -52,7 +52,7 @@ export default class RecipesListView {
   readonly #addRecipeDialog = inject(AddRecipeDialogService);
 
   constructor() {
-    this.store.loadRecipes();
+    this.store.loadRecipes({ ensureAllTags: true });
   }
 
   openAddRecipeDialog(): void {

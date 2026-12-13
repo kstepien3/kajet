@@ -18,10 +18,14 @@
 }
 
 .recipe-tag-chip {
+  --zen-chip-height: 1.75rem;
+
   font-weight: var(--font-bold);
 }
 
 .recipe-tag-badge {
+  --zen-badge-border-color: transparent;
+
   max-width: 8rem;
   font-weight: var(--font-bold);
 }

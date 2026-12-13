@@ -135,6 +135,18 @@ test.describe('Kajet Slice 2B - Cookbook Grid, Tag/Slot Filtering & Kartka z Kaj
     );
     await expect(pieCard).not.toContainText('Private');
 
+    const slotBox = await recipes.slotFilter('all').boundingBox();
+    expect(Math.round(slotBox?.height ?? 0)).toBe(40);
+
+    const tagBox = await recipes.tagFilter('#quick').boundingBox();
+    expect(tagBox?.height ?? 0).toBeLessThanOrEqual(32);
+
+    await recipes.tagFilter('#quick').click();
+    await expect(recipes.cards).toHaveCount(1);
+    await expect(shakshukaCard).toBeVisible();
+    await recipes.tagFilter('#quick').click();
+    await expect(recipes.cards).toHaveCount(2);
+
     await recipes.slotFilter('breakfast').click();
     await expect(recipes.cards).toHaveCount(1);
     await expect(shakshukaCard).toBeVisible();
@@ -159,10 +171,10 @@ test.describe('Kajet Slice 2B - Cookbook Grid, Tag/Slot Filtering & Kartka z Kaj
     );
     await expect(recipes.sourceAuthorLink).toHaveAttribute('href', 'https://www.kwestiasmaku.com/autor/joanna-nowak');
     await expect(recipes.attributionImported).toContainText('Joanna Nowak');
-    await expect(recipes.equipmentSection).toContainText('Skillet / Pan');
+    await expect(recipes.equipmentSection).toContainText('Skillet');
     await expect(recipes.equipmentSection).toContainText('Knife & board');
     await expect(recipes.familyNote).toContainText('Simmer gently until whites are set.');
-    await expect(recipes.pantryBadge).toBeVisible();
+    await expect(recipes.pantryBadge).toHaveCount(0);
     await expect(recipes.stepItems).toHaveCount(2);
     await expect(recipes.macroPill).toBeHidden();
 
@@ -198,6 +210,16 @@ test.describe('Kajet Slice 2B - Cookbook Grid, Tag/Slot Filtering & Kartka z Kaj
 
     await shell.desktopMacroSwitch.click();
     await expect(recipes.macroPill).toBeHidden();
+
+    await recipes.detailTagChip('#vegetarian').click();
+    await expect(page).toHaveURL(/\/recipes$/);
+    await expect(recipes.cards).toHaveCount(1);
+    await expect(recipes.tagFilter('#family')).toBeVisible();
+    await recipes.tagFilter('#vegetarian').click();
+    await expect(recipes.cards).toHaveCount(2);
+
+    await shakshukaCard.click();
+    await expect(page).toHaveURL(new RegExp(`/recipes/${shakshuka.id}$`));
 
     const downloadPromise = page.waitForEvent('download');
     await recipes.pdfButton.click();

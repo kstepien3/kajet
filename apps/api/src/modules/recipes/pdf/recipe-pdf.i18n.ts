@@ -33,12 +33,12 @@ export interface PdfLabels {
 const EN_LABELS: PdfLabels = {
   slots: {
     breakfast: 'Breakfast',
-    lunch_dinner: 'Lunch / Dinner',
+    lunch_dinner: 'Dinner',
     supper: 'Supper',
-    snack_other: 'Snack / Other',
+    snack_other: 'Snack',
   },
   equipment: {
-    pan: 'Skillet / Pan',
+    pan: 'Skillet',
     pot: 'Pot',
     oven: 'Oven',
     blender: 'Blender',
@@ -80,7 +80,7 @@ const PL_LABELS: PdfLabels = {
     breakfast: 'Śniadanie',
     lunch_dinner: 'Obiad',
     supper: 'Kolacja',
-    snack_other: 'Przekąska / Inne',
+    snack_other: 'Przekąska',
   },
   equipment: {
     pan: 'Patelnia',

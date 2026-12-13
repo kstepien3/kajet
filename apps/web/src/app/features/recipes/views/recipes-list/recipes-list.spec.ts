@@ -47,7 +47,7 @@ describe('RecipesListView', () => {
   it('should render cookbook cards with MealSlot badges, Private lock, equipment tooltips, and hide kcal in Simple Mode', async () => {
     const { el, httpTesting } = await setup({ appMode: 'simple' });
 
-    expect(el.querySelector('h1')?.textContent?.trim()).toBe('Recipes');
+    expect(el.querySelector('h1')?.textContent?.trim()).toBe('Your Recipe Notebook');
 
     const cards = el.querySelectorAll('[data-testid="recipe-card"]');
     expect(cards.length).toBe(2);
@@ -99,9 +99,10 @@ describe('RecipesListView', () => {
     const tagChip = el.querySelector<HTMLButtonElement>('[data-testid="recipes-tag-filter-#dessert"]');
     expect(tagChip?.hasAttribute('zen-chip')).toBe(true);
     expect(tagChip?.getAttribute('data-variant')).toBe('outline');
+    expect(tagChip?.getAttribute('data-color')).toBe('success');
     tagChip?.click();
     await fixture.whenStable();
-    expect(tagChip?.getAttribute('data-variant')).toBe('filled');
+    expect(tagChip?.getAttribute('data-variant')).toBe('solid');
     expect(tagChip?.getAttribute('data-color')).toBe('success');
 
     const tagReq = httpTesting.expectOne(
@@ -120,6 +121,7 @@ describe('RecipesListView', () => {
     const resetReq = httpTesting.expectOne(req => req.url === '/api/recipes' && req.params.keys().length === 0);
     resetReq.flush([shakshuka, applePie]);
     await fixture.whenStable();
+    expect(tagChip?.getAttribute('data-variant')).toBe('outline');
 
     expect(el.querySelectorAll('[data-testid="recipe-card"]').length).toBe(2);
 

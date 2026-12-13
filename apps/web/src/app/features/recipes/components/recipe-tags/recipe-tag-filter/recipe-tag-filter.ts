@@ -1,5 +1,5 @@
 import { booleanAttribute, Component, computed, input, model } from '@angular/core';
-import { ZenChip } from '@ui/chip';
+import { type ChipGroupValue, ZenChip, ZenChipGroup } from '@ui/chip';
 import { ZenIcon } from '@ui/icon';
 import { TagIcon } from '@ui/icon/icons';
 
@@ -7,13 +7,12 @@ interface FilterTagItem {
   readonly tag: string;
   readonly active: boolean;
   readonly testId: string | null;
-  readonly color: 'success' | 'neutral';
-  readonly variant: 'filled' | 'outline';
+  readonly variant: 'solid' | 'outline';
 }
 
 @Component({
   selector: 'app-recipe-tag-filter',
-  imports: [ZenChip, ZenIcon],
+  imports: [ZenChip, ZenChipGroup, ZenIcon],
   templateUrl: './recipe-tag-filter.html',
   styleUrl: './recipe-tag-filter.scss',
   host: {
@@ -38,15 +37,14 @@ export class RecipeTagFilter {
         tag,
         active,
         testId: prefix ? `${prefix}${tag}` : null,
-        color: active ? 'success' : 'neutral',
-        variant: active ? 'filled' : 'outline',
+        variant: active ? 'solid' : 'outline',
       };
     });
   });
 
   protected readonly showFilterIcon = computed(() => this.showIcon() && this.tags().length > 0);
 
-  protected toggleTag(tag: string): void {
-    this.selectedTag.set(this.selectedTag() === tag ? null : tag);
+  protected onSelectedChange(value: ChipGroupValue): void {
+    this.selectedTag.set(typeof value === 'string' ? value : null);
   }
 }

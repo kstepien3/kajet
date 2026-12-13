@@ -42,18 +42,19 @@ describe('RecipeTagFilter', () => {
     });
 
     expect(el.querySelector('.recipe-tag-filter-icon zen-icon')).not.toBeNull();
+    expect(el.querySelector('zen-chip-group')).not.toBeNull();
     const quickChip = el.querySelector<HTMLButtonElement>('[data-testid="recipes-tag-filter-#quick"]');
     const dessertChip = el.querySelector<HTMLButtonElement>('[data-testid="recipes-tag-filter-#dessert"]');
 
     expect(quickChip?.getAttribute('data-variant')).toBe('outline');
-    expect(quickChip?.getAttribute('data-color')).toBe('neutral');
+    expect(quickChip?.getAttribute('data-color')).toBe('success');
     expect(quickChip?.hasAttribute('data-selected')).toBe(false);
 
     quickChip?.click();
     await fixture.whenStable();
 
     expect(component.selectedTag()).toBe('#quick');
-    expect(quickChip?.getAttribute('data-variant')).toBe('filled');
+    expect(quickChip?.getAttribute('data-variant')).toBe('solid');
     expect(quickChip?.getAttribute('data-color')).toBe('success');
     expect(quickChip?.hasAttribute('data-selected')).toBe(true);
     expect(dessertChip?.getAttribute('data-variant')).toBe('outline');

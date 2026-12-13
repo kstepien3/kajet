@@ -9,7 +9,6 @@
         variant="filled"
         zen-chip
         [attr.data-testid]="item.testId"
-        [selected]="true"
         (click)="tagClick.emit(item.tag)"
       >
         {{ item.tag }}

@@ -9,8 +9,26 @@
   gap: var(--space-5);
 }
 
+.recipes-page-header {
+  --zen-page-header-title-font-weight: var(--font-extrabold);
+  --zen-page-header-subtitle-font-size: var(--text-sm);
+  --zen-page-header-subtitle-font-weight: var(--font-medium);
+}
+
+.add-recipe-btn {
+  --zen-button-border-radius: var(--radius-2xl);
+  --zen-button-font-size: var(--text-sm);
+  --zen-button-shadow: var(--shadow-sm);
+
+  font-weight: var(--font-extrabold);
+}
+
 .recipes-filters {
   gap: var(--space-3);
+
+  --zen-input-border-radius: var(--radius-2xl);
+  --zen-input-font-size: var(--text-sm);
+  --zen-input-font-weight: var(--font-medium);
 }
 
 .error-banner-row {
@@ -87,7 +105,7 @@
   transition: border-color var(--transition-fast);
 
   &:hover {
-    border-color: var(--primary);
+    border-color: color-mix(in srgb, var(--primary) 50%, transparent);
   }
 
   &:focus-visible {

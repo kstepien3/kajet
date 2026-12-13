@@ -20,6 +20,7 @@ import { RecipesApiService } from '../services/recipes-api.service';
 interface RecipesState {
   recipes: readonly RecipeResponse[];
   knownTags: readonly string[];
+  hasLoadedAllTags: boolean;
   selectedRecipe: RecipeResponse | null;
   search: string;
   slot: MealSlot | null;
@@ -34,6 +35,7 @@ interface RecipesState {
 const initialState: RecipesState = {
   recipes: [],
   knownTags: [],
+  hasLoadedAllTags: false,
   selectedRecipe: null,
   search: '',
   slot: null,
@@ -127,6 +129,7 @@ export const RecipesStore = signalStore(
                 patchState(store, {
                   recipes,
                   knownTags,
+                  hasLoadedAllTags: isUnfiltered ? true : store.hasLoadedAllTags(),
                   isLoadingList: false,
                   error: null,
                 });
@@ -136,6 +139,26 @@ export const RecipesStore = signalStore(
                   isLoadingList: false,
                   error: extractRecipeErrorKey(err, RECIPE_ERROR_KEYS.loadFailed),
                 });
+              },
+            })
+          )
+        )
+      )
+    );
+
+    const loadKnownTags = rxMethod<void>(
+      pipe(
+        switchMap(() =>
+          recipesApi.list({}).pipe(
+            tapResponse({
+              next: recipes => {
+                patchState(store, {
+                  knownTags: collectUniqueTags(recipes),
+                  hasLoadedAllTags: true,
+                });
+              },
+              error: () => {
+                // Non-fatal: filtered list stays visible even if tag preload fails.
               },
             })
           )
@@ -221,12 +244,19 @@ export const RecipesStore = signalStore(
               next: () => {
                 const nextRecipes = store.recipes().filter(recipe => recipe.id !== id);
                 const selected = store.selectedRecipe()?.id === id ? null : store.selectedRecipe();
+                const isUnfiltered = !store.hasActiveFilters();
                 patchState(store, {
                   recipes: nextRecipes,
+                  ...(isUnfiltered
+                    ? { knownTags: collectUniqueTags(nextRecipes), hasLoadedAllTags: true }
+                    : { hasLoadedAllTags: false }),
                   selectedRecipe: selected,
                   isDeleting: false,
                   error: null,
                 });
+                if (!isUnfiltered) {
+                  loadKnownTags();
+                }
                 onSuccess?.();
               },
               error: err => {
@@ -243,8 +273,12 @@ export const RecipesStore = signalStore(
     );
 
     return {
-      loadRecipes(): void {
-        loadList(buildQuery());
+      loadRecipes(options?: { ensureAllTags?: boolean }): void {
+        const query = buildQuery();
+        loadList(query);
+        if (options?.ensureAllTags && store.hasActiveFilters() && !store.hasLoadedAllTags()) {
+          loadKnownTags();
+        }
       },
 
       setSearch(search: string): void {

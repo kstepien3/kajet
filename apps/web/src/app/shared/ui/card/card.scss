@@ -1,7 +1,7 @@
 :host {
   --zen-card-border-radius: var(--radius-2xl, 1rem);
   --zen-card-ring: 0 0 0 1px color-mix(in srgb, var(--border) 70%, transparent);
-  --zen-card-shadow: 0 1px 2px var(--shadow-xs-color), 0 8px 24px var(--shadow-sm-color);
+  --zen-card-shadow: 0 1px 2px var(--shadow-sm-color);
   --zen-card-bg: var(--card);
   --zen-card-color: var(--card-foreground);
   --zen-card-padding: var(--space-5);

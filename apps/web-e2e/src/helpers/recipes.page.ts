@@ -34,7 +34,7 @@ export class RecipesPage {
     this.emptyFiltered = this.#page.getByTestId('recipes-empty-filtered');
     this.clearFiltersButton = this.#page.getByRole('button', { name: /Clear filters|Wyczyść filtry/ });
     this.backButton = this.#page.getByRole('link', { name: /Back to Cookbook|Wszystkie przepisy/ });
-    this.pdfButton = this.#page.getByRole('button', { name: /Download \/ Share PDF|Pobierz \/ Udostępnij PDF/ });
+    this.pdfButton = this.#page.getByRole('button', { name: /Export PDF|Pobierz PDF/ });
     this.editButton = this.#page.getByRole('button', { name: /^Edit$|^Edytuj$/ });
     this.deleteButton = this.#page.getByRole('button', { name: /^Delete$|^Usuń$/ });
     this.deleteConfirmButton = this.#page.getByTestId('delete-recipe-confirm-button');
@@ -77,6 +77,10 @@ export class RecipesPage {
 
   tagFilter(tag: string): Locator {
     return this.#page.getByTestId(`recipes-tag-filter-${tag}`);
+  }
+
+  detailTagChip(tag: string): Locator {
+    return this.#page.getByTestId(`recipe-detail-tag-${tag}`);
   }
 
   ingredientQuantities(): Locator {

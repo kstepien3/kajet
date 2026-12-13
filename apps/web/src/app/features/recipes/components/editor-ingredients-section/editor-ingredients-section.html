@@ -119,13 +119,6 @@
               <option [value]="aisle">{{ aisleLabelKeys[aisle] | transloco }}</option>
             }
           </zen-select>
-          <div class="ing-staple-field">
-            <zen-switch
-              [formField]="ingField.isStaple"
-              [id]="'ing-staple-' + idx"
-              [label]="'RECIPE_EDITOR.INGREDIENT_STAPLE_LABEL' | transloco"
-            />
-          </div>
         </div>
 
         @for (rowErr of rowErrorsByIndex()[idx]; track $index) {

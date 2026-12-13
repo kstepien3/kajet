@@ -7,7 +7,6 @@ import { ZenIcon } from '@ui/icon';
 import { ClipboardPasteIcon, PlusIcon, Trash2Icon } from '@ui/icon/icons';
 import { ZenInput } from '@ui/input';
 import { ZenSelect } from '@ui/select';
-import { ZenSwitch } from '@ui/switch';
 import { ZenTextarea } from '@ui/textarea';
 
 import { errorsWhenDirtyOrTouched } from '../../models/recipe-editor.field-errors';
@@ -22,7 +21,7 @@ import { parseIngredientLines } from '../../models/recipe-editor.paste';
 
 @Component({
   selector: 'app-editor-ingredients-section',
-  imports: [TranslocoPipe, FormField, ZenAlert, ZenButton, ZenIcon, ZenInput, ZenSelect, ZenSwitch, ZenTextarea],
+  imports: [TranslocoPipe, FormField, ZenAlert, ZenButton, ZenIcon, ZenInput, ZenSelect, ZenTextarea],
   templateUrl: './editor-ingredients-section.html',
   styleUrl: './editor-ingredients-section.scss',
 })

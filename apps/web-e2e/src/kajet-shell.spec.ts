@@ -128,7 +128,7 @@ test.describe('Kajet Slice 1B - Auth, Responsive Shell, Simple/Macro Mode & Prof
 
     await shell.navigateMobileTo('recipes');
     await expect(page).toHaveURL(/\/recipes$/);
-    await expect(shell.mainHeading).toHaveText('Recipes');
+    await expect(shell.mainHeading).toHaveText('Your Recipe Notebook');
 
     await shell.navigateMobileTo('add-recipe');
     await expect(page).toHaveURL(/\/recipes$/);

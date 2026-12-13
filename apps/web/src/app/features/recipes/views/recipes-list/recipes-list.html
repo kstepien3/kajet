@@ -1,10 +1,12 @@
 <div class="recipes-page">
   <zen-page-header
+    class="recipes-page-header"
     [subtitle]="'RECIPES.LIST_SUBTITLE' | transloco: { count: store.recipeCount() }"
-    [title]="'NAV.RECIPES' | transloco"
+    [title]="'RECIPES.LIST_TITLE' | transloco"
   >
     <button
       actions
+      class="add-recipe-btn"
       color="primary"
       data-testid="recipes-add-recipe-button"
       type="button"
@@ -54,7 +56,13 @@
     <zen-alert data-testid="recipes-error-alert" variant="danger">
       <div class="error-banner-row">
         <span>{{ errorKey | transloco }}</span>
-        <button color="danger" type="button" variant="outline" zen-button (click)="store.loadRecipes()">
+        <button
+          color="danger"
+          type="button"
+          variant="outline"
+          zen-button
+          (click)="store.loadRecipes({ ensureAllTags: true })"
+        >
           {{ 'RECIPES.RETRY' | transloco }}
         </button>
       </div>
@@ -88,7 +96,14 @@
         } @else {
           <h2>{{ 'RECIPES.EMPTY_TITLE' | transloco }}</h2>
           <p>{{ 'RECIPES.EMPTY_BODY' | transloco }}</p>
-          <button color="primary" type="button" variant="solid" zen-button (click)="openAddRecipeDialog()">
+          <button
+            class="add-recipe-btn"
+            color="primary"
+            type="button"
+            variant="solid"
+            zen-button
+            (click)="openAddRecipeDialog()"
+          >
             <zen-icon [icon]="plusIcon" [size]="18" />
             <span>{{ 'NAV.ADD_RECIPE' | transloco }}</span>
           </button>

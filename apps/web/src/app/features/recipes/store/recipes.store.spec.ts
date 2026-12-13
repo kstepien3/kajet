@@ -218,4 +218,32 @@ describe('RecipesStore', () => {
     expect(onError).toHaveBeenCalledWith('Imported recipes are strictly private and cannot be published');
     httpTesting.verify();
   });
+
+  it('should retain full cookbook tags when loadRecipes runs with an active tag filter before unfiltered load', () => {
+    const { store, httpTesting } = setup();
+
+    store.setTagFilter('#quick');
+    const filteredReq = httpTesting.expectOne(req => req.url === '/api/recipes' && req.params.get('tag') === '#quick');
+    filteredReq.flush([shakshuka]);
+
+    store.loadRecipes({ ensureAllTags: true });
+    const reloadReq = httpTesting.expectOne(req => req.url === '/api/recipes' && req.params.get('tag') === '#quick');
+    reloadReq.flush([shakshuka]);
+    const tagsReq = httpTesting.expectOne(req => req.url === '/api/recipes' && req.params.keys().length === 0);
+    tagsReq.flush([shakshuka, applePie]);
+
+    expect(store.recipes()).toEqual([shakshuka]);
+    expect(store.allTags()).toEqual(['#vegetarian', '#quick', '#family', '#dessert']);
+
+    store.deleteRecipe({ id: shakshuka.id });
+    const delReq = httpTesting.expectOne(`/api/recipes/${shakshuka.id}`);
+    expect(delReq.request.method).toBe('DELETE');
+    delReq.flush(null, { status: 204, statusText: 'No Content' });
+
+    const refreshTagsReq = httpTesting.expectOne(req => req.url === '/api/recipes' && req.params.keys().length === 0);
+    refreshTagsReq.flush([applePie]);
+
+    expect(store.allTags()).toEqual(['#family', '#dessert']);
+    httpTesting.verify();
+  });
 });

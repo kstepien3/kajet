@@ -42,11 +42,17 @@
 :host([data-color='success']) {
   --zen-chip-accent: var(--sage);
   --zen-chip-selected-fg: var(--sage);
+  --zen-chip-solid-fg: var(--sage-foreground);
+  --zen-chip-color: var(--sage);
+  --zen-chip-hover-bg: var(--card);
+  --zen-chip-hover-color: var(--sage);
+  --zen-chip-hover-border-color: var(--sage);
 }
 
 :host([data-color='neutral']) {
   --zen-chip-accent: var(--foreground);
   --zen-chip-selected-fg: var(--foreground);
+  --zen-chip-solid-fg: var(--background);
 }
 
 :host([data-size='sm']) {
@@ -88,6 +94,16 @@
   }
 }
 
+:host([data-variant='solid']) {
+  background-color: var(--zen-chip-accent);
+  border-color: var(--zen-chip-accent);
+  color: var(--zen-chip-solid-fg, var(--primary-foreground));
+
+  &:hover:not(:disabled) {
+    filter: brightness(0.95);
+  }
+}
+
 :host([data-variant='outline']) {
   background-color: var(--zen-chip-bg, var(--card));
   border-color: var(--zen-chip-border-color, var(--border));
@@ -95,8 +111,8 @@
 
   &:hover:not(:disabled, .is-selected, [data-selected]) {
     background-color: var(--zen-chip-hover-bg, var(--muted));
-    color: var(--foreground);
-    border-color: var(--foreground);
+    color: var(--zen-chip-hover-color, var(--foreground));
+    border-color: var(--zen-chip-hover-border-color, var(--foreground));
   }
 
   &.is-selected,
