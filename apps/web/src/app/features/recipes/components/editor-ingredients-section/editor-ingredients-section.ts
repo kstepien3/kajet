@@ -10,7 +10,6 @@ import { ZenSelect } from '@ui/select';
 import { ZenTextarea } from '@ui/textarea';
 
 import { errorsWhenDirtyOrTouched } from '../../models/recipe-editor.field-errors';
-import type { RecipeIngredientFormRow } from '../../models/recipe-editor.types';
 import {
   AISLE_LABEL_KEYS,
   INGREDIENT_UNITS,
@@ -18,6 +17,7 @@ import {
   UNIT_LABEL_KEYS,
 } from '../../models/recipe-editor.meta';
 import { parseIngredientLines } from '../../models/recipe-editor.paste';
+import type { RecipeIngredientFormRow } from '../../models/recipe-editor.types';
 
 @Component({
   selector: 'app-editor-ingredients-section',

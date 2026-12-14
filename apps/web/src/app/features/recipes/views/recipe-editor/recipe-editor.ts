@@ -37,12 +37,8 @@ import {
   toCreateRecipePayload,
   toUpdateRecipePayload,
 } from '../../models/recipe-editor.form';
-import type {
-  RecipeFormModel,
-  RecipeIngredientFormRow,
-  RecipeStepFormRow,
-} from '../../models/recipe-editor.types';
 import { EQUIPMENT_TYPES, UNIT_LABEL_KEYS } from '../../models/recipe-editor.meta';
+import type { RecipeFormModel, RecipeIngredientFormRow, RecipeStepFormRow } from '../../models/recipe-editor.types';
 import { RecipesStore } from '../../store/recipes.store';
 
 @Component({
