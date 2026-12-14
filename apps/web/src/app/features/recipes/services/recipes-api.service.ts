@@ -1,4 +1,4 @@
-import { HttpClient, HttpParams, type HttpResponse } from '@angular/common/http';
+import { HttpClient, type HttpResponse } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { environment } from '@env/environment';
 import type {
@@ -16,10 +16,10 @@ export class RecipesApiService {
   readonly #http = inject(HttpClient);
 
   list(query: RecipeListQuery = {}): Observable<RecipeResponse[]> {
-    let params = new HttpParams();
-    if (query.search?.trim()) params = params.set('search', query.search.trim());
-    if (query.slot) params = params.set('slot', query.slot);
-    if (query.tag?.trim()) params = params.set('tag', query.tag.trim());
+    const params: Record<string, string> = {};
+    if (query.search?.trim()) params['search'] = query.search.trim();
+    if (query.slot) params['slot'] = query.slot;
+    if (query.tag?.trim()) params['tag'] = query.tag.trim();
 
     return this.#http.get<RecipeResponse[]>(`${this.#apiBase}/recipes`, { params });
   }
@@ -41,10 +41,10 @@ export class RecipesApiService {
   }
 
   downloadPdf(id: string, query: RecipePdfQuery = {}): Observable<HttpResponse<Blob>> {
-    let params = new HttpParams();
-    if (query.portions !== undefined) params = params.set('portions', String(query.portions));
-    if (query.unit) params = params.set('unit', query.unit);
-    if (query.lang) params = params.set('lang', query.lang);
+    const params: Record<string, string | number> = {};
+    if (query.portions !== undefined) params['portions'] = query.portions;
+    if (query.unit) params['unit'] = query.unit;
+    if (query.lang) params['lang'] = query.lang;
 
     return this.#http.get(`${this.#apiBase}/recipes/${id}/pdf`, {
       params,
