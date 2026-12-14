@@ -359,7 +359,7 @@ export class StepMentionInput extends ZenFormControl<string> {
   }
 
   #ingredientSignature(ingredients: readonly StepMentionIngredientInput[]): string {
-    return ingredients.map(ing => `${ing.id}:${ing.name}:${ing.unitLabel ?? ing.unit}`).join('|');
+    return JSON.stringify(ingredients.map(ing => [ing.id, ing.name, ing.unitLabel ?? ing.unit]));
   }
 
   #syncMentionSurface(): void {
