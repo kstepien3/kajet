@@ -5,10 +5,6 @@
   display: block;
 }
 
-:host([hidden]) {
-  display: none;
-}
-
 .recipe-tags-list {
   display: flex;
   flex-wrap: wrap;

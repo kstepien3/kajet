@@ -24,3 +24,13 @@ figcaption {
   text-wrap: pretty;
   max-width: 65ch;
 }
+
+/*
+ * Component styles are injected after global styles, so a plain `[hidden]` rule
+ * (specificity 0,1,0) loses to component `:host { display: block }` rules of the
+ * same specificity. `!important` keeps the UA `hidden` semantics authoritative,
+ * so components never need their own `:host([hidden])` patch.
+ */
+[hidden] {
+  display: none !important;
+}

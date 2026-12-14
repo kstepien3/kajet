@@ -2,10 +2,6 @@
   display: block;
 }
 
-:host([hidden]) {
-  display: none;
-}
-
 .recipe-tag-filter-row {
   display: flex;
   flex-wrap: wrap;
