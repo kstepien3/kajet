@@ -10,7 +10,7 @@ import {
   formatStepMentionToken,
   getEatStepIncrement,
   getStepAmountIncrement,
-  parseStepInstructionSegments,
+  parseStepTextSegments,
   resolveEatPortionMultiplier,
   roundToHalfStep,
   scaleIngredientsForCookPortions,
@@ -257,8 +257,8 @@ describe('nutrition-engine', () => {
   });
 
   it('should extract, format, and scale step ingredient mention tokens across units', () => {
-    const instruction = 'Cut @{ing:ing-1|80} and @{ing:ing-2} in half, then reserve @{ing:ing-1|20}.';
-    expect(extractMentionedIngredientIds(instruction)).toEqual(['ing-1', 'ing-2']);
+    const stepText = 'Cut @{ing:ing-1|80} and @{ing:ing-2} in half, then reserve @{ing:ing-1|20}.';
+    expect(extractMentionedIngredientIds(stepText)).toEqual(['ing-1', 'ing-2']);
 
     expect(formatStepMentionToken('ing-1')).toBe('@{ing:ing-1}');
     expect(formatStepMentionToken('ing-1', 80)).toBe('@{ing:ing-1|80}');
@@ -268,8 +268,8 @@ describe('nutrition-engine', () => {
     expect(getStepAmountIncrement('pcs')).toBe(0.5);
     expect(getStepAmountIncrement('tbsp')).toBe(0.5);
 
-    const segments = parseStepInstructionSegments(
-      instruction,
+    const segments = parseStepTextSegments(
+      stepText,
       [
         { id: 'ing-1', name: 'Onion', unit: 'g' },
         { id: 'ing-2', name: 'Apple', unit: 'pcs', unitLabel: 'szt.' },
@@ -314,7 +314,7 @@ describe('nutrition-engine', () => {
       { kind: 'text', text: '.' },
     ]);
 
-    expect(stripDeletedIngredientMentions(instruction, 'ing-1', 'Onion', 'g')).toBe(
+    expect(stripDeletedIngredientMentions(stepText, 'ing-1', 'Onion', 'g')).toBe(
       'Cut 80 g Onion and @{ing:ing-2} in half, then reserve 20 g Onion.'
     );
   });

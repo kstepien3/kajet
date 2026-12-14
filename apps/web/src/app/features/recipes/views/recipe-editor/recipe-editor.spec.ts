@@ -108,7 +108,7 @@ describe('RecipeEditorView', () => {
     setInputValue(el, 'ing-name-0', 'Carrots');
     setInputValue(el, 'ing-qty-0', '300');
     setInputValue(el, 'step-label-0', 'Simmer broth');
-    setTextareaValue(el, 'step-instruction-0', 'Simmer ');
+    setTextareaValue(el, 'step-text-0', 'Simmer ');
     await fixture.whenStable();
 
     el.querySelector<HTMLButtonElement>('[data-testid^="editor-step-0-ing-"]')?.click();
@@ -140,7 +140,7 @@ describe('RecipeEditorView', () => {
       equipment: ['pot'],
     });
     expect(postReq.request.body.steps[0].ingredientIds).toHaveLength(1);
-    expect(postReq.request.body.steps[0].instruction).toMatch(/^Simmer @\{ing:[^|]+\|150\}$/);
+    expect(postReq.request.body.steps[0].stepText).toMatch(/^Simmer @\{ing:[^|]+\|150\}$/);
     postReq.flush({ ...existingOriginal, id: '33333333-3333-4333-8333-333333333333', title: 'Sunday Broth' });
     await fixture.whenStable();
 
@@ -206,7 +206,7 @@ describe('RecipeEditorView', () => {
 
     setInputValue(el, 'recipe-title', 'Imported Ramen');
     setInputValue(el, 'recipe-source-url', 'not-a-valid-url');
-    setTextareaValue(el, 'step-instruction-0', 'Heat broth.');
+    setTextareaValue(el, 'step-text-0', 'Heat broth.');
     await fixture.whenStable();
 
     el.querySelector<HTMLButtonElement>('[data-testid="editor-paste-ingredients-toggle"]')?.click();
@@ -231,7 +231,7 @@ describe('RecipeEditorView', () => {
       step1DepSelect.dispatchEvent(new Event('change'));
     }
     setInputValue(el, 'step-timer-1', '00:03:00');
-    setTextareaValue(el, 'step-instruction-1', 'Add eggs to bowl.');
+    setTextareaValue(el, 'step-text-1', 'Add eggs to bowl.');
     await fixture.whenStable();
 
     el.querySelector<HTMLButtonElement>('[data-testid="recipe-editor-submit"]')?.click();
@@ -284,7 +284,7 @@ describe('RecipeEditorView', () => {
 
     setInputValue(el, 'ing-name-0', 'Water');
     setInputValue(el, 'ing-qty-0', '200');
-    setTextareaValue(el, 'step-instruction-0', 'Boil water.');
+    setTextareaValue(el, 'step-text-0', 'Boil water.');
     await fixture.whenStable();
 
     el.querySelector<HTMLButtonElement>('[data-testid="recipe-editor-submit"]')?.click();

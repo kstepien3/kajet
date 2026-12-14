@@ -41,7 +41,7 @@ describe('withTranslatedSchema (recipe validation)', () => {
         {
           id: 'step-1',
           order: 0,
-          instruction: 'Simmer tomatoes.',
+          stepText: 'Simmer tomatoes.',
           isBackground: false,
           ingredientIds: ['ing-1'],
         },
@@ -144,7 +144,7 @@ describe('withTranslatedSchema (recipe validation)', () => {
         },
       ],
       steps: [
-        { id: 'step-1', order: 0, instruction: 'Simmer tomatoes.', isBackground: false, ingredientIds: ['ing-1'] },
+        { id: 'step-1', order: 0, stepText: 'Simmer tomatoes.', isBackground: false, ingredientIds: ['ing-1'] },
       ],
     };
   }
@@ -180,8 +180,8 @@ describe('withTranslatedSchema (recipe validation)', () => {
       payload: {
         ...baseRecipe(),
         steps: [
-          { id: 'step-1', order: 0, instruction: 'Simmer tomatoes.', isBackground: false, ingredientIds: ['ing-1'] },
-          { id: 'step-1', order: 1, instruction: 'Blend.', isBackground: false, ingredientIds: ['ing-1'] },
+          { id: 'step-1', order: 0, stepText: 'Simmer tomatoes.', isBackground: false, ingredientIds: ['ing-1'] },
+          { id: 'step-1', order: 1, stepText: 'Blend.', isBackground: false, ingredientIds: ['ing-1'] },
         ],
       },
       expected: 'Duplicate step identifier',
@@ -194,12 +194,12 @@ describe('withTranslatedSchema (recipe validation)', () => {
           {
             id: 'step-1',
             order: 0,
-            instruction: 'Simmer tomatoes.',
+            stepText: 'Simmer tomatoes.',
             isBackground: false,
             dependsOnStepId: 'step-2',
             ingredientIds: ['ing-1'],
           },
-          { id: 'step-2', order: 1, instruction: 'Blend.', isBackground: false, ingredientIds: ['ing-1'] },
+          { id: 'step-2', order: 1, stepText: 'Blend.', isBackground: false, ingredientIds: ['ing-1'] },
         ],
       },
       expected: 'Step dependency must reference an earlier step',
@@ -212,7 +212,7 @@ describe('withTranslatedSchema (recipe validation)', () => {
           {
             id: 'step-1',
             order: 0,
-            instruction: 'Simmer tomatoes.',
+            stepText: 'Simmer tomatoes.',
             isBackground: false,
             ingredientIds: ['ghost'],
           },

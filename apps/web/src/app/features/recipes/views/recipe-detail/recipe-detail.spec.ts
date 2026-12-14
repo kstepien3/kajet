@@ -300,7 +300,7 @@ describe('RecipeDetailView', () => {
           id: 'step-m1',
           order: 0,
           label: 'Prep',
-          instruction: 'Simmer @{ing:ing-1|200} with @{ing:ing-2} gently.',
+          stepText: 'Simmer @{ing:ing-1|200} with @{ing:ing-2} gently.',
           isBackground: false,
           ingredientIds: ['ing-1', 'ing-2'],
         },

@@ -36,7 +36,7 @@ const NestedFixtureSchema = z
       .array(
         z.object({
           label: z.string().trim().min(1).max(80).nullable(),
-          instruction: z.string().trim().min(1).max(600),
+          stepText: z.string().trim().min(1).max(600),
           timerSeconds: z.number().int().positive().nullable(),
         })
       )
@@ -95,7 +95,7 @@ describe('applyZodSchema (nested objects and dynamic arrays)', () => {
         kcal: 150,
       },
       ingredients: [{ customName: 'Tomatoes', quantity: 500 }],
-      steps: [{ label: 'Simmer', instruction: 'Cook gently.', timerSeconds: 300 }],
+      steps: [{ label: 'Simmer', stepText: 'Cook gently.', timerSeconds: 300 }],
     });
 
     readonly nestedForm = form(this.model, schemaPath => applyZodSchema(schemaPath, NestedFixtureSchema));
@@ -136,8 +136,8 @@ describe('applyZodSchema (nested objects and dynamic arrays)', () => {
     expect(host.nestedForm.ingredients[0].customName().metadata(MAX_LENGTH)?.()).toBe(160);
     expect(host.nestedForm.ingredients[0].quantity().metadata(REQUIRED)?.()).toBe(true);
     expect(host.nestedForm.ingredients[0].quantity().metadata(MIN_NUMBER)?.()).toBe(0);
-    expect(host.nestedForm.steps[0].instruction().metadata(REQUIRED)?.()).toBe(true);
-    expect(host.nestedForm.steps[0].instruction().metadata(MAX_LENGTH)?.()).toBe(600);
+    expect(host.nestedForm.steps[0].stepText().metadata(REQUIRED)?.()).toBe(true);
+    expect(host.nestedForm.steps[0].stepText().metadata(MAX_LENGTH)?.()).toBe(600);
     expect(host.nestedForm.steps[0].label().metadata(MAX_LENGTH)?.()).toBe(80);
     expect(host.nestedForm.steps[0].timerSeconds().metadata(MIN_NUMBER)?.()).toBe(0);
 

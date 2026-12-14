@@ -7,7 +7,7 @@ export interface StepMentionIngredientInput {
   readonly unitLabel?: string;
 }
 
-export type StepInstructionSegment =
+export type StepTextSegment =
   | { readonly kind: 'text'; readonly text: string }
   | {
       readonly kind: 'mention';
@@ -49,13 +49,13 @@ export function getStepAmountIncrement(unit: IngredientUnit): number {
   return FINE_STEP_UNITS.has(unit) ? 0.5 : 10;
 }
 
-export function extractMentionedIngredientIds(instruction: string): string[] {
+export function extractMentionedIngredientIds(stepText: string): string[] {
   const ids: string[] = [];
   const seen = new Set<string>();
   STEP_MENTION_TOKEN_PATTERN.lastIndex = 0;
 
   let match: RegExpExecArray | null;
-  while ((match = STEP_MENTION_TOKEN_PATTERN.exec(instruction)) !== null) {
+  while ((match = STEP_MENTION_TOKEN_PATTERN.exec(stepText)) !== null) {
     const id = match[1]?.trim();
     if (id && !seen.has(id)) {
       seen.add(id);
@@ -65,25 +65,25 @@ export function extractMentionedIngredientIds(instruction: string): string[] {
   return ids;
 }
 
-export function parseStepInstructionSegments(
-  instruction: string,
+export function parseStepTextSegments(
+  stepText: string,
   ingredients: readonly StepMentionIngredientInput[],
   scaleFactor = 1,
   fallbackIngredientName = 'Ingredient'
-): StepInstructionSegment[] {
-  if (!instruction) return [];
+): StepTextSegment[] {
+  if (!stepText) return [];
 
   const byId = new Map(ingredients.map(ing => [ing.id, ing]));
   const safeScale = Number.isFinite(scaleFactor) && scaleFactor > 0 ? scaleFactor : 1;
-  const segments: StepInstructionSegment[] = [];
+  const segments: StepTextSegment[] = [];
   let lastIndex = 0;
   STEP_MENTION_TOKEN_PATTERN.lastIndex = 0;
 
   let match: RegExpExecArray | null;
-  while ((match = STEP_MENTION_TOKEN_PATTERN.exec(instruction)) !== null) {
+  while ((match = STEP_MENTION_TOKEN_PATTERN.exec(stepText)) !== null) {
     const [fullMatch, rawId, rawQtyStr] = match;
     if (match.index > lastIndex) {
-      segments.push({ kind: 'text', text: instruction.slice(lastIndex, match.index) });
+      segments.push({ kind: 'text', text: stepText.slice(lastIndex, match.index) });
     }
 
     const id = rawId.trim();
@@ -108,21 +108,21 @@ export function parseStepInstructionSegments(
     lastIndex = match.index + fullMatch.length;
   }
 
-  if (lastIndex < instruction.length) {
-    segments.push({ kind: 'text', text: instruction.slice(lastIndex) });
+  if (lastIndex < stepText.length) {
+    segments.push({ kind: 'text', text: stepText.slice(lastIndex) });
   }
 
   return segments;
 }
 
 export function stripDeletedIngredientMentions(
-  instruction: string,
+  stepText: string,
   deletedIngredientId: string,
   fallbackName: string,
   unitLabel?: string
 ): string {
   STEP_MENTION_TOKEN_PATTERN.lastIndex = 0;
-  return instruction.replace(STEP_MENTION_TOKEN_PATTERN, (full, rawId: string, rawQtyStr?: string) => {
+  return stepText.replace(STEP_MENTION_TOKEN_PATTERN, (full, rawId: string, rawQtyStr?: string) => {
     if (rawId.trim() !== deletedIngredientId) return full;
     const parsedQty = rawQtyStr ? Number(rawQtyStr) : null;
     const rawQuantity = parsedQty !== null && Number.isFinite(parsedQty) && parsedQty > 0 ? parsedQty : null;

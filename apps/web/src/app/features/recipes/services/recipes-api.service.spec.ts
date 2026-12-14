@@ -80,7 +80,7 @@ describe('RecipesApiService', () => {
         {
           id: 'step-1',
           order: 0,
-          instruction: 'Simmer tomatoes.',
+          stepText: 'Simmer tomatoes.',
           isBackground: false,
           ingredientIds: ['ing-1'],
         },

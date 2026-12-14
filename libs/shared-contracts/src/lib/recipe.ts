@@ -42,7 +42,7 @@ export const RecipeMicroStepSchema = z.object({
   id: z.string().trim().min(1),
   order: z.number().int().nonnegative(),
   label: z.string().trim().min(1).max(80).optional(),
-  instruction: z.string().trim().min(1).max(1200),
+  stepText: z.string().trim().min(1).max(1200),
   timerSeconds: z.number().int().positive().optional(),
   isBackground: z.boolean().default(false),
   dependsOnStepId: z.string().trim().min(1).optional(),

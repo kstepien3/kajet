@@ -1,5 +1,5 @@
 import {
-  parseStepInstructionSegments,
+  parseStepTextSegments,
   type ScaledIngredient,
   type StepMentionIngredientInput,
 } from '@kajet/nutrition-engine';
@@ -96,13 +96,13 @@ export function drawStepsSection(
       .fillColor(PDF_COLORS.terracotta)
       .text(stepHeaderParts.join('  ·  '), PDF_PAGE_MARGIN, doc.y, { width: contentWidth });
 
-    const parsedSegments = parseStepInstructionSegments(
-      step.instruction,
+    const parsedSegments = parseStepTextSegments(
+      step.stepText,
       mentionIngredients,
       scaleFactor,
       labels.ingredientFallback
     );
-    const segments = parsedSegments.length > 0 ? parsedSegments : [{ kind: 'text' as const, text: step.instruction }];
+    const segments = parsedSegments.length > 0 ? parsedSegments : [{ kind: 'text' as const, text: step.stepText }];
     segments.forEach((seg, segIdx) => {
       const isLast = segIdx === segments.length - 1;
       doc

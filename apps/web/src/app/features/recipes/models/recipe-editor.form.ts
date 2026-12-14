@@ -31,7 +31,7 @@ export interface RecipeStepFormRow {
   readonly id: string;
   readonly order: number;
   readonly label: string;
-  readonly instruction: string;
+  readonly stepText: string;
   readonly timerDuration: string;
   readonly isBackground: boolean;
   readonly dependsOnStepId: string;
@@ -133,7 +133,7 @@ export function createDefaultStepRow(order: number): RecipeStepFormRow {
     id: generateEditorId('step'),
     order,
     label: '',
-    instruction: '',
+    stepText: '',
     timerDuration: '',
     isBackground: false,
     dependsOnStepId: '',
@@ -214,7 +214,7 @@ function mapStepToForm(step: RecipeMicroStep, index: number): RecipeStepFormRow 
     id: step.id,
     order: index,
     label: step.label ?? '',
-    instruction: step.instruction,
+    stepText: step.stepText,
     timerDuration: secondsToTimeInput(step.timerSeconds),
     isBackground: step.isBackground,
     dependsOnStepId: step.dependsOnStepId ?? '',
@@ -299,7 +299,7 @@ function normalizeStepForValidation(row: RecipeStepFormRow, index: number): unkn
     id: row.id,
     order: index,
     ...(label ? { label } : {}),
-    instruction: row.instruction,
+    stepText: row.stepText,
     ...(timerSeconds !== undefined ? { timerSeconds } : {}),
     isBackground: row.isBackground,
     ...(dependsOnStepId ? { dependsOnStepId } : {}),

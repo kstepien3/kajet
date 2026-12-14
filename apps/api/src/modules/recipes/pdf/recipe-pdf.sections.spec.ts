@@ -187,7 +187,7 @@ describe('drawStepsSection', () => {
           id: 'step-1',
           order: 0,
           label: 'Chop',
-          instruction: 'Dice @{ing:ing-1|80} and fry in @{ing:ing-2|1}.',
+          stepText: 'Dice @{ing:ing-1|80} and fry in @{ing:ing-2|1}.',
           isBackground: false,
           ingredientIds: ['ing-1', 'ing-2'],
         },

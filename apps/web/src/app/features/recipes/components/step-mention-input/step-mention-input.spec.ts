@@ -23,18 +23,18 @@ describe('StepMentionInput', () => {
           ariaLabel="Step description"
           id="test-step-mention"
           placeholder="Concise actionable description..."
-          [formField]="stepForm.instruction"
+          [formField]="stepForm.stepText"
           [hint]="hint()"
           [ingredients]="ingredients()"
         />
       `,
     })
     class HostComponent {
-      readonly model = signal({ instruction: options?.initialValue ?? '' });
+      readonly model = signal({ stepText: options?.initialValue ?? '' });
       readonly ingredients = signal(options?.ingredients ?? defaultIngredients);
       readonly hint = signal(options?.hint ?? '');
       readonly stepForm = form(this.model, path => {
-        required(path.instruction, { message: 'Step description is required' });
+        required(path.stepText, { message: 'Step description is required' });
       });
     }
 
@@ -74,12 +74,12 @@ describe('StepMentionInput', () => {
 
     el.querySelector<HTMLButtonElement>('[data-testid="step-mention-qty-increase"]')?.click();
     await fixture.whenStable();
-    expect(host.model().instruction).toBe('Cut @{ing:ing-2|90} and @{ing:ing-1} in half.');
+    expect(host.model().stepText).toBe('Cut @{ing:ing-2|90} and @{ing:ing-1} in half.');
     expect(surface.querySelectorAll('.step-mention-token')[0]?.textContent).toBe('@90 g Onion');
 
     el.querySelector<HTMLButtonElement>('[data-testid="step-mention-qty-decrease"]')?.click();
     await fixture.whenStable();
-    expect(host.model().instruction).toBe('Cut @{ing:ing-2|80} and @{ing:ing-1} in half.');
+    expect(host.model().stepText).toBe('Cut @{ing:ing-2|80} and @{ing:ing-1} in half.');
 
     const qtyInput = el.querySelector<HTMLInputElement>('[data-testid="step-mention-qty-input"] input');
     if (qtyInput) {
@@ -87,12 +87,12 @@ describe('StepMentionInput', () => {
       qtyInput.dispatchEvent(new Event('input'));
     }
     await fixture.whenStable();
-    expect(host.model().instruction).toBe('Cut @{ing:ing-2|55} and @{ing:ing-1} in half.');
+    expect(host.model().stepText).toBe('Cut @{ing:ing-2|55} and @{ing:ing-1} in half.');
 
     el.querySelector<HTMLButtonElement>('[data-testid="step-mention-remove"]')?.click();
     await fixture.whenStable();
     expect(el.querySelector('[data-testid="step-mention-popover"]')).toBeNull();
-    expect(host.model().instruction).toBe('Cut  and @{ing:ing-1} in half.');
+    expect(host.model().stepText).toBe('Cut  and @{ing:ing-1} in half.');
   });
 
   it('should insert @ingredient via insertIngredient, update on rename, and support atomic Backspace deletion', async () => {
@@ -101,7 +101,7 @@ describe('StepMentionInput', () => {
     mentionInput.insertIngredient('ing-1');
     await fixture.whenStable();
 
-    expect(host.model().instruction).toBe('Chop @{ing:ing-1} ');
+    expect(host.model().stepText).toBe('Chop @{ing:ing-1} ');
     expect(surface.querySelector('.step-mention-token')?.textContent).toBe('@Apple');
 
     host.ingredients.set([
@@ -125,7 +125,7 @@ describe('StepMentionInput', () => {
     surface.dispatchEvent(new KeyboardEvent('keydown', { key: 'Backspace', bubbles: true }));
     await fixture.whenStable();
 
-    expect(host.model().instruction).toBe('Chop  ');
+    expect(host.model().stepText).toBe('Chop  ');
     expect(surface.querySelectorAll('.step-mention-token').length).toBe(0);
   });
 
@@ -155,6 +155,6 @@ describe('StepMentionInput', () => {
     await fixture.whenStable();
 
     expect(el.querySelector('[data-testid="step-mention-autocomplete"]')).toBeNull();
-    expect(host.model().instruction).toBe('Add @{ing:ing-2} ');
+    expect(host.model().stepText).toBe('Add @{ing:ing-2} ');
   });
 });

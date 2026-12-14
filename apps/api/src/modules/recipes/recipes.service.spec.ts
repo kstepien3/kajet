@@ -126,7 +126,7 @@ describe('RecipesService', () => {
           id: 'step-1',
           order: 0,
           label: 'Mix base',
-          instruction: 'Stir oats and milk in a bowl.',
+          stepText: 'Stir oats and milk in a bowl.',
           isBackground: false,
           ingredientIds: ['ing-1', 'ing-2'],
         },
@@ -177,7 +177,7 @@ describe('RecipesService', () => {
         {
           id: 'step-1',
           order: 0,
-          instruction: 'Soak oats.',
+          stepText: 'Soak oats.',
           isBackground: false,
           ingredientIds: ['ing-1'],
         },
@@ -225,7 +225,7 @@ describe('RecipesService', () => {
           {
             id: 'step-1',
             order: 0,
-            instruction: 'Boil pasta.',
+            stepText: 'Boil pasta.',
             isBackground: false,
             ingredientIds: ['ing-1'],
           },

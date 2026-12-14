@@ -5,10 +5,10 @@ import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { marker } from '@jsverse/transloco-keys-manager/marker';
 import {
   formatConvertedEatAmount,
-  parseStepInstructionSegments,
+  parseStepTextSegments,
   roundToHalfStep,
   scaleIngredientsForCookPortions,
-  type StepInstructionSegment,
+  type StepTextSegment,
   type StepMentionIngredientInput,
 } from '@kajet/nutrition-engine';
 import {
@@ -60,7 +60,7 @@ interface ScaledIngredientView {
 
 interface OrderedStepView extends RecipeMicroStep {
   readonly timerMinutes: number | null;
-  readonly segments: readonly StepInstructionSegment[];
+  readonly segments: readonly StepTextSegment[];
 }
 
 interface UnitOption {
@@ -180,7 +180,7 @@ export default class RecipeDetailView {
       .map(step => ({
         ...step,
         timerMinutes: step.timerSeconds !== undefined ? Math.max(1, Math.round(step.timerSeconds / 60)) : null,
-        segments: parseStepInstructionSegments(step.instruction, mentionIngredients, scaleFactor, fallbackName),
+        segments: parseStepTextSegments(step.stepText, mentionIngredients, scaleFactor, fallbackName),
       }));
   });
 

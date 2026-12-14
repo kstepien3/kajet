@@ -78,9 +78,9 @@
 
         <app-step-mention-input
           [ariaLabel]="'RECIPE_EDITOR.STEP_DESCRIPTION_LABEL' | transloco"
-          [formField]="stepField.instruction"
+          [formField]="stepField.stepText"
           [hint]="'RECIPE_EDITOR.STEP_MENTION_HINT' | transloco"
-          [id]="'step-instruction-' + idx"
+          [id]="'step-text-' + idx"
           [ingredients]="ingredients()"
           [placeholder]="'RECIPE_EDITOR.STEP_DESCRIPTION_PLACEHOLDER' | transloco"
         />

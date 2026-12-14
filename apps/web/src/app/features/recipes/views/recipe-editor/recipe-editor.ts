@@ -165,7 +165,7 @@ export default class RecipeEditorView {
       const steps = this.model().steps;
       let changed = false;
       const nextSteps = steps.map(step => {
-        const mentioned = extractMentionedIngredientIds(step.instruction);
+        const mentioned = extractMentionedIngredientIds(step.stepText);
         const prevMentioned = this.#lastMentionedByStepId.get(step.id) ?? [];
         const removedFromMentions = new Set(prevMentioned.filter(id => !mentioned.includes(id)));
         const preservedLegacy = step.ingredientIds.filter(
@@ -232,7 +232,7 @@ export default class RecipeEditorView {
         ingredients: current.ingredients.filter(item => item.id !== id),
         steps: current.steps.map(step => ({
           ...step,
-          instruction: stripDeletedIngredientMentions(step.instruction, id, removedName, removedUnit),
+          stepText: stripDeletedIngredientMentions(step.stepText, id, removedName, removedUnit),
           ingredientIds: step.ingredientIds.filter(ingId => ingId !== id),
         })),
       };

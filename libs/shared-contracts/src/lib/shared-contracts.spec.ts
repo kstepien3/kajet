@@ -49,7 +49,7 @@ describe('shared-contracts', () => {
       {
         id: 'step-1',
         order: 0,
-        instruction: 'Preheat oven to 200C.',
+        stepText: 'Preheat oven to 200C.',
         timerSeconds: 600,
         isBackground: true,
         ingredientIds: [],
@@ -57,7 +57,7 @@ describe('shared-contracts', () => {
       {
         id: 'step-2',
         order: 1,
-        instruction: 'Roll pastry and bake.',
+        stepText: 'Roll pastry and bake.',
         dependsOnStepId: 'step-1',
         ingredientIds: ['ing-1'],
       },
@@ -86,14 +86,14 @@ describe('shared-contracts', () => {
         {
           id: 'step-1',
           order: 0,
-          instruction: 'Wait for oven.',
+          stepText: 'Wait for oven.',
           dependsOnStepId: 'step-2',
           ingredientIds: [],
         },
         {
           id: 'step-2',
           order: 1,
-          instruction: 'Preheat oven.',
+          stepText: 'Preheat oven.',
           timerSeconds: 600,
           isBackground: true,
           ingredientIds: [],

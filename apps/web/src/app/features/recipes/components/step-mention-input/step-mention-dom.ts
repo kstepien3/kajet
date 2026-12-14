@@ -2,7 +2,7 @@ import {
   formatStepMentionDisplayText,
   formatStepMentionQuantity,
   formatStepMentionToken,
-  parseStepInstructionSegments,
+  parseStepTextSegments,
   type StepMentionIngredientInput,
 } from '@kajet/nutrition-engine';
 
@@ -87,7 +87,7 @@ export function renderMentionDom(
 ): void {
   const fragment = document.createDocumentFragment();
   const byId = new Map(ingredients.map(ing => [ing.id, ing]));
-  const segments = parseStepInstructionSegments(value, ingredients, 1, fallbackName);
+  const segments = parseStepTextSegments(value, ingredients, 1, fallbackName);
 
   for (const segment of segments) {
     if (segment.kind === 'text') {
