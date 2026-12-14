@@ -38,6 +38,19 @@ export const RecipeIngredientSchema = z
   });
 export type RecipeIngredient = z.infer<typeof RecipeIngredientSchema>;
 
+/**
+ * Stable machine-readable codes for recipe save-time rejections (HTTP 400/403),
+ * carried in the API error body's `code` field so clients can map them to
+ * translated messages instead of surfacing raw server text.
+ */
+export const RECIPE_ERROR_CODES = {
+  IMPORTED_RECIPE_PRIVATE: 'IMPORTED_RECIPE_PRIVATE',
+  STEP_INGREDIENT_MISSING: 'STEP_INGREDIENT_MISSING',
+  TOTAL_TIME_BELOW_ACTIVE: 'TOTAL_TIME_BELOW_ACTIVE',
+} as const;
+
+export type RecipeErrorCode = (typeof RECIPE_ERROR_CODES)[keyof typeof RECIPE_ERROR_CODES];
+
 export const RecipeMicroStepSchema = z.object({
   id: z.string().trim().min(1),
   order: z.number().int().nonnegative(),

@@ -1,5 +1,6 @@
 import { PrismaService, toPrismaJson } from '@core/index';
 import { calculateRecipePerPortionMacros } from '@kajet/nutrition-engine';
+import { RECIPE_ERROR_CODES } from '@kajet/shared-contracts';
 import type {
   CreateRecipeInput,
   RecipeIngredient,
@@ -130,7 +131,10 @@ export class RecipesService {
 
   #assertPrivateImportedInvariant(sourceType: RecipeOriginType, isPublic: boolean): void {
     if (sourceType === 'imported' && isPublic) {
-      throw new BadRequestException('Imported recipes are strictly private and cannot be published');
+      throw new BadRequestException({
+        code: RECIPE_ERROR_CODES.IMPORTED_RECIPE_PRIVATE,
+        message: 'Imported recipes are strictly private and cannot be published',
+      });
     }
   }
 
@@ -142,7 +146,10 @@ export class RecipesService {
     for (const step of steps) {
       for (const ingredientId of step.ingredientIds) {
         if (!ingredientIds.has(ingredientId)) {
-          throw new BadRequestException(`Step "${step.id}" references missing ingredientId "${ingredientId}"`);
+          throw new BadRequestException({
+            code: RECIPE_ERROR_CODES.STEP_INGREDIENT_MISSING,
+            message: `Step "${step.id}" references missing ingredientId "${ingredientId}"`,
+          });
         }
       }
     }
@@ -159,7 +166,10 @@ export class RecipesService {
     const nextActiveTime = input.activeTimeMinutes ?? existing.activeTimeMinutes;
     const nextTotalTime = input.totalTimeMinutes ?? existing.totalTimeMinutes;
     if (nextTotalTime < nextActiveTime) {
-      throw new BadRequestException('totalTimeMinutes cannot be less than activeTimeMinutes');
+      throw new BadRequestException({
+        code: RECIPE_ERROR_CODES.TOTAL_TIME_BELOW_ACTIVE,
+        message: 'totalTimeMinutes cannot be less than activeTimeMinutes',
+      });
     }
 
     const nextIngredients = input.ingredients ?? parseRecipeIngredientsJson(existing.ingredients);

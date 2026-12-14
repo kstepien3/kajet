@@ -210,12 +210,29 @@ describe('RecipesStore', () => {
 
     const badReq = httpTesting.expectOne(`/api/recipes/${shakshuka.id}`);
     badReq.flush(
-      { message: 'Imported recipes are strictly private and cannot be published' },
-      { status: 403, statusText: 'Forbidden' }
+      {
+        code: 'IMPORTED_RECIPE_PRIVATE',
+        message: 'Imported recipes are strictly private and cannot be published',
+      },
+      { status: 400 }
     );
 
     expect(store.isSaving()).toBe(false);
-    expect(onError).toHaveBeenCalledWith('Imported recipes are strictly private and cannot be published');
+    expect(onError).toHaveBeenCalledWith('ERRORS.IMPORTED_RECIPE_PRIVATE');
+
+    store.updateRecipe({
+      id: shakshuka.id,
+      input: { title: '' },
+      onError,
+    });
+
+    const genericReq = httpTesting.expectOne(`/api/recipes/${shakshuka.id}`);
+    genericReq.flush(
+      { message: 'Unexpected server-side rejection', statusCode: 400 },
+      { status: 400 }
+    );
+
+    expect(onError).toHaveBeenLastCalledWith('ERRORS.RECIPE_SAVE_FAILED');
     httpTesting.verify();
   });
 
