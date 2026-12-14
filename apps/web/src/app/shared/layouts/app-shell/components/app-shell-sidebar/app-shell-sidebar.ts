@@ -6,10 +6,10 @@ import { InitialsPipe } from '@shared/pipes';
 import { ZenAvatar } from '@ui/avatar';
 import { ZenButton } from '@ui/button';
 import { ZenIcon } from '@ui/icon';
-import { FlameIcon, LogOutIcon, PlusIcon } from '@ui/icon/icons';
-import { ZenSwitch } from '@ui/switch';
+import { LogOutIcon, PlusIcon } from '@ui/icon/icons';
 
 import type { ShellNavItem } from '../../app-shell';
+import { ModeToggle } from '../mode-toggle/mode-toggle';
 
 @Component({
   selector: 'zen-app-shell-sidebar',
@@ -24,7 +24,7 @@ import type { ShellNavItem } from '../../app-shell';
     ZenAvatar,
     ZenButton,
     ZenIcon,
-    ZenSwitch,
+    ModeToggle,
   ],
 })
 export class AppShellSidebar {
@@ -41,5 +41,4 @@ export class AppShellSidebar {
 
   protected readonly plusIcon = PlusIcon;
   protected readonly logoutIcon = LogOutIcon;
-  protected readonly flameIcon = FlameIcon;
 }
