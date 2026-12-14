@@ -176,7 +176,7 @@ describe('RecipesStore', () => {
     httpTesting.verify();
   });
 
-  it('should update a recipe via PATCH /api/recipes/:id and surface 400/403 validation failures', () => {
+  it('should update a recipe via PATCH /api/recipes/:id and surface save rejections as translated error keys', () => {
     const { store, httpTesting } = setup();
     const onSuccess = vi.fn();
     const onError = vi.fn();
@@ -214,7 +214,7 @@ describe('RecipesStore', () => {
         code: 'IMPORTED_RECIPE_PRIVATE',
         message: 'Imported recipes are strictly private and cannot be published',
       },
-      { status: 400 }
+      { status: 400, statusText: 'Bad Request' }
     );
 
     expect(store.isSaving()).toBe(false);
@@ -229,7 +229,7 @@ describe('RecipesStore', () => {
     const genericReq = httpTesting.expectOne(`/api/recipes/${shakshuka.id}`);
     genericReq.flush(
       { message: 'Unexpected server-side rejection', statusCode: 400 },
-      { status: 400 }
+      { status: 400, statusText: 'Bad Request' }
     );
 
     expect(onError).toHaveBeenLastCalledWith('ERRORS.RECIPE_SAVE_FAILED');

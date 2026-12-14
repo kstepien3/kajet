@@ -292,8 +292,11 @@ describe('RecipeEditorView', () => {
 
     const badReq = httpTesting.expectOne('/api/recipes');
     badReq.flush(
-      { message: 'Imported recipes are strictly private and cannot be published' },
-      { status: 403, statusText: 'Forbidden' }
+      {
+        code: 'IMPORTED_RECIPE_PRIVATE',
+        message: 'Imported recipes are strictly private and cannot be published',
+      },
+      { status: 400, statusText: 'Bad Request' }
     );
     await fixture.whenStable();
 

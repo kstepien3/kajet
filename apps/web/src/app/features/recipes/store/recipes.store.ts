@@ -1,6 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { computed, inject } from '@angular/core';
 import { marker } from '@jsverse/transloco-keys-manager/marker';
+import { RECIPE_ERROR_CODES } from '@kajet/shared-contracts';
 import type {
   CreateRecipeInput,
   MealSlot,
@@ -65,18 +66,20 @@ function extractRecipeErrorKey(err: unknown, fallbackKey: string): string {
   return fallbackKey;
 }
 
-function extractSaveErrorMessage(err: unknown): string {
+const SAVE_ERROR_CODE_KEYS: Record<string, string> = {
+  [RECIPE_ERROR_CODES.IMPORTED_RECIPE_PRIVATE]: marker('ERRORS.IMPORTED_RECIPE_PRIVATE'),
+  [RECIPE_ERROR_CODES.STEP_INGREDIENT_MISSING]: marker('ERRORS.STEP_INGREDIENT_MISSING'),
+  [RECIPE_ERROR_CODES.TOTAL_TIME_BELOW_ACTIVE]: marker('ERRORS.TOTAL_TIME_BELOW_ACTIVE'),
+};
+
+/** Maps a save rejection to an i18n key; raw server text is never surfaced to the user. */
+function extractSaveErrorKey(err: unknown): string {
   if (err instanceof HttpErrorResponse) {
     if (err.status === 400 || err.status === 403) {
       const body: unknown = err.error;
-      if (body && typeof body === 'object' && 'message' in body) {
-        if (typeof body.message === 'string' && body.message.trim().length > 0) {
-          return body.message;
-        }
-        if (Array.isArray(body.message)) {
-          const joined = body.message.filter((entry): entry is string => typeof entry === 'string').join('; ');
-          if (joined.length > 0) return joined;
-        }
+      if (body && typeof body === 'object' && 'code' in body && typeof body.code === 'string') {
+        const codeKey = SAVE_ERROR_CODE_KEYS[body.code];
+        if (codeKey) return codeKey;
       }
     }
     return extractRecipeErrorKey(err, RECIPE_ERROR_KEYS.saveFailed);
@@ -204,7 +207,7 @@ export const RecipesStore = signalStore(
       | { readonly mode: 'update'; readonly id: string; readonly input: UpdateRecipeInput }
     ) & {
       readonly onSuccess?: (recipe: RecipeResponse) => void;
-      readonly onError?: (message: string) => void;
+      readonly onError?: (errorKey: string) => void;
     };
 
     const saveOne = rxMethod<SaveRequest>(
@@ -227,7 +230,7 @@ export const RecipesStore = signalStore(
               },
               error: err => {
                 patchState(store, { isSaving: false });
-                request.onError?.(extractSaveErrorMessage(err));
+                request.onError?.(extractSaveErrorKey(err));
               },
             })
           );
@@ -315,7 +318,7 @@ export const RecipesStore = signalStore(
       createRecipe(params: {
         input: CreateRecipeInput;
         onSuccess?: (recipe: RecipeResponse) => void;
-        onError?: (message: string) => void;
+        onError?: (errorKey: string) => void;
       }): void {
         saveOne({ mode: 'create', ...params });
       },
@@ -324,7 +327,7 @@ export const RecipesStore = signalStore(
         id: string;
         input: UpdateRecipeInput;
         onSuccess?: (recipe: RecipeResponse) => void;
-        onError?: (message: string) => void;
+        onError?: (errorKey: string) => void;
       }): void {
         saveOne({ mode: 'update', ...params });
       },

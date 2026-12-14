@@ -301,8 +301,8 @@ export default class RecipeEditorView {
       );
       void this.#router.navigate(['/recipes', recipe.id]);
     };
-    const onError = (message: string): void => {
-      this.submitError.set(this.#resolveErrorMessage(message));
+    const onError = (errorKey: string): void => {
+      this.submitError.set(this.#transloco.translate(errorKey));
     };
 
     if (editId) {
@@ -326,12 +326,5 @@ export default class RecipeEditorView {
         dependsOnStepId: validDependency,
       };
     });
-  }
-
-  #resolveErrorMessage(messageOrKey: string): string {
-    if (messageOrKey.startsWith('ERRORS.')) {
-      return this.#transloco.translate(messageOrKey);
-    }
-    return messageOrKey;
   }
 }
