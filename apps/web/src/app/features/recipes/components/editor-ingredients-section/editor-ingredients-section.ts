@@ -10,7 +10,7 @@ import { ZenSelect } from '@ui/select';
 import { ZenTextarea } from '@ui/textarea';
 
 import { errorsWhenDirtyOrTouched } from '../../models/recipe-editor.field-errors';
-import type { RecipeIngredientFormRow } from '../../models/recipe-editor.form';
+import type { RecipeIngredientFormRow } from '../../models/recipe-editor.types';
 import {
   AISLE_LABEL_KEYS,
   INGREDIENT_UNITS,

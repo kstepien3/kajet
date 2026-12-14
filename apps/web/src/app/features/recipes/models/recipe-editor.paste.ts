@@ -1,6 +1,7 @@
 import type { IngredientUnit } from '@kajet/shared-contracts';
 
-import { createDefaultIngredientRow, type RecipeIngredientFormRow } from './recipe-editor.form';
+import { createDefaultIngredientRow } from './recipe-editor.form';
+import type { RecipeIngredientFormRow } from './recipe-editor.types';
 
 const UNIT_ALIAS_MAP: ReadonlyMap<string, IngredientUnit> = new Map([
   ['g', 'g'],

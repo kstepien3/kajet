@@ -13,7 +13,7 @@ import { ZenSelect } from '@ui/select';
 import { ZenSwitch } from '@ui/switch';
 
 import { errorsWhenDirtyOrTouched } from '../../models/recipe-editor.field-errors';
-import type { RecipeStepFormRow } from '../../models/recipe-editor.form';
+import type { RecipeStepFormRow } from '../../models/recipe-editor.types';
 import { StepMentionInput } from '../step-mention-input/step-mention-input';
 
 interface StepViewModel {
