@@ -1,6 +1,7 @@
 import type {
   AggregatedShoppingItem,
   EatUnit,
+  EatUnitLabels,
   IngredientUnit,
   MacroCalculableIngredient,
   MacroTotals,
@@ -208,41 +209,51 @@ export function calculateRecipePerPortionMacros(
   };
 }
 
+const DEFAULT_EAT_UNIT_LABELS: Record<EatUnit, string> = {
+  portion: 'por.',
+  piece: 'pcs',
+  g: 'g',
+  ml: 'ml',
+};
+
 /**
  * Formats a portion count (`eatPortions`) into the requested display `eatUnit` using `conversions`.
- * Falls back to `por.` if conversion metadata for the requested unit is missing.
+ * Falls back to `por.` (or `unitLabels.portion`) if conversion metadata for the requested unit is missing.
  */
 export function formatConvertedEatAmount(
   eatPortions: number,
   eatUnit: EatUnit,
-  conversions: UnitConversionTable
+  conversions: UnitConversionTable,
+  unitLabels?: EatUnitLabels
 ): string {
   if (!Number.isFinite(eatPortions) || eatPortions < 0) {
     throw new RangeError('eatPortions must be a non-negative finite number');
   }
 
+  const portionLabel = unitLabels?.portion ?? DEFAULT_EAT_UNIT_LABELS.portion;
+  const fallback = `${roundTo(eatPortions, 1)} ${portionLabel}`;
+
   switch (eatUnit) {
     case 'portion':
-      return `${roundTo(eatPortions, 1)} por.`;
+      return fallback;
 
     case 'piece': {
       const piecesPerPortion = resolvePiecesPerPortion(conversions);
-      if (!piecesPerPortion) return `${roundTo(eatPortions, 1)} por.`;
-      return `${roundTo(eatPortions * piecesPerPortion, 1)} pcs`;
+      if (!piecesPerPortion) return fallback;
+      const pieceLabel = unitLabels?.piece ?? DEFAULT_EAT_UNIT_LABELS.piece;
+      return `${roundTo(eatPortions * piecesPerPortion, 1)} ${pieceLabel}`;
     }
 
     case 'g': {
-      if (!conversions.gramsPerPortion || conversions.gramsPerPortion <= 0) {
-        return `${roundTo(eatPortions, 1)} por.`;
-      }
-      return `${roundTo(eatPortions * conversions.gramsPerPortion, 1)} g`;
+      if (!conversions.gramsPerPortion || conversions.gramsPerPortion <= 0) return fallback;
+      const gLabel = unitLabels?.g ?? DEFAULT_EAT_UNIT_LABELS.g;
+      return `${roundTo(eatPortions * conversions.gramsPerPortion, 1)} ${gLabel}`;
     }
 
     case 'ml': {
-      if (!conversions.mlPerPortion || conversions.mlPerPortion <= 0) {
-        return `${roundTo(eatPortions, 1)} por.`;
-      }
-      return `${roundTo(eatPortions * conversions.mlPerPortion, 1)} ml`;
+      if (!conversions.mlPerPortion || conversions.mlPerPortion <= 0) return fallback;
+      const mlLabel = unitLabels?.ml ?? DEFAULT_EAT_UNIT_LABELS.ml;
+      return `${roundTo(eatPortions * conversions.mlPerPortion, 1)} ${mlLabel}`;
     }
   }
 }

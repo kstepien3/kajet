@@ -258,7 +258,7 @@ export function toValidatableCreateInput(model: RecipeFormModel): unknown {
   const macrosActive = hasAnyMacroValue(model.perPortionMacrosOverride);
   const sourceUrl = isImported ? optionalTrimmed(model.sourceUrl) : undefined;
   const sourceAuthor = optionalTrimmed(model.sourceAuthor);
-  const sourceAuthorUrl = isImported ? optionalTrimmed(model.sourceAuthorUrl) : undefined;
+  const sourceAuthorUrl = optionalTrimmed(model.sourceAuthorUrl);
   const imageUrl = optionalTrimmed(model.imageUrl);
   const note = optionalTrimmed(model.note);
 
@@ -305,7 +305,7 @@ export function toUpdateRecipePayload(model: RecipeFormModel): UpdateRecipeInput
     isPublic: isImported ? false : created.isPublic,
     sourceUrl: isImported ? (created.sourceUrl ?? null) : null,
     sourceAuthor: created.sourceAuthor ?? null,
-    sourceAuthorUrl: isImported ? (created.sourceAuthorUrl ?? null) : null,
+    sourceAuthorUrl: created.sourceAuthorUrl ?? null,
     defaultSlots: created.defaultSlots,
     imageUrl: created.imageUrl ?? null,
     tags: created.tags,

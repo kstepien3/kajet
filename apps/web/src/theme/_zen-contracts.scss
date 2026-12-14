@@ -64,21 +64,21 @@
   --zen-sidebar-hover-background: color-mix(in oklch, var(--sidebar-accent) 60%, transparent);
   --zen-sidebar-focus-color: var(--ring);
 
-  // Buttons (enforces >= 48px Parents Test touch target)
+  // Buttons (enforces >= 40px Parents Test touch target)
   --zen-button-primary: var(--primary);
   --zen-button-neutral: var(--secondary);
   --zen-button-danger: var(--destructive);
   --zen-button-success: var(--sage);
   --zen-button-warning: var(--warning);
   --zen-button-info: var(--info);
-  --zen-button-height: var(--kajet-touch-target, 3rem);
+  --zen-button-height: var(--kajet-touch-target, 2.5rem);
   --zen-button-border-radius: var(--radius-lg);
   --zen-button-shadow: var(--shadow-xs);
 
-  // Inputs & Form Controls (>= 48px Parents Test touch target)
+  // Inputs & Form Controls (>= 40px Parents Test touch target)
   --zen-input-border: 1px solid color-mix(in oklch, var(--border) 80%, transparent);
   --zen-input-border-radius: var(--radius-xl, 0.875rem);
-  --zen-input-height: var(--kajet-touch-target, 3rem);
+  --zen-input-height: var(--kajet-touch-target, 2.5rem);
   --zen-input-padding: 0 var(--space-3-5);
   --zen-input-focus-shadow: 0 0 0 2px color-mix(in oklch, var(--ring) 25%, transparent);
   --zen-input-placeholder-color: var(--muted-foreground);
@@ -90,14 +90,14 @@
   --zen-input-clear-btn-color: var(--muted-foreground);
   --zen-input-clear-btn-hover-color: var(--foreground);
 
-  // Search input (>= 48px height)
+  // Search input (>= 40px height)
   --zen-search-input-bg: color-mix(in oklch, var(--secondary) 60%, transparent);
   --zen-search-input-bg-focus: var(--card);
   --zen-search-input-border: 1px solid color-mix(in oklch, var(--border) 50%, transparent);
   --zen-search-input-border-focus: var(--ring);
   --zen-search-input-icon-color: var(--faint);
   --zen-search-input-placeholder-color: var(--muted-foreground);
-  --zen-search-input-height: var(--kajet-touch-target, 3rem);
+  --zen-search-input-height: var(--kajet-touch-target, 2.5rem);
   --zen-search-input-width: 16rem;
   --zen-search-input-radius: var(--radius-xl, 0.875rem);
   --zen-search-input-ring: 0 0 0 2px color-mix(in oklch, var(--ring) 20%, transparent);

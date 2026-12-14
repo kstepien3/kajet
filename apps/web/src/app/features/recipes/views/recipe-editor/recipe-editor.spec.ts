@@ -100,6 +100,8 @@ describe('RecipeEditorView', () => {
     setInputValue(el, 'recipe-active-time', '15');
     setInputValue(el, 'recipe-total-time', '90');
     setInputValue(el, 'recipe-base-servings', '4');
+    setInputValue(el, 'recipe-source-author', 'Grandma Halina');
+    setInputValue(el, 'recipe-source-author-url', 'https://family.example.com/halina');
     el.querySelector<HTMLButtonElement>('[data-testid="editor-slot-breakfast"]')?.click();
     el.querySelector<HTMLButtonElement>('[data-testid="editor-slot-lunch_dinner"]')?.click();
     el.querySelector<HTMLButtonElement>('[data-testid="editor-equipment-pot"]')?.click();
@@ -132,6 +134,8 @@ describe('RecipeEditorView', () => {
       title: 'Sunday Broth',
       sourceType: 'original',
       isPublic: false,
+      sourceAuthor: 'Grandma Halina',
+      sourceAuthorUrl: 'https://family.example.com/halina',
       defaultSlots: ['breakfast', 'lunch_dinner'],
       tags: ['#sunday'],
       activeTimeMinutes: 15,
@@ -331,5 +335,34 @@ describe('RecipeEditorView', () => {
     expect(normalizeRecipeTag('quick')).toBe('#quick');
     expect(normalizeRecipeTag('##quick,')).toBe('#quick');
     expect(normalizeRecipeTag('   ###  ')).toBe('');
+  });
+
+  it('should preserve and update sourceAuthorUrl when editing an original recipe', async () => {
+    const linkedOriginal: RecipeResponse = {
+      ...existingOriginal,
+      sourceAuthorUrl: 'https://family.example.com/halina',
+    };
+    const { fixture, el, httpTesting } = await setup({
+      recipeId: linkedOriginal.id,
+      recipe: linkedOriginal,
+    });
+
+    expect(el.querySelector<HTMLInputElement>('#recipe-source-author-url')?.value).toBe(
+      'https://family.example.com/halina'
+    );
+
+    el.querySelector<HTMLButtonElement>('[data-testid="recipe-editor-submit"]')?.click();
+    await fixture.whenStable();
+
+    const patchReq = httpTesting.expectOne(`/api/recipes/${linkedOriginal.id}`);
+    expect(patchReq.request.body).toMatchObject({
+      sourceType: 'original',
+      sourceAuthor: 'Grandma Halina',
+      sourceAuthorUrl: 'https://family.example.com/halina',
+      sourceUrl: null,
+    });
+    patchReq.flush(linkedOriginal);
+    await fixture.whenStable();
+    httpTesting.verify();
   });
 });

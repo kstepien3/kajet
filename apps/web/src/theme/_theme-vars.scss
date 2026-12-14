@@ -106,11 +106,11 @@ $space-scale: (
   // Switch off-state contrast track
   --switch-track-off: light-dark(var(--stone-200), var(--stone-700));
 
-  // Parents Test minimum touch target (48px)
-  --kajet-touch-target: 3rem;
+  // Parents Test minimum touch target (40px)
+  --kajet-touch-target: 2.5rem;
 
   // Bottom clearance for content above the fixed mobile bottom nav:
-  // nav height (~3rem touch target + ~0.9rem padding) plus breathing room;
+  // nav height (~2.5rem touch target + ~0.9rem padding) plus breathing room;
   // keep in sync with app-shell-bottom-nav.
   --kajet-bottom-nav-clearance: 5.5rem;
 

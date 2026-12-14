@@ -32,7 +32,7 @@ test.describe('Kajet Slice 1B - Auth, Responsive Shell, Simple/Macro Mode & Prof
     await expect(profile.householdName).toContainText('Household');
   });
 
-  test('should register in Simple Mode, toggle Macro Mode, persist preferences/language/theme across reload, and enforce >=48px touch targets', async ({
+  test('should register in Simple Mode, toggle Macro Mode, persist preferences/language/theme across reload, and enforce >=40px touch targets', async ({
     page,
     trackEmail,
   }) => {
@@ -56,8 +56,8 @@ test.describe('Kajet Slice 1B - Auth, Responsive Shell, Simple/Macro Mode & Prof
 
     const ctaBox = await shell.addRecipeCta.boundingBox();
     const macroSwitchBox = await shell.desktopMacroSwitch.boundingBox();
-    expect(ctaBox?.height ?? 0).toBeGreaterThanOrEqual(48);
-    expect(macroSwitchBox?.height ?? 0).toBeGreaterThanOrEqual(48);
+    expect(ctaBox?.height ?? 0).toBeGreaterThanOrEqual(40);
+    expect(macroSwitchBox?.height ?? 0).toBeGreaterThanOrEqual(40);
 
     await shell.navigateDesktopTo('profile');
     await expect(page).toHaveURL(/\/profile$/);
@@ -91,14 +91,14 @@ test.describe('Kajet Slice 1B - Auth, Responsive Shell, Simple/Macro Mode & Prof
 
     const darkSaveBox = await profile.saveButton.boundingBox();
     const darkInputBox = await profile.displayNameInput.boundingBox();
-    expect(darkSaveBox?.height ?? 0).toBeGreaterThanOrEqual(48);
-    expect(darkInputBox?.height ?? 0).toBeGreaterThanOrEqual(48);
+    expect(darkSaveBox?.height ?? 0).toBeGreaterThanOrEqual(40);
+    expect(darkInputBox?.height ?? 0).toBeGreaterThanOrEqual(40);
 
     await profile.logoutButton.click();
     await expect(page).toHaveURL(/\/login$/);
   });
 
-  test('should render mobile sticky top bar and 5-slot bottom navigation with >=48px targets and explicit labels', async ({
+  test('should render mobile sticky top bar and 5-slot bottom navigation with >=40px targets and explicit labels', async ({
     page,
     signedInMember,
   }) => {
@@ -124,7 +124,7 @@ test.describe('Kajet Slice 1B - Auth, Responsive Shell, Simple/Macro Mode & Prof
     await expect(shell.mobileBottomNav).toContainText('Profile');
 
     const mobileAddBox = await shell.mobileAddRecipeNav.boundingBox();
-    expect(mobileAddBox?.height ?? 0).toBeGreaterThanOrEqual(48);
+    expect(mobileAddBox?.height ?? 0).toBeGreaterThanOrEqual(40);
 
     await shell.navigateMobileTo('recipes');
     await expect(page).toHaveURL(/\/recipes$/);

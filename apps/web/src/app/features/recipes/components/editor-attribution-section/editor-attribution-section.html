@@ -33,31 +33,32 @@
     </button>
   </div>
 
-  @if (sourceType() === 'original') {
+  <div class="author-fields-grid">
     <zen-input
       id="recipe-source-author"
       [formField]="sourceAuthorField()"
-      [label]="'RECIPE_EDITOR.SOURCE_AUTHOR_FAMILY_LABEL' | transloco"
-      [placeholder]="'RECIPE_EDITOR.SOURCE_AUTHOR_FAMILY_PLACEHOLDER' | transloco"
+      [label]="
+        (sourceType() === 'original' ? 'RECIPE_EDITOR.SOURCE_AUTHOR_FAMILY_LABEL' : 'RECIPE_EDITOR.SOURCE_AUTHOR_LABEL')
+          | transloco
+      "
+      [placeholder]="
+        (sourceType() === 'original'
+          ? 'RECIPE_EDITOR.SOURCE_AUTHOR_FAMILY_PLACEHOLDER'
+          : 'RECIPE_EDITOR.SOURCE_AUTHOR_PLACEHOLDER'
+        ) | transloco
+      "
     />
-  } @else {
-    <div class="imported-fields-grid">
-      <zen-input
-        id="recipe-source-author"
-        [formField]="sourceAuthorField()"
-        [label]="'RECIPE_EDITOR.SOURCE_AUTHOR_LABEL' | transloco"
-        [placeholder]="'RECIPE_EDITOR.SOURCE_AUTHOR_PLACEHOLDER' | transloco"
-      />
 
-      <zen-input
-        id="recipe-source-author-url"
-        type="url"
-        [formField]="sourceAuthorUrlField()"
-        [label]="'RECIPE_EDITOR.SOURCE_AUTHOR_URL_LABEL' | transloco"
-        [placeholder]="'RECIPE_EDITOR.SOURCE_AUTHOR_URL_PLACEHOLDER' | transloco"
-      />
-    </div>
+    <zen-input
+      id="recipe-source-author-url"
+      type="url"
+      [formField]="sourceAuthorUrlField()"
+      [label]="'RECIPE_EDITOR.SOURCE_AUTHOR_URL_LABEL' | transloco"
+      [placeholder]="'RECIPE_EDITOR.SOURCE_AUTHOR_URL_PLACEHOLDER' | transloco"
+    />
+  </div>
 
+  @if (sourceType() === 'imported') {
     <zen-input
       id="recipe-source-url"
       type="url"

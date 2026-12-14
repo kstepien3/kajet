@@ -188,7 +188,7 @@ test.describe('Kajet Slice 2B - Cookbook Grid, Tag/Slot Filtering & Kartka z Kaj
       recipes.unitSelect,
     ]) {
       const box = await control.boundingBox();
-      expect(box?.height ?? 0).toBeGreaterThanOrEqual(48);
+      expect(box?.height ?? 0).toBeGreaterThanOrEqual(40);
     }
 
     await expect(recipes.yieldDisplay).toHaveText('2 por.');

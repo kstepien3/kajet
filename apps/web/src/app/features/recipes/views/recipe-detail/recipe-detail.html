@@ -176,7 +176,7 @@
                 }
               </div>
               <span class="ingredient-qty" data-testid="recipe-ingredient-quantity">
-                {{ ing.quantity }} {{ ing.unit }}
+                {{ ing.quantity }} {{ unitLabelKeys[ing.unit] | transloco }}
               </span>
             </li>
           }

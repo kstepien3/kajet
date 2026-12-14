@@ -34,7 +34,7 @@ test.describe('Kajet Slice 2C - Full Recipe Editor (Create / Edit & Private Impo
       editor.submitButton,
     ]) {
       const box = await control.boundingBox();
-      expect(box?.height ?? 0).toBeGreaterThanOrEqual(48);
+      expect(box?.height ?? 0).toBeGreaterThanOrEqual(40);
     }
 
     await editor.activeTimeInput.fill('30');

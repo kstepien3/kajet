@@ -321,4 +321,48 @@ describe('RecipeDetailView', () => {
     expect(stepMentions()).toEqual(['250 g Chopped tomatoes', 'Olive oil']);
     httpTesting.verify();
   });
+
+  it('should translate ingredient units and yield piece labels when switching language to Polish', async () => {
+    const unitRecipe: RecipeResponse = {
+      ...importedRecipe,
+      ingredients: [
+        {
+          id: 'ing-pcs',
+          customName: 'Eggs',
+          quantity: 2,
+          unit: 'pcs',
+          aisle: 'dairy',
+          optional: false,
+          isStaple: false,
+        },
+        {
+          id: 'ing-tbsp',
+          customName: 'Butter',
+          quantity: 1,
+          unit: 'tbsp',
+          aisle: 'dairy',
+          optional: false,
+          isStaple: false,
+        },
+      ],
+    };
+    const { fixture, el, httpTesting, transloco } = await setup({ recipe: unitRecipe });
+    transloco.setActiveLang('pl');
+    await fixture.whenStable();
+
+    const quantities = Array.from(el.querySelectorAll('[data-testid="recipe-ingredient-quantity"]')).map(node =>
+      node.textContent?.trim()
+    );
+    expect(quantities).toEqual(['2 szt.', '1 łyżka']);
+
+    const unitSelect = el.querySelector<HTMLSelectElement>('select');
+    if (unitSelect) {
+      unitSelect.value = 'piece';
+      unitSelect.dispatchEvent(new Event('change'));
+    }
+    await fixture.whenStable();
+
+    expect(el.querySelector('[data-testid="recipe-yield-display"]')?.textContent?.trim()).toBe('4 szt.');
+    httpTesting.verify();
+  });
 });

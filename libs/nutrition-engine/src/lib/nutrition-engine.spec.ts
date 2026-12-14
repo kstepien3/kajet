@@ -249,6 +249,8 @@ describe('nutrition-engine', () => {
     expect(formatConvertedEatAmount(1.5, 'g', conversions)).toBe('270 g');
     expect(formatConvertedEatAmount(1.5, 'ml', conversions)).toBe('375 ml');
     expect(formatConvertedEatAmount(1.5, 'g', {})).toBe('1.5 por.');
+    expect(formatConvertedEatAmount(1.5, 'piece', conversions, { piece: 'szt.' })).toBe('3 szt.');
+    expect(formatConvertedEatAmount(1.5, 'g', {}, { portion: 'porcja' })).toBe('1.5 porcja');
 
     expect(getEatStepIncrement('portion', conversions)).toBe(0.5);
     expect(getEatStepIncrement('piece', conversions)).toBe(0.5);

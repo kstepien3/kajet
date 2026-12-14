@@ -1,4 +1,4 @@
-import type { EquipmentType, IngredientUnit, Language, MealSlot } from '@kajet/shared-contracts';
+import type { EatUnit, EquipmentType, IngredientUnit, Language, MealSlot } from '@kajet/shared-contracts';
 
 export interface PdfLabels {
   slots: Record<MealSlot, string>;
@@ -27,7 +27,7 @@ export interface PdfLabels {
   attributionImportedNotice: string;
   attributionOriginalNotice: string;
   ingredientFallback: string;
-  pieceUnitSuffix: string;
+  eatUnits: Record<EatUnit, string>;
   units: Record<IngredientUnit, string>;
 }
 
@@ -73,7 +73,12 @@ const EN_LABELS: PdfLabels = {
   attributionImportedNotice: 'Private personal copy in Kajet — do not redistribute publicly.',
   attributionOriginalNotice: 'Prepared with Kajet — family kitchen notebook.',
   ingredientFallback: 'Ingredient',
-  pieceUnitSuffix: 'pcs',
+  eatUnits: {
+    portion: 'por.',
+    piece: 'pcs',
+    g: 'g',
+    ml: 'ml',
+  },
   units: {
     g: 'g',
     ml: 'ml',
@@ -126,7 +131,12 @@ const PL_LABELS: PdfLabels = {
   attributionImportedNotice: 'Prywatna kopia w Kajecie — wyłącznie do użytku domowego.',
   attributionOriginalNotice: 'Wygenerowano w Kajecie — rodzinnym przepiśniku.',
   ingredientFallback: 'Składnik',
-  pieceUnitSuffix: 'szt.',
+  eatUnits: {
+    portion: 'por.',
+    piece: 'szt.',
+    g: 'g',
+    ml: 'ml',
+  },
   units: {
     g: 'g',
     ml: 'ml',

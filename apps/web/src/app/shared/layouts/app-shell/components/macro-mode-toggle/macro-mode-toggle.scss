@@ -27,14 +27,10 @@
 }
 
 /*
- * Compact placement (mobile topbar): lowering the touch-target token on the
- * pill shrinks its min-height and the inner switch's hit area together (the
- * token is a custom property, so it cascades into zen-switch), keeping the
- * bar slim without vertical padding.
+ * Compact placement (mobile topbar): drops vertical padding to keep the bar slim
+ * while inheriting the standard 40px (--kajet-touch-target) hit area.
  */
 .mode-toggle.is-compact {
-  --kajet-touch-target: 2.5rem;
-
   padding-block: 0;
 }
 

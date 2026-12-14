@@ -121,11 +121,12 @@ export default class RecipeDetailView {
     const current = this.recipe();
     if (!current) return '';
     void this.#activeLang();
-    const raw = formatConvertedEatAmount(this.portions(), this.selectedUnit(), current.unitConversions);
-    if (raw.endsWith(' pcs')) {
-      return `${raw.slice(0, -4)} ${this.#transloco.translate('RECIPES.UNIT_PIECE')}`;
-    }
-    return raw;
+    return formatConvertedEatAmount(this.portions(), this.selectedUnit(), current.unitConversions, {
+      portion: this.#transloco.translate('RECIPES.UNIT_PORTION'),
+      piece: this.#transloco.translate('RECIPES.UNIT_PIECE'),
+      g: this.#transloco.translate('RECIPES.UNIT_G'),
+      ml: this.#transloco.translate('RECIPES.UNIT_ML'),
+    });
   });
 
   protected readonly scaledIngredients = computed<readonly ScaledIngredientView[]>(() => {
@@ -184,6 +185,7 @@ export default class RecipeDetailView {
       }));
   });
 
+  protected readonly unitLabelKeys = UNIT_LABEL_KEYS;
   protected readonly arrowLeftIcon = ArrowLeftIcon;
   protected readonly clockIcon = ClockIcon;
   protected readonly downloadIcon = DownloadIcon;

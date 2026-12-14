@@ -1,5 +1,7 @@
 export type EatUnit = 'portion' | 'piece' | 'g' | 'ml';
 
+export type EatUnitLabels = Partial<Record<EatUnit, string>>;
+
 export type IngredientUnit = 'g' | 'ml' | 'pcs' | 'tbsp' | 'tsp' | 'pinch';
 
 export interface MacroTotals {

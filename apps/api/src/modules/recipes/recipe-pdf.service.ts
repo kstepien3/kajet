@@ -44,10 +44,6 @@ function buildPdfFilename(title: string, recipeId: string): string {
   return `${slug}.pdf`;
 }
 
-function formatLocalizedYield(rawYield: string, pieceUnitSuffix: string): string {
-  return rawYield.endsWith(' pcs') ? `${rawYield.slice(0, -4)} ${pieceUnitSuffix}` : rawYield;
-}
-
 @Injectable()
 export class RecipePdfService {
   readonly #prisma: PrismaService;
@@ -69,10 +65,7 @@ export class RecipePdfService {
     const portions = query.portions ?? recipe.baseServings;
     const unit = query.unit ?? 'portion';
 
-    const yieldLabel = formatLocalizedYield(
-      formatConvertedEatAmount(portions, unit, recipe.unitConversions),
-      labels.pieceUnitSuffix
-    );
+    const yieldLabel = formatConvertedEatAmount(portions, unit, recipe.unitConversions, labels.eatUnits);
     const scaledIngredients = scaleIngredientsForCookPortions(
       recipe.ingredients.map(ing => ({
         id: ing.id,
