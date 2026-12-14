@@ -2,51 +2,14 @@ import type { IngredientUnit } from '@kajet/shared-contracts';
 
 import { createDefaultIngredientRow } from './recipe-editor.form';
 import type { RecipeIngredientFormRow } from './recipe-editor.types';
-
-const UNIT_ALIAS_MAP: ReadonlyMap<string, IngredientUnit> = new Map([
-  ['g', 'g'],
-  ['gr', 'g'],
-  ['gram', 'g'],
-  ['grams', 'g'],
-  ['gramów', 'g'],
-  ['ml', 'ml'],
-  ['milliliter', 'ml'],
-  ['milliliters', 'ml'],
-  ['pcs', 'pcs'],
-  ['pc', 'pcs'],
-  ['piece', 'pcs'],
-  ['pieces', 'pcs'],
-  ['szt', 'pcs'],
-  ['szt.', 'pcs'],
-  ['sztuk', 'pcs'],
-  ['sztuka', 'pcs'],
-  ['sztuki', 'pcs'],
-  ['tbsp', 'tbsp'],
-  ['tbs', 'tbsp'],
-  ['tablespoon', 'tbsp'],
-  ['tablespoons', 'tbsp'],
-  ['łyżka', 'tbsp'],
-  ['łyżki', 'tbsp'],
-  ['łyżek', 'tbsp'],
-  ['tsp', 'tsp'],
-  ['teaspoon', 'tsp'],
-  ['teaspoons', 'tsp'],
-  ['łyżeczka', 'tsp'],
-  ['łyżeczki', 'tsp'],
-  ['łyżeczek', 'tsp'],
-  ['pinch', 'pinch'],
-  ['pinches', 'pinch'],
-  ['szczypta', 'pinch'],
-  ['szczypty', 'pinch'],
-  ['szczypt', 'pinch'],
-]);
+import { INGREDIENT_UNIT_ALIASES } from './recipe-editor.unit-aliases';
 
 const LEADING_QTY_RE = /^(\d+(?:[.,]\d+)?)\s*(?:([a-zA-ZąćęłńóśźżĄĆĘŁŃÓŚŹŻ.]+)\s+)?(.+)$/;
 const TRAILING_QTY_RE = /^(.+?)\s*[-–:]?\s*(\d+(?:[.,]\d+)?)\s*([a-zA-ZąćęłńóśźżĄĆĘŁŃÓŚŹŻ.]+)?$/;
 
 function resolveUnit(rawToken: string | undefined): { unit: IngredientUnit; matched: boolean } {
   if (!rawToken) return { unit: 'pcs', matched: false };
-  const mapped = UNIT_ALIAS_MAP.get(rawToken.toLowerCase());
+  const mapped = INGREDIENT_UNIT_ALIASES[rawToken.toLowerCase()];
   return mapped ? { unit: mapped, matched: true } : { unit: 'pcs', matched: false };
 }
 
