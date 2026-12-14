@@ -128,61 +128,9 @@ export default class RecipeEditorView {
   #lastMentionedByStepId = new Map<string, readonly string[]>();
 
   constructor() {
-    this.#route.paramMap
-      .pipe(
-        map(params => params.get('id')),
-        takeUntilDestroyed(this.#destroyRef)
-      )
-      .subscribe(id => {
-        this.submitError.set(null);
-        this.editRecipeId.set(id);
-        this.#loadedRecipeId = null;
-
-        if (id) {
-          this.store.loadRecipeById(id);
-        } else {
-          this.store.clearSelectedRecipe();
-          this.#lastMentionedByStepId.clear();
-          this.model.set(createEmptyRecipeFormModel());
-        }
-      });
-
-    effect(() => {
-      const targetId = this.editRecipeId();
-      const loaded = this.store.selectedRecipe();
-      if (targetId && loaded?.id === targetId && this.#loadedRecipeId !== loaded.id) {
-        this.#loadedRecipeId = loaded.id;
-        untracked(() => {
-          this.#lastMentionedByStepId.clear();
-          this.model.set(recipeResponseToFormModel(loaded));
-        });
-      }
-    });
-
-    effect(() => {
-      const steps = this.model().steps;
-      let changed = false;
-      const nextSteps = steps.map(step => {
-        const mentioned = extractMentionedIngredientIds(step.stepText);
-        const prevMentioned = this.#lastMentionedByStepId.get(step.id) ?? [];
-        const removedFromMentions = new Set(prevMentioned.filter(id => !mentioned.includes(id)));
-        const preservedLegacy = step.ingredientIds.filter(
-          id => !mentioned.includes(id) && !removedFromMentions.has(id)
-        );
-        const nextIds = [...mentioned, ...preservedLegacy];
-        this.#lastMentionedByStepId.set(step.id, mentioned);
-        const same =
-          nextIds.length === step.ingredientIds.length && nextIds.every((id, i) => id === step.ingredientIds[i]);
-        if (same) return step;
-        changed = true;
-        return { ...step, ingredientIds: nextIds };
-      });
-      if (changed) {
-        untracked(() => {
-          this.model.update(current => ({ ...current, steps: nextSteps }));
-        });
-      }
-    });
+    this.#watchRouteParam();
+    this.#watchLoadedRecipe();
+    this.#watchMentionSync();
 
     this.#destroyRef.onDestroy(() => {
       this.store.clearSelectedRecipe();
@@ -323,6 +271,68 @@ export default class RecipeEditorView {
         order: index,
         dependsOnStepId: validDependency,
       };
+    });
+  }
+
+  #watchRouteParam(): void {
+    this.#route.paramMap
+      .pipe(
+        map(params => params.get('id')),
+        takeUntilDestroyed(this.#destroyRef)
+      )
+      .subscribe(id => {
+        this.submitError.set(null);
+        this.editRecipeId.set(id);
+        this.#loadedRecipeId = null;
+
+        if (id) {
+          this.store.loadRecipeById(id);
+        } else {
+          this.store.clearSelectedRecipe();
+          this.#lastMentionedByStepId.clear();
+          this.model.set(createEmptyRecipeFormModel());
+        }
+      });
+  }
+
+  #watchLoadedRecipe(): void {
+    effect(() => {
+      const targetId = this.editRecipeId();
+      const loaded = this.store.selectedRecipe();
+      if (targetId && loaded?.id === targetId && this.#loadedRecipeId !== loaded.id) {
+        this.#loadedRecipeId = loaded.id;
+        untracked(() => {
+          this.#lastMentionedByStepId.clear();
+          this.model.set(recipeResponseToFormModel(loaded));
+        });
+      }
+    });
+  }
+
+  #watchMentionSync(): void {
+    effect(() => {
+      const steps = this.model().steps;
+      let changed = false;
+      const nextSteps = steps.map(step => {
+        const mentioned = extractMentionedIngredientIds(step.stepText);
+        const prevMentioned = this.#lastMentionedByStepId.get(step.id) ?? [];
+        const removedFromMentions = new Set(prevMentioned.filter(id => !mentioned.includes(id)));
+        const preservedLegacy = step.ingredientIds.filter(
+          id => !mentioned.includes(id) && !removedFromMentions.has(id)
+        );
+        const nextIds = [...mentioned, ...preservedLegacy];
+        this.#lastMentionedByStepId.set(step.id, mentioned);
+        const same =
+          nextIds.length === step.ingredientIds.length && nextIds.every((id, i) => id === step.ingredientIds[i]);
+        if (same) return step;
+        changed = true;
+        return { ...step, ingredientIds: nextIds };
+      });
+      if (changed) {
+        untracked(() => {
+          this.model.update(current => ({ ...current, steps: nextSteps }));
+        });
+      }
     });
   }
 }
