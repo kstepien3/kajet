@@ -9,7 +9,7 @@ import { ZenIcon } from '@ui/icon';
 import { LogOutIcon, PlusIcon } from '@ui/icon/icons';
 
 import type { ShellNavItem } from '../../app-shell';
-import { ModeToggle } from '../mode-toggle/mode-toggle';
+import { MacroModeToggle } from '../macro-mode-toggle/macro-mode-toggle';
 
 @Component({
   selector: 'zen-app-shell-sidebar',
@@ -24,7 +24,7 @@ import { ModeToggle } from '../mode-toggle/mode-toggle';
     ZenAvatar,
     ZenButton,
     ZenIcon,
-    ModeToggle,
+    MacroModeToggle,
   ],
 })
 export class AppShellSidebar {

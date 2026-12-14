@@ -3,13 +3,13 @@ import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { KajetBrandLogo } from '@shared/components/brand-logo';
 
-import { ModeToggle } from '../mode-toggle/mode-toggle';
+import { MacroModeToggle } from '../macro-mode-toggle/macro-mode-toggle';
 
 @Component({
   selector: 'zen-app-shell-mobile-topbar',
   templateUrl: './app-shell-mobile-topbar.html',
   styleUrl: './app-shell-mobile-topbar.scss',
-  imports: [RouterLink, TranslocoPipe, KajetBrandLogo, ModeToggle],
+  imports: [RouterLink, TranslocoPipe, KajetBrandLogo, MacroModeToggle],
 })
 export class AppShellMobileTopbar {
   readonly isMacroMode = input<boolean>(false);

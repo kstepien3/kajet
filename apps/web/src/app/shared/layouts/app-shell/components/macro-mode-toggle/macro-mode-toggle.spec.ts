@@ -1,16 +1,16 @@
 import { TestBed } from '@angular/core/testing';
 
-import { ModeToggle } from './mode-toggle';
+import { MacroModeToggle } from './macro-mode-toggle';
 
-describe('ModeToggle', () => {
+describe('MacroModeToggle', () => {
   async function setup(
     props: { isMacroMode?: boolean; isUpdatingMode?: boolean; caption?: string | null; testId?: string } = {}
   ) {
     await TestBed.configureTestingModule({
-      imports: [ModeToggle],
+      imports: [MacroModeToggle],
     }).compileComponents();
 
-    const fixture = TestBed.createComponent(ModeToggle);
+    const fixture = TestBed.createComponent(MacroModeToggle);
     fixture.componentRef.setInput('isMacroMode', props.isMacroMode ?? false);
     fixture.componentRef.setInput('isUpdatingMode', props.isUpdatingMode ?? false);
     fixture.componentRef.setInput('caption', props.caption ?? null);

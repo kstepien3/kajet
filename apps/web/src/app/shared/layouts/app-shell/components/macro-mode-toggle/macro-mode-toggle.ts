@@ -5,12 +5,12 @@ import { FlameIcon } from '@ui/icon/icons';
 import { ZenSwitch } from '@ui/switch';
 
 @Component({
-  selector: 'zen-mode-toggle',
+  selector: 'zen-macro-mode-toggle',
   imports: [TranslocoPipe, ZenIcon, ZenSwitch],
-  templateUrl: './mode-toggle.html',
-  styleUrl: './mode-toggle.scss',
+  templateUrl: './macro-mode-toggle.html',
+  styleUrl: './macro-mode-toggle.scss',
 })
-export class ModeToggle {
+export class MacroModeToggle {
   readonly isMacroMode = input<boolean>(false);
   readonly isUpdatingMode = input<boolean>(false);
   readonly caption = input<string | null>(null);
