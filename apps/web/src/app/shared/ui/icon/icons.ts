@@ -2,7 +2,9 @@
 
 export { default as AlertCircleIcon } from 'lucide-static/icons/alert-circle.svg';
 export { default as AppleIcon } from 'lucide-static/icons/apple.svg';
+export { default as ArrowDownIcon } from 'lucide-static/icons/arrow-down.svg';
 export { default as ArrowLeftIcon } from 'lucide-static/icons/arrow-left.svg';
+export { default as ArrowUpIcon } from 'lucide-static/icons/arrow-up.svg';
 export { default as BookOpenIcon } from 'lucide-static/icons/book-open.svg';
 export { default as CalendarDaysIcon } from 'lucide-static/icons/calendar-days.svg';
 export { default as CameraIcon } from 'lucide-static/icons/camera.svg';
@@ -14,6 +16,7 @@ export { default as ChevronLeftIcon } from 'lucide-static/icons/chevron-left.svg
 export { default as ChevronRightIcon } from 'lucide-static/icons/chevron-right.svg';
 export { default as CircleIcon } from 'lucide-static/icons/circle.svg';
 export { default as CircleAlertIcon } from 'lucide-static/icons/circle-alert.svg';
+export { default as ClipboardPasteIcon } from 'lucide-static/icons/clipboard-paste.svg';
 export { default as ClockIcon } from 'lucide-static/icons/clock.svg';
 export { default as CoffeeIcon } from 'lucide-static/icons/coffee.svg';
 export { default as CopyIcon } from 'lucide-static/icons/copy.svg';
@@ -27,6 +30,7 @@ export { default as HomeIcon } from 'lucide-static/icons/home.svg';
 export { default as InfoIcon } from 'lucide-static/icons/info.svg';
 export { default as LeafIcon } from 'lucide-static/icons/leaf.svg';
 export { default as LinkIcon } from 'lucide-static/icons/link.svg';
+export { default as ListPlusIcon } from 'lucide-static/icons/list-plus.svg';
 export { default as LockIcon } from 'lucide-static/icons/lock.svg';
 export { default as LogOutIcon } from 'lucide-static/icons/log-out.svg';
 export { default as MinusIcon } from 'lucide-static/icons/minus.svg';

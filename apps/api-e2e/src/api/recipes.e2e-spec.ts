@@ -67,7 +67,7 @@ describe('Recipes endpoints (E2E)', () => {
       title: 'Overnight Berry Oats',
       sourceType: 'original',
       isPublic: false,
-      defaultSlot: 'breakfast',
+      defaultSlots: ['breakfast', 'supper'],
       tags: ['#family', '#quick'],
       activeTimeMinutes: 5,
       totalTimeMinutes: 10,
@@ -103,7 +103,7 @@ describe('Recipes endpoints (E2E)', () => {
           id: 'step-1',
           order: 0,
           label: 'Mix base',
-          instruction: 'Combine oats and milk in a bowl.',
+          stepText: 'Combine oats and milk in a bowl.',
           ingredientIds: ['ing-1', 'ing-2'],
         },
       ],
@@ -158,7 +158,7 @@ describe('Recipes endpoints (E2E)', () => {
           sourceAuthor: 'Marek Kowalczyk',
           sourceAuthorUrl: 'https://youtube.com/@kitchen',
           isPublic: false,
-          defaultSlot: 'lunch_dinner',
+          defaultSlots: ['lunch_dinner'],
           tags: ['#vegetarian', '#high-protein'],
           activeTimeMinutes: 10,
           totalTimeMinutes: 30,
@@ -189,7 +189,7 @@ describe('Recipes endpoints (E2E)', () => {
               id: 'step-1',
               order: 0,
               label: 'Roast tomatoes',
-              instruction: 'Roast tomatoes with olive oil for 18 minutes.',
+              stepText: 'Roast tomatoes with olive oil for 18 minutes.',
               timerSeconds: 1080,
               isBackground: true,
               ingredientIds: ['ing-1', 'ing-2'],
@@ -198,7 +198,7 @@ describe('Recipes endpoints (E2E)', () => {
               id: 'step-2',
               order: 1,
               label: 'Blend soup',
-              instruction: 'Blend roasted tomatoes until smooth.',
+              stepText: 'Blend roasted tomatoes until smooth.',
               dependsOnStepId: 'step-1',
               ingredientIds: [],
             },
@@ -293,12 +293,12 @@ describe('Recipes endpoints (E2E)', () => {
         .set('Authorization', `Bearer ${alice.accessToken}`)
         .send({
           title: 'Roasted Tomato Soup v2',
-          defaultSlot: null,
+          defaultSlots: [],
           perPortionMacrosOverride: null,
         })
         .expect(200);
       expect(clearedSoup.body.title).toBe('Roasted Tomato Soup v2');
-      expect(clearedSoup.body.defaultSlot).toBeNull();
+      expect(clearedSoup.body.defaultSlots).toEqual([]);
       expect(clearedSoup.body.cachedPerPortionMacros).toBeNull();
 
       await http.delete(`/api/recipes/${oats.id}`).set('Authorization', `Bearer ${bob.accessToken}`).expect(404);
@@ -348,7 +348,7 @@ describe('Recipes endpoints (E2E)', () => {
             {
               id: 'step-1',
               order: 0,
-              instruction: 'Use missing ingredient.',
+              stepText: 'Use missing ingredient.',
               ingredientIds: ['missing-id'],
             },
           ],

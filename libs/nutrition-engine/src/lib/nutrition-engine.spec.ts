@@ -5,11 +5,17 @@ import {
   calculateMacrosFromPer100,
   calculateRecipeMealMacros,
   calculateRecipePerPortionMacros,
+  extractMentionedIngredientIds,
   formatConvertedEatAmount,
+  formatStepMentionToken,
   getEatStepIncrement,
+  getStepAmountIncrement,
+  parseMentionQuantity,
+  parseStepTextSegments,
   resolveEatPortionMultiplier,
   roundToHalfStep,
   scaleIngredientsForCookPortions,
+  stripDeletedIngredientMentions,
   sumMacros,
 } from '../index.js';
 
@@ -249,5 +255,99 @@ describe('nutrition-engine', () => {
     expect(getEatStepIncrement('g', { gramsPerPortion: 200 })).toBe(0.25);
     expect(getEatStepIncrement('ml', { mlPerPortion: 250 })).toBe(0.2);
     expect(getEatStepIncrement('g', {})).toBe(0.5);
+  });
+
+  it('should extract, format, and scale step ingredient mention tokens across units', () => {
+    const stepText = 'Cut @{ing:ing-1|80} and @{ing:ing-2} in half, then reserve @{ing:ing-1|20}.';
+    expect(extractMentionedIngredientIds(stepText)).toEqual(['ing-1', 'ing-2']);
+
+    expect(formatStepMentionToken('ing-1')).toBe('@{ing:ing-1}');
+    expect(formatStepMentionToken('ing-1', 80)).toBe('@{ing:ing-1|80}');
+
+    expect(getStepAmountIncrement('g')).toBe(10);
+    expect(getStepAmountIncrement('ml')).toBe(10);
+    expect(getStepAmountIncrement('pcs')).toBe(0.5);
+    expect(getStepAmountIncrement('tbsp')).toBe(0.5);
+
+    const segments = parseStepTextSegments(
+      stepText,
+      [
+        { id: 'ing-1', name: 'Onion', unit: 'g' },
+        { id: 'ing-2', name: 'Apple', unit: 'pcs', unitLabel: 'szt.' },
+      ],
+      2
+    );
+
+    expect(segments).toEqual([
+      { kind: 'text', text: 'Cut ' },
+      {
+        kind: 'mention',
+        ingredientId: 'ing-1',
+        name: 'Onion',
+        unit: 'g',
+        rawQuantity: 80,
+        scaledQuantity: 160,
+        text: '160 g Onion',
+        resolved: true,
+      },
+      { kind: 'text', text: ' and ' },
+      {
+        kind: 'mention',
+        ingredientId: 'ing-2',
+        name: 'Apple',
+        unit: 'pcs',
+        rawQuantity: null,
+        scaledQuantity: null,
+        text: 'Apple',
+        resolved: true,
+      },
+      { kind: 'text', text: ' in half, then reserve ' },
+      {
+        kind: 'mention',
+        ingredientId: 'ing-1',
+        name: 'Onion',
+        unit: 'g',
+        rawQuantity: 20,
+        scaledQuantity: 40,
+        text: '40 g Onion',
+        resolved: true,
+      },
+      { kind: 'text', text: '.' },
+    ]);
+
+    expect(stripDeletedIngredientMentions(stepText, 'ing-1', 'Onion', 'g')).toBe(
+      'Cut 80 g Onion and @{ing:ing-2} in half, then reserve 20 g Onion.'
+    );
+  });
+
+  it('should parse mention quantities keeping only positive finite numbers', () => {
+    expect(parseMentionQuantity('80')).toBe(80);
+    expect(parseMentionQuantity('2.5')).toBe(2.5);
+    expect(parseMentionQuantity('0')).toBeNull();
+    expect(parseMentionQuantity('-5')).toBeNull();
+    expect(parseMentionQuantity('abc')).toBeNull();
+    expect(parseMentionQuantity('')).toBeNull();
+    expect(parseMentionQuantity(null)).toBeNull();
+    expect(parseMentionQuantity(undefined)).toBeNull();
+    expect(parseMentionQuantity(0)).toBeNull();
+    expect(parseMentionQuantity(Number.NaN)).toBeNull();
+    expect(parseMentionQuantity(12.75)).toBe(12.75);
+  });
+
+  it('should keep mention parsing re-entrant across interleaved calls', () => {
+    const stepText = 'Add @{ing:ing-1|80} then @{ing:ing-2}.';
+    const ingredients = [
+      { id: 'ing-1', name: 'Onion', unit: 'g' as const },
+      { id: 'ing-2', name: 'Apple', unit: 'pcs' as const },
+    ];
+
+    const first = parseStepTextSegments(stepText, ingredients, 1);
+    const ids = extractMentionedIngredientIds(stepText);
+    const second = parseStepTextSegments(stepText, ingredients, 2);
+
+    expect(first[1]).toMatchObject({ ingredientId: 'ing-1', rawQuantity: 80, scaledQuantity: 80 });
+    expect(ids).toEqual(['ing-1', 'ing-2']);
+    expect(second[1]).toMatchObject({ ingredientId: 'ing-1', rawQuantity: 80, scaledQuantity: 160 });
+    expect(extractMentionedIngredientIds(stepText)).toEqual(['ing-1', 'ing-2']);
   });
 });

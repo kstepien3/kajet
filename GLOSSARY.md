@@ -69,7 +69,7 @@ A Member's planned or logged meal in a specific date and Meal Slot, backed by a 
 _Avoid_: Meal log, Scheduled dish, Calendar event
 
 **Meal Slot**:
-One of the four chronological daily meal groupings: `Breakfast`, `Lunch/Dinner`, `Supper`, or `Snack/Other`.
+One of the four chronological daily meal groupings: `Breakfast`, `Dinner` (enum `lunch_dinner`), `Supper`, or `Snack` (enum `snack_other`).
 _Avoid_: Meal category, Time of day, Period
 
 **Cook Portions**:

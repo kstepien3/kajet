@@ -75,17 +75,17 @@ describe('RecipeDetailView', () => {
     };
   }
 
-  it('should render imported attribution, equipment cards, Family Note, ingredients with pantry badge, and ordered micro-steps', async () => {
+  it('should render imported attribution, equipment cards, Family Note, ingredients without pantry badge, and ordered micro-steps', async () => {
     const { el, httpTesting } = await setup({ recipe: importedRecipe, profile: { appMode: 'simple' } });
 
     expect(el.querySelector('h1')?.textContent?.trim()).toBe('Shakshuka with Feta');
     expect(el.querySelector('[data-testid="recipe-attribution-imported"]')).not.toBeNull();
-    expect(el.textContent).toContain('Private (Imported)');
+    expect(el.textContent).toContain('Private import');
     expect(el.textContent).toContain('Joanna Nowak');
 
     const sourceLink = el.querySelector<HTMLAnchorElement>('[data-testid="recipe-source-url-link"]');
     expect(sourceLink?.getAttribute('href')).toBe('https://www.kwestiasmaku.com/przepis/szakszuka-z-feta');
-    expect(sourceLink?.textContent).toContain('https://www.kwestiasmaku.com/przepis/szakszuka-z-feta');
+    expect(sourceLink?.textContent).toContain('kwestiasmaku.com');
     expect(sourceLink?.getAttribute('target')).toBe('_blank');
 
     const authorLink = el.querySelector<HTMLAnchorElement>('[data-testid="recipe-source-author-link"]');
@@ -97,7 +97,7 @@ describe('RecipeDetailView', () => {
     expect(el.querySelector('[data-testid="recipe-family-note"]')?.textContent).toContain(
       'Cook eggs gently over low heat.'
     );
-    expect(el.querySelector('[data-testid="ingredient-pantry-badge"]')).not.toBeNull();
+    expect(el.querySelector('[data-testid="ingredient-pantry-badge"]')).toBeNull();
 
     const stepItems = el.querySelectorAll('[data-testid="recipe-step-item"]');
     expect(stepItems.length).toBe(2);
@@ -105,6 +105,24 @@ describe('RecipeDetailView', () => {
     expect(stepItems[1]?.textContent).toContain('Set eggs');
 
     expect(el.querySelector('[data-testid="macro-pill"]')).toBeNull();
+
+    const tagChip = el.querySelector<HTMLButtonElement>('[data-testid="recipe-detail-tag-#quick"]');
+    expect(tagChip?.hasAttribute('zen-chip')).toBe(true);
+    expect(tagChip?.getAttribute('data-variant')).toBe('filled');
+    expect(tagChip?.getAttribute('data-color')).toBe('success');
+
+    httpTesting.verify();
+  });
+
+  it('should filter by tag and navigate to /recipes when a hero tag chip is clicked', async () => {
+    const { fixture, el, httpTesting, recipesStore, navigateSpy } = await setup({ recipe: importedRecipe });
+
+    el.querySelector<HTMLButtonElement>('[data-testid="recipe-detail-tag-#vegetarian"]')?.click();
+    await fixture.whenStable();
+
+    expect(recipesStore.tag()).toBe('#vegetarian');
+    expect(navigateSpy).toHaveBeenCalledWith(['/recipes']);
+    httpTesting.expectOne(req => req.url === '/api/recipes' && req.params.get('tag') === '#vegetarian').flush([]);
     httpTesting.verify();
   });
 
@@ -113,7 +131,7 @@ describe('RecipeDetailView', () => {
 
     expect(el.querySelector('[data-testid="recipe-attribution-original"]')).not.toBeNull();
     expect(el.textContent).toContain('Own recipe');
-    expect(el.textContent).toContain('Grandma Halina');
+    expect(el.textContent).toContain('Recipe by: Grandma Halina');
     expect(el.querySelector('[data-testid="recipe-source-url-link"]')).toBeNull();
     expect(el.querySelector('[data-testid="recipe-source-author-link"]')).toBeNull();
     expect(el.querySelector('[data-testid="macro-pill"]')?.textContent?.trim()).toBe('Macros not provided');
@@ -142,6 +160,8 @@ describe('RecipeDetailView', () => {
     const { el: fileEl, httpTesting: fileHttp } = await setup({ recipe: fileImported });
 
     expect(fileEl.querySelector('[data-testid="recipe-private-imported-pill"]')).not.toBeNull();
+    expect(fileEl.querySelector('[data-testid="recipe-source-icon-tile"]')).not.toBeNull();
+    expect(fileEl.querySelector('[data-testid="recipe-source-label"]')?.textContent?.trim()).toBe('Imported recipe');
     expect(fileEl.querySelector('[data-testid="recipe-source-url-link"]')).toBeNull();
     expect(fileEl.querySelector('[data-testid="recipe-copy-source-button"]')).toBeNull();
     expect(fileEl.querySelector('[data-testid="recipe-share-source-button"]')).toBeNull();
@@ -248,12 +268,12 @@ describe('RecipeDetailView', () => {
     httpTesting.verify();
   });
 
-  it('should show Slice 2C notice on Edit click and confirm before deleting a recipe', async () => {
-    const { fixture, el, httpTesting, toastService, navigateSpy } = await setup({ recipe: importedRecipe });
+  it('should navigate to /recipes/:id/edit on Edit click and confirm before deleting a recipe', async () => {
+    const { fixture, el, httpTesting, navigateSpy } = await setup({ recipe: importedRecipe });
 
     el.querySelector<HTMLButtonElement>('[data-testid="recipe-edit-button"]')?.click();
     await fixture.whenStable();
-    expect(toastService.items().some(item => item.message.includes('next update'))).toBe(true);
+    expect(navigateSpy).toHaveBeenCalledWith(['/recipes', importedRecipe.id, 'edit']);
 
     el.querySelector<HTMLButtonElement>('[data-testid="recipe-delete-button"]')?.click();
     await fixture.whenStable();
@@ -269,6 +289,36 @@ describe('RecipeDetailView', () => {
     await fixture.whenStable();
 
     expect(navigateSpy).toHaveBeenCalledWith(['/recipes']);
+    httpTesting.verify();
+  });
+
+  it('should render inline bold scaled ingredient mentions inside preparation steps without @ prefix', async () => {
+    const mentionRecipe: RecipeResponse = {
+      ...importedRecipe,
+      steps: [
+        {
+          id: 'step-m1',
+          order: 0,
+          label: 'Prep',
+          stepText: 'Simmer @{ing:ing-1|200} with @{ing:ing-2} gently.',
+          isBackground: false,
+          ingredientIds: ['ing-1', 'ing-2'],
+        },
+      ],
+    };
+    const { fixture, el, httpTesting } = await setup({ recipe: mentionRecipe });
+
+    const stepMentions = () =>
+      Array.from(el.querySelectorAll<HTMLElement>('.step-mention-inline')).map(node => node.textContent?.trim());
+
+    expect(stepMentions()).toEqual(['200 g Chopped tomatoes', 'Olive oil']);
+    expect(el.querySelector('[data-testid="recipe-step-item"]')?.textContent).not.toContain('@{ing:');
+    expect(el.querySelector('[data-testid="recipe-step-item"]')?.textContent).not.toContain('@');
+
+    el.querySelector<HTMLButtonElement>('[data-testid="recipe-scale-increase"]')?.click();
+    await fixture.whenStable();
+
+    expect(stepMentions()).toEqual(['250 g Chopped tomatoes', 'Olive oil']);
     httpTesting.verify();
   });
 });

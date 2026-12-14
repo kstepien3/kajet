@@ -1,4 +1,4 @@
-import type { EquipmentType, Language, MealSlot } from '@kajet/shared-contracts';
+import type { EquipmentType, IngredientUnit, Language, MealSlot } from '@kajet/shared-contracts';
 
 export interface PdfLabels {
   slots: Record<MealSlot, string>;
@@ -28,17 +28,18 @@ export interface PdfLabels {
   attributionOriginalNotice: string;
   ingredientFallback: string;
   pieceUnitSuffix: string;
+  units: Record<IngredientUnit, string>;
 }
 
 const EN_LABELS: PdfLabels = {
   slots: {
     breakfast: 'Breakfast',
-    lunch_dinner: 'Lunch / Dinner',
+    lunch_dinner: 'Dinner',
     supper: 'Supper',
-    snack_other: 'Snack / Other',
+    snack_other: 'Snack',
   },
   equipment: {
-    pan: 'Skillet / Pan',
+    pan: 'Skillet',
     pot: 'Pot',
     oven: 'Oven',
     blender: 'Blender',
@@ -69,10 +70,18 @@ const EN_LABELS: PdfLabels = {
   timerPrefix: 'Timer',
   stepIngredientsPrefix: 'Use',
   attributionAuthor: 'Author',
-  attributionImportedNotice: 'Private personal copy in Kajet (ADR-0002) — do not redistribute publicly.',
+  attributionImportedNotice: 'Private personal copy in Kajet — do not redistribute publicly.',
   attributionOriginalNotice: 'Prepared with Kajet — family kitchen notebook.',
   ingredientFallback: 'Ingredient',
   pieceUnitSuffix: 'pcs',
+  units: {
+    g: 'g',
+    ml: 'ml',
+    pcs: 'pcs',
+    tbsp: 'tbsp',
+    tsp: 'tsp',
+    pinch: 'pinch',
+  },
 };
 
 const PL_LABELS: PdfLabels = {
@@ -80,7 +89,7 @@ const PL_LABELS: PdfLabels = {
     breakfast: 'Śniadanie',
     lunch_dinner: 'Obiad',
     supper: 'Kolacja',
-    snack_other: 'Przekąska / Inne',
+    snack_other: 'Przekąska',
   },
   equipment: {
     pan: 'Patelnia',
@@ -114,10 +123,18 @@ const PL_LABELS: PdfLabels = {
   timerPrefix: 'Minutnik',
   stepIngredientsPrefix: 'Użyj',
   attributionAuthor: 'Autor',
-  attributionImportedNotice: 'Prywatna kopia w Kajecie (ADR-0002) — wyłącznie do użytku domowego.',
+  attributionImportedNotice: 'Prywatna kopia w Kajecie — wyłącznie do użytku domowego.',
   attributionOriginalNotice: 'Wygenerowano w Kajecie — rodzinnym przepiśniku.',
   ingredientFallback: 'Składnik',
   pieceUnitSuffix: 'szt.',
+  units: {
+    g: 'g',
+    ml: 'ml',
+    pcs: 'szt.',
+    tbsp: 'łyżka',
+    tsp: 'łyżeczka',
+    pinch: 'szczypta',
+  },
 };
 
 export function getPdfLabels(lang: Language): PdfLabels {

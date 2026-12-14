@@ -3,7 +3,14 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { marker } from '@jsverse/transloco-keys-manager/marker';
-import { formatConvertedEatAmount, roundToHalfStep, scaleIngredientsForCookPortions } from '@kajet/nutrition-engine';
+import {
+  formatConvertedEatAmount,
+  parseStepTextSegments,
+  roundToHalfStep,
+  scaleIngredientsForCookPortions,
+  type StepMentionIngredientInput,
+  type StepTextSegment,
+} from '@kajet/nutrition-engine';
 import {
   type EatUnit,
   EatUnitSchema,
@@ -12,7 +19,7 @@ import {
   type RecipeIngredient,
   type RecipeMicroStep,
 } from '@kajet/shared-contracts';
-import { EquipmentIcon, MacroPill, MealSlotBadge, RecipePhoto } from '@shared/components';
+import { EquipmentIcon, MacroPill, MealSlotBadges, RecipePhoto } from '@shared/components';
 import { ZenAlert } from '@ui/alert';
 import { ZenButton } from '@ui/button';
 import { ZenDialogService } from '@ui/dialog';
@@ -35,6 +42,8 @@ import { AuthStore } from '@/core/auth';
 
 import { DeleteRecipeConfirmDialog } from '../../components/delete-recipe-confirm-dialog/delete-recipe-confirm-dialog';
 import { RecipeAttributionCard } from '../../components/recipe-attribution-card/recipe-attribution-card';
+import { RecipeTags } from '../../components/recipe-tags';
+import { UNIT_LABEL_KEYS } from '../../models/recipe-editor.meta';
 import { RecipeShareService } from '../../services/recipe-share.service';
 import { RecipesApiService } from '../../services/recipes-api.service';
 import { RecipesStore } from '../../store/recipes.store';
@@ -47,6 +56,11 @@ interface ScaledIngredientView {
   readonly isStaple: boolean;
   readonly optional: boolean;
   readonly notes?: string;
+}
+
+interface OrderedStepView extends RecipeMicroStep {
+  readonly timerMinutes: number | null;
+  readonly segments: readonly StepTextSegment[];
 }
 
 interface UnitOption {
@@ -66,8 +80,9 @@ interface UnitOption {
     RecipePhoto,
     MacroPill,
     EquipmentIcon,
-    MealSlotBadge,
+    MealSlotBadges,
     RecipeAttributionCard,
+    RecipeTags,
   ],
   templateUrl: './recipe-detail.html',
   styleUrl: './recipe-detail.scss',
@@ -147,10 +162,26 @@ export default class RecipeDetailView {
     });
   });
 
-  protected readonly orderedSteps = computed<readonly RecipeMicroStep[]>(() => {
+  protected readonly orderedSteps = computed<readonly OrderedStepView[]>(() => {
     const current = this.recipe();
     if (!current) return [];
-    return [...current.steps].sort((a, b) => a.order - b.order);
+    void this.#activeLang();
+    const fallbackName = this.#transloco.translate('RECIPES.INGREDIENT_FALLBACK');
+    const scaleFactor = current.baseServings > 0 ? this.portions() / current.baseServings : 1;
+    const mentionIngredients: StepMentionIngredientInput[] = current.ingredients.map(ing => ({
+      id: ing.id,
+      name: ing.customName ?? ing.productId ?? fallbackName,
+      unit: ing.unit,
+      unitLabel: this.#transloco.translate(UNIT_LABEL_KEYS[ing.unit]),
+    }));
+
+    return [...current.steps]
+      .sort((a, b) => a.order - b.order)
+      .map(step => ({
+        ...step,
+        timerMinutes: step.timerSeconds !== undefined ? Math.max(1, Math.round(step.timerSeconds / 60)) : null,
+        segments: parseStepTextSegments(step.stepText, mentionIngredients, scaleFactor, fallbackName),
+      }));
   });
 
   protected readonly arrowLeftIcon = ArrowLeftIcon;
@@ -224,26 +255,10 @@ export default class RecipeDetailView {
     void this.#router.navigate(['/recipes']);
   }
 
-  openEditNotice(): void {
-    this.#toast.info(this.#transloco.translate('RECIPES.EDIT_COMING_SOON'));
-  }
-
-  async copySourceUrl(url: string): Promise<void> {
-    const copied = await this.#shareService.copyText(url);
-    if (copied) {
-      this.#toast.success(this.#transloco.translate('RECIPES.COPY_LINK_SUCCESS'));
-    } else {
-      this.#toast.error(this.#transloco.translate('RECIPES.COPY_LINK_FAILED'));
-    }
-  }
-
-  async shareSourceUrl(title: string, url: string): Promise<void> {
-    const result = await this.#shareService.shareSourceUrl(title, url);
-    if (result === 'copied') {
-      this.#toast.success(this.#transloco.translate('RECIPES.COPY_LINK_SUCCESS'));
-    } else if (result === 'failed') {
-      this.#toast.error(this.#transloco.translate('RECIPES.COPY_LINK_FAILED'));
-    }
+  editRecipe(): void {
+    const current = this.recipe();
+    if (!current) return;
+    void this.#router.navigate(['/recipes', current.id, 'edit']);
   }
 
   async downloadOrSharePdf(): Promise<void> {
@@ -296,9 +311,5 @@ export default class RecipeDetailView {
         this.#toast.error(this.#transloco.translate('ERRORS.RECIPE_DELETE_FAILED'));
       },
     });
-  }
-
-  stepTimerMinutes(timerSeconds: number): number {
-    return Math.max(1, Math.round(timerSeconds / 60));
   }
 }

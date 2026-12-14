@@ -9,6 +9,7 @@ import type {
   RecipeResponse,
   UpdateRecipeInput,
 } from '@kajet/shared-contracts';
+import { RECIPE_ERROR_CODES } from '@kajet/shared-contracts';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 
 import { Prisma } from '../../generated/prisma/client';
@@ -37,7 +38,7 @@ export class RecipesService {
     const records = await this.#prisma.recipe.findMany({
       where: {
         ownerUserId: userId,
-        ...(query.slot !== undefined ? { defaultSlot: CONTRACT_TO_MEAL_SLOT[query.slot] } : {}),
+        ...(query.slot !== undefined ? { defaultSlots: { has: CONTRACT_TO_MEAL_SLOT[query.slot] } } : {}),
       },
       orderBy: { updatedAt: 'desc' },
       select: RECIPE_SELECT,
@@ -72,7 +73,7 @@ export class RecipesService {
         sourceAuthor: input.sourceAuthor ?? null,
         sourceAuthorUrl: input.sourceAuthorUrl ?? null,
         isPublic: input.isPublic,
-        defaultSlot: input.defaultSlot ? CONTRACT_TO_MEAL_SLOT[input.defaultSlot] : null,
+        defaultSlots: (input.defaultSlots ?? []).map(item => CONTRACT_TO_MEAL_SLOT[item]),
         imageUrl: input.imageUrl ?? null,
         tags: input.tags,
         activeTimeMinutes: input.activeTimeMinutes,
@@ -130,7 +131,10 @@ export class RecipesService {
 
   #assertPrivateImportedInvariant(sourceType: RecipeOriginType, isPublic: boolean): void {
     if (sourceType === 'imported' && isPublic) {
-      throw new BadRequestException('Imported recipes are strictly private and cannot be published');
+      throw new BadRequestException({
+        code: RECIPE_ERROR_CODES.IMPORTED_RECIPE_PRIVATE,
+        message: 'Imported recipes are strictly private and cannot be published',
+      });
     }
   }
 
@@ -142,7 +146,10 @@ export class RecipesService {
     for (const step of steps) {
       for (const ingredientId of step.ingredientIds) {
         if (!ingredientIds.has(ingredientId)) {
-          throw new BadRequestException(`Step "${step.id}" references missing ingredientId "${ingredientId}"`);
+          throw new BadRequestException({
+            code: RECIPE_ERROR_CODES.STEP_INGREDIENT_MISSING,
+            message: `Step "${step.id}" references missing ingredientId "${ingredientId}"`,
+          });
         }
       }
     }
@@ -159,7 +166,10 @@ export class RecipesService {
     const nextActiveTime = input.activeTimeMinutes ?? existing.activeTimeMinutes;
     const nextTotalTime = input.totalTimeMinutes ?? existing.totalTimeMinutes;
     if (nextTotalTime < nextActiveTime) {
-      throw new BadRequestException('totalTimeMinutes cannot be less than activeTimeMinutes');
+      throw new BadRequestException({
+        code: RECIPE_ERROR_CODES.TOTAL_TIME_BELOW_ACTIVE,
+        message: 'totalTimeMinutes cannot be less than activeTimeMinutes',
+      });
     }
 
     const nextIngredients = input.ingredients ?? parseRecipeIngredientsJson(existing.ingredients);
@@ -184,8 +194,8 @@ export class RecipesService {
       ...(input.sourceAuthor !== undefined ? { sourceAuthor: input.sourceAuthor } : {}),
       ...(input.sourceAuthorUrl !== undefined ? { sourceAuthorUrl: input.sourceAuthorUrl } : {}),
       ...(input.isPublic !== undefined ? { isPublic: input.isPublic } : {}),
-      ...(input.defaultSlot !== undefined
-        ? { defaultSlot: input.defaultSlot === null ? null : CONTRACT_TO_MEAL_SLOT[input.defaultSlot] }
+      ...(input.defaultSlots !== undefined
+        ? { defaultSlots: input.defaultSlots.map(item => CONTRACT_TO_MEAL_SLOT[item]) }
         : {}),
       ...(input.imageUrl !== undefined ? { imageUrl: input.imageUrl } : {}),
       ...(input.tags !== undefined ? { tags: input.tags } : {}),

@@ -1,4 +1,4 @@
-import type { ScaledIngredient } from '@kajet/nutrition-engine';
+import { parseStepTextSegments, type ScaledIngredient, type StepMentionIngredientInput } from '@kajet/nutrition-engine';
 import type { RecipeResponse } from '@kajet/shared-contracts';
 
 import type { PdfLabels } from './recipe-pdf.i18n';
@@ -62,12 +62,20 @@ export function drawIngredientsSection(
 export function drawStepsSection(
   ctx: PdfRenderContext,
   recipe: RecipeResponse,
-  scaledIngredients: readonly ScaledIngredient[]
+  scaledIngredients: readonly ScaledIngredient[],
+  portions = recipe.baseServings
 ): void {
   const { doc, labels, contentWidth } = ctx;
   ensureSpaceForStepsHeading(doc, labels);
 
+  const scaleFactor = recipe.baseServings > 0 ? portions / recipe.baseServings : 1;
   const ingredientNameById = new Map(scaledIngredients.map(ing => [ing.id, ing.name]));
+  const mentionIngredients: StepMentionIngredientInput[] = scaledIngredients.map(ing => ({
+    id: ing.id,
+    name: ing.name,
+    unit: ing.unit,
+    unitLabel: labels.units[ing.unit],
+  }));
   const sortedSteps = [...recipe.steps].sort((a, b) => a.order - b.order);
 
   sortedSteps.forEach((step, index) => {
@@ -84,11 +92,28 @@ export function drawStepsSection(
       .fillColor(PDF_COLORS.terracotta)
       .text(stepHeaderParts.join('  ·  '), PDF_PAGE_MARGIN, doc.y, { width: contentWidth });
 
-    doc
-      .font(PDF_FONT_REGULAR)
-      .fontSize(10.5)
-      .fillColor(PDF_COLORS.ink)
-      .text(step.instruction, PDF_PAGE_MARGIN + 8, doc.y + 2, { width: contentWidth - 8 });
+    const parsedSegments = parseStepTextSegments(
+      step.stepText,
+      mentionIngredients,
+      scaleFactor,
+      labels.ingredientFallback
+    );
+    const segments = parsedSegments.length > 0 ? parsedSegments : [{ kind: 'text' as const, text: step.stepText }];
+    segments.forEach((seg, segIdx) => {
+      const isLast = segIdx === segments.length - 1;
+      doc
+        .font(seg.kind === 'mention' ? PDF_FONT_BOLD : PDF_FONT_REGULAR)
+        .fontSize(10.5)
+        .fillColor(PDF_COLORS.ink);
+      if (segIdx === 0) {
+        doc.text(seg.text, PDF_PAGE_MARGIN + 8, doc.y + 2, {
+          width: contentWidth - 8,
+          continued: !isLast,
+        });
+      } else {
+        doc.text(seg.text, { continued: !isLast });
+      }
+    });
 
     if (step.ingredientIds.length > 0) {
       const names = step.ingredientIds

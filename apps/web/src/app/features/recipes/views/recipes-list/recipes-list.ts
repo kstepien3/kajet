@@ -1,17 +1,18 @@
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { EquipmentIcon, MacroPill, MealSlotBadge, MealSlotPicker, RecipePhoto } from '@shared/components';
+import { EquipmentIcon, MacroPill, MealSlotBadges, MealSlotPicker, RecipePhoto } from '@shared/components';
 import { ZenAlert } from '@ui/alert';
 import { ZenButton } from '@ui/button';
 import { ZenCard } from '@ui/card';
 import { ZenIcon } from '@ui/icon';
-import { BookOpenIcon, ClockIcon, LockIcon, PlusIcon, SearchIcon, TagIcon } from '@ui/icon/icons';
+import { BookOpenIcon, ClockIcon, LockIcon, PlusIcon, SearchIcon } from '@ui/icon/icons';
 import { ZenInput } from '@ui/input';
 import { ZenPageHeader } from '@ui/page-header';
 
 import { AuthStore } from '@/core/auth';
 
+import { RecipeTagFilter, RecipeTags } from '../../components/recipe-tags';
 import { AddRecipeDialogService } from '../../services/add-recipe-dialog.service';
 import { RecipesStore } from '../../store/recipes.store';
 
@@ -29,8 +30,10 @@ import { RecipesStore } from '../../store/recipes.store';
     RecipePhoto,
     MacroPill,
     EquipmentIcon,
-    MealSlotBadge,
+    MealSlotBadges,
     MealSlotPicker,
+    RecipeTagFilter,
+    RecipeTags,
   ],
   templateUrl: './recipes-list.html',
   styleUrl: './recipes-list.scss',
@@ -44,13 +47,12 @@ export default class RecipesListView {
   protected readonly lockIcon = LockIcon;
   protected readonly plusIcon = PlusIcon;
   protected readonly searchIcon = SearchIcon;
-  protected readonly tagIcon = TagIcon;
 
   readonly #authStore = inject(AuthStore);
   readonly #addRecipeDialog = inject(AddRecipeDialogService);
 
   constructor() {
-    this.store.loadRecipes();
+    this.store.loadRecipes({ ensureAllTags: true });
   }
 
   openAddRecipeDialog(): void {
@@ -59,9 +61,5 @@ export default class RecipesListView {
 
   onSearchChange(value: string | number | null): void {
     this.store.setSearch(value === null ? '' : String(value));
-  }
-
-  toggleTag(tag: string): void {
-    this.store.setTagFilter(this.store.tag() === tag ? null : tag);
   }
 }

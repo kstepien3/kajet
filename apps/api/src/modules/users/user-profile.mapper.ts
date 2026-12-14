@@ -1,9 +1,13 @@
-import type {
-  AppMode as ContractAppMode,
-  HouseholdRole,
-  Language as ContractLanguage,
-  UnitSystem as ContractUnitSystem,
-  UserProfile,
+import {
+  type AppMode as ContractAppMode,
+  AppModeSchema,
+  type HouseholdRole,
+  HouseholdRoleSchema,
+  type Language as ContractLanguage,
+  LanguageSchema,
+  type UnitSystem as ContractUnitSystem,
+  UnitSystemSchema,
+  type UserProfile,
 } from '@kajet/shared-contracts';
 
 import {
@@ -39,20 +43,11 @@ export const MEMBER_ROLE_FIELDS = {
   role: true,
 } as const;
 
-export const CONTRACT_TO_LANGUAGE: Record<ContractLanguage, Language> = {
-  en: Language.en,
-  pl: Language.pl,
-};
+export const CONTRACT_TO_LANGUAGE: Record<ContractLanguage, Language> = Language;
 
-export const CONTRACT_TO_UNIT_SYSTEM: Record<ContractUnitSystem, UnitSystem> = {
-  metric: UnitSystem.metric,
-  imperial: UnitSystem.imperial,
-};
+export const CONTRACT_TO_UNIT_SYSTEM: Record<ContractUnitSystem, UnitSystem> = UnitSystem;
 
-export const CONTRACT_TO_APP_MODE: Record<ContractAppMode, AppMode> = {
-  simple: AppMode.simple,
-  macro: AppMode.macro,
-};
+export const CONTRACT_TO_APP_MODE: Record<ContractAppMode, AppMode> = AppMode;
 
 export interface UserWithActiveHouseholdRecord {
   id: string;
@@ -74,25 +69,13 @@ export interface UserWithActiveHouseholdRecord {
   } | null;
 }
 
-const HOUSEHOLD_ROLE_MAP: Record<PrismaHouseholdRole, HouseholdRole> = {
-  [PrismaHouseholdRole.owner]: 'owner',
-  [PrismaHouseholdRole.member]: 'member',
-};
+const HOUSEHOLD_ROLE_MAP: Record<PrismaHouseholdRole, HouseholdRole> = HouseholdRoleSchema.enum;
 
-const LANGUAGE_TO_CONTRACT: Record<Language, ContractLanguage> = {
-  [Language.en]: 'en',
-  [Language.pl]: 'pl',
-};
+const LANGUAGE_TO_CONTRACT: Record<Language, ContractLanguage> = LanguageSchema.enum;
 
-const UNIT_SYSTEM_TO_CONTRACT: Record<UnitSystem, ContractUnitSystem> = {
-  [UnitSystem.metric]: 'metric',
-  [UnitSystem.imperial]: 'imperial',
-};
+const UNIT_SYSTEM_TO_CONTRACT: Record<UnitSystem, ContractUnitSystem> = UnitSystemSchema.enum;
 
-const APP_MODE_TO_CONTRACT: Record<AppMode, ContractAppMode> = {
-  [AppMode.simple]: 'simple',
-  [AppMode.macro]: 'macro',
-};
+const APP_MODE_TO_CONTRACT: Record<AppMode, ContractAppMode> = AppModeSchema.enum;
 
 /** Maps a Prisma user + active household projection to a sanitized `UserProfile` DTO. */
 export function mapUserToProfile(record: UserWithActiveHouseholdRecord): UserProfile {

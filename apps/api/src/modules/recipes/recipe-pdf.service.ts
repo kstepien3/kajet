@@ -94,6 +94,7 @@ export class RecipePdfService {
       recipe,
       lang,
       yieldLabel,
+      portions,
       scaledIngredients,
       scaledMacros,
       imageBuffer,

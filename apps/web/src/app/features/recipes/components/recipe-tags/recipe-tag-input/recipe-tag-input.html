@@ -1,0 +1,82 @@
+@if (label()) {
+  <zen-label [disabled]="disabled()" [for]="id()" [id]="labelId()" [required]="required()">{{ label() }}</zen-label>
+}
+
+@if (value().length > 0) {
+  <div class="selected-tags-row" data-testid="editor-selected-tags">
+    @for (tag of value(); track tag) {
+      <button
+        class="selected-tag-chip"
+        color="success"
+        size="sm"
+        type="button"
+        variant="filled"
+        zen-chip
+        [attr.aria-label]="'RECIPE_EDITOR.TAGS_REMOVE_BUTTON' | transloco: { tag }"
+        [attr.data-testid]="'editor-tag-chip-' + tag"
+        [disabled]="isInteractiveDisabled()"
+        (click)="removeTag(tag)"
+      >
+        <span>{{ tag }}</span>
+        <zen-icon [icon]="xIcon" [size]="12" />
+      </button>
+    }
+  </div>
+}
+
+<div class="tag-entry-row">
+  <zen-input
+    class="tag-input-flex"
+    [ariaLabel]="'RECIPE_EDITOR.TAGS_INPUT_LABEL' | transloco"
+    [describedBy]="describedBy()"
+    [disabled]="disabled()"
+    [id]="id()"
+    [invalid]="invalid()"
+    [placeholder]="'RECIPE_EDITOR.TAGS_INPUT_PLACEHOLDER' | transloco"
+    [readonly]="readonly()"
+    [value]="tagDraft()"
+    (keydown)="onTagKeydown($event)"
+    (valueChange)="onTagDraftInput($event)"
+  />
+  <button
+    class="tag-add-btn"
+    color="success"
+    data-testid="editor-tag-add"
+    type="button"
+    variant="solid"
+    zen-button
+    [disabled]="isInteractiveDisabled()"
+    (click)="addTagFromDraft()"
+  >
+    <zen-icon [icon]="plusIcon" [size]="16" />
+    <span>{{ 'RECIPE_EDITOR.TAGS_ADD_BUTTON' | transloco }}</span>
+  </button>
+</div>
+
+@if (unselectedSuggestedTags().length > 0) {
+  <div class="suggested-tags-row">
+    @for (label of unselectedSuggestedTags(); track label) {
+      <button
+        class="suggested-tag-pill"
+        color="neutral"
+        size="sm"
+        type="button"
+        variant="outline"
+        zen-chip
+        [attr.data-testid]="'editor-suggested-tag-' + label"
+        [disabled]="isInteractiveDisabled()"
+        (click)="addSuggestedTag(label)"
+      >
+        <span>+ {{ label }}</span>
+      </button>
+    }
+  </div>
+}
+
+@if (shouldShowError()) {
+  @for (error of errors(); track $index) {
+    <zen-hint severity="error">{{ error.message }}</zen-hint>
+  }
+} @else if (hint()) {
+  <zen-hint>{{ hint() }}</zen-hint>
+}

@@ -4,44 +4,44 @@ import type { RecipeResponse } from '@kajet/shared-contracts';
 import PDFDocument from 'pdfkit';
 
 import { getPdfLabels } from './recipe-pdf.i18n';
-import { drawAttributionFooter } from './recipe-pdf.sections';
+import { drawAttributionFooter, drawStepsSection } from './recipe-pdf.sections';
 import { PDF_FONT_BOLD, PDF_FONT_REGULAR, PDF_PAGE_MARGIN, resolvePdfFontsDir } from './recipe-pdf.styles';
 
 const SOURCE_URL = 'https://kuchnia.example.com/zurek-slaski';
 const AUTHOR_NAME = 'Zofia Kowalska';
 const AUTHOR_URL = 'https://kuchnia.example.com/zofia';
 
-describe('drawAttributionFooter', () => {
-  function makeRecipe(overrides?: Partial<RecipeResponse>): RecipeResponse {
-    return {
-      id: '550e8400-e29b-41d4-a716-446655440010',
-      ownerUserId: '550e8400-e29b-41d4-a716-446655440001',
-      householdId: null,
-      title: 'Żurek Śląski z Kiełbasą',
-      sourceType: 'imported',
-      sourceUrl: SOURCE_URL,
-      sourceAuthor: AUTHOR_NAME,
-      sourceAuthorUrl: AUTHOR_URL,
-      isPublic: false,
-      defaultSlot: null,
-      imageUrl: null,
-      tags: [],
-      activeTimeMinutes: 20,
-      totalTimeMinutes: 95,
-      baseServings: 2,
-      equipment: [],
-      note: null,
-      unitConversions: {},
-      ingredients: [],
-      steps: [],
-      perPortionMacrosOverride: null,
-      cachedPerPortionMacros: null,
-      createdAt: '2026-12-06T12:00:00.000Z',
-      updatedAt: '2026-12-06T12:00:00.000Z',
-      ...overrides,
-    };
-  }
+function makeRecipe(overrides?: Partial<RecipeResponse>): RecipeResponse {
+  return {
+    id: '550e8400-e29b-41d4-a716-446655440010',
+    ownerUserId: '550e8400-e29b-41d4-a716-446655440001',
+    householdId: null,
+    title: 'Żurek Śląski z Kiełbasą',
+    sourceType: 'imported',
+    sourceUrl: SOURCE_URL,
+    sourceAuthor: AUTHOR_NAME,
+    sourceAuthorUrl: AUTHOR_URL,
+    isPublic: false,
+    defaultSlots: [],
+    imageUrl: null,
+    tags: [],
+    activeTimeMinutes: 20,
+    totalTimeMinutes: 95,
+    baseServings: 2,
+    equipment: [],
+    note: null,
+    unitConversions: {},
+    ingredients: [],
+    steps: [],
+    perPortionMacrosOverride: null,
+    cachedPerPortionMacros: null,
+    createdAt: '2026-12-06T12:00:00.000Z',
+    updatedAt: '2026-12-06T12:00:00.000Z',
+    ...overrides,
+  };
+}
 
+describe('drawAttributionFooter', () => {
   /**
    * Renders the footer into a throwaway PDF and returns the buffer plus the
    * exact strings handed to `doc.text` (spied per test). TTF fonts subset-
@@ -143,5 +143,71 @@ describe('drawAttributionFooter', () => {
     const raw = pdf.toString('latin1');
     expect(raw).not.toContain(`/URI (${AUTHOR_URL})`);
     expect(raw).toContain(`/URI (${SOURCE_URL})`);
+  });
+});
+
+describe('drawStepsSection', () => {
+  it('should resolve, localize, and scale step ingredient mentions cleanly for PDF export', () => {
+    const doc = new PDFDocument({ autoFirstPage: false });
+    const textCalls: string[] = [];
+    const origText = doc.text.bind(doc);
+    vi.spyOn(doc, 'text').mockImplementation((...args: Parameters<typeof doc.text>) => {
+      textCalls.push(String(args[0] ?? ''));
+      return origText(...args);
+    });
+    doc.addPage({ margin: PDF_PAGE_MARGIN });
+    doc.registerFont(PDF_FONT_REGULAR, join(resolvePdfFontsDir(), 'NotoSans-Regular.ttf'));
+    doc.registerFont(PDF_FONT_BOLD, join(resolvePdfFontsDir(), 'NotoSans-Bold.ttf'));
+    doc.font(PDF_FONT_REGULAR);
+
+    const recipe = makeRecipe({
+      baseServings: 2,
+      ingredients: [
+        {
+          id: 'ing-1',
+          customName: 'Onion',
+          quantity: 100,
+          unit: 'g',
+          aisle: 'produce',
+          optional: false,
+          isStaple: false,
+        },
+        {
+          id: 'ing-2',
+          customName: 'Olive oil',
+          quantity: 1,
+          unit: 'tbsp',
+          aisle: 'pantry',
+          optional: false,
+          isStaple: true,
+        },
+      ],
+      steps: [
+        {
+          id: 'step-1',
+          order: 0,
+          label: 'Chop',
+          stepText: 'Dice @{ing:ing-1|80} and fry in @{ing:ing-2|1}.',
+          isBackground: false,
+          ingredientIds: ['ing-1', 'ing-2'],
+        },
+      ],
+    });
+
+    const labels = getPdfLabels('pl');
+    const contentWidth = doc.page.width - PDF_PAGE_MARGIN * 2;
+    drawStepsSection(
+      { doc, labels, contentWidth },
+      recipe,
+      [
+        { id: 'ing-1', name: 'Onion', quantity: 100, scaledQuantity: 200, unit: 'g', aisle: 'produce' },
+        { id: 'ing-2', name: 'Olive oil', quantity: 1, scaledQuantity: 2, unit: 'tbsp', aisle: 'pantry' },
+      ],
+      4
+    );
+
+    const combined = textCalls.join('');
+    expect(combined).toContain('Dice 160 g Onion and fry in 2 łyżka Olive oil.');
+    expect(combined).not.toContain('@{ing:');
   });
 });

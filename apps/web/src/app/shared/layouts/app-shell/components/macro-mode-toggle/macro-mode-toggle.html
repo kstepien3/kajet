@@ -1,0 +1,18 @@
+<label class="mode-toggle" [attr.data-testid]="testId()" [attr.for]="switchId()" [class.is-compact]="compact()">
+  <span class="mode-toggle-copy">
+    <span class="mode-toggle-title">
+      <zen-icon class="mode-flame-icon" [class.is-active]="isMacroMode()" [icon]="flameIcon" [size]="16" />
+      <span>{{ 'SHELL.MACRO_MODE' | transloco }}</span>
+    </span>
+    @if (caption()) {
+      <span class="mode-toggle-caption">{{ caption() }}</span>
+    }
+  </span>
+  <zen-switch
+    [ariaLabel]="'SHELL.MACRO_MODE' | transloco"
+    [disabled]="isUpdatingMode()"
+    [id]="switchId()"
+    [value]="isMacroMode()"
+    (valueChange)="toggleMode.emit()"
+  />
+</label>

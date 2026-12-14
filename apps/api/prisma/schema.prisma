@@ -199,7 +199,7 @@ model Recipe {
   sourceAuthor             String?               @map("source_author")
   sourceAuthorUrl          String?               @map("source_author_url")
   isPublic                 Boolean               @default(false) @map("is_public")
-  defaultSlot              MealSlot?             @map("default_slot")
+  defaultSlots             MealSlot[]            @default([]) @map("default_slots")
   imageUrl                 String?               @map("image_url")
   tags                     String[]              @default([])
   activeTimeMinutes        Int                   @map("active_time_minutes")

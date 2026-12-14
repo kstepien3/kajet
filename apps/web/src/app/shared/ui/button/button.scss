@@ -123,7 +123,7 @@ $colors: (
   background-color: var(--zen-button-bg, transparent);
   color: var(--zen-button-color, var(--zen-button-bg-color));
   border: 1px solid var(--zen-button-border-color, var(--zen-button-bg-color));
-  box-shadow: none;
+  box-shadow: var(--zen-button-variant-shadow, none);
 
   &[data-color='neutral'] {
     color: var(--zen-button-color, var(--foreground));
@@ -142,7 +142,8 @@ $colors: (
 :host([data-variant='filled']) {
   background-color: color-mix(in srgb, var(--zen-button-bg-color) 12%, transparent);
   color: var(--zen-button-bg-color);
-  box-shadow: none;
+  border: 1px solid var(--zen-button-border-color, transparent);
+  box-shadow: var(--zen-button-variant-shadow, none);
 
   &[data-color='neutral'] {
     background-color: var(--secondary);

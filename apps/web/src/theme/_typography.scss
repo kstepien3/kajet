@@ -29,6 +29,10 @@ $text-scale: (
   --font-serif: georgia, cambria, 'Times New Roman', serif;
   --default-font-family: var(--font-sans);
   --default-mono-font-family: var(--font-mono);
+  --font-medium: 500;
+  --font-semibold: 600;
+  --font-bold: 700;
+  --font-extrabold: 800;
 
   @each $name, $size in $text-scale {
     --text-#{$name}: #{$size};

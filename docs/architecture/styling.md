@@ -7,6 +7,7 @@
 3. **Customize via CSS Custom Properties:** Expose `--zen-<component>-*` / `--kajet-*` tokens on `:host` with theme token fallbacks; consumers customize via variables on the component selector.
 4. **Self-Styling Slotted Elements:** Compound components style their own `:host`; parents never pierce projected children.
 5. **Namespaced SCSS & Root-Relative Imports:** Never use `@use '...' as *` (`scss/at-use-no-unnamespaced: true`) or `../../../../theme/...` traversal. With `stylePreprocessorOptions.includePaths: ["apps/web/src"]`, import `@use 'theme/mixins';` and `@use 'theme/placeholders';`.
+6. **`ViewEncapsulation.None` requires a documented exception:** The only sanctioned use is `app-step-mention-input` — its `contenteditable` surface hosts mention spans created at runtime via `document.createElement`, which never receive emulated-scoping attributes, so scoped styles cannot reach them. Its entire stylesheet stays namespaced under the `app-step-mention-input` host selector so nothing leaks outward; any future `Encapsulation.None` must follow the same rule and be listed here.
 
 ---
 
@@ -29,7 +30,7 @@
 
 ## The Parents Test Requirements
 
-- **Minimum `48px` (`3rem`) touch targets** on interactive controls (`button[zen-button]` default height, `zen-input`, `zen-select`, switches, steppers, and Cooking Mode actions).
+- **Minimum `48px` (`3rem`) touch targets** on interactive controls (`button[zen-button]` default height, `zen-chip[size="md"]`, `zen-input`, `zen-select`, switches, steppers, and Cooking Mode actions). Compact filter pills (`app-meal-slot-picker` at `40px` / `2.5rem`) and `zen-chip[size="sm"]` (`1.75rem`) are explicit prototype-aligned exceptions.
 - **Explicit text labels alongside icons** on navigation, toolbars, and primary actions.
 - **Button/menu alternatives for every gesture** (never rely on swipe-only or hover-only interactions).
 - **Vendored Icons:** Import icons exclusively from `@ui/icon/icons` (`lucide-static/icons/*.svg` re-exported in PascalCase). Direct `lucide-static` imports outside `icons.ts` are blocked by ESLint.

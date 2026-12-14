@@ -5,7 +5,7 @@ import type { MealSlot } from '@kajet/shared-contracts';
 import { MealSlotBadge } from './meal-slot-badge';
 
 describe('MealSlotBadge', () => {
-  async function setup(inputs?: { slot?: MealSlot | null; size?: 'sm' | 'md' }) {
+  async function setup(inputs?: { slot?: MealSlot | 'all' | null; size?: 'sm' | 'md' }) {
     await TestBed.configureTestingModule({
       imports: [MealSlotBadge],
     }).compileComponents();
@@ -50,5 +50,18 @@ describe('MealSlotBadge', () => {
     expect(badge?.getAttribute('data-slot')).toBe('supper');
     expect(badge?.getAttribute('data-size')).toBe('md');
     expect(badge?.textContent?.trim()).toBe('Supper');
+  });
+
+  it('should render Any meal badge in en and pl when slot is all', async () => {
+    const { fixture, el, transloco } = await setup({ slot: 'all' });
+
+    const badge = el.querySelector<HTMLElement>('zen-badge[data-testid="meal-slot-badge"]');
+    expect(badge?.getAttribute('data-slot')).toBe('all');
+    expect(badge?.textContent?.trim()).toBe('Any meal');
+
+    transloco.setActiveLang('pl');
+    await fixture.whenStable();
+
+    expect(badge?.textContent?.trim()).toBe('Dowolny posiłek');
   });
 });

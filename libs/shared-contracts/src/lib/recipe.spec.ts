@@ -17,7 +17,7 @@ describe('recipe contracts', () => {
       sourceAuthor: 'Joanna Nowak',
       sourceAuthorUrl: 'https://example.com/joanna',
       isPublic: false,
-      defaultSlot: 'breakfast',
+      defaultSlots: ['breakfast', 'lunch_dinner'],
       imageUrl: 'https://example.com/shakshuka.jpg',
       tags: ['#vegetarian', '#quick'],
       activeTimeMinutes: 8,
@@ -52,7 +52,7 @@ describe('recipe contracts', () => {
           id: 'step-1',
           order: 0,
           label: 'Simmer sauce',
-          instruction: 'Simmer olive oil and tomatoes for 6 minutes.',
+          stepText: 'Simmer olive oil and tomatoes for 6 minutes.',
           timerSeconds: 360,
           isBackground: true,
           ingredientIds: ['ing-1', 'ing-2'],
@@ -61,7 +61,7 @@ describe('recipe contracts', () => {
           id: 'step-2',
           order: 1,
           label: 'Poach eggs',
-          instruction: 'Crack eggs on top and cover.',
+          stepText: 'Crack eggs on top and cover.',
           dependsOnStepId: 'step-1',
           ingredientIds: [],
         },
@@ -88,7 +88,7 @@ describe('recipe contracts', () => {
 
     const parsed = CreateRecipeSchema.parse(validRecipe);
 
-    expect(parsed.defaultSlot).toBe('breakfast');
+    expect(parsed.defaultSlots).toEqual(['breakfast', 'lunch_dinner']);
     expect(parsed.equipment).toEqual(['pan', 'knife_board']);
     expect(parsed.tags).toEqual(['#vegetarian', '#quick']);
     expect(parsed.sourceAuthorUrl).toBe('https://example.com/joanna');
@@ -121,7 +121,7 @@ describe('recipe contracts', () => {
           {
             id: 'step-1',
             order: 0,
-            instruction: 'Use missing ingredient.',
+            stepText: 'Use missing ingredient.',
             ingredientIds: ['unknown-ing'],
           },
         ],
@@ -134,12 +134,12 @@ describe('recipe contracts', () => {
 
     const partial = UpdateRecipeSchema.parse({
       title: 'Updated Shakshuka',
-      defaultSlot: null,
+      defaultSlots: [],
       tags: ['#brunch'],
     });
     expect(partial).toEqual({
       title: 'Updated Shakshuka',
-      defaultSlot: null,
+      defaultSlots: [],
       tags: ['#brunch'],
     });
     expect('isPublic' in partial).toBe(false);
@@ -163,7 +163,7 @@ describe('recipe contracts', () => {
         {
           id: 'step-1',
           order: 0,
-          instruction: 'Use unknown ingredient.',
+          stepText: 'Use unknown ingredient.',
           ingredientIds: ['missing'],
         },
       ],
@@ -212,14 +212,14 @@ describe('recipe contracts', () => {
         {
           id: 'step-2',
           order: 1,
-          instruction: 'Poach eggs.',
+          stepText: 'Poach eggs.',
           dependsOnStepId: 'step-1',
           ingredientIds: [],
         },
         {
           id: 'step-1',
           order: 0,
-          instruction: 'Simmer sauce.',
+          stepText: 'Simmer sauce.',
           ingredientIds: ['ing-1'],
         },
       ],
@@ -232,13 +232,13 @@ describe('recipe contracts', () => {
         {
           id: 'step-2',
           order: 1,
-          instruction: 'Simmer sauce.',
+          stepText: 'Simmer sauce.',
           ingredientIds: ['ing-1'],
         },
         {
           id: 'step-1',
           order: 0,
-          instruction: 'Cannot depend on higher order step.',
+          stepText: 'Cannot depend on higher order step.',
           dependsOnStepId: 'step-2',
           ingredientIds: [],
         },

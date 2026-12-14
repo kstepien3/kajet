@@ -101,7 +101,11 @@ export class RecipesController {
       'and enforces ADR-0002 privacy on imported recipes.',
   })
   @ZodResponse({ status: 201, description: 'Recipe created', type: RecipeResponseDto })
-  @ApiResponse({ status: 400, description: 'Invalid recipe payload or ADR-0002 privacy violation' })
+  @ApiResponse({
+    status: 400,
+    description:
+      'Invalid recipe payload or ADR-0002 privacy violation; domain rejections carry a machine-readable `code` from RECIPE_ERROR_CODES (@kajet/shared-contracts), e.g. IMPORTED_RECIPE_PRIVATE',
+  })
   @ApiResponse({ status: 401, description: 'Missing or invalid authentication token' })
   create(@CurrentUser() user: AuthenticatedUser, @Body() body: CreateRecipeDto): Promise<RecipeResponseDto> {
     return this.#recipesService.create(user.id, body);
@@ -115,7 +119,11 @@ export class RecipesController {
       'and time/step integrity across partial updates.',
   })
   @ZodResponse({ status: 200, description: 'Recipe updated', type: RecipeResponseDto })
-  @ApiResponse({ status: 400, description: 'Invalid recipe update payload or invariant violation' })
+  @ApiResponse({
+    status: 400,
+    description:
+      'Invalid recipe update payload or invariant violation; domain rejections carry a machine-readable `code` from RECIPE_ERROR_CODES (@kajet/shared-contracts), e.g. TOTAL_TIME_BELOW_ACTIVE',
+  })
   @ApiResponse({ status: 401, description: 'Missing or invalid authentication token' })
   @ApiResponse({ status: 404, description: 'Recipe not found' })
   update(

@@ -15,7 +15,7 @@ import { ZenToastService, type ZenToastVariant } from './toast.service';
           [attr.data-variant]="item.variant"
           [attr.role]="item.variant === 'danger' ? 'alert' : 'status'"
         >
-          <zen-icon class="zen-toast-icon" [icon]="iconFor(item.variant)" [size]="18" />
+          <zen-icon class="zen-toast-icon" [icon]="variantIcons[item.variant]" [size]="18" />
           <span class="zen-toast-message">{{ item.message }}</span>
           <button
             class="zen-toast-dismiss"
@@ -37,19 +37,10 @@ export class ZenToastContainer {
   readonly dismissLabel = input('Dismiss notification');
   protected readonly toastService = inject(ZenToastService);
   protected readonly closeIcon = XIcon;
-
-  protected iconFor(variant: ZenToastVariant): string {
-    switch (variant) {
-      case 'success': {
-        return CheckCircle2Icon;
-      }
-      case 'warning':
-      case 'danger': {
-        return AlertCircleIcon;
-      }
-      default: {
-        return InfoIcon;
-      }
-    }
-  }
+  protected readonly variantIcons: Record<ZenToastVariant, string> = {
+    info: InfoIcon,
+    success: CheckCircle2Icon,
+    warning: AlertCircleIcon,
+    danger: AlertCircleIcon,
+  };
 }

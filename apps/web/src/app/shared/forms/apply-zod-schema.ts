@@ -1,4 +1,5 @@
 import {
+  applyEach,
   MAX,
   MAX_LENGTH,
   MAX_NUMBER,
@@ -6,11 +7,14 @@ import {
   MIN,
   MIN_LENGTH,
   MIN_NUMBER,
+  PathKind,
   REQUIRED,
   type SchemaPath,
+  type SchemaPathRules,
   type SchemaPathTree,
   validateStandardSchema,
 } from '@angular/forms/signals';
+import type { StandardSchemaV1 } from '@standard-schema/spec';
 import { z } from 'zod';
 
 import { withTranslatedSchema } from './with-translated-schema';
@@ -19,10 +23,15 @@ import { withTranslatedSchema } from './with-translated-schema';
 interface JsonSchemaNode {
   type?: string | readonly string[];
   anyOf?: readonly JsonSchemaNode[];
+  properties?: Readonly<Record<string, unknown>>;
+  required?: readonly string[];
+  items?: unknown;
   minLength?: number;
   maxLength?: number;
   minimum?: number;
+  exclusiveMinimum?: number;
   maximum?: number;
+  exclusiveMaximum?: number;
 }
 
 function isJsonSchemaNode(value: unknown): value is JsonSchemaNode {
@@ -31,6 +40,13 @@ function isJsonSchemaNode(value: unknown): value is JsonSchemaNode {
 
 function includesNull(type: JsonSchemaNode['type']): boolean {
   return type === 'null' || (Array.isArray(type) && type.includes('null'));
+}
+
+function unwrapBranch(node: JsonSchemaNode): { nullable: boolean; branch: JsonSchemaNode } {
+  const branches = (node.anyOf ?? []).filter(isJsonSchemaNode);
+  const nullable = includesNull(node.type) || branches.some(branch => includesNull(branch.type));
+  const branch = branches.find(entry => !includesNull(entry.type)) ?? node;
+  return { nullable, branch };
 }
 
 interface FieldConstraints {
@@ -48,16 +64,15 @@ interface FieldConstraints {
  * fields still expose their bounds from the non-null branch.
  */
 function readConstraints(node: JsonSchemaNode, required: boolean): FieldConstraints {
-  const branches = (node.anyOf ?? []).filter(isJsonSchemaNode);
-  const nullable = includesNull(node.type) || branches.some(branch => includesNull(branch.type));
-  const bound = branches.find(branch => !includesNull(branch.type)) ?? node;
+  const { nullable, branch } = unwrapBranch(node);
 
   return {
     required: required && !nullable,
-    minLength: bound.minLength,
-    maxLength: bound.maxLength,
-    minimum: bound.minimum,
-    maximum: bound.maximum,
+    minLength: branch.minLength,
+    maxLength: branch.maxLength,
+    // Signal Forms bound metadata is inclusive-only, so exclusive bounds fold onto minimum/maximum.
+    minimum: branch.minimum ?? branch.exclusiveMinimum,
+    maximum: branch.maximum ?? branch.exclusiveMaximum,
   };
 }
 
@@ -66,9 +81,9 @@ function readConstraints(node: JsonSchemaNode, required: boolean): FieldConstrai
  * `MIN`/`MAX` use the same key indirection as Angular's own validators so the
  * field state exposes the concrete bounds to `[formField]` bindings.
  */
-function registerMetadata(
-  path: SchemaPath<unknown>,
-  numericPath: SchemaPath<number>,
+function registerMetadata<TPathKind extends PathKind>(
+  path: SchemaPath<unknown, SchemaPathRules.Supported, TPathKind>,
+  numericPath: SchemaPath<number, SchemaPathRules.Supported, TPathKind>,
   constraints: FieldConstraints
 ): void {
   const { required, minLength, maxLength, minimum, maximum } = constraints;
@@ -86,44 +101,110 @@ function registerMetadata(
   }
 }
 
-/**
- * Registers a Zod schema as the validation source for a flat object form and
- * mirrors its constraints as Signal Forms control metadata, so custom controls
- * receive `required`/`min`/`max`/`maxLength` bindings automatically.
- *
- * Call synchronously inside the `form()` schema builder: that runs in an
- * injection context, which `withTranslatedSchema` needs for `TranslocoService`.
- *
- * The path is typed as the intersection with `SchemaPath` because
- * `validateStandardSchema` needs it when `TModel` is generic; a concrete
- * `SchemaPathTree` already includes it.
- */
-export function applyZodSchema<TModel extends object>(
-  schemaPath: SchemaPath<TModel> & SchemaPathTree<TModel>,
-  zodSchema: z.ZodType<TModel>
-): void {
-  validateStandardSchema(schemaPath, withTranslatedSchema(zodSchema));
+type ChildTree<TPathKind extends PathKind> = Readonly<
+  Record<string, SchemaPath<unknown, SchemaPathRules.Supported, TPathKind>>
+>;
 
-  // Input mode describes what the form must supply: fields with schema
-  // defaults are pre-filled and therefore not marked required.
-  const jsonSchema = z.toJSONSchema(zodSchema, { io: 'input' });
-  const properties = jsonSchema.properties;
+type NumericChildTree<TPathKind extends PathKind> = Readonly<
+  Record<string, SchemaPath<number, SchemaPathRules.Supported, TPathKind>>
+>;
+
+type ObjectChildTree<TPathKind extends PathKind> = Readonly<
+  Record<string, SchemaPathTree<Record<string, unknown>, TPathKind>>
+>;
+
+type ArrayChildTree<TPathKind extends PathKind> = Readonly<
+  Record<string, SchemaPath<readonly Record<string, unknown>[], SchemaPathRules.Supported, TPathKind>>
+>;
+
+function applyNodeMetadata<TPathKind extends PathKind>(
+  tree: ChildTree<TPathKind>,
+  numericTree: NumericChildTree<TPathKind>,
+  objectTree: ObjectChildTree<TPathKind>,
+  arrayTree: ArrayChildTree<TPathKind>,
+  node: JsonSchemaNode,
+  allowRequired = true
+): void {
+  const properties = node.properties;
   if (!properties) return;
 
-  const requiredFields = new Set(jsonSchema.required ?? []);
-  // `SchemaPathTree<TModel>` is a mapped type that cannot be indexed by the
-  // runtime field names taken from the JSON Schema, so widen it to plain
-  // records. `numericTree` is only read for fields the schema marks numeric.
-  const tree: Record<string, SchemaPath<unknown>> = schemaPath;
-  const numericTree: Record<string, SchemaPath<number>> = schemaPath;
+  const requiredFields = new Set(node.required ?? []);
 
-  for (const [fieldName, node] of Object.entries(properties)) {
-    if (!isJsonSchemaNode(node)) continue;
+  for (const [fieldName, rawChild] of Object.entries(properties)) {
+    if (!isJsonSchemaNode(rawChild)) continue;
 
     const path = tree[fieldName];
     const numericPath = numericTree[fieldName];
     if (!path || !numericPath) continue;
 
-    registerMetadata(path, numericPath, readConstraints(node, requiredFields.has(fieldName)));
+    const isFieldRequired = allowRequired && requiredFields.has(fieldName);
+    const constraints = readConstraints(rawChild, isFieldRequired);
+    registerMetadata(path, numericPath, constraints);
+
+    const { nullable, branch } = unwrapBranch(rawChild);
+    if (branch.properties) {
+      const childObjectPath = objectTree[fieldName];
+      if (childObjectPath) {
+        applyObjectSchemaMetadata(childObjectPath, branch, isFieldRequired && !nullable);
+      }
+    }
+
+    if (isJsonSchemaNode(branch.items)) {
+      const itemSchema = branch.items;
+      const arrayPath = arrayTree[fieldName];
+      if (arrayPath) {
+        applyEach(arrayPath, itemPath => {
+          applyObjectSchemaMetadata(itemPath, itemSchema, true);
+        });
+      }
+    }
   }
+}
+
+function applyObjectSchemaMetadata<TModel extends Record<string, unknown>, TPathKind extends PathKind>(
+  schemaPath: SchemaPathTree<TModel, TPathKind>,
+  node: JsonSchemaNode,
+  allowRequired: boolean
+): void {
+  const tree: ChildTree<PathKind.Child> = schemaPath;
+  const numericTree: NumericChildTree<PathKind.Child> = schemaPath;
+  const objectTree: ObjectChildTree<PathKind.Child> = schemaPath;
+  const arrayTree: ArrayChildTree<PathKind.Child> = schemaPath;
+  applyNodeMetadata(tree, numericTree, objectTree, arrayTree, node, allowRequired);
+}
+
+/**
+ * Registers a Zod schema as the validation source for a flat, nested, or
+ * dynamic-array object form and mirrors its constraints as Signal Forms control
+ * metadata, so custom controls receive `required`/`min`/`max`/`maxLength`
+ * bindings automatically at every level of the tree.
+ *
+ * Call synchronously inside the `form()` schema builder: that runs in an
+ * injection context, which `withTranslatedSchema` needs for `TranslocoService`.
+ */
+export function applyZodSchema<TModel extends object, TOutput = TModel>(
+  schemaPath: SchemaPath<TModel> & SchemaPathTree<TModel>,
+  zodSchema: z.ZodType<TOutput, TModel>
+): void {
+  const translated = withTranslatedSchema(zodSchema);
+  const validator: StandardSchemaV1<unknown> = {
+    '~standard': {
+      version: 1,
+      vendor: translated['~standard'].vendor,
+      validate: value => translated['~standard'].validate(value),
+    },
+  };
+  validateStandardSchema(schemaPath, () => validator);
+
+  // Input mode describes what the form must supply: fields with schema
+  // defaults are pre-filled and therefore not marked required.
+  const jsonSchema = z.toJSONSchema(zodSchema, { io: 'input', unrepresentable: 'any' });
+  if (!isJsonSchemaNode(jsonSchema)) return;
+
+  const { branch } = unwrapBranch(jsonSchema);
+  const tree: ChildTree<PathKind.Child> = schemaPath;
+  const numericTree: NumericChildTree<PathKind.Child> = schemaPath;
+  const objectTree: ObjectChildTree<PathKind.Child> = schemaPath;
+  const arrayTree: ArrayChildTree<PathKind.Child> = schemaPath;
+  applyNodeMetadata(tree, numericTree, objectTree, arrayTree, branch);
 }

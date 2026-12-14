@@ -5,6 +5,7 @@ $space-scale: (
   '1': 0.25rem,
   '1-5': 0.375rem,
   '2': 0.5rem,
+  '2-5': 0.625rem,
   '3': 0.75rem,
   '3-5': 0.875rem,
   '4': 1rem,
@@ -116,10 +117,10 @@ $space-scale: (
   // Motion & shadows
   --transition-fast: 150ms ease;
   --transition-normal: 200ms ease;
-  --shadow-xs-color: #{shadow-tint(5%, 25%)};
+  --shadow-xs-color: #{shadow-tint(4%, 20%)};
   --shadow-xs: 0 1px 2px var(--shadow-xs-color);
-  --shadow-sm-color: #{shadow-tint(7%, 32%)};
-  --shadow-sm: 0 2px 6px var(--shadow-sm-color);
+  --shadow-sm-color: #{shadow-tint(5%, 24%)};
+  --shadow-sm: 0 1px 2px var(--shadow-sm-color);
 
   // Canonical Kajet token aliases
   --kajet-bg: var(--background);

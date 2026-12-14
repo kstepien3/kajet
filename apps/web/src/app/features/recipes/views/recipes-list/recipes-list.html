@@ -1,10 +1,12 @@
 <div class="recipes-page">
   <zen-page-header
+    class="recipes-page-header"
     [subtitle]="'RECIPES.LIST_SUBTITLE' | transloco: { count: store.recipeCount() }"
-    [title]="'NAV.RECIPES' | transloco"
+    [title]="'RECIPES.LIST_TITLE' | transloco"
   >
     <button
       actions
+      class="add-recipe-btn"
       color="primary"
       data-testid="recipes-add-recipe-button"
       type="button"
@@ -39,26 +41,14 @@
     />
 
     @if (store.allTags().length > 0) {
-      <div class="tag-filter-row" role="group" [attr.aria-label]="'RECIPES.FILTER_BY_TAG' | transloco">
-        <span aria-hidden="true" class="tag-filter-icon">
-          <zen-icon [icon]="tagIcon" [size]="16" />
-        </span>
-        @for (tag of store.allTags(); track tag) {
-          <button
-            class="tag-chip"
-            color="success"
-            type="button"
-            zen-button
-            [attr.aria-pressed]="store.tag() === tag"
-            [attr.data-testid]="'recipes-tag-filter-' + tag"
-            [class.is-active]="store.tag() === tag"
-            [variant]="store.tag() === tag ? 'solid' : 'outline'"
-            (click)="toggleTag(tag)"
-          >
-            {{ tag }}
-          </button>
-        }
-      </div>
+      <app-recipe-tag-filter
+        showIcon
+        testIdPrefix="recipes-tag-filter-"
+        [ariaLabel]="'RECIPES.FILTER_BY_TAG' | transloco"
+        [selectedTag]="store.tag()"
+        [tags]="store.allTags()"
+        (selectedTagChange)="store.setTagFilter($event)"
+      />
     }
   </section>
 
@@ -66,7 +56,13 @@
     <zen-alert data-testid="recipes-error-alert" variant="danger">
       <div class="error-banner-row">
         <span>{{ errorKey | transloco }}</span>
-        <button color="danger" type="button" variant="outline" zen-button (click)="store.loadRecipes()">
+        <button
+          color="danger"
+          type="button"
+          variant="outline"
+          zen-button
+          (click)="store.loadRecipes({ ensureAllTags: true })"
+        >
           {{ 'RECIPES.RETRY' | transloco }}
         </button>
       </div>
@@ -100,7 +96,14 @@
         } @else {
           <h2>{{ 'RECIPES.EMPTY_TITLE' | transloco }}</h2>
           <p>{{ 'RECIPES.EMPTY_BODY' | transloco }}</p>
-          <button color="primary" type="button" variant="solid" zen-button (click)="openAddRecipeDialog()">
+          <button
+            class="add-recipe-btn"
+            color="primary"
+            type="button"
+            variant="solid"
+            zen-button
+            (click)="openAddRecipeDialog()"
+          >
             <zen-icon [icon]="plusIcon" [size]="18" />
             <span>{{ 'NAV.ADD_RECIPE' | transloco }}</span>
           </button>
@@ -115,7 +118,7 @@
             <app-recipe-photo class="recipe-card-photo" [imageUrl]="recipe.imageUrl" [title]="recipe.title" />
             <div class="recipe-card-info">
               <div class="recipe-card-badges">
-                <app-meal-slot-badge [slot]="recipe.defaultSlot" />
+                <app-meal-slot-badges collapseAll [slots]="recipe.defaultSlots" />
                 @if (recipe.sourceType === 'imported') {
                   <span
                     class="private-badge"
@@ -148,11 +151,7 @@
                 }
               </div>
 
-              <div class="recipe-card-tags">
-                @for (tag of recipe.tags.slice(0, 2); track tag) {
-                  <span class="recipe-card-tag">{{ tag }}</span>
-                }
-              </div>
+              <app-recipe-tags class="recipe-card-tags" [tags]="recipe.tags" />
             </div>
           }
         </a>

@@ -1,6 +1,6 @@
 <div class="recipe-detail-page">
   <div class="detail-topbar">
-    <a class="back-link" data-testid="recipe-back-button" routerLink="/recipes" variant="outline" zen-button>
+    <a class="back-link topbar-btn" data-testid="recipe-back-button" routerLink="/recipes" variant="outline" zen-button>
       <zen-icon [icon]="arrowLeftIcon" [size]="18" />
       <span>{{ 'RECIPES.BACK_TO_COOKBOOK' | transloco }}</span>
     </a>
@@ -8,6 +8,7 @@
     @if (recipe()) {
       <div class="detail-topbar-actions">
         <button
+          class="topbar-btn"
           color="primary"
           data-testid="recipe-pdf-button"
           type="button"
@@ -18,23 +19,25 @@
         >
           <zen-icon [icon]="downloadIcon" [size]="18" />
           <span>
-            {{ (isExportingPdf() ? 'RECIPES.PDF_GENERATING' : 'RECIPES.DOWNLOAD_SHARE_PDF') | transloco }}
+            {{ (isExportingPdf() ? 'RECIPES.PDF_GENERATING' : 'RECIPES.EXPORT_PDF') | transloco }}
           </span>
         </button>
 
         <button
+          class="topbar-btn edit-btn"
           color="primary"
           data-testid="recipe-edit-button"
           type="button"
           variant="filled"
           zen-button
-          (click)="openEditNotice()"
+          (click)="editRecipe()"
         >
           <zen-icon [icon]="pencilIcon" [size]="18" />
           <span>{{ 'RECIPES.EDIT_RECIPE' | transloco }}</span>
         </button>
 
         <button
+          class="topbar-btn"
           color="danger"
           data-testid="recipe-delete-button"
           type="button"
@@ -71,10 +74,10 @@
 
           <div class="hero-meta">
             <div class="hero-badges">
-              <app-meal-slot-badge size="md" [slot]="current.defaultSlot" />
+              <app-meal-slot-badges size="md" [slots]="current.defaultSlots" />
               <span class="time-pill">
-                <zen-icon [icon]="clockIcon" [size]="14" />
-                <span>
+                <zen-icon class="time-pill-icon" [icon]="clockIcon" [size]="14" />
+                <span class="time-pill-text">
                   {{ 'RECIPES.ACTIVE_TIME_SHORT' | transloco: { min: current.activeTimeMinutes } }} ·
                   {{ 'RECIPES.TOTAL_TIME_WITH_LABEL' | transloco: { min: current.totalTimeMinutes } }}
                 </span>
@@ -83,29 +86,16 @@
 
             <h1 class="hero-title">{{ current.title }}</h1>
 
-            <div class="hero-tags">
-              @for (tag of current.tags; track tag) {
-                <button
-                  class="hero-tag-chip"
-                  color="success"
-                  type="button"
-                  variant="filled"
-                  zen-button
-                  [attr.data-testid]="'recipe-detail-tag-' + tag"
-                  (click)="selectTag(tag)"
-                >
-                  {{ tag }}
-                </button>
-              }
-            </div>
+            <app-recipe-tags
+              interactive
+              testIdPrefix="recipe-detail-tag-"
+              [tags]="current.tags"
+              (tagClick)="selectTag($event)"
+            />
           </div>
         </div>
 
-        <app-recipe-attribution-card
-          [recipe]="current"
-          (copyUrl)="copySourceUrl($event)"
-          (shareUrl)="shareSourceUrl($event.title, $event.url)"
-        />
+        <app-recipe-attribution-card [recipe]="current" />
       </section>
 
       <section class="detail-card" data-testid="recipe-equipment-section">
@@ -181,11 +171,6 @@
             <li class="ingredient-row" data-testid="recipe-ingredient-row">
               <div class="ingredient-name-col">
                 <span class="ingredient-name">{{ ing.name }}</span>
-                @if (ing.isStaple) {
-                  <span class="ingredient-badge" data-testid="ingredient-pantry-badge">
-                    {{ 'RECIPES.PANTRY_BADGE' | transloco }}
-                  </span>
-                }
                 @if (ing.optional) {
                   <span class="ingredient-badge">{{ 'RECIPES.OPTIONAL_BADGE' | transloco }}</span>
                 }
@@ -211,14 +196,23 @@
                   <span class="step-label">
                     {{ step.label || ('RECIPES.STEP_DEFAULT_LABEL' | transloco: { number: idx + 1 }) }}
                   </span>
-                  @if (step.timerSeconds; as timerSec) {
+                  @if (step.timerMinutes; as timerMin) {
                     <span class="step-timer-badge">
                       <zen-icon [icon]="clockIcon" [size]="12" />
-                      <span>{{ 'RECIPES.TIMER_BADGE' | transloco: { min: stepTimerMinutes(timerSec) } }}</span>
+                      <span>{{ 'RECIPES.TIMER_BADGE' | transloco: { min: timerMin } }}</span>
                     </span>
                   }
                 </div>
-                <p class="step-instruction">{{ step.instruction }}</p>
+                <p class="step-text">
+                  @for (seg of step.segments; track $index) {
+                    <span
+                      [attr.data-testid]="seg.kind === 'mention' ? 'step-mention-inline' : null"
+                      [class.step-mention-inline]="seg.kind === 'mention'"
+                    >
+                      {{ seg.text }}
+                    </span>
+                  }
+                </p>
               </div>
             </li>
           }

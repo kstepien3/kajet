@@ -31,7 +31,7 @@ export function makeCreateRecipePayload(overrides?: Partial<CreateRecipePayload>
       {
         id: 'step-1',
         order: 0,
-        instruction: 'Toast the bread.',
+        stepText: 'Toast the bread.',
         ingredientIds: ['ing-1'],
       },
     ],

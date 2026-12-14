@@ -24,6 +24,7 @@ export class RecipesPage {
   readonly familyNote: Locator;
   readonly pantryBadge: Locator;
   readonly stepItems: Locator;
+  readonly mealSlotBadges: Locator;
   readonly #page: Page;
 
   constructor(page: Page) {
@@ -33,7 +34,7 @@ export class RecipesPage {
     this.emptyFiltered = this.#page.getByTestId('recipes-empty-filtered');
     this.clearFiltersButton = this.#page.getByRole('button', { name: /Clear filters|Wyczyść filtry/ });
     this.backButton = this.#page.getByRole('link', { name: /Back to Cookbook|Wszystkie przepisy/ });
-    this.pdfButton = this.#page.getByRole('button', { name: /Download \/ Share PDF|Pobierz \/ Udostępnij PDF/ });
+    this.pdfButton = this.#page.getByRole('button', { name: /Export PDF|Pobierz PDF/ });
     this.editButton = this.#page.getByRole('button', { name: /^Edit$|^Edytuj$/ });
     this.deleteButton = this.#page.getByRole('button', { name: /^Delete$|^Usuń$/ });
     this.deleteConfirmButton = this.#page.getByTestId('delete-recipe-confirm-button');
@@ -50,6 +51,7 @@ export class RecipesPage {
     this.familyNote = this.#page.getByTestId('recipe-family-note');
     this.pantryBadge = this.#page.getByTestId('ingredient-pantry-badge');
     this.stepItems = this.#page.getByTestId('recipe-step-item');
+    this.mealSlotBadges = this.#page.getByTestId('meal-slot-badge');
   }
 
   async createRecipeViaApi(payload: CreateRecipeInput): Promise<RecipeResponse> {
@@ -77,7 +79,15 @@ export class RecipesPage {
     return this.#page.getByTestId(`recipes-tag-filter-${tag}`);
   }
 
+  detailTagChip(tag: string): Locator {
+    return this.#page.getByTestId(`recipe-detail-tag-${tag}`);
+  }
+
   ingredientQuantities(): Locator {
     return this.#page.getByTestId('recipe-ingredient-quantity');
+  }
+
+  stepMentions(index: number): Locator {
+    return this.stepItems.nth(index).getByTestId('step-mention-inline');
   }
 }

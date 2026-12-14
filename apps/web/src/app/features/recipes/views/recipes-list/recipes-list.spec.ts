@@ -12,8 +12,12 @@ import { createMockOriginalRecipe, createMockRecipe } from '../../testing/mock-r
 import RecipesListView from './recipes-list';
 
 describe('RecipesListView', () => {
-  const shakshuka = createMockRecipe();
-  const applePie = createMockOriginalRecipe();
+  const shakshuka = createMockRecipe({
+    tags: ['#vegetarian', '#quick', '#test', '#custom'],
+  });
+  const applePie = createMockOriginalRecipe({
+    defaultSlots: ['snack_other', 'supper', 'lunch_dinner', 'breakfast'],
+  });
 
   async function setup(profileOverrides?: Partial<UserProfile>) {
     await TestBed.configureTestingModule({
@@ -47,7 +51,7 @@ describe('RecipesListView', () => {
   it('should render cookbook cards with MealSlot badges, Private lock, equipment tooltips, and hide kcal in Simple Mode', async () => {
     const { el, httpTesting } = await setup({ appMode: 'simple' });
 
-    expect(el.querySelector('h1')?.textContent?.trim()).toBe('Recipes');
+    expect(el.querySelector('h1')?.textContent?.trim()).toBe('Your Recipe Notebook');
 
     const cards = el.querySelectorAll('[data-testid="recipe-card"]');
     expect(cards.length).toBe(2);
@@ -61,8 +65,19 @@ describe('RecipesListView', () => {
     expect(firstCard.querySelector('[data-testid="macro-pill"]')).toBeNull();
     expect(firstCard.textContent).not.toContain('kcal');
 
+    const cardTagBadges = firstCard.querySelectorAll('.recipe-card-tags zen-badge');
+    expect(cardTagBadges.length).toBe(4);
+    expect(cardTagBadges[0]?.textContent?.trim()).toBe('#vegetarian');
+    expect(cardTagBadges[1]?.textContent?.trim()).toBe('#quick');
+    expect(cardTagBadges[2]?.textContent?.trim()).toBe('#test');
+    expect(cardTagBadges[3]?.textContent?.trim()).toBe('#custom');
+
     const secondCard = cards[1];
     expect(secondCard.querySelector('[data-testid="recipe-card-private-badge"]')).toBeNull();
+    const secondCardSlots = secondCard.querySelectorAll('[data-testid="meal-slot-badge"]');
+    expect(secondCardSlots.length).toBe(1);
+    expect(secondCardSlots[0]?.getAttribute('data-slot')).toBe('all');
+    expect(secondCardSlots[0]?.textContent?.trim()).toBe('Any meal');
     const fallbackImg = secondCard.querySelector<HTMLImageElement>('img[data-testid="recipe-photo-fallback"]');
     expect(fallbackImg?.getAttribute('src')).toBe('/images/recipe-placeholder.jpeg');
     httpTesting.verify();
@@ -92,8 +107,13 @@ describe('RecipesListView', () => {
     expect(el.querySelectorAll('[data-testid="recipe-card"]').length).toBe(1);
 
     const tagChip = el.querySelector<HTMLButtonElement>('[data-testid="recipes-tag-filter-#dessert"]');
+    expect(tagChip?.hasAttribute('zen-chip')).toBe(true);
+    expect(tagChip?.getAttribute('data-variant')).toBe('outline');
+    expect(tagChip?.getAttribute('data-color')).toBe('success');
     tagChip?.click();
     await fixture.whenStable();
+    expect(tagChip?.getAttribute('data-variant')).toBe('solid');
+    expect(tagChip?.getAttribute('data-color')).toBe('success');
 
     const tagReq = httpTesting.expectOne(
       req =>
@@ -111,6 +131,7 @@ describe('RecipesListView', () => {
     const resetReq = httpTesting.expectOne(req => req.url === '/api/recipes' && req.params.keys().length === 0);
     resetReq.flush([shakshuka, applePie]);
     await fixture.whenStable();
+    expect(tagChip?.getAttribute('data-variant')).toBe('outline');
 
     expect(el.querySelectorAll('[data-testid="recipe-card"]').length).toBe(2);
 

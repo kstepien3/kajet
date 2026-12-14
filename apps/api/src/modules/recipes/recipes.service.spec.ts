@@ -29,7 +29,7 @@ describe('RecipesService', () => {
     const soup = makeRecipeRecord('original', {
       id: '550e8400-e29b-41d4-a716-446655440011',
       title: 'Roasted Tomato Soup',
-      defaultSlot: MealSlot.lunch_dinner,
+      defaultSlots: [MealSlot.lunch_dinner],
       tags: ['#vegetarian'],
       ingredients: [
         {
@@ -59,7 +59,7 @@ describe('RecipesService', () => {
 
     expect(prisma.recipe.findMany).toHaveBeenLastCalledWith(
       expect.objectContaining({
-        where: { ownerUserId: ownerId, defaultSlot: MealSlot.breakfast },
+        where: { ownerUserId: ownerId, defaultSlots: { has: MealSlot.breakfast } },
       })
     );
     expect(bySlotAndTag.map(r => r.id)).toEqual([oats.id]);
@@ -92,7 +92,7 @@ describe('RecipesService', () => {
       title: 'Overnight Oats',
       sourceType: 'original',
       isPublic: false,
-      defaultSlot: 'breakfast',
+      defaultSlots: ['breakfast'],
       tags: ['#quick'],
       activeTimeMinutes: 5,
       totalTimeMinutes: 10,
@@ -126,7 +126,7 @@ describe('RecipesService', () => {
           id: 'step-1',
           order: 0,
           label: 'Mix base',
-          instruction: 'Stir oats and milk in a bowl.',
+          stepText: 'Stir oats and milk in a bowl.',
           isBackground: false,
           ingredientIds: ['ing-1', 'ing-2'],
         },
@@ -154,6 +154,7 @@ describe('RecipesService', () => {
       title: 'Overnight Oats',
       sourceType: 'original',
       isPublic: false,
+      defaultSlots: [],
       tags: [],
       activeTimeMinutes: 5,
       totalTimeMinutes: 10,
@@ -176,7 +177,7 @@ describe('RecipesService', () => {
         {
           id: 'step-1',
           order: 0,
-          instruction: 'Soak oats.',
+          stepText: 'Soak oats.',
           isBackground: false,
           ingredientIds: ['ing-1'],
         },
@@ -196,40 +197,43 @@ describe('RecipesService', () => {
   it('should enforce ADR-0002 privacy guard on create and when flipping public original recipe to imported', async () => {
     const { service, prisma } = setup();
 
-    await expect(
-      service.create(ownerId, {
-        title: 'Illegal Public Import',
-        sourceType: 'imported',
-        sourceUrl: 'https://example.com/recipe',
-        isPublic: true,
-        tags: [],
-        activeTimeMinutes: 5,
-        totalTimeMinutes: 10,
-        baseServings: 2,
-        equipment: [],
-        unitConversions: {},
-        ingredients: [
-          {
-            id: 'ing-1',
-            customName: 'Pasta',
-            quantity: 100,
-            unit: 'g',
-            aisle: 'dry_goods',
-            optional: false,
-            isStaple: false,
-          },
-        ],
-        steps: [
-          {
-            id: 'step-1',
-            order: 0,
-            instruction: 'Boil pasta.',
-            isBackground: false,
-            ingredientIds: ['ing-1'],
-          },
-        ],
-      })
-    ).rejects.toThrow(BadRequestException);
+    const createRejection = service.create(ownerId, {
+      title: 'Illegal Public Import',
+      sourceType: 'imported',
+      sourceUrl: 'https://example.com/recipe',
+      isPublic: true,
+      defaultSlots: [],
+      tags: [],
+      activeTimeMinutes: 5,
+      totalTimeMinutes: 10,
+      baseServings: 2,
+      equipment: [],
+      unitConversions: {},
+      ingredients: [
+        {
+          id: 'ing-1',
+          customName: 'Pasta',
+          quantity: 100,
+          unit: 'g',
+          aisle: 'dry_goods',
+          optional: false,
+          isStaple: false,
+        },
+      ],
+      steps: [
+        {
+          id: 'step-1',
+          order: 0,
+          stepText: 'Boil pasta.',
+          isBackground: false,
+          ingredientIds: ['ing-1'],
+        },
+      ],
+    });
+    await expect(createRejection).rejects.toThrow(BadRequestException);
+    await expect(createRejection).rejects.toMatchObject({
+      response: { code: 'IMPORTED_RECIPE_PRIVATE' },
+    });
 
     prisma.recipe.findFirst.mockResolvedValueOnce(
       makeRecipeRecord('original', {
@@ -238,11 +242,45 @@ describe('RecipesService', () => {
       })
     );
 
-    await expect(
-      service.update(ownerId, recipeId, {
-        sourceType: 'imported',
-      })
-    ).rejects.toThrow(BadRequestException);
+    const updateRejection = service.update(ownerId, recipeId, {
+      sourceType: 'imported',
+    });
+    await expect(updateRejection).rejects.toThrow(BadRequestException);
+    await expect(updateRejection).rejects.toMatchObject({
+      response: { code: 'IMPORTED_RECIPE_PRIVATE' },
+    });
+
+    expect(prisma.recipe.update).not.toHaveBeenCalled();
+  });
+
+  it('should reject updates that invert time totals or reference missing ingredients with coded errors', async () => {
+    const { service, prisma } = setup();
+    prisma.recipe.findFirst.mockResolvedValue(makeRecipeRecord('original'));
+
+    const timeRejection = service.update(ownerId, recipeId, {
+      activeTimeMinutes: 30,
+      totalTimeMinutes: 10,
+    });
+    await expect(timeRejection).rejects.toThrow(BadRequestException);
+    await expect(timeRejection).rejects.toMatchObject({
+      response: { code: 'TOTAL_TIME_BELOW_ACTIVE' },
+    });
+
+    const referenceRejection = service.update(ownerId, recipeId, {
+      steps: [
+        {
+          id: 'step-1',
+          order: 0,
+          stepText: 'Boil water.',
+          isBackground: false,
+          ingredientIds: ['ing-404'],
+        },
+      ],
+    });
+    await expect(referenceRejection).rejects.toThrow(BadRequestException);
+    await expect(referenceRejection).rejects.toMatchObject({
+      response: { code: 'STEP_INGREDIENT_MISSING' },
+    });
 
     expect(prisma.recipe.update).not.toHaveBeenCalled();
   });
@@ -257,14 +295,14 @@ describe('RecipesService', () => {
     prisma.recipe.findFirst.mockResolvedValueOnce(existing);
     prisma.recipe.update.mockResolvedValueOnce(
       makeRecipeRecord('original', {
-        defaultSlot: null,
+        defaultSlots: [],
         perPortionMacrosOverride: null,
         cachedPerPortionMacros: { kcal: 240, proteinG: 9.8, carbsG: 37.8, fatG: 5.5 },
       })
     );
 
     const updated = await service.update(ownerId, recipeId, {
-      defaultSlot: null,
+      defaultSlots: [],
       perPortionMacrosOverride: null,
     });
 
@@ -272,13 +310,13 @@ describe('RecipesService', () => {
       expect.objectContaining({
         where: { id: recipeId },
         data: expect.objectContaining({
-          defaultSlot: null,
+          defaultSlots: [],
           perPortionMacrosOverride: Prisma.DbNull,
           cachedPerPortionMacros: { kcal: 240, proteinG: 9.8, carbsG: 37.8, fatG: 5.5 },
         }),
       })
     );
-    expect(updated.defaultSlot).toBeNull();
+    expect(updated.defaultSlots).toEqual([]);
     expect(updated.cachedPerPortionMacros).toEqual({ kcal: 240, proteinG: 9.8, carbsG: 37.8, fatG: 5.5 });
   });
 

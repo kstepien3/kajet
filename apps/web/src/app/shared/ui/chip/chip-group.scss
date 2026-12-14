@@ -1,0 +1,10 @@
+:host {
+  display: block;
+}
+
+.zen-chip-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--zen-chip-group-gap, var(--space-1-5));
+}
