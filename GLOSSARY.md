@@ -45,11 +45,11 @@ A single Cooking Mode screen displaying only the action, optional timer, and sca
 _Avoid_: Instruction, Paragraph, Stage
 
 **Background Timer**:
-A Micro-Step timer that continues running in the top bar while the cook advances through subsequent prep steps.
+Any started **Micro-Step** timer that continues ticking in the **Cooking Mode** top bar while the cook moves across steps; a step's parallel-prep designation marks steps intended to run alongside subsequent prep.
 _Avoid_: Async step, Alarm, Countdown
 
 **Step Dependency**:
-A prerequisite link from a Micro-Step to an earlier Background Timer step, warning the cook with remaining time if reached early.
+A non-blocking prerequisite link from a **Micro-Step** to an earlier **Micro-Step**, warning the cook (with remaining countdown if timed) when reached before the prerequisite is completed.
 _Avoid_: Prerequisite, Blocker, Lock
 
 ### Nutrition & Products

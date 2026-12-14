@@ -136,40 +136,45 @@ Before implementing each slice, resolve or explicitly decide on the following de
 
 ### Slice 3: Thermomix-Style Cooking Mode (Micro-Steps, Wake Lock, Timers & Dependencies)
 
-**Goal:** Turn every recipe into an interactive, hands-friendly full-screen kitchen guide with `Screen Wake Lock`, step-scoped scaled ingredients, parallel top-bar `Background Timer` pills, and `Step Dependency` warnings.
+**Goal:** Turn every recipe into an interactive, hands-friendly distraction-free top-level route (`/cook/:id?portions=...`) with `Screen Wake Lock`, step-scoped scaled ingredients (combining `ingredientIds` and inline `@` mentions), parallel top-bar `Background Timer` pills, and non-blocking `Step Dependency` warnings.
 
 #### 1. User Story & Acceptance Criteria
 
-- **Story:** As a cook in the kitchen with messy hands, I want a full-screen one-step-per-screen guide that keeps my screen awake, shows only the scaled ingredients for the current step, lets background timers run while I prep later steps, and warns me if a step depends on an unfinished timer.
+- **Story:** As a cook in the kitchen with messy hands, I want a distraction-free one-step-per-screen guide that keeps my screen awake, shows only the scaled ingredients for the current step, lets background timers run while I prep later steps, and warns me if a step depends on an unfinished prerequisite step.
 - **Acceptance Criteria:**
-  1. Launching Cooking Mode from "Kartka z Kajetu" (or a Meal Plan Entry) passes `cookPortions` (defaulting to `recipe.baseServings` or the entry's `cookPortions`) and opens a full-screen overlay (`z-index` above shell navigation).
-  2. Acquires `navigator.wakeLock.request('screen')` on open, re-acquires on `visibilitychange` when returning to the tab, and releases on exit (gracefully no-oping on unsupported browsers).
-  3. Header displays recipe title, `Step X of N: <step.label>`, and a `>= 40px` (`48px` opt-in) **Close** button.
-  4. Current step displays only `step.ingredientIds` scaled by `cookPortions / recipe.baseServings`, large readable instruction text, and (if `timerSeconds` is set) a large countdown + `Start` / `Pause` / `Reset` button (`>= 40px`, `48px` opt-in).
-  5. Starting a timer pins a pill to the top Background Timers bar; advancing to subsequent steps keeps all active timers ticking. Tapping a timer pill jumps straight to that step; finished timers highlight in terracotta (`--primary`) with an audible chime (Web Audio API beep with mute toggle) / toast.
-  6. Reaching a step with `dependsOnStepId` whose prerequisite step is not marked completed displays an amber `Step Dependency` banner naming the prerequisite step, live remaining timer countdown (if active), and a `Go to Step X` button.
-  7. Active timer state & completed steps survive accidental refresh via `localStorage` session recovery (cleared on `Finish!` or explicit `Close`).
+  1. Launching `Cooking Mode` from Kartka z Kajetu's scaling card (`Start Cooking` CTA paired with the `portions` stepper, plus a `"Resume cooking"` pill when a session for that recipe is active) or a `Meal Plan Entry` (Slice 4) navigates to the top-level distraction-free route `/cook/:id?portions=...` (sibling to `KajetShell` in `app.routes.ts` with `authGuard`, so sidebar/bottom nav never mount). `portions` defaults to `recipe.baseServings` or the entry's `Cook Portions`. Origin `returnTo` is passed via Angular Router `state` (read from `history.state`, never in the URL or `localStorage`), validated via `isSafeReturnUrl` (defaulting to `/recipes/:id`).
+  2. Acquires `navigator.wakeLock.request('screen')` on open, re-acquires on `visibilitychange` when returning to the tab, releases on exit (gracefully no-oping on unsupported browsers), and shows a subtle `"Screen awake"` status indicator in the header when active.
+  3. Header displays recipe title, `Step X of N: <step.label>` (omitting the colon suffix when `step.label` is absent), chime mute/unmute toggle, subtle Wake Lock status indicator, and a `>= 40px` (`48px` opt-in) **Close** button.
+  4. **Step-scoped ingredients & inline mentions:** Current step displays both:
+     - An **"Ingredients in this step"** card covering the union of `step.ingredientIds` and `extractMentionedIngredientIds(step.stepText)`. When an ingredient has inline `@{ing:id|qty}` mentions with quantities in that step, the card sums those step-specific quantities (scaled by `cookPortions / recipe.baseServings`), falling back to the full scaled recipe quantity when selected via `ingredientIds` or quantity-less `@` mention. Steps with no assigned or mentioned ingredients omit the card.
+     - Large readable `stepText` rendering highlighted, scaled inline `@` mention segments (`parseStepTextSegments`).
+  5. **Step timers & Background Timer bar:** If `timerSeconds` is set, displays a large countdown + `Start` / `Pause`, plus `Reset` once started, paused, or finished (`>= 40px`, `48px` opt-in). **Every** started timer stays ticking in the top `Background Timer` bar across steps (`step.isBackground` serves only as an editorial/parallel-prep hint). Tapping a timer pill jumps straight to that step; reaching `00:00` auto-completes that step, highlights the pill in terracotta (`--primary`) until clicked or dismissed, plays a single Web Audio API chime (unlocked on user taps such as `Start`/`Start Cooking` and respecting the header mute toggle), and announces via `aria-live="polite"` toast/alert.
+  6. **Step Dependency & progress navigation:** Reaching a step with `dependsOnStepId` whose prerequisite step is not completed displays a non-blocking amber `Step Dependency` banner naming the prerequisite step, live remaining timer countdown (if active), a `Go to Step X` button, and a `Mark Step X done` override button. Footer provides `Previous` / `Next` (`Finish!` on the final step), alongside a compact clickable step-progress strip (showing completed checkmarks) and a manual `Mark done` toggle on the current step. Supports `ArrowLeft`/`ArrowRight`/`Escape` keyboard navigation when no confirmation dialog is open.
+  7. **Single-session lifecycle & refresh recovery:** Only one active `Cooking Mode` session is persisted in `localStorage` (`LocalStorageService`) so accidental refresh on `/cook/:id` restores timers and completed steps seamlessly; if a timer's `targetEndTimestampMs` expired while closed/reloading, it transitions silently to `finished`, auto-completes the step, and surfaces the terracotta pill + toast without replaying a stale chime. Browser `Back` leaves the session alive (auto-resuming on `/cook/:id` or via `"Resume cooking"` with its existing `Cook Portions`; `Start Cooking` with a different portion count updates `Cook Portions` or prompts if timers are active). Explicit `Close` clears immediately when idle or asks confirmation when timers are running/finished-unacknowledged; `Finish!` clears the session; starting a different recipe prompts before replacing active timers.
 
 #### 2. Scope Across Nx Projects
 
-- **`libs/shared-contracts`:** Ensure `RecipeMicroStepSchema` `label` and `dependsOnStepId` are exported cleanly (no new API DTOs required unless cooking telemetry is added later).
-- **`libs/nutrition-engine`:** Add `scaleStepIngredients(step, ingredients, baseServings, cookPortions)` returning step-scoped `ScaledIngredient[]`.
-- **`apps/api`:** No new endpoints required (uses `GET /api/recipes/:id` or embedded recipe payload).
+- **`libs/shared-contracts`:** Ensure `RecipeMicroStepSchema` `label`, `isBackground`, and `dependsOnStepId` are exported cleanly (no new API DTOs required).
+- **`libs/nutrition-engine`:** Add `scaleStepIngredients(step, ingredients, baseServings, cookPortions)` (resolving union of `ingredientIds` + `@` mention quantities and summing step-specific amounts per ingredient) returning step-scoped `ScaledIngredient[]`.
+- **`apps/api`:** No new endpoints required (uses `GET /api/recipes/:id`).
 - **`apps/web`:**
-  - Add `WakeLockService` and `AudioCueService` in `core/` or `features/cooking/services/`.
-  - Build `features/cooking/` (`CookingSessionStore` managing `activeTimers`, `completedStepIds`, 1-second interval tick, `localStorage` persistence; `CookingModeOverlay` component; `BackgroundTimerBar` component; `StepDependencyBanner` component).
+  - Add `WakeLockService` and `AudioCueService` in `features/cooking/services/`.
+  - Build `features/cooking/` (`cooking.paths.ts` exporting `CookingPaths.ROOT = 'cook'`, `cooking.routes.ts` for `:id` + empty-id redirect, `CookingSessionStore` `@ngrx/signals` `signalStore` using standard `Date.now()` + `setInterval` for Vitest `vi.useFakeTimers()` and Playwright `page.clock` parity, `CookingModeView` reading `history.state.returnTo` with safe `/recipes/:id` fallback and handling 404/error state, `BackgroundTimerBar`, `StepDependencyBanner`, and `StepProgressStrip`).
+  - Wire top-level `CookingPaths.ROOT` route in `app.routes.ts` outside `KajetShell`, and add `Start Cooking` + `"Resume cooking"` UI to `RecipeDetailView` scaling card (`/recipes/:id`).
 
 #### 3. Edge Cases & Prototype Gaps
 
-- Prototype used array index `dependsOnStepIndex` and included a dev-only `3s` fast-forward button on timer pills. Real implementation resolves `dependsOnStepId` -> step index/number and excludes the `3s` fast-forward button from production UI (controlled via test clock / `vi.useFakeTimers()` in tests).
-- Background tab throttling: compute timer remaining seconds from `targetEndTimestampMs - Date.now()` rather than blindly decrementing `-1` per `setInterval` tick so timers stay accurate when mobile screens lock or switch apps!
-- Wake Lock permission/battery-saver rejection must fail silently without crashing Cooking Mode.
+- Prototype used array index `dependsOnStepIndex` and included a dev-only `3s` fast-forward button on timer pills. Real implementation resolves `dependsOnStepId` -> step index/number and excludes the `3s` fast-forward button from production UI; Vitest uses `vi.useFakeTimers()` and Playwright uses `page.clock.install()` / `fastForward()` against standard `Date.now()` + `setInterval`.
+- Background tab throttling: compute timer remaining seconds from `targetEndTimestampMs - Date.now()` when running (freezing `remainingSeconds` on pause) rather than decrementing `-1` per `setInterval` tick so timers stay accurate when mobile screens lock or switch apps.
+- Wake Lock permission/battery-saver rejection must fail silently without crashing Cooking Mode (and omit the `"Screen awake"` indicator when unacquired).
+- Resetting a timer restores `step.timerSeconds`, clears its finished highlight, and un-marks auto-completion if the step was completed solely by timer expiry.
+- Missing/deleted recipe on `/cook/:id` renders an accessible error state with a `"Back"` button to `returnTo` (or `/recipes`) and clears any stale `localStorage` session for that recipe ID.
 
 #### 4. Definition of Done
 
-- Unit tests: `scaleStepIngredients` in `nutrition-engine`; `CookingSessionStore` timestamp-based timer accuracy, parallel timers, dependency resolution, and `WakeLockService` mock tests.
-- Web E2E (Playwright): Start timer on Step 1 -> advance to Step 2 -> verify pinned timer pill -> advance to dependent Step 3 -> verify dependency warning + remaining time + "Go to Step 1" jump -> finish cooking flow (with mocked clock/timer).
-- Accessibility check: large touch targets (`>= 40px`, `48px` opt-in for primary actions), keyboard Escape/Arrow support, `aria-live="polite"` on finished timer alert.
+- Unit tests: `scaleStepIngredients` (union of `ingredientIds` + partial `@`-mention summation) in `nutrition-engine`; `CookingSessionStore` timestamp-based timer accuracy (`vi.useFakeTimers()`), reload-expiry recovery, parallel timers, dependency resolution, `Close` guard / recipe-switch state, and `WakeLockService` / `AudioCueService` mock tests.
+- Web E2E (Playwright): Launch from Kartka (`/recipes/:id` -> `/cook/:id`) -> start timer on Step 1 -> advance to Step 2 -> verify pinned timer pill -> advance to dependent Step 3 -> verify dependency warning + remaining time + `"Go to Step 1"` / `"Mark Step 1 done"` -> fast-forward via `page.clock` and verify finish alert -> reload page and verify session recovery -> finish cooking flow returning to `returnTo`.
+- Accessibility check: large touch targets (`>= 40px` baseline via `--kajet-touch-target`, `>= 48px` / `zen-button` `lg` opt-in for primary kitchen actions), keyboard `Escape`/`ArrowLeft`/`ArrowRight` support, `aria-live="polite"` on finished timer alert.
 
 ---
 
