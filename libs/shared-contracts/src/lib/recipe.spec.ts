@@ -284,7 +284,7 @@ describe('recipe contracts', () => {
         ...validRecipe,
         sourceUrl: 'http://example.com/recipe',
         sourceAuthorUrl: 'https://example.com/author',
-        imageUrl: 'https://example.com/photo.jpg',
+        imageUrl: 'http://127.0.0.1:9/broken-shakshuka.jpg',
       }).success
     ).toBe(true);
   });
