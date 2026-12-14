@@ -51,4 +51,16 @@ describe('AddRecipeDialog', () => {
     expect(closeSpy).toHaveBeenCalledTimes(1);
     expect(navigateSpy).toHaveBeenCalledWith(['/recipes', 'new']);
   });
+
+  it('should mark only the active Manual tab as selected', async () => {
+    const { el } = await setup();
+
+    const selectedTabIds = ['link', 'pdf', 'photo', 'manual'].filter(
+      id => el.querySelector(`[data-testid="add-recipe-tab-${id}"]`)?.getAttribute('aria-selected') === 'true'
+    );
+
+    expect(selectedTabIds).toEqual(['manual']);
+    expect(el.querySelector('[data-testid="add-recipe-tab-manual"]')?.classList.contains('is-active')).toBe(true);
+    expect(el.querySelector('[data-testid="add-recipe-tab-link"]')?.classList.contains('is-active')).toBe(false);
+  });
 });

@@ -6,9 +6,9 @@
         role="tab"
         type="button"
         [attr.aria-disabled]="tab.disabled || null"
-        [attr.aria-selected]="!tab.disabled"
+        [attr.aria-selected]="tab.id === activeTabId()"
         [attr.data-testid]="'add-recipe-tab-' + tab.id"
-        [class.is-active]="!tab.disabled"
+        [class.is-active]="tab.id === activeTabId()"
         [disabled]="tab.disabled"
         (click)="selectTab(tab)"
       >

@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { marker } from '@jsverse/transloco-keys-manager/marker';
@@ -29,11 +29,15 @@ export class AddRecipeDialog {
     { id: 'manual', labelKey: marker('ADD_RECIPE_DIALOG.TAB_MANUAL'), icon: PenLineIcon, disabled: false },
   ];
 
+  /** The tab the tablist reports as selected; `aria-selected`/`.is-active` track this, not `disabled`. */
+  protected readonly activeTabId = signal<AddRecipeTabOption['id']>('manual');
+
   readonly #dialogRef = inject<ZenDialogRef<void>>(ZEN_DIALOG_REF, { optional: true });
   readonly #router = inject(Router);
 
   protected selectTab(tab: AddRecipeTabOption): void {
     if (tab.disabled) return;
+    this.activeTabId.set(tab.id);
     if (tab.id === 'manual') {
       this.#dialogRef?.close();
       void this.#router.navigate(['/recipes', 'new']);
