@@ -63,6 +63,40 @@ const noTemplateMethodCallsRule = {
   },
 };
 
+const DEFAULT_MAX_COMPUTED_BODY_LINES = 15;
+
+const noLongComputedRule = {
+  meta: {
+    type: 'suggestion',
+    docs: {
+      description:
+        'Disallow computed() callbacks with long block bodies; extract the steps into private methods so the computed stays a thin orchestrator.',
+    },
+    schema: [{ type: 'integer', minimum: 1 }],
+    messages: {
+      computedTooLong:
+        'computed() body is {{actualLines}} lines (max {{maxLines}}). Extract the steps into private methods and keep the computed a thin orchestrator.',
+    },
+  },
+  create(context) {
+    const maxLines = context.options[0] ?? DEFAULT_MAX_COMPUTED_BODY_LINES;
+    return {
+      CallExpression(node) {
+        if (node.callee.type !== 'Identifier' || node.callee.name !== 'computed') return;
+        const callback = node.arguments[0];
+        if (!callback || callback.type !== 'ArrowFunctionExpression' || callback.body.type !== 'BlockStatement') {
+          return;
+        }
+
+        const actualLines = callback.body.loc.end.line - callback.body.loc.start.line + 1;
+        if (actualLines <= maxLines) return;
+
+        context.report({ node: callback, messageId: 'computedTooLong', data: { actualLines, maxLines } });
+      },
+    };
+  },
+};
+
 export default defineConfig([
   ...nx.configs['flat/angular'],
   ...nx.configs['flat/angular-template'],
@@ -82,6 +116,13 @@ export default defineConfig([
       parserOptions: {
         projectService: true,
         tsconfigRootDir: import.meta.dirname,
+      },
+    },
+    plugins: {
+      kajet: {
+        rules: {
+          'no-long-computed': noLongComputedRule,
+        },
       },
     },
     rules: {
@@ -105,6 +146,7 @@ export default defineConfig([
       '@angular-eslint/prefer-output-readonly': 'warn',
       '@angular-eslint/prefer-signals': 'warn',
       '@angular-eslint/prefer-standalone': 'warn',
+      'kajet/no-long-computed': 'warn',
       'no-restricted-imports': [
         'error',
         {
