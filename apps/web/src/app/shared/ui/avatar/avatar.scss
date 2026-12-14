@@ -2,7 +2,7 @@
   --zen-avatar-size: 2.25rem;
   --zen-avatar-bg-color: color-mix(in srgb, var(--primary) 16%, var(--secondary));
   --zen-avatar-color: var(--primary);
-  --zen-avatar-font-size: 0.875rem;
+  --zen-avatar-font-size: var(--text-sm);
 }
 
 /* stylelint-disable-next-line no-duplicate-selectors -- separate variables and styles */

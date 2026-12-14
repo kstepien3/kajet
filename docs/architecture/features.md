@@ -40,3 +40,4 @@ Always lazy-load features via `loadComponent` or `loadChildren`. `core/` may onl
 
 - Supported languages: `en` (default) and `pl`, stored in `apps/web/public/i18n/{en,pl}.json` using nested `UPPER_SNAKE` keys (`THEME.LIGHT`).
 - Keep templates free of hardcoded user-facing copy; run `pnpm run i18n:extract` / `pnpm run i18n:find` when adding keys.
+- `@kajet/nutrition-engine` stays i18n-agnostic: pass translated unit maps (`unitLabels`) into formatters such as `formatConvertedEatAmount` and `parseStepTextSegments` rather than slicing default suffixes.

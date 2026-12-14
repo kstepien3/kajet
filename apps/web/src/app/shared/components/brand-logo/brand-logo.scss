@@ -1,6 +1,8 @@
 @use 'theme/mixins';
 
 :host {
+  --kajet-brand-logo-lines: var(--stone-200);
+
   @include mixins.flex-center(inline-flex);
 
   flex-shrink: 0;
@@ -26,15 +28,15 @@
 }
 
 .logo-page-left {
-  fill: #faf8f4;
+  fill: var(--paper);
 }
 
 .logo-page-right {
-  fill: #fff;
+  fill: var(--white);
 }
 
 .logo-lines {
-  stroke: #d8d0c5;
+  stroke: var(--kajet-brand-logo-lines);
 }
 
 .logo-leaf {

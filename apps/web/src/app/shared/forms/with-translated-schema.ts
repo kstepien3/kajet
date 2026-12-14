@@ -1,6 +1,7 @@
 import { inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslocoService } from '@jsverse/transloco';
+import { marker } from '@jsverse/transloco-keys-manager/marker';
 import type { StandardSchemaV1 } from '@standard-schema/spec';
 
 type Issue = StandardSchemaV1.Issue;
@@ -16,8 +17,24 @@ interface StructuredIssue extends Issue {
   origin?: string;
   minimum?: number;
   maximum?: number;
+  inclusive?: boolean;
   expected?: string;
   format?: string;
+}
+
+const CUSTOM_MESSAGE_KEY_MAP: ReadonlyMap<string, string> = new Map([
+  ['totalTimeMinutes cannot be less than activeTimeMinutes', marker('ERRORS.TOTAL_TIME_BELOW_ACTIVE')],
+  ['Imported recipes are strictly private and cannot be published', marker('ERRORS.IMPORTED_RECIPE_PRIVATE')],
+  ['Ingredient requires either productId or customName', marker('ERRORS.INGREDIENT_NAME_REQUIRED')],
+]);
+
+function mapCustomMessageToKey(message: string): string | undefined {
+  const exact = CUSTOM_MESSAGE_KEY_MAP.get(message);
+  if (exact) return exact;
+  if (message.startsWith('Duplicate micro-step id')) return marker('ERRORS.STEP_DUPLICATE_ID');
+  if (message.includes('depends on unknown or later step')) return marker('ERRORS.STEP_DEPENDENCY_INVALID');
+  if (message.includes('references missing ingredientId')) return marker('ERRORS.STEP_INGREDIENT_MISSING');
+  return undefined;
 }
 
 /**
@@ -30,24 +47,33 @@ function mapIssueToKey(issue: StructuredIssue): string | undefined {
       if (issue.origin === 'string') {
         // Zod trims before `min(1)`, so a too-small string of minimum 1 means
         // the field was empty (or whitespace-only): treat it as required.
-        return issue.minimum === 1 ? 'ERRORS.REQUIRED' : 'ERRORS.MIN_LENGTH';
+        return issue.minimum === 1 ? marker('ERRORS.REQUIRED') : marker('ERRORS.MIN_LENGTH');
       }
-      if (issue.origin === 'number') return 'ERRORS.MIN';
+      if (issue.origin === 'number') {
+        return issue.inclusive === false ? marker('ERRORS.MIN_EXCLUSIVE') : marker('ERRORS.MIN');
+      }
+      if (issue.origin === 'array') {
+        return issue.minimum === 1 ? marker('ERRORS.MIN_ITEMS_ONE') : marker('ERRORS.MIN_ITEMS');
+      }
       return undefined;
     case 'too_big':
-      if (issue.origin === 'string') return 'ERRORS.MAX_LENGTH';
-      if (issue.origin === 'number') return 'ERRORS.MAX';
+      if (issue.origin === 'string') return marker('ERRORS.MAX_LENGTH');
+      if (issue.origin === 'number') return marker('ERRORS.MAX');
+      if (issue.origin === 'array') return marker('ERRORS.MAX_ITEMS');
       return undefined;
     case 'invalid_type':
       // `.int()` failures report expected "int" (format "safeint"); any other
       // wrong-type issue is a defensive fallback to the required message.
-      if (issue.expected === 'int' || issue.format === 'safeint') return 'ERRORS.INTEGER';
-      return 'ERRORS.REQUIRED';
+      if (issue.expected === 'int' || issue.format === 'safeint') return marker('ERRORS.INTEGER');
+      return marker('ERRORS.REQUIRED');
     case 'invalid_value':
-      return 'ERRORS.INVALID_VALUE';
+      return marker('ERRORS.INVALID_VALUE');
     case 'invalid_format':
-      // Zod 4 reports `.email()` as `invalid_format` with `format: 'email'`.
-      return issue.format === 'email' ? 'ERRORS.EMAIL_INVALID' : undefined;
+      if (issue.format === 'email') return marker('ERRORS.EMAIL_INVALID');
+      if (issue.format === 'url') return marker('ERRORS.URL_INVALID');
+      return undefined;
+    case 'custom':
+      return mapCustomMessageToKey(issue.message);
     default:
       return undefined;
   }
@@ -65,7 +91,9 @@ function mapIssueToKey(issue: StructuredIssue): string | undefined {
  * Must be called eagerly in an injection context (e.g. a component field
  * initializer) because it injects `TranslocoService`.
  */
-export function withTranslatedSchema<T>(schema: StandardSchemaV1<T>): StandardSchemaV1<T> {
+export function withTranslatedSchema<TInput, TOutput = TInput>(
+  schema: StandardSchemaV1<TInput, TOutput>
+): StandardSchemaV1<TInput, TOutput> {
   const transloco = inject(TranslocoService);
   const activeLang = toSignal(transloco.langChanges$, { initialValue: transloco.getActiveLang() });
 
@@ -75,7 +103,7 @@ export function withTranslatedSchema<T>(schema: StandardSchemaV1<T>): StandardSc
     '~standard': {
       version: 1,
       vendor: standard.vendor,
-      validate: (value: unknown): StandardSchemaV1.Result<T> | Promise<StandardSchemaV1.Result<T>> => {
+      validate: (value: unknown): StandardSchemaV1.Result<TOutput> | Promise<StandardSchemaV1.Result<TOutput>> => {
         void activeLang();
         const result = standard.validate(value);
         // Zod's standard-schema validation is synchronous; keep the async path

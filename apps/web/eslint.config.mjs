@@ -7,6 +7,127 @@ import { createTypeScriptImportResolver } from 'eslint-import-resolver-typescrip
 import prettierRecommended from 'eslint-plugin-prettier/recommended';
 import baseConfig from '../../eslint.config.mjs';
 
+const ZERO_ARG_PROTOTYPE_METHODS = new Set([
+  'entries',
+  'join',
+  'keys',
+  'pop',
+  'reverse',
+  'shift',
+  'slice',
+  'sort',
+  'toLowerCase',
+  'toString',
+  'toUpperCase',
+  'trim',
+  'valueOf',
+  'values',
+]);
+
+const noTemplateMethodCallsRule = {
+  meta: {
+    type: 'problem',
+    docs: {
+      description: 'Disallow method calls in templates outside event output bindings.',
+    },
+    schema: [],
+    messages: {
+      noTemplateMethodCall:
+        'Method calls are not allowed in templates outside event bindings. Use computed signals, lookup maps, or pipes instead.',
+    },
+  },
+  create(context) {
+    const sourceCode = context.sourceCode;
+    return {
+      'Call[receiver.name!="$any"]'(node) {
+        if (sourceCode.getAncestors(node).some(ancestor => ancestor.type === 'BoundEvent')) return;
+
+        const hasArgs = Array.isArray(node.args) && node.args.length > 0;
+        const isZeroArgBuiltinMethod =
+          node.receiver?.type === 'PropertyRead' &&
+          node.receiver.receiver?.type !== 'ImplicitReceiver' &&
+          ZERO_ARG_PROTOTYPE_METHODS.has(node.receiver.name);
+
+        if (!hasArgs && !isZeroArgBuiltinMethod) return;
+
+        const { start, end } = node.sourceSpan;
+        context.report({
+          loc: {
+            start: sourceCode.getLocFromIndex(start),
+            end: sourceCode.getLocFromIndex(end),
+          },
+          messageId: 'noTemplateMethodCall',
+        });
+      },
+    };
+  },
+};
+
+const DEFAULT_MAX_COMPUTED_BODY_LINES = 15;
+
+const noTemplateEslintDisableRule = {
+  meta: {
+    type: 'problem',
+    docs: {
+      description: 'Disallow eslint-disable comments in HTML templates.',
+    },
+    schema: [],
+    messages: {
+      noTemplateEslintDisable:
+        'eslint-disable comments are not allowed in HTML templates (docs/architecture/features.md).',
+    },
+  },
+  create(context) {
+    const sourceCode = context.sourceCode;
+    return {
+      Program() {
+        const pattern = /<!--\s*eslint-disable(?:-next-line|-line)?\b/g;
+        let match;
+        while ((match = pattern.exec(sourceCode.text)) !== null) {
+          const start = sourceCode.getLocFromIndex(match.index);
+          const end = sourceCode.getLocFromIndex(match.index + match[0].length);
+          context.report({
+            loc: { start, end },
+            messageId: 'noTemplateEslintDisable',
+          });
+        }
+      },
+    };
+  },
+};
+
+const noLongComputedRule = {
+  meta: {
+    type: 'suggestion',
+    docs: {
+      description:
+        'Disallow computed() callbacks with long block bodies; extract the steps into private methods so the computed stays a thin orchestrator.',
+    },
+    schema: [{ type: 'integer', minimum: 1 }],
+    messages: {
+      computedTooLong:
+        'computed() body is {{actualLines}} lines (max {{maxLines}}). Extract the steps into private methods and keep the computed a thin orchestrator.',
+    },
+  },
+  create(context) {
+    const maxLines = context.options[0] ?? DEFAULT_MAX_COMPUTED_BODY_LINES;
+    return {
+      CallExpression(node) {
+        if (node.callee.type !== 'Identifier' || node.callee.name !== 'computed') return;
+        const callback = node.arguments[0];
+        if (!callback || callback.type !== 'ArrowFunctionExpression' || callback.body.type !== 'BlockStatement') {
+          return;
+        }
+
+        const actualLines = callback.body.loc.end.line - callback.body.loc.start.line + 1;
+        if (actualLines <= maxLines) return;
+
+        context.report({ node: callback, messageId: 'computedTooLong', data: { actualLines, maxLines } });
+      },
+    };
+  },
+};
+
 export default defineConfig([
   ...nx.configs['flat/angular'],
   ...nx.configs['flat/angular-template'],
@@ -26,6 +147,13 @@ export default defineConfig([
       parserOptions: {
         projectService: true,
         tsconfigRootDir: import.meta.dirname,
+      },
+    },
+    plugins: {
+      kajet: {
+        rules: {
+          'no-long-computed': noLongComputedRule,
+        },
       },
     },
     rules: {
@@ -49,6 +177,7 @@ export default defineConfig([
       '@angular-eslint/prefer-output-readonly': 'warn',
       '@angular-eslint/prefer-signals': 'warn',
       '@angular-eslint/prefer-standalone': 'warn',
+      'kajet/no-long-computed': 'warn',
       'no-restricted-imports': [
         'error',
         {
@@ -65,7 +194,17 @@ export default defineConfig([
   {
     files: ['**/*.html'],
     extends: [prettierRecommended],
+    plugins: {
+      kajet: {
+        rules: {
+          'no-template-method-calls': noTemplateMethodCallsRule,
+          'no-template-eslint-disable': noTemplateEslintDisableRule,
+        },
+      },
+    },
     rules: {
+      'kajet/no-template-method-calls': 'error',
+      'kajet/no-template-eslint-disable': 'error',
       '@angular-eslint/template/attributes-order': [
         'error',
         {

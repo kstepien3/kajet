@@ -14,6 +14,8 @@
 - **OpenAPI Documentation:** Every endpoint uses `@ApiOperation({ summary, description })` and explicit `@ApiResponse` status descriptions (`200`/`201`, `400`, `401`, `404`, `409`). Swagger UI is enabled in non-production by default and controlled via `SWAGGER_ENABLED`.
 - **No `as` Assertions in Production:** Avoid `as Type` in `src/`. Use Zod parsing, type guards, `satisfies`, or `toPrismaJson()` for Prisma `InputJsonValue` columns (`Recipe.ingredients`, `Recipe.steps`, `Recipe.unitConversions`, `MealPlanEntry.components`).
 - **Prisma Enums:** Always import enums from `../generated/prisma/client` (never hardcode string literals for DB enums). Avoid N+1 queries by using explicit `include` / `select`.
+- **Localized Engine Formatting:** Pass translated unit maps (`eatUnits`, `unitLabel`) from `recipe-pdf.i18n.ts` into `@kajet/nutrition-engine` formatters (`formatConvertedEatAmount`, `parseStepTextSegments`).
+- **AI Imports:** Keep one canonical English prompt per import flow, parameterized with `target_language` and `unit_system`, validated against `@kajet/shared-contracts` Zod schemas, and paired with file-upload/screenshot fallback. Record attribution minimally (`sourceUrl`, `sourceAuthor`, `sourceAuthorUrl`) without platform categories.
 
 ---
 

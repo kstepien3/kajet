@@ -1,0 +1,22 @@
+<div class="recipe-tags-list" [attr.aria-label]="ariaLabel()">
+  @for (item of visibleTags(); track item.tag) {
+    @if (interactive()) {
+      <button
+        class="recipe-tag-chip"
+        color="success"
+        size="sm"
+        type="button"
+        variant="filled"
+        zen-chip
+        [attr.data-testid]="item.testId"
+        (click)="tagClick.emit(item.tag)"
+      >
+        {{ item.tag }}
+      </button>
+    } @else {
+      <zen-badge class="recipe-tag-badge" color="success" size="sm" variant="subtle" [attr.data-testid]="item.testId">
+        <span class="recipe-tag-badge-label">{{ item.tag }}</span>
+      </zen-badge>
+    }
+  }
+</div>

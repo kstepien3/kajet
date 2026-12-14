@@ -32,7 +32,7 @@
 
 .profile-avatar {
   --zen-avatar-size: 3rem;
-  --zen-avatar-font-size: 1rem;
+  --zen-avatar-font-size: var(--text-base);
 }
 
 .member-banner-info {
@@ -42,14 +42,14 @@
 
 .member-banner-name {
   margin: 0;
-  font-size: 1.125rem;
+  font-size: var(--text-lg);
   font-weight: 700;
   color: var(--foreground);
 }
 
 .member-banner-email {
   margin: var(--space-0-5) 0 0;
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
   color: var(--muted-foreground);
 }
 
@@ -67,14 +67,14 @@
 
 .section-heading {
   margin: 0;
-  font-size: 1rem;
+  font-size: var(--text-base);
   font-weight: 600;
   color: var(--foreground);
 }
 
 .section-subtitle {
   margin: 0;
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
   color: var(--muted-foreground);
 }
 
@@ -118,7 +118,7 @@
   --zen-button-shadow: none;
 
   padding-inline: var(--space-3);
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
 
   &.is-active {
     background: var(--card);
@@ -158,14 +158,14 @@
 
 .household-title {
   color: var(--foreground);
-  font-size: 1rem;
+  font-size: var(--text-base);
 }
 
 .household-role-row {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
   color: var(--muted-foreground);
 }
 

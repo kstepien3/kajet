@@ -42,6 +42,19 @@
       "dependsOn": ["prune-lockfile", "copy-workspace-modules"],
       "executor": "nx:noop"
     },
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "dependsOn": ["^build"],
+      "inputs": ["default", "^production"],
+      "options": {
+        "commands": [
+          "pnpm exec tsc --noEmit -p apps/api/tsconfig.app.json",
+          "pnpm exec tsc --noEmit -p apps/api/tsconfig.spec.json"
+        ],
+        "parallel": false
+      }
+    },
     "build-dev": {
       "dependsOn": ["^build"],
       "executor": "nx:run-commands",

@@ -76,16 +76,17 @@ test.describe('Kajet Brand Lockup, Static Assets & Route Guards', () => {
 
     await shell.navigateDesktopTo('recipes');
     await expect(page).toHaveURL(/\/recipes$/);
-    await expect(shell.mainHeading).toHaveText('Recipes');
+    await expect(shell.mainHeading).toHaveText('Your Recipe Notebook');
     await expect(shell.breadcrumbsNav).toHaveCount(0);
 
     await shell.addRecipeCta.click();
     await expect(page).toHaveURL(/\/recipes$/);
     await expect(shell.addRecipeDialog).toBeVisible();
     await expect(shell.addRecipeDialogTabs).toHaveCount(4);
-    for (const tab of await shell.addRecipeDialogTabs.all()) {
-      await expect(tab).toBeDisabled();
-    }
+    await expect(shell.addRecipeTab('link')).toBeDisabled();
+    await expect(shell.addRecipeTab('pdf')).toBeDisabled();
+    await expect(shell.addRecipeTab('photo')).toBeDisabled();
+    await expect(shell.addRecipeTab('manual')).toBeEnabled();
     await expect(shell.addRecipeDialogPlaceholder).toBeVisible();
     await shell.dialogCloseButton.click();
     await expect(shell.addRecipeDialog).toHaveCount(0);

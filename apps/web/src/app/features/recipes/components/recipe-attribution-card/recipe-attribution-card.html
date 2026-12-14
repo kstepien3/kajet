@@ -1,0 +1,56 @@
+@if (isImported()) {
+  <div class="attribution-box is-imported" data-testid="recipe-attribution-imported">
+    <div class="attribution-main">
+      <div aria-hidden="true" class="source-icon-tile" data-testid="recipe-source-icon-tile">
+        <zen-icon [icon]="sourceIcon()" [size]="20" />
+      </div>
+
+      <div class="attribution-copy">
+        <div class="source-heading-row">
+          @if (sourceUrl(); as sourceUrl) {
+            <a
+              class="source-link"
+              data-testid="recipe-source-url-link"
+              rel="noopener noreferrer"
+              target="_blank"
+              [href]="sourceUrl"
+              [title]="sourceUrl"
+            >
+              <span class="source-link-text">{{ sourceDisplayName() }}</span>
+              <zen-icon class="source-link-icon" [icon]="externalLinkIcon" [size]="14" />
+            </a>
+          } @else {
+            <span class="source-label" data-testid="recipe-source-label">
+              {{ 'RECIPES.IMPORTED_SOURCE_FALLBACK' | transloco }}
+            </span>
+          }
+        </div>
+
+        @if (sourceAuthor(); as author) {
+          <div class="attribution-author">
+            <span>{{ 'RECIPES.ATTRIBUTION_AUTHOR' | transloco }}</span>
+            <app-recipe-source-author [author]="author" [authorUrl]="sourceAuthorUrl()" />
+          </div>
+        }
+      </div>
+    </div>
+
+    <span class="private-lock-pill" data-testid="recipe-private-imported-pill">
+      <zen-icon class="private-lock-icon" [icon]="lockIcon" [size]="14" />
+      <span>{{ 'RECIPES.PRIVATE_IMPORTED' | transloco }}</span>
+    </span>
+  </div>
+} @else {
+  <div class="attribution-box is-original" data-testid="recipe-attribution-original">
+    <div class="original-attribution">
+      <zen-icon class="original-heart-icon" [icon]="heartIcon" [size]="16" />
+      <span class="original-label">{{ 'RECIPES.OWN_RECIPE' | transloco }}</span>
+      @if (sourceAuthor(); as author) {
+        <span class="original-author">
+          · {{ 'RECIPES.ORIGINAL_ATTRIBUTION_BY' | transloco }}
+          <app-recipe-source-author [author]="author" [authorUrl]="sourceAuthorUrl()" />
+        </span>
+      }
+    </div>
+  </div>
+}

@@ -223,6 +223,20 @@ export default defineConfig([
     },
   },
   {
+    files: ['libs/shared-contracts/src/lib/**/*.ts'],
+    ignores: ['**/*.spec.ts', '**/url.ts'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'CallExpression[callee.property.name="url"]',
+          message:
+            "Use HttpUrlSchema or HttpUrlInputSchema from './url' instead of bare .url() so non-HTTP(S) schemes are rejected.",
+        },
+      ],
+    },
+  },
+  {
     files: [
       '**/*.spec.ts',
       '**/*.test.ts',
@@ -241,6 +255,19 @@ export default defineConfig([
       '@typescript-eslint/no-empty-function': 'off',
       '@typescript-eslint/explicit-function-return-type': 'off',
       '@typescript-eslint/require-await': 'off',
+    },
+  },
+  {
+    files: ['**/*.spec.ts', '**/*.test.ts', '**/*.e2e-spec.ts', 'apps/*-e2e/**/*.ts'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            'CallExpression[callee.name=/^(it|test)$/][arguments.0.type="Literal"][arguments.0.value!=/^should /]',
+          message: "Test descriptions must start with 'should ' (docs/architecture/testing.md).",
+        },
+      ],
     },
   },
   prettierRecommended,

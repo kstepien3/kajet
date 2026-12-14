@@ -1,5 +1,7 @@
 export type EatUnit = 'portion' | 'piece' | 'g' | 'ml';
 
+export type EatUnitLabels = Partial<Record<EatUnit, string>>;
+
 export type IngredientUnit = 'g' | 'ml' | 'pcs' | 'tbsp' | 'tsp' | 'pinch';
 
 export interface MacroTotals {
@@ -10,10 +12,19 @@ export interface MacroTotals {
 }
 
 export interface UnitConversionTable {
+  yieldLabel?: string;
   gramsPerPortion?: number;
   gramsPerPiece?: number;
   mlPerPortion?: number;
   piecesPerPortion?: number;
+}
+
+export interface MacroCalculableIngredient {
+  quantity: number;
+  unit: IngredientUnit;
+  optional?: boolean;
+  macrosPer100?: MacroTotals;
+  gramsPerPiece?: number;
 }
 
 export interface ScalableIngredient {

@@ -1,0 +1,34 @@
+:host {
+  --kajet-recipe-tags-gap: var(--space-1-5);
+  --kajet-recipe-tags-justify: flex-start;
+
+  display: block;
+}
+
+.recipe-tags-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: var(--kajet-recipe-tags-justify);
+  gap: var(--kajet-recipe-tags-gap);
+}
+
+.recipe-tag-chip {
+  --zen-chip-padding: var(--space-1) var(--space-2-5);
+
+  font-weight: var(--font-bold);
+}
+
+.recipe-tag-badge {
+  --zen-badge-border-color: transparent;
+
+  max-width: 8rem;
+  font-weight: var(--font-bold);
+}
+
+.recipe-tag-badge-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

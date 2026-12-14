@@ -23,6 +23,7 @@ export function buildSwaggerDocument(app: INestApplication): OpenAPIObject {
     { name: 'system', description: 'Service metadata and health checks' },
     { name: 'auth', description: 'Member registration, login, logout, and session lookup' },
     { name: 'users', description: 'Member and preference management' },
+    { name: 'recipes', description: 'Personal Cookbook recipes CRUD and nutrition caching' },
   ];
   return document;
 }

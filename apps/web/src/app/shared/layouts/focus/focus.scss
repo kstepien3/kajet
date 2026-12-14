@@ -1,6 +1,6 @@
 :host {
   --zen-focus-min-height: 100dvh;
-  --zen-focus-padding: 1.5rem;
+  --zen-focus-padding: var(--space-6);
 
   display: flex;
   align-items: center;

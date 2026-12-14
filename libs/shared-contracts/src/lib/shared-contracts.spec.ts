@@ -17,7 +17,7 @@ describe('shared-contracts', () => {
     activeTimeMinutes: 15,
     totalTimeMinutes: 35,
     baseServings: 4,
-    equipment: ['Oven'],
+    equipment: ['oven'],
     unitConversions: {
       yieldLabel: '1 tray (8 pcs)',
       piecesPerPortion: 2,
@@ -49,7 +49,7 @@ describe('shared-contracts', () => {
       {
         id: 'step-1',
         order: 0,
-        instruction: 'Preheat oven to 200C.',
+        stepText: 'Preheat oven to 200C.',
         timerSeconds: 600,
         isBackground: true,
         ingredientIds: [],
@@ -57,19 +57,19 @@ describe('shared-contracts', () => {
       {
         id: 'step-2',
         order: 1,
-        instruction: 'Roll pastry and bake.',
+        stepText: 'Roll pastry and bake.',
         dependsOnStepId: 'step-1',
         ingredientIds: ['ing-1'],
       },
     ],
   };
 
-  it('accepts a valid original recipe with background timer, step dependency, and inline macros', () => {
+  it('should accept a valid original recipe with background timer, step dependency, and inline macros', () => {
     const parsed = CreateRecipeSchema.safeParse(baseRecipe);
     expect(parsed.success).toBe(true);
   });
 
-  it('rejects publishing an imported recipe', () => {
+  it('should reject publishing an imported recipe', () => {
     const parsed = CreateRecipeSchema.safeParse({
       ...baseRecipe,
       sourceType: 'imported',
@@ -79,21 +79,21 @@ describe('shared-contracts', () => {
     expect(parsed.success).toBe(false);
   });
 
-  it('rejects a step depending on a later step', () => {
+  it('should reject a step depending on a later step', () => {
     const parsed = CreateRecipeSchema.safeParse({
       ...baseRecipe,
       steps: [
         {
           id: 'step-1',
           order: 0,
-          instruction: 'Wait for oven.',
+          stepText: 'Wait for oven.',
           dependsOnStepId: 'step-2',
           ingredientIds: [],
         },
         {
           id: 'step-2',
           order: 1,
-          instruction: 'Preheat oven.',
+          stepText: 'Preheat oven.',
           timerSeconds: 600,
           isBackground: true,
           ingredientIds: [],
@@ -103,7 +103,7 @@ describe('shared-contracts', () => {
     expect(parsed.success).toBe(false);
   });
 
-  it('enforces 0.5 increments on cookPortions in MealPlanEntry', () => {
+  it('should enforce 0.5 increments on cookPortions in MealPlanEntry', () => {
     const valid = CreateMealPlanEntrySchema.safeParse({
       planDate: '2026-12-01',
       slot: 'lunch_dinner',
@@ -123,13 +123,20 @@ describe('shared-contracts', () => {
     expect(invalid.success).toBe(false);
   });
 
-  it('validates imported draft, shopping aggregationKey, and PantryStaple schemas', () => {
+  it('should validate imported draft, shopping aggregationKey, and PantryStaple schemas', () => {
     const job = CreateImportJobSchema.parse({
       sourceKind: 'link',
       sourceUrl: 'https://example.com/pie',
     });
     expect(job.targetLanguage).toBe('en');
     expect(job.unitSystem).toBe('metric');
+
+    expect(
+      CreateImportJobSchema.safeParse({
+        sourceKind: 'link',
+        sourceUrl: 'javascript:alert(1)',
+      }).success
+    ).toBe(false);
 
     const draft = ImportedRecipeDraftSchema.safeParse({
       ...baseRecipe,

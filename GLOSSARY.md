@@ -69,7 +69,7 @@ A Member's planned or logged meal in a specific date and Meal Slot, backed by a 
 _Avoid_: Meal log, Scheduled dish, Calendar event
 
 **Meal Slot**:
-One of the four chronological daily meal groupings: `Breakfast`, `Lunch/Dinner`, `Supper`, or `Snack/Other`.
+One of the four chronological daily meal groupings: `Breakfast`, `Dinner` (enum `lunch_dinner`), `Supper`, or `Snack` (enum `snack_other`).
 _Avoid_: Meal category, Time of day, Period
 
 **Cook Portions**:
@@ -109,5 +109,5 @@ _Avoid_: Pantry item, Home stock, Inventory item
 ### AI Import
 
 **Import Job**:
-An asynchronous extraction task converting a video/blog link, 7-day dietitian PDF, or recipe photo into a structured private `imported` Recipe or Meal Plan Entries.
+An asynchronous extraction task converting an AI Import source (`link` or `file` — a video/blog link, 7-day dietitian PDF, or recipe photo) into a structured private `imported` Recipe or Meal Plan Entries.
 _Avoid_: Scraper task, Extraction, Ingestion

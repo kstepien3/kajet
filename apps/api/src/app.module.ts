@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 
 import { PrismaModule, validateEnv } from '@core/index';
 import { AuthModule } from '@modules/auth';
+import { RecipesModule } from '@modules/recipes';
 import { SystemModule } from '@modules/system';
 import { UsersModule } from '@modules/users';
 import { DynamicModule, Module } from '@nestjs/common';
@@ -42,6 +43,7 @@ function resolveWebStaticModule(): DynamicModule[] {
     PrismaModule,
     AuthModule,
     UsersModule,
+    RecipesModule,
     SystemModule,
     CloudModule.forEdition(),
     ...resolveWebStaticModule(),

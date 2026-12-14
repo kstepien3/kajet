@@ -1,0 +1,134 @@
+<div #editorWrap class="mention-editor-wrap">
+  <div
+    class="mention-editor-box"
+    [class.is-disabled]="isInteractiveDisabled()"
+    [class.is-focused]="isFocused()"
+    [class.is-invalid]="shouldShowError()"
+  >
+    <div
+      #editorSurface
+      aria-multiline="true"
+      class="mention-editor-surface"
+      data-testid="step-mention-editor"
+      role="textbox"
+      [attr.aria-disabled]="isInteractiveDisabled() ? 'true' : null"
+      [attr.aria-invalid]="shouldShowError() ? 'true' : null"
+      [attr.aria-label]="ariaLabel()"
+      [attr.contenteditable]="isInteractiveDisabled() ? 'false' : 'true'"
+      [attr.data-placeholder]="placeholder()"
+      [attr.tabindex]="isInteractiveDisabled() ? -1 : 0"
+      [id]="id()"
+      (blur)="onSurfaceBlur()"
+      (click)="onSurfaceClick($event)"
+      (focus)="onSurfaceFocus()"
+      (input)="onSurfaceInput()"
+      (keydown)="onSurfaceKeydown($event)"
+      (keyup)="onSurfaceKeyup($event)"
+    ></div>
+  </div>
+
+  @if (showAutocomplete()) {
+    <div class="mention-autocomplete" data-testid="step-mention-autocomplete" role="listbox">
+      @for (ing of filteredIngredients(); track ing.id; let idx = $index) {
+        <button
+          class="mention-autocomplete-item"
+          color="neutral"
+          role="option"
+          type="button"
+          variant="ghost"
+          zen-button
+          [attr.aria-selected]="idx === activeSuggestionIndex()"
+          [attr.data-testid]="'step-mention-option-' + ing.id"
+          [class.is-active]="idx === activeSuggestionIndex()"
+          (mousedown)="$event.preventDefault(); selectAutocompleteIngredient(ing.id)"
+        >
+          <span class="mention-option-name">@{{ ing.name }}</span>
+          <span class="mention-option-unit">{{ ing.unitLabel ?? ing.unit }}</span>
+        </button>
+      } @empty {
+        <div class="mention-autocomplete-empty">{{ 'RECIPE_EDITOR.STEP_MENTION_EMPTY' | transloco }}</div>
+      }
+    </div>
+  }
+
+  @if (activePopover(); as popover) {
+    <div
+      class="mention-popover"
+      data-testid="step-mention-popover"
+      role="dialog"
+      [attr.aria-label]="popover.name"
+      [style.left.px]="popover.leftPx"
+      [style.top.px]="popover.topPx"
+      (keydown.escape)="closePopover()"
+    >
+      <div class="mention-popover-header">
+        <span class="mention-popover-title">
+          {{ popover.name }}
+          @if (popover.unitLabel) {
+            <span class="mention-popover-unit">({{ popover.unitLabel }})</span>
+          }
+        </span>
+      </div>
+
+      <div class="mention-popover-controls">
+        <button
+          class="mention-stepper-btn"
+          data-testid="step-mention-qty-decrease"
+          type="button"
+          variant="outline"
+          zen-button
+          [attr.aria-label]="'RECIPE_EDITOR.STEP_MENTION_DECREASE' | transloco"
+          [disabled]="popover.quantity === null"
+          (click)="adjustPopoverQuantity(-1)"
+        >
+          <zen-icon [icon]="minusIcon" [size]="14" />
+        </button>
+
+        <zen-input
+          class="mention-qty-input"
+          data-testid="step-mention-qty-input"
+          min="0"
+          step="any"
+          type="number"
+          [ariaLabel]="'RECIPE_EDITOR.STEP_MENTION_QTY_LABEL' | transloco"
+          [placeholder]="'RECIPE_EDITOR.STEP_MENTION_QTY_PLACEHOLDER' | transloco"
+          [value]="popover.quantity ?? ''"
+          (valueChange)="onPopoverQuantityInput($event)"
+        />
+
+        <button
+          class="mention-stepper-btn"
+          data-testid="step-mention-qty-increase"
+          type="button"
+          variant="outline"
+          zen-button
+          [attr.aria-label]="'RECIPE_EDITOR.STEP_MENTION_INCREASE' | transloco"
+          (click)="adjustPopoverQuantity(1)"
+        >
+          <zen-icon [icon]="plusIcon" [size]="14" />
+        </button>
+
+        <button
+          class="mention-remove-btn"
+          color="danger"
+          data-testid="step-mention-remove"
+          type="button"
+          variant="outline"
+          zen-button
+          [attr.aria-label]="'RECIPE_EDITOR.STEP_MENTION_REMOVE' | transloco"
+          (click)="removeActiveMention()"
+        >
+          <zen-icon [icon]="trashIcon" [size]="14" />
+        </button>
+      </div>
+    </div>
+  }
+</div>
+
+@if (shouldShowError()) {
+  @for (error of errors(); track $index) {
+    <zen-hint severity="error">{{ error.message }}</zen-hint>
+  }
+} @else if (hint()) {
+  <zen-hint>{{ hint() }}</zen-hint>
+}
