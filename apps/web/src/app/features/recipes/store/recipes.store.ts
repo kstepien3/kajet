@@ -1,7 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { computed, inject } from '@angular/core';
 import { marker } from '@jsverse/transloco-keys-manager/marker';
-import { RECIPE_ERROR_CODES } from '@kajet/shared-contracts';
 import type {
   CreateRecipeInput,
   MealSlot,
@@ -9,6 +8,7 @@ import type {
   RecipeResponse,
   UpdateRecipeInput,
 } from '@kajet/shared-contracts';
+import { RECIPE_ERROR_CODES } from '@kajet/shared-contracts';
 import { tapResponse } from '@ngrx/operators';
 import { patchState, signalStore, withComputed, withHooks, withMethods, withState } from '@ngrx/signals';
 import { rxMethod } from '@ngrx/signals/rxjs-interop';

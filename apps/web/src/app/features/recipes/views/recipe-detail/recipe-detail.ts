@@ -8,8 +8,8 @@ import {
   parseStepTextSegments,
   roundToHalfStep,
   scaleIngredientsForCookPortions,
-  type StepTextSegment,
   type StepMentionIngredientInput,
+  type StepTextSegment,
 } from '@kajet/nutrition-engine';
 import {
   type EatUnit,

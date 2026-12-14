@@ -1,8 +1,4 @@
-import {
-  parseStepTextSegments,
-  type ScaledIngredient,
-  type StepMentionIngredientInput,
-} from '@kajet/nutrition-engine';
+import { parseStepTextSegments, type ScaledIngredient, type StepMentionIngredientInput } from '@kajet/nutrition-engine';
 import type { RecipeResponse } from '@kajet/shared-contracts';
 
 import type { PdfLabels } from './recipe-pdf.i18n';

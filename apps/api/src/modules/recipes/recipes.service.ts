@@ -1,6 +1,5 @@
 import { PrismaService, toPrismaJson } from '@core/index';
 import { calculateRecipePerPortionMacros } from '@kajet/nutrition-engine';
-import { RECIPE_ERROR_CODES } from '@kajet/shared-contracts';
 import type {
   CreateRecipeInput,
   RecipeIngredient,
@@ -10,6 +9,7 @@ import type {
   RecipeResponse,
   UpdateRecipeInput,
 } from '@kajet/shared-contracts';
+import { RECIPE_ERROR_CODES } from '@kajet/shared-contracts';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 
 import { Prisma } from '../../generated/prisma/client';

@@ -55,6 +55,9 @@ interface ActiveMentionPopover {
   imports: [TranslocoPipe, ZenButton, ZenHint, ZenIcon, ZenInput],
   templateUrl: './step-mention-input.html',
   styleUrl: './step-mention-input.scss',
+  // Documented exception (docs/architecture/styling.md, Core Principle 6): mention
+  // spans are created at runtime and never receive emulated-scoping attributes.
+  // Every rule in this component's SCSS stays namespaced under the host selector.
   encapsulation: ViewEncapsulation.None,
   host: {
     '(document:pointerdown)': 'onDocumentPointerDown($event)',

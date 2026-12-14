@@ -143,9 +143,7 @@ describe('withTranslatedSchema (recipe validation)', () => {
           isStaple: false,
         },
       ],
-      steps: [
-        { id: 'step-1', order: 0, stepText: 'Simmer tomatoes.', isBackground: false, ingredientIds: ['ing-1'] },
-      ],
+      steps: [{ id: 'step-1', order: 0, stepText: 'Simmer tomatoes.', isBackground: false, ingredientIds: ['ing-1'] }],
     };
   }
 
