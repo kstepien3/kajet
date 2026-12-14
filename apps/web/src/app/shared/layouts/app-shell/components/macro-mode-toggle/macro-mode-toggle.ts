@@ -14,6 +14,7 @@ export class MacroModeToggle {
   readonly isMacroMode = input<boolean>(false);
   readonly isUpdatingMode = input<boolean>(false);
   readonly caption = input<string | null>(null);
+  readonly compact = input<boolean>(false);
   readonly testId = input('macro-mode-toggle');
 
   readonly toggleMode = output<void>();

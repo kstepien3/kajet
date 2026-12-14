@@ -4,7 +4,13 @@ import { MacroModeToggle } from './macro-mode-toggle';
 
 describe('MacroModeToggle', () => {
   async function setup(
-    props: { isMacroMode?: boolean; isUpdatingMode?: boolean; caption?: string | null; testId?: string } = {}
+    props: {
+      isMacroMode?: boolean;
+      isUpdatingMode?: boolean;
+      caption?: string | null;
+      compact?: boolean;
+      testId?: string;
+    } = {}
   ) {
     await TestBed.configureTestingModule({
       imports: [MacroModeToggle],
@@ -14,6 +20,7 @@ describe('MacroModeToggle', () => {
     fixture.componentRef.setInput('isMacroMode', props.isMacroMode ?? false);
     fixture.componentRef.setInput('isUpdatingMode', props.isUpdatingMode ?? false);
     fixture.componentRef.setInput('caption', props.caption ?? null);
+    fixture.componentRef.setInput('compact', props.compact ?? false);
     fixture.componentRef.setInput('testId', props.testId ?? 'macro-mode-toggle');
     await fixture.whenStable();
 
@@ -68,6 +75,18 @@ describe('MacroModeToggle', () => {
     const { el } = await setup({ caption: 'Hides calories and macros' });
 
     expect(el.querySelector('.mode-toggle-caption')?.textContent).toBe('Hides calories and macros');
+  });
+
+  it('should not apply the compact class by default', async () => {
+    const { el } = await setup();
+
+    expect(el.querySelector('.mode-toggle')?.classList.contains('is-compact')).toBe(false);
+  });
+
+  it('should apply the compact class when compact is set', async () => {
+    const { el } = await setup({ compact: true });
+
+    expect(el.querySelector('.mode-toggle')?.classList.contains('is-compact')).toBe(true);
   });
 
   it('should not mark the flame icon active in simple mode', async () => {
