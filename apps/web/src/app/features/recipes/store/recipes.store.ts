@@ -4,6 +4,7 @@ import { marker } from '@jsverse/transloco-keys-manager/marker';
 import type {
   CreateRecipeInput,
   MealSlot,
+  RecipeErrorCode,
   RecipeListQuery,
   RecipeResponse,
   UpdateRecipeInput,
@@ -66,20 +67,31 @@ function extractRecipeErrorKey(err: unknown, fallbackKey: string): string {
   return fallbackKey;
 }
 
-const SAVE_ERROR_CODE_KEYS: Record<string, string> = {
+const SAVE_ERROR_CODE_KEYS: Record<RecipeErrorCode, string> = {
   [RECIPE_ERROR_CODES.IMPORTED_RECIPE_PRIVATE]: marker('ERRORS.IMPORTED_RECIPE_PRIVATE'),
   [RECIPE_ERROR_CODES.STEP_INGREDIENT_MISSING]: marker('ERRORS.STEP_INGREDIENT_MISSING'),
   [RECIPE_ERROR_CODES.TOTAL_TIME_BELOW_ACTIVE]: marker('ERRORS.TOTAL_TIME_BELOW_ACTIVE'),
 };
+
+const RECIPE_ERROR_CODE_VALUES: readonly string[] = Object.values(RECIPE_ERROR_CODES);
+
+function isRecipeErrorCode(code: string): code is RecipeErrorCode {
+  return RECIPE_ERROR_CODE_VALUES.includes(code);
+}
 
 /** Maps a save rejection to an i18n key; raw server text is never surfaced to the user. */
 function extractSaveErrorKey(err: unknown): string {
   if (err instanceof HttpErrorResponse) {
     if (err.status === 400 || err.status === 403) {
       const body: unknown = err.error;
-      if (body && typeof body === 'object' && 'code' in body && typeof body.code === 'string') {
-        const codeKey = SAVE_ERROR_CODE_KEYS[body.code];
-        if (codeKey) return codeKey;
+      if (
+        body &&
+        typeof body === 'object' &&
+        'code' in body &&
+        typeof body.code === 'string' &&
+        isRecipeErrorCode(body.code)
+      ) {
+        return SAVE_ERROR_CODE_KEYS[body.code];
       }
     }
     return extractRecipeErrorKey(err, RECIPE_ERROR_KEYS.saveFailed);
