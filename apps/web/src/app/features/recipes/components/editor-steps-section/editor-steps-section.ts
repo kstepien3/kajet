@@ -16,8 +16,13 @@ import { errorsWhenDirtyOrTouched } from '../../models/recipe-editor.field-error
 import type { RecipeStepFormRow } from '../../models/recipe-editor.types';
 import { StepMentionInput } from '../step-mention-input/step-mention-input';
 
+interface EarlierStepOption {
+  readonly id: string;
+  readonly label: string;
+}
+
 interface StepViewModel {
-  readonly earlierOptions: readonly { readonly id: string; readonly label: string }[];
+  readonly earlierOptions: readonly EarlierStepOption[];
   readonly ingredientSelectedMap: Partial<Record<string, boolean>>;
 }
 
@@ -60,20 +65,10 @@ export class EditorStepsSection {
   protected readonly stepViewModels = computed<readonly StepViewModel[]>(() => {
     void this.#activeLang();
     const allSteps = this.steps();
-    return allSteps.map((step, idx) => {
-      const earlierOptions = allSteps.slice(0, idx).map((earlier, eIdx) => {
-        const base = this.#transloco.translate('RECIPE_EDITOR.STEP_NUMBER_TITLE', { number: eIdx + 1 });
-        return {
-          id: earlier.id,
-          label: earlier.label ? `${base} — ${earlier.label}` : base,
-        };
-      });
-      const ingredientSelectedMap: Partial<Record<string, boolean>> = {};
-      for (const id of step.ingredientIds) {
-        ingredientSelectedMap[id] = true;
-      }
-      return { earlierOptions, ingredientSelectedMap };
-    });
+    return allSteps.map((step, idx) => ({
+      earlierOptions: this.#earlierStepOptions(allSteps, idx),
+      ingredientSelectedMap: this.#ingredientSelectionMap(step),
+    }));
   });
 
   readonly #transloco = inject(TranslocoService);
@@ -85,5 +80,23 @@ export class EditorStepsSection {
     const inputCmp = this.mentionInputs().at(stepIndex);
     inputCmp?.insertIngredient(ingredientId);
     chip?.selected.set(true);
+  }
+
+  #earlierStepOptions(allSteps: readonly RecipeStepFormRow[], idx: number): readonly EarlierStepOption[] {
+    return allSteps.slice(0, idx).map((earlier, eIdx) => {
+      const base = this.#transloco.translate('RECIPE_EDITOR.STEP_NUMBER_TITLE', { number: eIdx + 1 });
+      return {
+        id: earlier.id,
+        label: earlier.label ? `${base} — ${earlier.label}` : base,
+      };
+    });
+  }
+
+  #ingredientSelectionMap(step: RecipeStepFormRow): Partial<Record<string, boolean>> {
+    const selectedMap: Partial<Record<string, boolean>> = {};
+    for (const id of step.ingredientIds) {
+      selectedMap[id] = true;
+    }
+    return selectedMap;
   }
 }

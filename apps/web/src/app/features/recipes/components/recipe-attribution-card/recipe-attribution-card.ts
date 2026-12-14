@@ -6,16 +6,6 @@ import { ExternalLinkIcon, FileTextIcon, GlobeIcon, HeartIcon, LockIcon } from '
 
 import { RecipeSourceAuthor } from '../recipe-source-author/recipe-source-author';
 
-function formatSourceDomain(url: string | null): string | null {
-  if (!url) return null;
-  try {
-    const hostname = new URL(url).hostname.replace(/^www\./, '');
-    return hostname || url;
-  } catch {
-    return url;
-  }
-}
-
 @Component({
   selector: 'app-recipe-attribution-card',
   imports: [TranslocoPipe, ZenIcon, RecipeSourceAuthor],
@@ -27,7 +17,7 @@ export class RecipeAttributionCard {
 
   protected readonly isImported = computed(() => this.recipe().sourceType === 'imported');
   protected readonly sourceUrl = computed(() => this.recipe().sourceUrl);
-  protected readonly sourceDisplayName = computed(() => formatSourceDomain(this.sourceUrl()));
+  protected readonly sourceDisplayName = computed(() => this.#formatSourceDomain(this.sourceUrl()));
   protected readonly sourceAuthor = computed(() => this.recipe().sourceAuthor);
   protected readonly sourceAuthorUrl = computed(() => this.recipe().sourceAuthorUrl);
   protected readonly sourceIcon = computed(() => (this.sourceUrl() ? GlobeIcon : FileTextIcon));
@@ -35,4 +25,14 @@ export class RecipeAttributionCard {
   protected readonly externalLinkIcon = ExternalLinkIcon;
   protected readonly heartIcon = HeartIcon;
   protected readonly lockIcon = LockIcon;
+
+  #formatSourceDomain(url: string | null): string | null {
+    if (!url) return null;
+    try {
+      const hostname = new URL(url).hostname.replace(/^www\./, '');
+      return hostname || url;
+    } catch {
+      return url;
+    }
+  }
 }

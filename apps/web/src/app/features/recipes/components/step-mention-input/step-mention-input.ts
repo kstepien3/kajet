@@ -38,17 +38,7 @@ import {
   serializeMentionDom,
   updateMentionTokenQuantity,
 } from './step-mention-dom';
-
-interface ActiveMentionPopover {
-  readonly occurrenceIndex: number;
-  readonly ingredientId: string;
-  readonly name: string;
-  readonly unitLabel: string;
-  readonly increment: number;
-  readonly quantity: number | null;
-  readonly topPx: number;
-  readonly leftPx: number;
-}
+import type { ActiveMentionPopover } from './step-mention-input.types';
 
 @Component({
   selector: 'app-step-mention-input',
@@ -109,19 +99,7 @@ export class StepMentionInput extends ZenFormControl<string> {
 
     afterRenderEffect(() => {
       void this.#activeLang();
-      const surface = this.editorSurface()?.nativeElement;
-      if (!surface) return;
-
-      const currentVal = this.value() ?? '';
-      const currentIngs = this.ingredients();
-      const signature = currentIngs.map(i => `${i.id}:${i.name}:${i.unitLabel ?? i.unit}`).join('|');
-
-      if (currentVal !== this.#lastRenderedValue || signature !== this.#lastIngredientsSignature) {
-        const fallback = this.#transloco.translate('RECIPES.INGREDIENT_FALLBACK');
-        renderMentionDom(surface, currentVal, currentIngs, fallback);
-        this.#lastRenderedValue = currentVal;
-        this.#lastIngredientsSignature = signature;
-      }
+      this.#syncMentionSurface();
     });
   }
 
@@ -378,5 +356,24 @@ export class StepMentionInput extends ZenFormControl<string> {
     }
 
     return false;
+  }
+
+  #ingredientSignature(ingredients: readonly StepMentionIngredientInput[]): string {
+    return ingredients.map(ing => `${ing.id}:${ing.name}:${ing.unitLabel ?? ing.unit}`).join('|');
+  }
+
+  #syncMentionSurface(): void {
+    const surface = this.editorSurface()?.nativeElement;
+    if (!surface) return;
+
+    const currentVal = this.value() ?? '';
+    const currentIngredients = this.ingredients();
+    const signature = this.#ingredientSignature(currentIngredients);
+    if (currentVal === this.#lastRenderedValue && signature === this.#lastIngredientsSignature) return;
+
+    const fallback = this.#transloco.translate('RECIPES.INGREDIENT_FALLBACK');
+    renderMentionDom(surface, currentVal, currentIngredients, fallback);
+    this.#lastRenderedValue = currentVal;
+    this.#lastIngredientsSignature = signature;
   }
 }
