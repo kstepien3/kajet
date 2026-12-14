@@ -10,6 +10,7 @@ import {
   formatStepMentionToken,
   getEatStepIncrement,
   getStepAmountIncrement,
+  parseMentionQuantity,
   parseStepTextSegments,
   resolveEatPortionMultiplier,
   roundToHalfStep,
@@ -317,5 +318,36 @@ describe('nutrition-engine', () => {
     expect(stripDeletedIngredientMentions(stepText, 'ing-1', 'Onion', 'g')).toBe(
       'Cut 80 g Onion and @{ing:ing-2} in half, then reserve 20 g Onion.'
     );
+  });
+
+  it('should parse mention quantities keeping only positive finite numbers', () => {
+    expect(parseMentionQuantity('80')).toBe(80);
+    expect(parseMentionQuantity('2.5')).toBe(2.5);
+    expect(parseMentionQuantity('0')).toBeNull();
+    expect(parseMentionQuantity('-5')).toBeNull();
+    expect(parseMentionQuantity('abc')).toBeNull();
+    expect(parseMentionQuantity('')).toBeNull();
+    expect(parseMentionQuantity(null)).toBeNull();
+    expect(parseMentionQuantity(undefined)).toBeNull();
+    expect(parseMentionQuantity(0)).toBeNull();
+    expect(parseMentionQuantity(Number.NaN)).toBeNull();
+    expect(parseMentionQuantity(12.75)).toBe(12.75);
+  });
+
+  it('should keep mention parsing re-entrant across interleaved calls', () => {
+    const stepText = 'Add @{ing:ing-1|80} then @{ing:ing-2}.';
+    const ingredients = [
+      { id: 'ing-1', name: 'Onion', unit: 'g' as const },
+      { id: 'ing-2', name: 'Apple', unit: 'pcs' as const },
+    ];
+
+    const first = parseStepTextSegments(stepText, ingredients, 1);
+    const ids = extractMentionedIngredientIds(stepText);
+    const second = parseStepTextSegments(stepText, ingredients, 2);
+
+    expect(first[1]).toMatchObject({ ingredientId: 'ing-1', rawQuantity: 80, scaledQuantity: 80 });
+    expect(ids).toEqual(['ing-1', 'ing-2']);
+    expect(second[1]).toMatchObject({ ingredientId: 'ing-1', rawQuantity: 80, scaledQuantity: 160 });
+    expect(extractMentionedIngredientIds(stepText)).toEqual(['ing-1', 'ing-2']);
   });
 });

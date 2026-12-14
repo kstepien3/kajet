@@ -2,6 +2,7 @@ import {
   formatStepMentionDisplayText,
   formatStepMentionQuantity,
   formatStepMentionToken,
+  parseMentionQuantity,
   parseStepTextSegments,
   type StepMentionIngredientInput,
 } from '@kajet/nutrition-engine';
@@ -24,7 +25,7 @@ export function createMentionSpan(
   span.setAttribute('role', 'button');
   span.dataset['testid'] = 'step-mention-token';
   span.dataset['mentionId'] = ingredientId;
-  const validQty = quantity !== null && quantity > 0 ? quantity : null;
+  const validQty = parseMentionQuantity(quantity);
   span.dataset['mentionQty'] = validQty !== null ? formatStepMentionQuantity(validQty) : '';
 
   const name = ingredient?.name ?? fallbackName;
@@ -48,13 +49,11 @@ export function getMentionTokenTarget(root: HTMLElement, target: HTMLElement): M
   const occurrenceIndex = tokens.indexOf(mentionEl);
   if (occurrenceIndex < 0) return null;
 
-  const rawQtyStr = mentionEl.dataset['mentionQty'];
-  const parsedQty = rawQtyStr ? Number(rawQtyStr) : null;
   return {
     occurrenceIndex,
     element: mentionEl,
     ingredientId: mentionEl.dataset['mentionId'] ?? '',
-    quantity: parsedQty !== null && Number.isFinite(parsedQty) && parsedQty > 0 ? parsedQty : null,
+    quantity: parseMentionQuantity(mentionEl.dataset['mentionQty']),
   };
 }
 

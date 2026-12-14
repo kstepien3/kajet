@@ -20,7 +20,7 @@ export type StepTextSegment =
       readonly resolved: boolean;
     };
 
-export const STEP_MENTION_TOKEN_PATTERN = /@\{ing:([^{}|]+?)(?:\|([0-9]+(?:\.[0-9]+)?))?\}/g;
+const STEP_MENTION_TOKEN_PATTERN = /@\{ing:([^{}|]+?)(?:\|([0-9]+(?:\.[0-9]+)?))?\}/g;
 
 const FINE_STEP_UNITS = new Set<IngredientUnit>(['pcs', 'tbsp', 'tsp', 'pinch']);
 
@@ -32,6 +32,13 @@ export function formatStepMentionQuantity(value: number): string {
   return String(roundStepMentionQuantity(value));
 }
 
+/** Normalizes a raw token quantity to a positive finite number, or null when unusable. */
+export function parseMentionQuantity(raw: string | number | null | undefined): number | null {
+  if (raw === null || raw === undefined || raw === '') return null;
+  const parsed = typeof raw === 'number' ? raw : Number(raw);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+}
+
 export function formatStepMentionDisplayText(name: string, quantity: number | null, unitLabel?: string): string {
   if (quantity === null) return name;
   const qtyText = formatStepMentionQuantity(quantity);
@@ -39,8 +46,9 @@ export function formatStepMentionDisplayText(name: string, quantity: number | nu
 }
 
 export function formatStepMentionToken(ingredientId: string, quantity?: number | null): string {
-  if (quantity !== undefined && quantity !== null && Number.isFinite(quantity) && quantity > 0) {
-    return `@{ing:${ingredientId}|${formatStepMentionQuantity(quantity)}}`;
+  const validQty = parseMentionQuantity(quantity);
+  if (validQty !== null) {
+    return `@{ing:${ingredientId}|${formatStepMentionQuantity(validQty)}}`;
   }
   return `@{ing:${ingredientId}}`;
 }
@@ -52,10 +60,8 @@ export function getStepAmountIncrement(unit: IngredientUnit): number {
 export function extractMentionedIngredientIds(stepText: string): string[] {
   const ids: string[] = [];
   const seen = new Set<string>();
-  STEP_MENTION_TOKEN_PATTERN.lastIndex = 0;
 
-  let match: RegExpExecArray | null;
-  while ((match = STEP_MENTION_TOKEN_PATTERN.exec(stepText)) !== null) {
+  for (const match of stepText.matchAll(STEP_MENTION_TOKEN_PATTERN)) {
     const id = match[1]?.trim();
     if (id && !seen.has(id)) {
       seen.add(id);
@@ -77,18 +83,15 @@ export function parseStepTextSegments(
   const safeScale = Number.isFinite(scaleFactor) && scaleFactor > 0 ? scaleFactor : 1;
   const segments: StepTextSegment[] = [];
   let lastIndex = 0;
-  STEP_MENTION_TOKEN_PATTERN.lastIndex = 0;
 
-  let match: RegExpExecArray | null;
-  while ((match = STEP_MENTION_TOKEN_PATTERN.exec(stepText)) !== null) {
+  for (const match of stepText.matchAll(STEP_MENTION_TOKEN_PATTERN)) {
     const [fullMatch, rawId, rawQtyStr] = match;
     if (match.index > lastIndex) {
       segments.push({ kind: 'text', text: stepText.slice(lastIndex, match.index) });
     }
 
     const id = rawId.trim();
-    const parsedQty = rawQtyStr ? Number(rawQtyStr) : null;
-    const rawQuantity = parsedQty !== null && Number.isFinite(parsedQty) && parsedQty > 0 ? parsedQty : null;
+    const rawQuantity = parseMentionQuantity(rawQtyStr);
     const scaledQuantity = rawQuantity !== null ? rawQuantity * safeScale : null;
     const ingredient = byId.get(id);
     const name = ingredient?.name ?? fallbackIngredientName;
@@ -121,11 +124,8 @@ export function stripDeletedIngredientMentions(
   fallbackName: string,
   unitLabel?: string
 ): string {
-  STEP_MENTION_TOKEN_PATTERN.lastIndex = 0;
   return stepText.replace(STEP_MENTION_TOKEN_PATTERN, (full, rawId: string, rawQtyStr?: string) => {
     if (rawId.trim() !== deletedIngredientId) return full;
-    const parsedQty = rawQtyStr ? Number(rawQtyStr) : null;
-    const rawQuantity = parsedQty !== null && Number.isFinite(parsedQty) && parsedQty > 0 ? parsedQty : null;
-    return formatStepMentionDisplayText(fallbackName, rawQuantity, unitLabel);
+    return formatStepMentionDisplayText(fallbackName, parseMentionQuantity(rawQtyStr), unitLabel);
   });
 }

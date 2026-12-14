@@ -15,6 +15,7 @@ import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import {
   formatStepMentionQuantity,
   getStepAmountIncrement,
+  parseMentionQuantity,
   roundStepMentionQuantity,
   type StepMentionIngredientInput,
 } from '@kajet/nutrition-engine';
@@ -229,8 +230,7 @@ export class StepMentionInput extends ZenFormControl<string> {
       this.updatePopoverQuantity(null);
       return;
     }
-    const parsed = Number(trimmed);
-    this.updatePopoverQuantity(Number.isFinite(parsed) && parsed > 0 ? parsed : null);
+    this.updatePopoverQuantity(parseMentionQuantity(trimmed));
   }
 
   protected updatePopoverQuantity(quantity: number | null): void {
