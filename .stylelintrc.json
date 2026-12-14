@@ -15,5 +15,15 @@
         "/\\d+(\\.\\d+)?(rem|px|em)\\b/"
       ]
     }
-  }
+  },
+  "overrides": [
+    {
+      "files": ["apps/web/src/app/shared/ui/**/*.scss"],
+      "rules": {
+        "declaration-property-value-allowed-list": {
+          "/^font-size$/": ["/^var\\(--zen-/", "/^map\\.get\\(/"]
+        }
+      }
+    }
+  ]
 }

@@ -269,4 +269,23 @@ describe('recipe contracts', () => {
     expect(RecipePdfQuerySchema.safeParse({ unit: 'cup' }).success).toBe(false);
     expect(RecipePdfQuerySchema.safeParse({ lang: 'de' }).success).toBe(false);
   });
+
+  it('should reject non-HTTP(S) schemes on recipe and import URLs', () => {
+    const { validRecipe } = setup();
+
+    for (const badUrl of ['javascript:alert(1)', 'file:///etc/passwd', 'data:text/html,<script>']) {
+      expect(CreateRecipeSchema.safeParse({ ...validRecipe, sourceUrl: badUrl }).success).toBe(false);
+      expect(CreateRecipeSchema.safeParse({ ...validRecipe, sourceAuthorUrl: badUrl }).success).toBe(false);
+      expect(CreateRecipeSchema.safeParse({ ...validRecipe, imageUrl: badUrl }).success).toBe(false);
+    }
+
+    expect(
+      CreateRecipeSchema.safeParse({
+        ...validRecipe,
+        sourceUrl: 'http://example.com/recipe',
+        sourceAuthorUrl: 'https://example.com/author',
+        imageUrl: 'https://example.com/photo.jpg',
+      }).success
+    ).toBe(true);
+  });
 });

@@ -6,7 +6,7 @@
 
 ## Architecture & Stack Baseline
 
-- **Frontend (`apps/web`):** Angular v22 standalone components (`OnPush`, zoneless), Signals + `@ngrx/signals` `signalStore`, Angular Signal Forms (`@angular/forms/signals`, standardized via `applyZodSchema` / `withTranslatedSchema` for both flat and nested/array schemas), SCSS + CSS `light-dark()` warm paper tokens (`apps/web/src/theme/_theme-vars.scss`), `@ui/*` primitives (`zen-` prefix, `>= 48px` Parents Test touch targets), `@jsverse/transloco` (`en` default, `pl`), PWA (`@angular/service-worker`), **no SSR**.
+- **Frontend (`apps/web`):** Angular v22 standalone components (`OnPush`, zoneless), Signals + `@ngrx/signals` `signalStore`, Angular Signal Forms (`@angular/forms/signals`, standardized via `applyZodSchema` / `withTranslatedSchema` for both flat and nested/array schemas), SCSS + CSS `light-dark()` warm paper tokens (`apps/web/src/theme/_theme-vars.scss`), `@ui/*` primitives (`zen-` prefix, `>= 40px` Parents Test touch targets per `docs/architecture/styling.md`), `@jsverse/transloco` (`en` default, `pl`), PWA (`@angular/service-worker`), **no SSR**.
 - **Backend (`apps/api`):** NestJS modular monolith (`@core/*`, `@modules/*`, isolated `src/cloud/`), Prisma ORM v7 + PostgreSQL, Zod v4 via `nestjs-zod` (`ZodValidationPipe`, `ZodSerializerInterceptor`, `cleanupOpenApiDoc`), BullMQ + Redis (async `ImportJob`), WebSockets (household shopping sync & import progress), `@nestjs/serve-static` for single-container production serving.
 - **Publishable / Shared Libraries (`libs/`):**
   - `@kajet/shared-contracts` (`libs/shared-contracts`): Zod v4 schemas for HTTP DTOs, JSONB payloads, and AI import outputs.
@@ -39,7 +39,7 @@ Before implementing each slice, resolve or explicitly decide on the following de
 
 ### Slice 1: Identity, Default Household, App Shell & The Parents Test Foundation
 
-**Goal:** Deliver a working authenticated shell where a user can sign up / sign in, automatically receive a default 1-member `Household` (`ADR-0004`), navigate the warm-paper responsive layout (`>= 48px` touch targets), switch between `Simple Mode` (default) and `Macro Mode`, configure theme/language/units/daily goals, and have PostgreSQL constraints initialized.
+**Goal:** Deliver a working authenticated shell where a user can sign up / sign in, automatically receive a default 1-member `Household` (`ADR-0004`), navigate the warm-paper responsive layout (`>= 40px` touch targets), switch between `Simple Mode` (default) and `Macro Mode`, configure theme/language/units/daily goals, and have PostgreSQL constraints initialized.
 
 #### 1. User Story & Acceptance Criteria
 
@@ -48,7 +48,7 @@ Before implementing each slice, resolve or explicitly decide on the following de
   1. Signing up creates a `User` (`appMode: 'simple'`, `language`, `unitSystem`), automatically creates a personal 1-member `Household` (`role: 'owner'`), and sets `User.activeHouseholdId` in one atomic transaction (`ADR-0004`).
   2. Signing in issues an HTTP-only session cookie (and Bearer JWT support for API/Swagger/E2E) and loads `/api/users/me` with active household metadata.
   3. Desktop renders the fixed left sidebar (`KajetLogo` SVG, nav items for `Meal Plan`, `Recipes`, `Shopping List`, `Profile`, primary `+ Add Recipe` CTA, and `Macro Mode` toggle). Mobile (`< 768px`) renders the sticky top bar (Logo + `Macro Mode` pill) and 5-slot bottom bar (`Plan`, `Recipes`, `+ Add`, `Shopping`, `Profile`).
-  4. All interactive controls (nav links, buttons, inputs, selects, switches) meet `>= 48px` (`3rem`) touch targets and have explicit text labels alongside icons (`@ui/icon`).
+  4. All interactive controls (nav links, buttons, inputs, selects, switches) meet `>= 40px` (`2.5rem`) touch targets and have explicit text labels alongside icons (`@ui/icon`).
   5. Toggling `Simple Mode` vs. `Macro Mode` persists to `PATCH /api/users/me` and hides/shows macro goal inputs in Profile (and downstream macro UI in later slices).
   6. Profile allows updating `displayName`, `initials`, `language` (`en`/`pl`), `unitSystem` (`metric`/`imperial`), `theme` (`light`/`dark`/`system`), `appMode`, and `dailyKcalGoal` / `dailyProteinGoal` / `dailyCarbsGoal` / `dailyFatGoal`.
 
@@ -61,7 +61,7 @@ Before implementing each slice, resolve or explicitly decide on the following de
   - Add `UsersModule` (`GET /api/users/me`, `PATCH /api/users/me`).
   - Add `db:constraints` SQL script (and verification test) enforcing the `ADR-0002` `recipes` `CHECK` constraint and `ADR-0004` `shopping_list_items` partial unique index.
 - **`apps/web`:**
-  - Build core `@ui/*` primitives (`zen-button`, `zen-input`, `zen-select`, `zen-switch`, `zen-card`, `zen-dialog`, `zen-badge`, `zen-toast`) using CSS custom properties and `>= 48px` touch targets (`apps/web/src/theme/`).
+  - Build core `@ui/*` primitives (`zen-button`, `zen-input`, `zen-select`, `zen-switch`, `zen-card`, `zen-dialog`, `zen-badge`, `zen-toast`) using CSS custom properties and `>= 40px` touch targets (`apps/web/src/theme/`).
   - Build `@shared/layouts/app-shell` (desktop sidebar + mobile header/bottom nav + toast host) and `AuthStore` (`@ngrx/signals`) + `authGuard` + HTTP credentials interceptor.
   - Build `features/auth/` (Login / Register views using Signal Forms) and `features/profile/` (Simple Mode switch, Macro Goals form, Theme/Language/Unit System selectors, active Household summary badge).
   - Populate `en.json` and `pl.json` keys and run `pnpm run i18n:extract`.
@@ -84,7 +84,7 @@ Before implementing each slice, resolve or explicitly decide on the following de
 
 ### Slice 2: Cookbook ("Kartka z Kajetu") — Recipes CRUD, Unit Scaling & Private Imported Lock
 
-**Goal:** Deliver the personal Cookbook (`Twój Kajet`) grounded in `docs/reference/prototype-recipes.tsx`: recipe browsing/search/filtering by `MealSlot` and `tags`, dedicated **"Kartka z Kajetu"** detail route (`/recipes/:id`) with `0.5` scaling + `<select>` unit converter + visual SVG kitchen equipment + attribution + safe Print-to-PDF/source-URL sharing, full Recipe Editor (`/recipes/new`, `/recipes/:id/edit`) built with nested Angular Signal Forms, and strict private-only enforcement for `imported` recipes (`ADR-0002`).
+**Goal:** Deliver the personal Cookbook (`Twój Kajet`) grounded in `docs/reference/prototype-recipes.tsx`: recipe browsing/search/filtering by `MealSlot` and `tags`, dedicated **"Kartka z Kajetu"** detail route (`/recipes/:id`) with `0.5` scaling + `<select>` unit converter + visual SVG kitchen equipment + attribution + safe PDF export (`GET /api/recipes/:id/pdf`) / source-URL sharing, full Recipe Editor (`/recipes/new`, `/recipes/:id/edit`) built with nested Angular Signal Forms, and strict private-only enforcement for `imported` recipes (`ADR-0002`).
 
 #### 1. User Story & Acceptance Criteria
 
@@ -98,7 +98,7 @@ Before implementing each slice, resolve or explicitly decide on the following de
      - Dynamically scaled ingredients list (with `Pantry` chip when `isStaple` is set) and ordered micro-steps preview (with step `label`).
      - Optional `Family Note` warm-amber callout card.
      - `Macro Mode` nutrition pill (`kcal`, `P`, `C`, `F`) respecting `perPortionMacrosOverride` or calculated from ingredients (omitting/showing `"not provided"` when incomplete); completely hidden in `Simple Mode`.
-     - Safe MVP sharing actions (`ADR-0002` compliant, no public preview URL exposed): open/copy/share original `sourceUrl` (when present) and clean `@media print` / Print-to-PDF layout with source/author attribution footer.
+     - Safe MVP sharing actions (`ADR-0002` compliant, no public preview URL exposed): open/copy/share original `sourceUrl` (when present) and clean `pdfkit` PDF export (`GET /api/recipes/:id/pdf`) with source/author attribution footer.
   3. Users can create (`POST /api/recipes`), edit (`PATCH /api/recipes/:id`), and delete (`DELETE /api/recipes/:id`) their own recipes via dedicated Recipe Editor views (`/recipes/new`, `/recipes/:id/edit`, linked from `AddRecipeDialog`'s activated `Manual` tab and Kartka's `Edit` button), built exclusively with Angular Signal Forms + `@kajet/shared-contracts` via nested/array-capable `applyZodSchema` / `withTranslatedSchema`.
   4. Manual Editor supports multi-select `MealSlot` chips (`defaultSlots`), tag chips + suggested tags, visual `EquipmentType` grid selector, `original` vs `imported` origin switcher (capturing `sourceAuthor`, `sourceAuthorUrl`, `sourceUrl` when `imported`), optional `Macro Mode` per-portion macros override, structured ingredient rows (with `isStaple` + quick multi-line paste helper), and structured micro-step rows (with `label`, `timerSeconds`, `isBackground`, `dependsOnStepId`).
   5. Attempting to set `isPublic = true` when `sourceType === 'imported'` fails across Zod (`400`), `RecipesService` (`400`/`403`), and the PostgreSQL `CHECK` constraint (`ADR-0002`).
@@ -107,17 +107,17 @@ Before implementing each slice, resolve or explicitly decide on the following de
 
 - **`libs/shared-contracts`:**
   - Add `EquipmentTypeSchema` (`pan`, `pot`, `oven`, `blender`, `baking_sheet`, `air_fryer`, `food_processor`, `knife_board`, `bowl`). No platform schema — attribution is URL/author-based only (Slice 2a decision).
-  - Update `recipe.ts` & `nutrition.ts`: add `defaultSlot` (`MealSlotSchema.optional()`), `imageUrl`, `tags`, `equipment` (`z.array(EquipmentTypeSchema).default([])`), `sourceUrl`, `sourceAuthor`, `sourceAuthorUrl` to `CreateRecipeSchema`; keep `UnitConversionsSchema` (`yieldLabel`, `gramsPerPortion`, `gramsPerPiece`, `mlPerPortion`, `piecesPerPortion`) as the single source of truth for tray/piece yields; add `label` (`z.string().trim().min(1).max(80).optional()`) to `RecipeMicroStepSchema`; add `isStaple` (`z.boolean().default(false)`) to `RecipeIngredientSchema`; export `UpdateRecipeSchema`, `RecipeResponseSchema`, `RecipeListQuerySchema`.
+  - Update `recipe.ts` & `nutrition.ts`: add `defaultSlots` (`MealSlot[]`), `imageUrl`, `tags`, `equipment` (`z.array(EquipmentTypeSchema).default([])`), `sourceUrl`, `sourceAuthor`, `sourceAuthorUrl` to `CreateRecipeSchema`; keep `UnitConversionsSchema` (`yieldLabel`, `gramsPerPortion`, `gramsPerPiece`, `mlPerPortion`, `piecesPerPortion`) as the single source of truth for tray/piece yields; add `label` (`z.string().trim().min(1).max(80).optional()`) to `RecipeMicroStepSchema`; add `isStaple` (`z.boolean().default(false)`) to `RecipeIngredientSchema`; export `UpdateRecipeSchema`, `RecipeResponseSchema`, `RecipeListQuerySchema`, `RecipePdfQuerySchema`.
 - **`libs/nutrition-engine`:**
   - Add `calculateRecipePerPortionMacros(ingredients, baseServings)` (using `macrosPer100` and unit-to-gram approximations when needed, returning `null` cleanly if macros are incomplete).
   - Add `formatConvertedEatAmount(amount, eatUnit, conversions)` and `getEatStepIncrement(eatUnit, conversions)` (pure TS, unit-tested).
 - **`apps/api`:**
-  - Add `EquipmentType`, `defaultSlot`, `imageUrl`, `tags`, `sourceUrl`, `sourceAuthor`, `sourceAuthorUrl` to `Recipe` in `schema.prisma` + run `pnpm db:push` & `pnpm db:constraints`.
-  - Build `RecipesModule` (`GET /api/recipes`, `GET /api/recipes/:id`, `POST /api/recipes`, `PATCH /api/recipes/:id`, `DELETE /api/recipes/:id`), validating JSONB payloads (`ingredients`, `steps`, `unitConversions`, `perPortionMacrosOverride`) via Zod and writing via `toPrismaJson()`, computing `cachedPerPortionMacros`, supporting search/slot/tag filters, and enforcing ownership + `ADR-0002` guard.
+  - Add `EquipmentType`, `defaultSlots`, `imageUrl`, `tags`, `sourceUrl`, `sourceAuthor`, `sourceAuthorUrl` to `Recipe` in `schema.prisma` + run `pnpm db:push` & `pnpm db:constraints`.
+  - Build `RecipesModule` (`GET /api/recipes`, `GET /api/recipes/:id`, `GET /api/recipes/:id/pdf` via `pdfkit`, `POST /api/recipes`, `PATCH /api/recipes/:id`, `DELETE /api/recipes/:id`), validating JSONB payloads (`ingredients`, `steps`, `unitConversions`, `perPortionMacrosOverride`) via Zod and writing via `toPrismaJson()`, computing `cachedPerPortionMacros`, supporting search/slot/tag filters, and enforcing ownership + `ADR-0002` guard.
 - **`apps/web`:**
   - Extend `applyZodSchema` / `withTranslatedSchema` (`@shared/forms`) to recursively register control metadata and translated validation errors for nested objects and dynamic arrays (`applyEach`).
   - Build `@shared/components/recipe-photo` (lazy `<img>` with missing/`error` fallback to static `/images/recipe-placeholder.jpeg` and a secondary `UtensilsCrossedIcon` fallback; PDF export embeds the bundled square placeholder JPEG in `apps/api/src/assets/images/`), `@shared/components/macro-pill` (auto-hidden in `Simple Mode`), and `@shared/components/equipment-icon` (9 custom SVG kitchen equipment icons + translated labels).
-  - Build `features/recipes/` (`RecipesStore`, `RecipesListPage`, `RecipeDetailPage` / "Kartka z Kajetu" with `@media print` styling and safe sharing, `RecipeEditorPage` for Manual Create/Edit, and activate `Manual` tab navigation in `AddRecipeDialog`).
+  - Build `features/recipes/` (`RecipesStore`, `RecipesListPage`, `RecipeDetailPage` / "Kartka z Kajetu" with PDF download/Web Share export, `RecipeEditorPage` for Manual Create/Edit, and activate `Manual` tab navigation in `AddRecipeDialog`).
 
 #### 3. Edge Cases & Prototype Gaps
 
@@ -144,8 +144,8 @@ Before implementing each slice, resolve or explicitly decide on the following de
 - **Acceptance Criteria:**
   1. Launching Cooking Mode from "Kartka z Kajetu" (or a Meal Plan Entry) passes `cookPortions` (defaulting to `recipe.baseServings` or the entry's `cookPortions`) and opens a full-screen overlay (`z-index` above shell navigation).
   2. Acquires `navigator.wakeLock.request('screen')` on open, re-acquires on `visibilitychange` when returning to the tab, and releases on exit (gracefully no-oping on unsupported browsers).
-  3. Header displays recipe title, `Step X of N: <step.label>`, and a `>= 48px` **Close** button.
-  4. Current step displays only `step.ingredientIds` scaled by `cookPortions / recipe.baseServings`, large readable instruction text, and (if `timerSeconds` is set) a large countdown + `Start` / `Pause` / `Reset` button (`>= 48px`).
+  3. Header displays recipe title, `Step X of N: <step.label>`, and a `>= 40px` (`48px` opt-in) **Close** button.
+  4. Current step displays only `step.ingredientIds` scaled by `cookPortions / recipe.baseServings`, large readable instruction text, and (if `timerSeconds` is set) a large countdown + `Start` / `Pause` / `Reset` button (`>= 40px`, `48px` opt-in).
   5. Starting a timer pins a pill to the top Background Timers bar; advancing to subsequent steps keeps all active timers ticking. Tapping a timer pill jumps straight to that step; finished timers highlight in terracotta (`--primary`) with an audible chime (Web Audio API beep with mute toggle) / toast.
   6. Reaching a step with `dependsOnStepId` whose prerequisite step is not marked completed displays an amber `Step Dependency` banner naming the prerequisite step, live remaining timer countdown (if active), and a `Go to Step X` button.
   7. Active timer state & completed steps survive accidental refresh via `localStorage` session recovery (cleared on `Finish!` or explicit `Close`).
@@ -169,7 +169,7 @@ Before implementing each slice, resolve or explicitly decide on the following de
 
 - Unit tests: `scaleStepIngredients` in `nutrition-engine`; `CookingSessionStore` timestamp-based timer accuracy, parallel timers, dependency resolution, and `WakeLockService` mock tests.
 - Web E2E (Playwright): Start timer on Step 1 -> advance to Step 2 -> verify pinned timer pill -> advance to dependent Step 3 -> verify dependency warning + remaining time + "Go to Step 1" jump -> finish cooking flow (with mocked clock/timer).
-- Accessibility check: large touch targets (`>= 48px`), keyboard Escape/Arrow support, `aria-live="polite"` on finished timer alert.
+- Accessibility check: large touch targets (`>= 40px`, `48px` opt-in for primary actions), keyboard Escape/Arrow support, `aria-live="polite"` on finished timer alert.
 
 ---
 

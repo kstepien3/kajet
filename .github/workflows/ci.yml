@@ -82,6 +82,9 @@ jobs:
       - name: Check formatting
         run: pnpm run format
 
+      - name: Check i18n keys
+        run: pnpm run i18n:find
+
       - name: Run affected checks (PR)
         if: github.event_name == 'pull_request'
         run: pnpm exec nx affected -t lint stylelint typecheck test build

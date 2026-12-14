@@ -80,7 +80,7 @@ describe('drawAttributionFooter', () => {
     return pdf.toString('latin1').split('/Subtype /Link').length - 1;
   }
 
-  it('draws the imported attribution footer with both source links as clickable annotations', async () => {
+  it('should draw the imported attribution footer with both source links as clickable annotations', async () => {
     const { pdf, textCalls } = await render(makeRecipe());
 
     expect(pdf.subarray(0, 5).toString('ascii')).toBe('%PDF-');
@@ -105,7 +105,7 @@ describe('drawAttributionFooter', () => {
     expect(raw).toContain(`/URI (${AUTHOR_URL})`);
   });
 
-  it('draws the original-recipe footer with an author link but no source URL', async () => {
+  it('should draw the original-recipe footer with an author link but no source URL', async () => {
     const { pdf, textCalls } = await render(makeRecipe({ sourceType: 'original', sourceUrl: null }));
 
     const labels = getPdfLabels('en');
@@ -121,7 +121,7 @@ describe('drawAttributionFooter', () => {
     expect(raw).not.toContain(`/URI (${SOURCE_URL})`);
   });
 
-  it('omits the author chunk when sourceAuthor is missing but keeps the source URL link', async () => {
+  it('should omit the author chunk when sourceAuthor is missing but keep the source URL link', async () => {
     const { pdf, textCalls } = await render(makeRecipe({ sourceAuthor: null }));
 
     const labels = getPdfLabels('en');
@@ -133,7 +133,7 @@ describe('drawAttributionFooter', () => {
     expect(raw).not.toContain(`/URI (${AUTHOR_URL})`);
   });
 
-  it('links the author only when sourceAuthorUrl is present', async () => {
+  it('should link the author only when sourceAuthorUrl is present', async () => {
     const { pdf, textCalls } = await render(makeRecipe({ sourceAuthorUrl: null }));
 
     const labels = getPdfLabels('en');
@@ -177,7 +177,7 @@ describe('drawStepsSection', () => {
           customName: 'Olive oil',
           quantity: 1,
           unit: 'tbsp',
-          aisle: 'pantry',
+          aisle: 'dry_goods',
           optional: false,
           isStaple: true,
         },

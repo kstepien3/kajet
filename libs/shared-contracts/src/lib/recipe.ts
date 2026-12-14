@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { MealSlotSchema } from './meal-plan';
 import { MacroProfileSchema, UnitConversionsSchema } from './nutrition';
 import { EatUnitSchema, IngredientUnitSchema, LanguageSchema, SupermarketAisleSchema } from './units';
+import { HttpUrlInputSchema, HttpUrlSchema } from './url';
 
 export const RecipeOriginTypeSchema = z.enum(['original', 'imported']);
 export type RecipeOriginType = z.infer<typeof RecipeOriginTypeSchema>;
@@ -141,12 +142,12 @@ function validateRecipeCrossFields(
 const RecipeCoreObjectSchema = z.object({
   title: z.string().trim().min(1).max(180),
   sourceType: RecipeOriginTypeSchema,
-  sourceUrl: z.string().trim().url().max(2000).optional(),
+  sourceUrl: HttpUrlInputSchema.optional(),
   sourceAuthor: z.string().trim().min(1).max(120).optional(),
-  sourceAuthorUrl: z.string().trim().url().max(2000).optional(),
+  sourceAuthorUrl: HttpUrlInputSchema.optional(),
   isPublic: z.boolean(),
   defaultSlots: z.array(MealSlotSchema),
-  imageUrl: z.string().trim().url().max(2000).optional(),
+  imageUrl: HttpUrlInputSchema.optional(),
   tags: z.array(z.string().trim().min(1).max(40)).max(20),
   activeTimeMinutes: z.number().int().nonnegative(),
   totalTimeMinutes: z.number().int().nonnegative(),
@@ -186,12 +187,12 @@ export const RecipeResponseSchema = z.object({
   householdId: z.string().uuid().nullable(),
   title: z.string().min(1).max(180),
   sourceType: RecipeOriginTypeSchema,
-  sourceUrl: z.string().url().nullable(),
+  sourceUrl: HttpUrlSchema.nullable(),
   sourceAuthor: z.string().nullable(),
-  sourceAuthorUrl: z.string().url().nullable(),
+  sourceAuthorUrl: HttpUrlSchema.nullable(),
   isPublic: z.boolean(),
   defaultSlots: z.array(MealSlotSchema),
-  imageUrl: z.string().url().nullable(),
+  imageUrl: HttpUrlSchema.nullable(),
   tags: z.array(z.string()),
   activeTimeMinutes: z.number().int().nonnegative(),
   totalTimeMinutes: z.number().int().nonnegative(),

@@ -22,6 +22,19 @@
         "assets": []
       }
     },
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "dependsOn": ["^build"],
+      "inputs": ["default", "^production"],
+      "options": {
+        "commands": [
+          "pnpm exec tsc --noEmit -p libs/nutrition-engine/tsconfig.lib.json",
+          "pnpm exec tsc --noEmit -p libs/nutrition-engine/tsconfig.spec.json"
+        ],
+        "parallel": false
+      }
+    },
     "nx-release-publish": {
       "options": {
         "packageRoot": "dist/{projectRoot}"

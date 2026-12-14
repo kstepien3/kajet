@@ -14,6 +14,19 @@
         "tsConfig": "libs/shared-contracts/tsconfig.lib.json",
         "assets": []
       }
+    },
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "dependsOn": ["^build"],
+      "inputs": ["default", "^production"],
+      "options": {
+        "commands": [
+          "pnpm exec tsc --noEmit -p libs/shared-contracts/tsconfig.lib.json",
+          "pnpm exec tsc --noEmit -p libs/shared-contracts/tsconfig.spec.json"
+        ],
+        "parallel": false
+      }
     }
   }
 }

@@ -65,6 +65,37 @@ const noTemplateMethodCallsRule = {
 
 const DEFAULT_MAX_COMPUTED_BODY_LINES = 15;
 
+const noTemplateEslintDisableRule = {
+  meta: {
+    type: 'problem',
+    docs: {
+      description: 'Disallow eslint-disable comments in HTML templates.',
+    },
+    schema: [],
+    messages: {
+      noTemplateEslintDisable:
+        'eslint-disable comments are not allowed in HTML templates (docs/architecture/features.md).',
+    },
+  },
+  create(context) {
+    const sourceCode = context.sourceCode;
+    return {
+      Program() {
+        const pattern = /<!--\s*eslint-disable(?:-next-line|-line)?\b/g;
+        let match;
+        while ((match = pattern.exec(sourceCode.text)) !== null) {
+          const start = sourceCode.getLocFromIndex(match.index);
+          const end = sourceCode.getLocFromIndex(match.index + match[0].length);
+          context.report({
+            loc: { start, end },
+            messageId: 'noTemplateEslintDisable',
+          });
+        }
+      },
+    };
+  },
+};
+
 const noLongComputedRule = {
   meta: {
     type: 'suggestion',
@@ -167,11 +198,13 @@ export default defineConfig([
       kajet: {
         rules: {
           'no-template-method-calls': noTemplateMethodCallsRule,
+          'no-template-eslint-disable': noTemplateEslintDisableRule,
         },
       },
     },
     rules: {
       'kajet/no-template-method-calls': 'error',
+      'kajet/no-template-eslint-disable': 'error',
       '@angular-eslint/template/attributes-order': [
         'error',
         {

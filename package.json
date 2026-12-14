@@ -25,7 +25,7 @@
     "format": "prettier --check .",
     "format:fix": "prettier --write .",
     "i18n:extract": "transloco-keys-manager extract",
-    "i18n:find": "transloco-keys-manager find",
+    "i18n:find": "transloco-keys-manager find --emit-error-on-extra-keys",
     "prepare": "if [ \"$NODE_ENV\" != \"production\" ]; then husky; fi"
   },
   "private": true,

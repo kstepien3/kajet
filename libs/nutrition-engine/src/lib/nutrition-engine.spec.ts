@@ -20,13 +20,13 @@ import {
 } from '../index.js';
 
 describe('nutrition-engine', () => {
-  it('rounds cook portions to 0.5 steps', () => {
+  it('should round cook portions to 0.5 steps', () => {
     expect(roundToHalfStep(1.26)).toBe(1.5);
     expect(roundToHalfStep(0.2)).toBe(0.5);
     expect(() => roundToHalfStep(0)).toThrow(RangeError);
   });
 
-  it('scales recipe ingredients by cookPortions / baseServings', () => {
+  it('should scale recipe ingredients by cookPortions / baseServings', () => {
     const scaled = scaleIngredientsForCookPortions(
       [
         {
@@ -44,7 +44,7 @@ describe('nutrition-engine', () => {
     expect(scaled[0]?.scaledQuantity).toBe(125);
   });
 
-  it('converts piece, g, and ml Eat Portions to recipe portion multipliers', () => {
+  it('should convert piece, g, and ml Eat Portions to recipe portion multipliers', () => {
     const conversions = {
       piecesPerPortion: 2,
       gramsPerPortion: 180,
@@ -58,7 +58,7 @@ describe('nutrition-engine', () => {
     expect(resolveEatPortionMultiplier(500, 'ml', conversions)).toBe(2);
   });
 
-  it('calculates personal macros separately from household cookPortions', () => {
+  it('should calculate personal macros separately from household cookPortions', () => {
     // Example: user eats 2 out of 8 puff pastry pinwheels (2 pcs = 1 portion)
     const macros = calculateRecipeMealMacros({ kcal: 320, proteinG: 8.5, carbsG: 34, fatG: 16.5 }, 2, 'piece', {
       piecesPerPortion: 2,
@@ -72,7 +72,7 @@ describe('nutrition-engine', () => {
     });
   });
 
-  it('computes compound meal component macros and daily sum', () => {
+  it('should compute compound meal component macros and daily sum', () => {
     const stew = calculateMacrosFromPer100({ kcal: 140, proteinG: 14, carbsG: 6, fatG: 6.5 }, 200);
     const potatoes = calculateMacrosFromPer100({ kcal: 77, proteinG: 2, carbsG: 17, fatG: 0.1 }, 200);
 
@@ -84,7 +84,7 @@ describe('nutrition-engine', () => {
     });
   });
 
-  it('aggregates shopping ingredients across members and excludes eatingOut', () => {
+  it('should aggregate shopping ingredients across members and exclude eatingOut', () => {
     const list = aggregateShoppingIngredients([
       {
         memberId: 'member-1',
@@ -153,52 +153,34 @@ describe('nutrition-engine', () => {
     const macros = calculateRecipePerPortionMacros(
       [
         {
-          id: 'i1',
-          name: 'Oats',
           quantity: 100,
           unit: 'g',
-          aisle: 'dry_goods',
           macrosPer100: { kcal: 380, proteinG: 13, carbsG: 66, fatG: 7 },
         },
         {
-          id: 'i2',
-          name: 'Milk',
           quantity: 200,
           unit: 'ml',
-          aisle: 'dairy',
           macrosPer100: { kcal: 50, proteinG: 3.3, carbsG: 4.8, fatG: 2 },
         },
         {
-          id: 'i3',
-          name: 'Olive oil',
           quantity: 1,
           unit: 'tbsp',
-          aisle: 'spices',
           macrosPer100: { kcal: 900, proteinG: 0, carbsG: 0, fatG: 100 },
         },
         {
-          id: 'i4',
-          name: 'Honey',
           quantity: 1,
           unit: 'tsp',
-          aisle: 'spices',
           macrosPer100: { kcal: 300, proteinG: 0, carbsG: 80, fatG: 0 },
         },
         {
-          id: 'i5',
-          name: 'Egg',
           quantity: 2,
           unit: 'pcs',
-          aisle: 'dairy',
           gramsPerPiece: 50,
           macrosPer100: { kcal: 150, proteinG: 12, carbsG: 1, fatG: 11 },
         },
         {
-          id: 'i6',
-          name: 'Salt',
           quantity: 1,
           unit: 'pinch',
-          aisle: 'spices',
         },
       ],
       2
@@ -213,20 +195,14 @@ describe('nutrition-engine', () => {
   });
 
   it('should return null when required ingredient macro data is incomplete', () => {
-    const missingMacros = calculateRecipePerPortionMacros(
-      [{ id: 'i1', name: 'Oats', quantity: 100, unit: 'g', aisle: 'dry_goods' }],
-      1
-    );
+    const missingMacros = calculateRecipePerPortionMacros([{ quantity: 100, unit: 'g' }], 1);
     expect(missingMacros).toBeNull();
 
     const missingPieceWeight = calculateRecipePerPortionMacros(
       [
         {
-          id: 'i1',
-          name: 'Apple',
           quantity: 2,
           unit: 'pcs',
-          aisle: 'produce',
           macrosPer100: { kcal: 52, proteinG: 0.3, carbsG: 14, fatG: 0.2 },
         },
       ],

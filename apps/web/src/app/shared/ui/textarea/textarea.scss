@@ -6,6 +6,7 @@ $disabled-opacity: var(--zen-disabled-opacity, 0.5);
   --zen-textarea-border-radius: var(--radius-xl, 0.875rem);
   --zen-textarea-padding: var(--space-3) var(--space-3-5);
   --zen-textarea-focus-shadow: 0 0 0 2px color-mix(in srgb, var(--ring) 25%, transparent);
+  --zen-textarea-font-size: var(--text-body);
 
   display: flex;
   flex-direction: column;
@@ -16,7 +17,7 @@ $disabled-opacity: var(--zen-disabled-opacity, 0.5);
 .zen-textarea-container {
   display: flex;
   width: 100%;
-  min-height: var(--kajet-touch-target, 3rem);
+  min-height: var(--kajet-touch-target, 2.5rem);
   border: var(--zen-textarea-border);
   border-radius: var(--zen-textarea-border-radius);
   padding: var(--zen-textarea-padding);
@@ -55,7 +56,7 @@ $disabled-opacity: var(--zen-disabled-opacity, 0.5);
     background: transparent;
     color: inherit;
     font-family: inherit;
-    font-size: var(--text-body);
+    font-size: var(--zen-textarea-font-size);
     line-height: 1.5;
 
     &:disabled {

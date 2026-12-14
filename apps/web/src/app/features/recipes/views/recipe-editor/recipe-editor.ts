@@ -3,6 +3,7 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { form, FormField, FormRoot, hidden, submit } from '@angular/forms/signals';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { marker } from '@jsverse/transloco-keys-manager/marker';
 import {
   extractMentionedIngredientIds,
   type StepMentionIngredientInput,
@@ -243,7 +244,9 @@ export default class RecipeEditorView {
 
     const onSuccess = (recipe: RecipeResponse): void => {
       this.#toast.success(
-        this.#transloco.translate(editId ? 'RECIPE_EDITOR.SAVE_UPDATED_TOAST' : 'RECIPE_EDITOR.SAVE_CREATED_TOAST')
+        this.#transloco.translate(
+          editId ? marker('RECIPE_EDITOR.SAVE_UPDATED_TOAST') : marker('RECIPE_EDITOR.SAVE_CREATED_TOAST')
+        )
       );
       void this.#router.navigate(['/recipes', recipe.id]);
     };
