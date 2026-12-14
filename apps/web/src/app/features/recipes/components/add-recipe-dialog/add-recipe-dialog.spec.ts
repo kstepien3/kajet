@@ -55,12 +55,12 @@ describe('AddRecipeDialog', () => {
   it('should mark only the active Manual tab as selected', async () => {
     const { el } = await setup();
 
-    const selectedTabIds = ['link', 'pdf', 'photo', 'manual'].filter(
-      id => el.querySelector(`[data-testid="add-recipe-tab-${id}"]`)?.getAttribute('aria-selected') === 'true'
-    );
+    const tabs = Array.from(el.querySelectorAll<HTMLElement>('[role="tab"]'));
+    const selectedTabs = tabs.filter(tab => tab.getAttribute('aria-selected') === 'true');
+    const activeTab = tabs.find(tab => tab.classList.contains('is-active'));
 
-    expect(selectedTabIds).toEqual(['manual']);
-    expect(el.querySelector('[data-testid="add-recipe-tab-manual"]')?.classList.contains('is-active')).toBe(true);
-    expect(el.querySelector('[data-testid="add-recipe-tab-link"]')?.classList.contains('is-active')).toBe(false);
+    expect(selectedTabs).toHaveLength(1);
+    expect(selectedTabs[0]).toBe(activeTab);
+    expect(selectedTabs[0]?.getAttribute('data-testid')).toBe('add-recipe-tab-manual');
   });
 });
