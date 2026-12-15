@@ -162,19 +162,13 @@ describe('CookingModeView', () => {
     httpTesting.verify();
   });
 
-  it('should toggle Mark done with aria-pressed and reflect completion in the strip and sheet', async () => {
+  it('should reflect completion in the strip and sheet after advancing with Next', async () => {
     const { el, fixture, httpTesting } = await setup();
 
-    const markDone = el.querySelector<HTMLButtonElement>('[data-testid="cooking-mark-done-button"]');
-    expect(markDone?.getAttribute('aria-pressed')).toBe('false');
-    expect(markDone?.textContent?.trim()).toBe('Mark done');
-
-    markDone?.click();
+    click(el, 'cooking-next-button');
     await fixture.whenStable();
 
-    expect(markDone?.getAttribute('aria-pressed')).toBe('true');
-    expect(markDone?.textContent?.trim()).toBe('Done');
-    expect(el.querySelector('[data-testid="cooking-strip-step"].strip-dot-done')).not.toBeNull();
+    expect(el.querySelectorAll('[data-testid="cooking-strip-step"].strip-dot-done').length).toBe(1);
     expect(el.querySelector('[data-testid="cooking-strip-step"]')?.getAttribute('aria-label')).toBe(
       'Step 1, completed'
     );
@@ -182,6 +176,17 @@ describe('CookingModeView', () => {
     click(el, 'cooking-all-steps-button');
     await fixture.whenStable();
     expect(el.querySelector('[data-testid="cooking-sheet-step"].cooking-sheet-step-done')).not.toBeNull();
+
+    httpTesting.verify();
+  });
+
+  it('should render the step-progress strip inside the footer bar and no Mark done control', async () => {
+    const { el, httpTesting } = await setup();
+
+    const footer = el.querySelector('.cooking-footer');
+    expect(footer?.querySelector('[data-testid="cooking-strip"]')).not.toBeNull();
+    expect(el.querySelector('.cooking-header')?.querySelector('[data-testid="cooking-strip"]')).toBeNull();
+    expect(el.querySelector('[data-testid="cooking-mark-done-button"]')).toBeNull();
 
     httpTesting.verify();
   });

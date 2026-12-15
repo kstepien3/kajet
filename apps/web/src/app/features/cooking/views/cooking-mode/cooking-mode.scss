@@ -98,16 +98,12 @@
   font-weight: var(--font-extrabold);
 }
 
+// Lives inside .cooking-footer-inner, which owns the 48rem column and row gap.
 .cooking-strip {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: var(--space-2);
-  box-sizing: border-box;
-  width: 100%;
-  max-width: 48rem;
-  margin-inline: auto;
-  padding: var(--space-3) var(--space-4);
 }
 
 .strip-dot {
@@ -277,13 +273,6 @@
     --zen-button-font-weight: var(--font-extrabold);
     --zen-button-height: 3.375rem;
   }
-}
-
-.cooking-mark-done {
-  --zen-button-border-radius: var(--radius-2xl);
-
-  width: 100%;
-  font-weight: var(--font-extrabold);
 }
 
 .cooking-sheet {

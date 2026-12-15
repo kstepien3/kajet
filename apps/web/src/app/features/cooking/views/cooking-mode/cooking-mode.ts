@@ -139,13 +139,6 @@ export default class CookingModeView {
     void this.#router.navigateByUrl(this.returnTo());
   }
 
-  protected toggleCurrentStepDone(): void {
-    const stepId = this.store.currentStepId();
-    if (stepId) {
-      this.store.toggleStepDone(stepId);
-    }
-  }
-
   #mentionIngredientInputs(): StepMentionIngredientInput[] {
     const recipe = this.store.recipe();
     if (!recipe) return [];

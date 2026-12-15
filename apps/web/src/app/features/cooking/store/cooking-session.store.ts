@@ -61,10 +61,6 @@ export const CookingSessionStore = signalStore(
       currentStepId: computed(() => steps()[currentStepIndex()]?.id ?? null),
       isFirstStep: computed(() => currentStepIndex() === 0),
       isLastStep: computed(() => steps().length > 0 && currentStepIndex() >= steps().length - 1),
-      isCurrentStepDone: computed(() => {
-        const id = steps()[currentStepIndex()]?.id;
-        return id !== undefined && completedStepIds().includes(id);
-      }),
     };
   }),
   withMethods((store, recipesApi = inject(RecipesApiService)) => {
@@ -136,21 +132,21 @@ export const CookingSessionStore = signalStore(
         const total = store.recipe()?.steps.length ?? 0;
         const current = store.currentStepIndex();
         if (total === 0 || current >= total - 1) return;
-        patchState(store, { currentStepIndex: current + 1, returnStepIndex: null });
+
+        // Prototype behavior (revised #36 story 12): leaving a step marks it complete.
+        const leavingId = store.currentStepId();
+        const done = store.completedStepIds();
+        patchState(store, {
+          currentStepIndex: current + 1,
+          returnStepIndex: null,
+          completedStepIds: leavingId !== null && !done.includes(leavingId) ? [...done, leavingId] : done,
+        });
       },
 
       previous(): void {
         const current = store.currentStepIndex();
         if (current <= 0) return;
         patchState(store, { currentStepIndex: current - 1, returnStepIndex: null });
-      },
-
-      toggleStepDone(stepId: string): void {
-        if (!stepId) return;
-        const done = store.completedStepIds();
-        patchState(store, {
-          completedStepIds: done.includes(stepId) ? done.filter(id => id !== stepId) : [...done, stepId],
-        });
       },
 
       openAllSteps(): void {

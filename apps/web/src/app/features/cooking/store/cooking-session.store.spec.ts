@@ -216,24 +216,25 @@ describe('CookingSessionStore', () => {
     httpTesting.verify();
   });
 
-  it('should toggle step completion and expose isCurrentStepDone for the current step', () => {
+  it('should mark the step left behind as complete when advancing with next', () => {
     const { store, httpTesting } = setup();
     const recipe = createMockCookingRecipe();
 
     loadRecipe(store, httpTesting, recipe.id).flush(recipe);
 
-    expect(store.isCurrentStepDone()).toBe(false);
-
-    store.toggleStepDone('step-1');
-    expect(store.completedStepIds()).toEqual(['step-1']);
-    expect(store.isCurrentStepDone()).toBe(true);
-
-    store.toggleStepDone('step-1');
     expect(store.completedStepIds()).toEqual([]);
-    expect(store.isCurrentStepDone()).toBe(false);
 
-    store.toggleStepDone('step-2');
-    expect(store.isCurrentStepDone()).toBe(false);
+    store.next();
+    expect(store.completedStepIds()).toEqual(['step-1']);
+
+    store.next();
+    expect(store.completedStepIds()).toEqual(['step-1', 'step-2']);
+
+    // Going back never un-completes, and re-advancing does not duplicate.
+    store.previous();
+    expect(store.completedStepIds()).toEqual(['step-1', 'step-2']);
+    store.next();
+    expect(store.completedStepIds()).toEqual(['step-1', 'step-2']);
     httpTesting.verify();
   });
 
@@ -259,7 +260,6 @@ describe('CookingSessionStore', () => {
 
     loadRecipe(store, httpTesting, first.id).flush(first);
     store.next();
-    store.toggleStepDone('step-1');
     store.openAllSteps();
 
     store.startSession({ recipeId: first.id, cookPortions: 4 });

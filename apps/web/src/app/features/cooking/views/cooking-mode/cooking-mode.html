@@ -54,30 +54,6 @@
       </button>
     </zen-alert>
   } @else if (store.currentStep()) {
-    <nav class="cooking-strip" data-testid="cooking-strip" [attr.aria-label]="'COOKING.ALL_STEPS' | transloco">
-      @for (item of stripSteps(); track item.id) {
-        <button
-          class="strip-dot"
-          data-testid="cooking-strip-step"
-          type="button"
-          zen-button
-          [attr.aria-current]="item.isCurrent ? 'step' : null"
-          [attr.aria-label]="
-            (item.isDone ? 'COOKING.STEP_ARIA_COMPLETED' : 'COOKING.STEP_ARIA') | transloco: { number: item.number }
-          "
-          [class.strip-dot-current]="item.isCurrent"
-          [class.strip-dot-done]="item.isDone"
-          (click)="store.goToStep(item.number - 1)"
-        >
-          @if (item.isDone) {
-            <zen-icon [icon]="checkIcon" [size]="14" />
-          } @else {
-            <span>{{ item.number }}</span>
-          }
-        </button>
-      }
-    </nav>
-
     @if (backToStepNumber(); as backToStep) {
       <button
         class="cooking-back-to-step"
@@ -125,23 +101,29 @@
 
     <footer class="cooking-footer">
       <div class="cooking-footer-inner">
-        <button
-          class="cooking-mark-done"
-          data-testid="cooking-mark-done-button"
-          type="button"
-          zen-button
-          [attr.aria-pressed]="store.isCurrentStepDone()"
-          [color]="store.isCurrentStepDone() ? 'success' : 'neutral'"
-          [variant]="store.isCurrentStepDone() ? 'solid' : 'outline'"
-          (click)="toggleCurrentStepDone()"
-        >
-          @if (store.isCurrentStepDone()) {
-            <zen-icon [icon]="checkIcon" [size]="18" />
-            <span>{{ 'COOKING.DONE' | transloco }}</span>
-          } @else {
-            <span>{{ 'COOKING.MARK_DONE' | transloco }}</span>
+        <nav class="cooking-strip" data-testid="cooking-strip" [attr.aria-label]="'COOKING.ALL_STEPS' | transloco">
+          @for (item of stripSteps(); track item.id) {
+            <button
+              class="strip-dot"
+              data-testid="cooking-strip-step"
+              type="button"
+              zen-button
+              [attr.aria-current]="item.isCurrent ? 'step' : null"
+              [attr.aria-label]="
+                (item.isDone ? 'COOKING.STEP_ARIA_COMPLETED' : 'COOKING.STEP_ARIA') | transloco: { number: item.number }
+              "
+              [class.strip-dot-current]="item.isCurrent"
+              [class.strip-dot-done]="item.isDone"
+              (click)="store.goToStep(item.number - 1)"
+            >
+              @if (item.isDone) {
+                <zen-icon [icon]="checkIcon" [size]="14" />
+              } @else {
+                <span>{{ item.number }}</span>
+              }
+            </button>
           }
-        </button>
+        </nav>
 
         <div class="cooking-footer-nav">
           <button
