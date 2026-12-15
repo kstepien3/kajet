@@ -32,10 +32,9 @@
   </div>
 
   @if (showPasteHelper()) {
-    <div class="paste-helper-panel" data-testid="editor-paste-panel">
+    <div class="paste-helper-panel surface-sunken" data-testid="editor-paste-panel">
       <zen-textarea
         id="recipe-paste-ingredients"
-        surface="card"
         [hint]="'RECIPE_EDITOR.PASTE_HINT' | transloco"
         [label]="'RECIPE_EDITOR.PASTE_LABEL' | transloco"
         [placeholder]="'RECIPE_EDITOR.PASTE_PLACEHOLDER' | transloco"
@@ -68,11 +67,10 @@
   <div class="rows-stack">
     @for (ingField of ingredientsField(); track rows()[$index].id; let idx = $index) {
       @let row = rows()[idx];
-      <div class="ingredient-row-card" [attr.data-testid]="'editor-ingredient-row-' + idx">
+      <div class="ingredient-row-card surface-sunken" [attr.data-testid]="'editor-ingredient-row-' + idx">
         <div class="ingredient-card-header">
           <zen-input
             class="ing-name-field"
-            surface="card"
             [ariaLabel]="'RECIPE_EDITOR.INGREDIENT_NAME_LABEL' | transloco"
             [formField]="ingField.customName"
             [id]="'ing-name-' + idx"
@@ -83,7 +81,7 @@
             color="danger"
             shape="square"
             type="button"
-            variant="surface"
+            variant="outline"
             zen-button
             [attr.aria-label]="'RECIPE_EDITOR.INGREDIENT_REMOVE' | transloco"
             [attr.data-testid]="'editor-remove-ingredient-' + idx"
@@ -96,9 +94,7 @@
         <div class="ingredient-config-grid">
           <zen-input
             class="ing-qty-field"
-            size="sm"
             step="any"
-            surface="card"
             type="number"
             [formField]="ingField.quantity"
             [id]="'ing-qty-' + idx"
@@ -106,7 +102,6 @@
           />
           <zen-select
             class="ing-unit-field"
-            surface="card"
             [formField]="ingField.unit"
             [id]="'ing-unit-' + idx"
             [label]="'RECIPE_EDITOR.INGREDIENT_UNIT_LABEL' | transloco"
@@ -117,7 +112,6 @@
           </zen-select>
           <zen-select
             class="ing-aisle-field"
-            surface="card"
             [formField]="ingField.aisle"
             [id]="'ing-aisle-' + idx"
             [label]="'RECIPE_EDITOR.INGREDIENT_AISLE_LABEL' | transloco"

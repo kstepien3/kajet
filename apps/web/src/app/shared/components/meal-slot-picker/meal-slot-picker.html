@@ -19,13 +19,12 @@
       data-slot="all"
       size="sm"
       type="button"
-      variant="surface"
+      variant="outline"
       zen-button
       [attr.aria-pressed]="isAllActive()"
       [attr.data-active]="isAllActive() ? '' : null"
       [attr.data-testid]="testIdPrefix() + '-all'"
       [disabled]="disabled()"
-      [surface]="surface()"
       (click)="selectSlot(null)"
     >
       <span>{{ 'MEAL_SLOT.ALL' | transloco }}</span>
@@ -38,14 +37,13 @@
       color="neutral"
       size="sm"
       type="button"
-      variant="surface"
+      variant="outline"
       zen-button
       [attr.aria-pressed]="!!selectedSlotMap()[option.id]"
       [attr.data-active]="selectedSlotMap()[option.id] ? '' : null"
       [attr.data-slot]="option.id"
       [attr.data-testid]="testIdPrefix() + '-' + option.id"
       [disabled]="disabled()"
-      [surface]="surface()"
       (click)="selectSlot(option.id)"
     >
       <zen-icon class="slot-pill-icon" [icon]="option.icon" [size]="16" />

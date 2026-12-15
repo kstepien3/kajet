@@ -1,6 +1,6 @@
 <div class="recipe-detail-page">
   <div class="detail-topbar">
-    <a data-testid="recipe-back-button" routerLink="/recipes" size="lg" variant="surface" zen-button>
+    <a data-testid="recipe-back-button" routerLink="/recipes" size="lg" variant="outline" zen-button>
       <zen-icon [icon]="arrowLeftIcon" [size]="16" />
       <span>{{ 'RECIPES.BACK_TO_COOKBOOK' | transloco }}</span>
     </a>
@@ -28,7 +28,7 @@
           data-testid="recipe-edit-button"
           size="lg"
           type="button"
-          variant="subtle"
+          variant="filled"
           zen-button
           (click)="editRecipe()"
         >
@@ -109,7 +109,7 @@
         </div>
       </section>
 
-      <section class="detail-card scaling-card">
+      <section class="detail-card scaling-card surface-card">
         <div class="scaling-controls">
           <span class="scaling-label">{{ 'RECIPES.SCALE_LABEL' | transloco }}</span>
 
@@ -117,9 +117,8 @@
             <button
               data-testid="recipe-scale-decrease"
               shape="square"
-              surface="sunken"
               type="button"
-              variant="surface"
+              variant="outline"
               zen-button
               [aria-label]="'RECIPES.SCALE_DECREASE' | transloco"
               [disabled]="portions() <= 0.5"
@@ -135,9 +134,8 @@
             <button
               data-testid="recipe-scale-increase"
               shape="square"
-              surface="sunken"
               type="button"
-              variant="surface"
+              variant="outline"
               zen-button
               [aria-label]="'RECIPES.SCALE_INCREASE' | transloco"
               (click)="increasePortions()"
@@ -150,8 +148,6 @@
             <zen-select
               class="unit-select"
               data-testid="recipe-unit-select"
-              size="sm"
-              surface="sunken"
               [ariaLabel]="'RECIPES.SCALE_UNIT_LABEL' | transloco"
               [value]="selectedUnit()"
               (valueChange)="onUnitChange($event)"
@@ -239,7 +235,7 @@
         class="start-cooking-btn"
         color="primary"
         data-testid="recipe-start-cooking-button"
-        size="xl"
+        size="lg"
         type="button"
         zen-button
         (click)="startCooking()"

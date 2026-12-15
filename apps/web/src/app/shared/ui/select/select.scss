@@ -5,27 +5,6 @@
   width: 100%;
 }
 
-:host([data-surface='card']) {
-  --zen-select-bg: var(--card);
-}
-
-:host([data-surface='sunken']) {
-  --zen-select-bg: var(--background);
-}
-
-:host([data-size='sm']) {
-  --zen-select-font-size: var(--text-xs);
-
-  select {
-    padding: 0 var(--space-8) 0 var(--space-3);
-    font-weight: var(--font-extrabold);
-  }
-
-  .zen-select-arrow {
-    inset-inline-end: var(--space-2-5);
-  }
-}
-
 .zen-select-wrapper {
   position: relative;
   width: 100%;

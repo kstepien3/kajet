@@ -3,7 +3,7 @@ import { InjectionToken } from '@angular/core';
 
 export type ChipPrimitive = string | number;
 export type ChipColor = 'primary' | 'success' | 'neutral';
-export type ChipSize = 'xs' | 'sm' | 'md';
+export type ChipSize = 'sm' | 'md';
 export type ChipVariant = 'subtle' | 'outline' | 'ghost' | 'filled' | 'solid';
 export type ChipGroupValue = ChipPrimitive | readonly ChipPrimitive[] | null;
 

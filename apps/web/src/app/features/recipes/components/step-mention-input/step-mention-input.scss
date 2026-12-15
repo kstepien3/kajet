@@ -4,10 +4,6 @@ app-step-mention-input {
   gap: var(--space-1-5);
   width: 100%;
 
-  &[data-surface='card'] .mention-editor-box {
-    background-color: var(--card);
-  }
-
   .mention-editor-wrap {
     position: relative;
     width: 100%;

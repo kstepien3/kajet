@@ -9,23 +9,6 @@ $disabled-opacity: var(--zen-disabled-opacity, 0.5);
   width: var(--zen-input-width, 100%);
 }
 
-:host([data-surface='card']) {
-  --zen-input-bg: var(--card);
-}
-
-:host([data-surface='sunken']) {
-  --zen-input-bg: var(--background);
-}
-
-:host([data-size='sm']) {
-  --zen-input-padding: 0 var(--space-2);
-  --zen-input-font-size: var(--text-sm);
-}
-
-:host([data-radius='2xl']) {
-  --zen-input-border-radius: var(--radius-2xl);
-}
-
 .zen-input-container {
   display: flex;
   align-items: center;

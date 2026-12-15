@@ -1,4 +1,4 @@
-import { booleanAttribute, Component, computed, inject, input, model } from '@angular/core';
+import { Component, computed, inject, input, model } from '@angular/core';
 
 import { type ChipColor, type ChipPrimitive, type ChipSize, type ChipVariant, ZEN_CHIP_GROUP } from './chip.tokens';
 
@@ -22,9 +22,6 @@ import { type ChipColor, type ChipPrimitive, type ChipSize, type ChipVariant, ZE
     '[attr.data-variant]': 'effectiveVariant()',
     '[attr.data-color]': 'effectiveColor()',
     '[attr.data-selected]': 'isSelected() ? "" : null',
-    '[attr.data-borderless]': 'borderless() ? "" : null',
-    '[attr.data-surface]': 'surface()',
-    '[attr.data-hover-color]': 'hoverColor()',
     '[class.is-selected]': 'isSelected()',
     '[attr.disabled]': 'effectiveDisabled() ? "" : null',
     '(click)': 'onClick()',
@@ -37,9 +34,6 @@ export class ZenChip {
   readonly size = input<ChipSize | null>(null);
   readonly variant = input<ChipVariant | null>(null);
   readonly color = input<ChipColor | null>(null);
-  readonly hoverColor = input<ChipColor | null>(null);
-  readonly surface = input<'card' | 'sunken' | null>(null);
-  readonly borderless = input(false, { transform: booleanAttribute });
 
   protected readonly effectiveSize = computed(() => this.size() ?? this.#group?.size() ?? 'sm');
   protected readonly effectiveVariant = computed(() => this.variant() ?? this.#group?.variant() ?? 'subtle');

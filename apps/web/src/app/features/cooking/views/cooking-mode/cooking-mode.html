@@ -10,9 +10,8 @@
         <button
           data-testid="cooking-all-steps-button"
           size="sm"
-          surface="sunken"
           type="button"
-          variant="surface"
+          variant="outline"
           zen-button
           (click)="store.openAllSteps()"
         >
@@ -23,9 +22,8 @@
         <button
           data-testid="cooking-close-button"
           size="sm"
-          surface="sunken"
           type="button"
-          variant="surface"
+          variant="outline"
           zen-button
           (click)="exitCooking()"
         >
@@ -121,7 +119,7 @@
                 (item.isDone ? 'COOKING.STEP_ARIA_COMPLETED' : 'COOKING.STEP_ARIA') | transloco: { number: item.number }
               "
               [color]="item.isCurrent ? 'primary' : item.isDone ? 'success' : 'neutral'"
-              [variant]="item.isCurrent || item.isDone ? 'subtle' : 'outline'"
+              [variant]="item.isCurrent || item.isDone ? 'filled' : 'outline'"
               (click)="store.goToStep(item.number - 1)"
             >
               @if (item.isDone) {
@@ -136,10 +134,9 @@
         <div class="cooking-footer-nav">
           <button
             data-testid="cooking-previous-button"
-            size="xl"
-            surface="sunken"
+            size="lg"
             type="button"
-            variant="surface"
+            variant="outline"
             zen-button
             [disabled]="store.isFirstStep()"
             (click)="store.previous()"
@@ -152,7 +149,7 @@
             <button
               color="success"
               data-testid="cooking-finish-button"
-              size="xl"
+              size="lg"
               type="button"
               zen-button
               (click)="exitCooking()"
@@ -164,7 +161,7 @@
             <button
               color="primary"
               data-testid="cooking-next-button"
-              size="xl"
+              size="lg"
               type="button"
               zen-button
               (click)="store.next()"

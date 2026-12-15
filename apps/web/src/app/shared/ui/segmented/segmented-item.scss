@@ -36,12 +36,4 @@
   background: var(--zen-segmented-item-active-bg, var(--card));
   color: var(--foreground);
   box-shadow: var(--shadow-xs);
-
-  &[data-color='primary'] {
-    color: var(--primary);
-  }
-
-  &[data-color='success'] {
-    color: var(--sage);
-  }
 }

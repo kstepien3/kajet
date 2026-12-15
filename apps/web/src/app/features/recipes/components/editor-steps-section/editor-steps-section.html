@@ -26,11 +26,10 @@
   <div class="rows-stack">
     @for (stepField of stepsField(); track steps()[$index].id; let idx = $index) {
       @let step = steps()[idx];
-      <div class="step-row-card" [attr.data-testid]="'editor-step-row-' + idx">
+      <div class="step-row-card surface-sunken" [attr.data-testid]="'editor-step-row-' + idx">
         <div class="step-card-header">
           <zen-input
             class="step-label-input"
-            surface="card"
             [ariaLabel]="'RECIPE_EDITOR.STEP_LABEL_LABEL' | transloco"
             [formField]="stepField.label"
             [id]="'step-label-' + idx"
@@ -41,7 +40,7 @@
             <button
               shape="square"
               type="button"
-              variant="surface"
+              variant="outline"
               zen-button
               [attr.aria-label]="'RECIPE_EDITOR.STEP_MOVE_UP' | transloco"
               [attr.data-testid]="'editor-step-up-' + idx"
@@ -53,7 +52,7 @@
             <button
               shape="square"
               type="button"
-              variant="surface"
+              variant="outline"
               zen-button
               [attr.aria-label]="'RECIPE_EDITOR.STEP_MOVE_DOWN' | transloco"
               [attr.data-testid]="'editor-step-down-' + idx"
@@ -66,7 +65,7 @@
               color="danger"
               shape="square"
               type="button"
-              variant="surface"
+              variant="outline"
               zen-button
               [attr.aria-label]="'RECIPE_EDITOR.STEP_REMOVE' | transloco"
               [attr.data-testid]="'editor-remove-step-' + idx"
@@ -78,7 +77,6 @@
         </div>
 
         <app-step-mention-input
-          surface="card"
           [ariaLabel]="'RECIPE_EDITOR.STEP_DESCRIPTION_LABEL' | transloco"
           [formField]="stepField.stepText"
           [hint]="'RECIPE_EDITOR.STEP_MENTION_HINT' | transloco"
@@ -89,7 +87,6 @@
 
         <div class="step-options-grid">
           <zen-input
-            surface="card"
             type="time"
             [formField]="stepField.timerDuration"
             [id]="'step-timer-' + idx"
@@ -98,7 +95,6 @@
           />
 
           <zen-select
-            surface="card"
             [formField]="stepField.dependsOnStepId"
             [id]="'step-dependency-' + idx"
             [label]="'RECIPE_EDITOR.STEP_DEPENDENCY_LABEL' | transloco"

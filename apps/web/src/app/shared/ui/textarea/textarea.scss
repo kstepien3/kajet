@@ -8,14 +8,6 @@ $disabled-opacity: var(--zen-disabled-opacity, 0.5);
   width: var(--zen-textarea-width, 100%);
 }
 
-:host([data-surface='card']) {
-  --zen-textarea-bg: var(--card);
-}
-
-:host([data-surface='sunken']) {
-  --zen-textarea-bg: var(--background);
-}
-
 .zen-textarea-container {
   display: flex;
   width: 100%;

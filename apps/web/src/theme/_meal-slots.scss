@@ -29,6 +29,7 @@
 }
 
 .meal-slot-pill {
+  --zen-button-bg: var(--card);
   --zen-button-font-size: var(--text-xs);
   --zen-button-font-weight: var(--font-extrabold);
   --zen-button-color: var(--muted-foreground);
@@ -58,6 +59,11 @@
       --zen-button-active-bg: var(--meal-slot-#{$slot}-bg);
     }
   }
+}
+
+.surface-card .meal-slot-pill,
+.editor-card .meal-slot-pill {
+  --zen-button-bg: var(--background);
 }
 
 .slot-picker-group[data-layout='grid'] .meal-slot-pill {

@@ -148,10 +148,6 @@ $sizes: (
   }
 }
 
-:host([data-borderless]) {
-  border-color: transparent;
-}
-
 :host([data-variant='ghost']) {
   background-color: transparent;
   color: var(--zen-badge-bg-color);

@@ -1,15 +1,8 @@
 <section class="editor-card" data-testid="recipe-editor-attribution-section">
   <h2 class="section-heading">{{ 'RECIPE_EDITOR.ATTRIBUTION_HEADING' | transloco }}</h2>
 
-  <zen-segmented
-    role="group"
-    stackOnMobile
-    surface="sunken"
-    [attr.aria-label]="'RECIPE_EDITOR.ATTRIBUTION_HEADING' | transloco"
-    [columns]="2"
-  >
+  <zen-segmented role="group" [attr.aria-label]="'RECIPE_EDITOR.ATTRIBUTION_HEADING' | transloco" [columns]="2">
     <button
-      color="success"
       data-testid="editor-origin-original"
       type="button"
       zen-segmented-item
@@ -22,7 +15,6 @@
     </button>
 
     <button
-      color="primary"
       data-testid="editor-origin-imported"
       type="button"
       zen-segmented-item

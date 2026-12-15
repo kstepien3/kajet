@@ -8,12 +8,10 @@ import { booleanAttribute, Component, input } from '@angular/core';
   host: {
     '[attr.type]': 'type()',
     '[attr.data-active]': 'active() ? "" : null',
-    '[attr.data-color]': 'color()',
     '[class.is-active]': 'active()',
   },
 })
 export class ZenSegmentedItem {
   readonly type = input<'button' | 'submit' | 'reset'>('button');
   readonly active = input(false, { transform: booleanAttribute });
-  readonly color = input<'neutral' | 'primary' | 'success'>('neutral');
 }

@@ -51,7 +51,6 @@ import type { ActiveMentionPopover } from './step-mention-input.types';
   encapsulation: ViewEncapsulation.None,
   host: {
     '(document:pointerdown)': 'onDocumentPointerDown($event)',
-    '[attr.data-surface]': 'surface()',
   },
 })
 export class StepMentionInput extends ZenFormControl<string> {
@@ -59,7 +58,6 @@ export class StepMentionInput extends ZenFormControl<string> {
   readonly ingredients = input<readonly StepMentionIngredientInput[]>([]);
   readonly placeholder = input<string>('');
   readonly ariaLabel = input<string | null>(null);
-  readonly surface = input<'card' | 'sunken' | null>(null);
 
   protected readonly editorSurface = viewChild<ElementRef<HTMLDivElement>>('editorSurface');
   protected readonly editorWrap = viewChild<ElementRef<HTMLDivElement>>('editorWrap');
