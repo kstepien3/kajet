@@ -8,7 +8,6 @@ import {
   parseStepTextSegments,
   roundToHalfStep,
   scaleIngredientsForCookPortions,
-  type StepMentionIngredientInput,
 } from '@kajet/nutrition-engine';
 import { type EatUnit, EatUnitSchema, type Language, LanguageSchema } from '@kajet/shared-contracts';
 import { EquipmentIcon, MacroPill, MealSlotBadges, RecipePhoto } from '@shared/components';
@@ -38,6 +37,7 @@ import { DeleteRecipeConfirmDialog } from '../../components/delete-recipe-confir
 import { RecipeAttributionCard } from '../../components/recipe-attribution-card/recipe-attribution-card';
 import { RecipeTags } from '../../components/recipe-tags';
 import { UNIT_LABEL_KEYS } from '../../models/recipe-editor.meta';
+import { toScalableIngredients, toStepMentionIngredients, toStepTimerMinutes } from '../../models/recipe-step-mapper';
 import { RecipesPaths } from '../../recipes.paths';
 import { RecipeShareService } from '../../services/recipe-share.service';
 import { RecipesApiService } from '../../services/recipes-api.service';
@@ -111,15 +111,7 @@ export default class RecipeDetailView {
     void this.#activeLang();
     const fallbackName = this.#transloco.translate('RECIPES.INGREDIENT_FALLBACK');
     const scaled = scaleIngredientsForCookPortions(
-      current.ingredients.map(ing => ({
-        id: ing.id,
-        productId: ing.productId,
-        name: ing.customName ?? ing.productId ?? fallbackName,
-        quantity: ing.quantity,
-        unit: ing.unit,
-        aisle: ing.aisle,
-        optional: ing.optional,
-      })),
+      toScalableIngredients(current.ingredients, fallbackName),
       current.baseServings,
       this.portions()
     );
@@ -145,18 +137,13 @@ export default class RecipeDetailView {
     void this.#activeLang();
     const fallbackName = this.#transloco.translate('RECIPES.INGREDIENT_FALLBACK');
     const scaleFactor = current.baseServings > 0 ? this.portions() / current.baseServings : 1;
-    const mentionIngredients: StepMentionIngredientInput[] = current.ingredients.map(ing => ({
-      id: ing.id,
-      name: ing.customName ?? ing.productId ?? fallbackName,
-      unit: ing.unit,
-      unitLabel: this.#transloco.translate(UNIT_LABEL_KEYS[ing.unit]),
-    }));
+    const mentionIngredients = toStepMentionIngredients(current.ingredients, key => this.#transloco.translate(key));
 
     return [...current.steps]
       .sort((a, b) => a.order - b.order)
       .map(step => ({
         ...step,
-        timerMinutes: step.timerSeconds !== undefined ? Math.max(1, Math.round(step.timerSeconds / 60)) : null,
+        timerMinutes: toStepTimerMinutes(step.timerSeconds),
         segments: parseStepTextSegments(step.stepText, mentionIngredients, scaleFactor, fallbackName),
       }));
   });

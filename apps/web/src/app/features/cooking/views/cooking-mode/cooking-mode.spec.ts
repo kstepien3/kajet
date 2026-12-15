@@ -1,5 +1,6 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
 import type { RecipeResponse } from '@kajet/shared-contracts';
@@ -26,6 +27,7 @@ describe('CookingModeView', () => {
     await TestBed.configureTestingModule({
       imports: [CookingModeView],
       providers: [
+        provideZonelessChangeDetection(),
         provideHttpClient(),
         provideHttpClientTesting(),
         provideRouter([]),
@@ -191,16 +193,16 @@ describe('CookingModeView', () => {
     httpTesting.verify();
   });
 
-  it('should open the read-only all-steps sheet as a native modal dialog with numbers, labels, timer badge, and text, and close it via Escape', async () => {
-    const { el, fixture, httpTesting } = await setup();
+  it('should open the read-only all-steps sheet in zen-drawer with numbers, labels, timer badge, and text, and close it via Escape', async () => {
+    const { el, fixture, httpTesting, store } = await setup();
 
     click(el, 'cooking-all-steps-button');
     await fixture.whenStable();
 
-    const sheet = el.querySelector<HTMLDialogElement>('[data-testid="cooking-sheet"]');
-    expect(sheet?.tagName).toBe('DIALOG');
+    const sheet = el.querySelector<HTMLDialogElement>('zen-drawer dialog.zen-drawer');
+    expect(sheet).not.toBeNull();
     expect(sheet?.hasAttribute('open')).toBe(true);
-    expect(sheet?.getAttribute('aria-modal')).toBe('true');
+    expect(sheet?.getAttribute('data-side')).toBe('right');
 
     const steps = el.querySelectorAll('[data-testid="cooking-sheet-step"]');
     expect(steps.length).toBe(3);
@@ -214,26 +216,38 @@ describe('CookingModeView', () => {
 
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     await fixture.whenStable();
-    expect(el.querySelector<HTMLDialogElement>('[data-testid="cooking-sheet"]')?.hasAttribute('open')).toBe(false);
+    expect(store.isAllStepsOpen()).toBe(false);
+    await new Promise(resolve => setTimeout(resolve, 400));
+    expect(sheet?.hasAttribute('open')).toBe(false);
 
     httpTesting.verify();
   });
 
   it('should close the all-steps sheet via a backdrop click and the sheet close button', async () => {
-    const { el, fixture, httpTesting } = await setup();
+    const { el, fixture, httpTesting, store } = await setup();
 
     click(el, 'cooking-all-steps-button');
     await fixture.whenStable();
-    // A click landing on the <dialog> element itself is a backdrop click.
-    el.querySelector<HTMLDialogElement>('[data-testid="cooking-sheet"]')?.click();
+    const drawerDialog = el.querySelector<HTMLDialogElement>('zen-drawer dialog.zen-drawer');
+    expect(drawerDialog).not.toBeNull();
+    // A pointerdown + click landing on the <dialog> backdrop itself dismisses ZenDrawer.
+    const pdEvent = new PointerEvent('pointerdown', { bubbles: true, cancelable: true, button: 0 });
+    Object.defineProperty(pdEvent, 'target', { value: drawerDialog });
+    drawerDialog?.dispatchEvent(pdEvent);
+    const clickEvent = new MouseEvent('click', { bubbles: true, cancelable: true });
+    Object.defineProperty(clickEvent, 'target', { value: drawerDialog });
+    drawerDialog?.dispatchEvent(clickEvent);
     await fixture.whenStable();
-    expect(el.querySelector<HTMLDialogElement>('[data-testid="cooking-sheet"]')?.hasAttribute('open')).toBe(false);
+    expect(store.isAllStepsOpen()).toBe(false);
+    expect(drawerDialog?.getAttribute('data-closing')).toBe('true');
 
     click(el, 'cooking-all-steps-button');
     await fixture.whenStable();
+    expect(store.isAllStepsOpen()).toBe(true);
     click(el, 'cooking-sheet-close-button');
     await fixture.whenStable();
-    expect(el.querySelector<HTMLDialogElement>('[data-testid="cooking-sheet"]')?.hasAttribute('open')).toBe(false);
+    expect(store.isAllStepsOpen()).toBe(false);
+    expect(drawerDialog?.getAttribute('data-closing')).toBe('true');
 
     httpTesting.verify();
   });
@@ -287,8 +301,8 @@ describe('CookingModeView', () => {
     httpTesting.verify();
   });
 
-  it('should ignore arrow navigation while the all-steps sheet is open and close it with Escape', async () => {
-    const { el, fixture, httpTesting } = await setup();
+  it('should ignore arrow navigation while the all-steps sheet is open and close it with Escape without exiting', async () => {
+    const { el, fixture, httpTesting, navigateByUrlSpy, store } = await setup({ state: { returnTo: '/meal-plan' } });
 
     click(el, 'cooking-all-steps-button');
     await fixture.whenStable();
@@ -296,12 +310,23 @@ describe('CookingModeView', () => {
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
     await fixture.whenStable();
     expect(text(el, 'cooking-step-counter')).toBe('Step 1 of 3: Simmer sauce');
-    expect(el.querySelector<HTMLDialogElement>('[data-testid="cooking-sheet"]')?.hasAttribute('open')).toBe(true);
+    expect(el.querySelector('zen-drawer dialog.zen-drawer')?.hasAttribute('open')).toBe(true);
 
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     await fixture.whenStable();
-    expect(el.querySelector<HTMLDialogElement>('[data-testid="cooking-sheet"]')?.hasAttribute('open')).toBe(false);
+    expect(store.isAllStepsOpen()).toBe(false);
+    expect(navigateByUrlSpy).not.toHaveBeenCalled();
 
+    httpTesting.verify();
+  });
+
+  it('should exit cooking mode on Escape when no dialog is open', async () => {
+    const { fixture, httpTesting, navigateByUrlSpy } = await setup({ state: { returnTo: '/meal-plan' } });
+
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    await fixture.whenStable();
+
+    expect(navigateByUrlSpy).toHaveBeenCalledWith('/meal-plan');
     httpTesting.verify();
   });
 

@@ -274,4 +274,23 @@ describe('CookingSessionStore', () => {
     expect(store.cookPortions()).toBe(4);
     httpTesting.verify();
   });
+
+  it('should expose scaleFactor from cookPortions and recipe baseServings', () => {
+    const { store, httpTesting } = setup();
+    expect(store.scaleFactor()).toBe(1);
+
+    const recipe = createMockCookingRecipe({ baseServings: 2 });
+    store.startSession({ recipeId: recipe.id, cookPortions: 3 });
+    httpTesting.expectOne(`/api/recipes/${recipe.id}`).flush(recipe);
+
+    expect(store.scaleFactor()).toBe(1.5);
+    expect(store.effectivePortions()).toBe(3);
+
+    const zeroServings = createMockCookingRecipe({ baseServings: 0 });
+    store.startSession({ recipeId: zeroServings.id, cookPortions: 3 });
+    httpTesting.expectOne(`/api/recipes/${zeroServings.id}`).flush(zeroServings);
+
+    expect(store.scaleFactor()).toBe(1);
+    httpTesting.verify();
+  });
 });

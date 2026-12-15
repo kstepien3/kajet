@@ -192,18 +192,17 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-2-5);
+}
 
+.stepper-btn {
+  // Prototype `w-11 h-11` square icon buttons (44px).
   --zen-button-bg: var(--background);
   --zen-button-border-color: var(--border);
   --zen-button-border-radius: var(--radius-xl);
   --zen-button-color: var(--foreground);
-
-  // Prototype `w-11 h-11` square icon buttons (44px).
-  button {
-    width: 2.75rem;
-    height: 2.75rem;
-    padding: 0;
-  }
+  --zen-button-height: 2.75rem;
+  --zen-button-padding-inline: 0;
+  --zen-button-width: 2.75rem;
 }
 
 .yield-display {

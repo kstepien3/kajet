@@ -1,33 +1,28 @@
-import {
-  Component,
-  computed,
-  DestroyRef,
-  effect,
-  ElementRef,
-  inject,
-  signal,
-  untracked,
-  viewChild,
-} from '@angular/core';
+import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import {
   parseStepTextSegments,
-  type ScalableIngredient,
   scaleStepIngredients,
   type StepMentionIngredientInput,
   type StepTextSegment,
 } from '@kajet/nutrition-engine';
-import type { RecipeIngredient } from '@kajet/shared-contracts';
 import { ZenAlert } from '@ui/alert';
 import { ZenButton } from '@ui/button';
+import { ZenDrawer } from '@ui/drawer';
 import { ZenIcon } from '@ui/icon';
-import { CheckIcon, ChevronLeftIcon, ChevronRightIcon, ClockIcon, ListPlusIcon, XIcon } from '@ui/icon/icons';
+import { CheckIcon, ChevronLeftIcon, ChevronRightIcon, ListPlusIcon, XIcon } from '@ui/icon/icons';
 import { map } from 'rxjs';
 
-import { UNIT_LABEL_KEYS } from '@/features/recipes';
+import {
+  toScalableIngredients,
+  toStepMentionIngredients,
+  toStepTimerMinutes,
+  UNIT_LABEL_KEYS,
+} from '@/features/recipes';
 
+import { AllStepsDrawer } from '../../components/all-steps-drawer/all-steps-drawer';
 import { resolveCookingLaunchInputs } from '../../cooking-launch';
 import { CookingSessionStore } from '../../store/cooking-session.store';
 import type { SheetStepView, StepIngredientRow, StripStepView } from './cooking-mode.types';
@@ -38,7 +33,7 @@ import type { SheetStepView, StepIngredientRow, StripStepView } from './cooking-
  */
 @Component({
   selector: 'app-cooking-mode',
-  imports: [TranslocoPipe, ZenAlert, ZenButton, ZenIcon],
+  imports: [AllStepsDrawer, TranslocoPipe, ZenAlert, ZenButton, ZenDrawer, ZenIcon],
   host: { '(window:keydown)': 'onKeydown($event)' },
   templateUrl: './cooking-mode.html',
   styleUrl: './cooking-mode.scss',
@@ -47,7 +42,6 @@ export default class CookingModeView {
   readonly store = inject(CookingSessionStore);
 
   protected readonly returnTo = signal('/recipes');
-  protected readonly sheetElement = viewChild<ElementRef<HTMLDialogElement>>('sheetElement');
 
   protected readonly headerTitle = computed(() => {
     const step = this.store.currentStep();
@@ -74,7 +68,7 @@ export default class CookingModeView {
     return parseStepTextSegments(
       step.stepText,
       this.#mentionIngredientInputs(),
-      this.#scaleFactor(),
+      this.store.scaleFactor(),
       this.#transloco.translate('RECIPES.INGREDIENT_FALLBACK')
     );
   });
@@ -105,7 +99,6 @@ export default class CookingModeView {
   protected readonly checkIcon = CheckIcon;
   protected readonly chevronLeftIcon = ChevronLeftIcon;
   protected readonly chevronRightIcon = ChevronRightIcon;
-  protected readonly clockIcon = ClockIcon;
   protected readonly listPlusIcon = ListPlusIcon;
   protected readonly xIcon = XIcon;
 
@@ -118,7 +111,6 @@ export default class CookingModeView {
 
   constructor() {
     this.#watchRouteParam();
-    this.#watchSheetOpen();
   }
 
   protected onKeydown(event: KeyboardEvent): void {
@@ -128,12 +120,21 @@ export default class CookingModeView {
       }
       return;
     }
-    // Escape stays inert with no dialog open: exiting is the Close button's explicit
-    // job, so a stray keypress never strands the cook's place.
+    if (document.querySelector('dialog[open]')) return;
     if (event.key === 'ArrowLeft') {
       this.store.previous();
     } else if (event.key === 'ArrowRight') {
       this.store.next();
+    } else if (event.key === 'Escape') {
+      this.exitCooking();
+    }
+  }
+
+  protected onAllStepsOpenChange(isOpen: boolean): void {
+    if (isOpen) {
+      this.store.openAllSteps();
+    } else {
+      this.store.closeAllSteps();
     }
   }
 
@@ -147,33 +148,19 @@ export default class CookingModeView {
   #mentionIngredientInputs(): StepMentionIngredientInput[] {
     const recipe = this.store.recipe();
     if (!recipe) return [];
-    return recipe.ingredients.map(ingredient => ({
-      id: ingredient.id,
-      name: this.#ingredientDisplayName(ingredient),
-      unit: ingredient.unit,
-      unitLabel: this.#transloco.translate(UNIT_LABEL_KEYS[ingredient.unit]),
-    }));
-  }
-
-  #ingredientDisplayName(ingredient: RecipeIngredient): string {
-    return ingredient.customName ?? ingredient.productId ?? this.#transloco.translate('RECIPES.INGREDIENT_FALLBACK');
-  }
-
-  #scaleFactor(): number {
-    const recipe = this.store.recipe();
-    if (!recipe || recipe.baseServings <= 0) return 1;
-    return (this.store.cookPortions() ?? recipe.baseServings) / recipe.baseServings;
+    return toStepMentionIngredients(recipe.ingredients, key => this.#transloco.translate(key));
   }
 
   #buildStepIngredientRows(): readonly StepIngredientRow[] {
     const step = this.store.currentStep();
     const recipe = this.store.recipe();
     if (!step || !recipe) return [];
+    const fallbackName = this.#transloco.translate('RECIPES.INGREDIENT_FALLBACK');
     const scaled = scaleStepIngredients(
       { ingredientIds: step.ingredientIds, stepText: step.stepText },
-      this.#engineIngredientInputs(),
+      toScalableIngredients(recipe.ingredients, fallbackName),
       recipe.baseServings,
-      this.store.cookPortions() ?? recipe.baseServings
+      this.store.effectivePortions()
     );
     return scaled.map(item => ({
       id: item.id,
@@ -183,30 +170,16 @@ export default class CookingModeView {
     }));
   }
 
-  #engineIngredientInputs(): ScalableIngredient[] {
-    const recipe = this.store.recipe();
-    if (!recipe) return [];
-    return recipe.ingredients.map(ingredient => ({
-      id: ingredient.id,
-      productId: ingredient.productId,
-      name: this.#ingredientDisplayName(ingredient),
-      quantity: ingredient.quantity,
-      unit: ingredient.unit,
-      aisle: ingredient.aisle,
-      optional: ingredient.optional,
-    }));
-  }
-
   #buildSheetStepViews(): readonly SheetStepView[] {
     const mentionInputs = this.#mentionIngredientInputs();
-    const scaleFactor = this.#scaleFactor();
+    const scaleFactor = this.store.scaleFactor();
     const fallbackName = this.#transloco.translate('RECIPES.INGREDIENT_FALLBACK');
     const doneIds = this.store.completedStepIds();
     return this.store.steps().map((step, index) => ({
       id: step.id,
       number: index + 1,
       label: step.label,
-      timerMinutes: step.timerSeconds !== undefined ? Math.max(1, Math.round(step.timerSeconds / 60)) : null,
+      timerMinutes: toStepTimerMinutes(step.timerSeconds),
       isDone: doneIds.includes(step.id),
       segments: parseStepTextSegments(step.stepText, mentionInputs, scaleFactor, fallbackName),
     }));
@@ -225,46 +198,5 @@ export default class CookingModeView {
         this.returnTo.set(inputs.returnTo);
         this.store.startSession({ recipeId: id, cookPortions: inputs.cookPortions });
       });
-  }
-
-  // Backdrop clicks land on the `<dialog>` element itself; the listener is
-  // attached programmatically (like `ZenDialog`'s host binding) so the modal
-  // template stays free of interactive-handler a11y violations.
-  readonly #sheetBackdropHandler = (event: Event): void => {
-    const dialog = this.sheetElement()?.nativeElement;
-    if (dialog && event.target === dialog) {
-      this.store.closeAllSteps();
-    }
-  };
-
-  #watchSheetOpen(): void {
-    // A native modal `<dialog>` (same guarded pattern as `ZenDialog`) provides the
-    // sheet's focus trap, inert background, and focus restoration for free.
-    effect(() => {
-      const isSheetOpen = this.store.isAllStepsOpen();
-      const dialog = this.sheetElement()?.nativeElement;
-      if (!dialog) return;
-      untracked(() => {
-        if (isSheetOpen && !dialog.open) {
-          dialog.addEventListener('click', this.#sheetBackdropHandler);
-          if (typeof dialog.showModal === 'function') {
-            dialog.showModal();
-          } else {
-            dialog.setAttribute('open', '');
-          }
-        } else if (!isSheetOpen && dialog.open) {
-          dialog.removeEventListener('click', this.#sheetBackdropHandler);
-          if (typeof dialog.close === 'function') {
-            dialog.close();
-          } else {
-            dialog.removeAttribute('open');
-          }
-        }
-      });
-    });
-
-    this.#destroyRef.onDestroy(() => {
-      this.sheetElement()?.nativeElement.removeEventListener('click', this.#sheetBackdropHandler);
-    });
   }
 }

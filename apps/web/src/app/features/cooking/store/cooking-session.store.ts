@@ -11,7 +11,6 @@ import { signalStoreDevtools } from '@/core/devtools';
 import { RecipesApiService } from '@/features/recipes';
 
 interface CookingSessionState {
-  recipeId: string | null;
   recipe: RecipeResponse | null;
   isLoading: boolean;
   error: string | null;
@@ -23,7 +22,6 @@ interface CookingSessionState {
 }
 
 const initialState: CookingSessionState = {
-  recipeId: null,
   recipe: null,
   isLoading: false,
   error: null,
@@ -48,14 +46,24 @@ function resolveCookingErrorKey(err: unknown): string {
 export const CookingSessionStore = signalStore(
   { providedIn: 'root' },
   withState(initialState),
-  withComputed(({ recipe, currentStepIndex, completedStepIds, error }) => {
+  withComputed(({ recipe, cookPortions, currentStepIndex, error }) => {
     const steps = computed(() => {
       const current = recipe();
       return current ? [...current.steps].sort((a, b) => a.order - b.order) : [];
     });
+    const effectivePortions = computed(() => {
+      const current = recipe();
+      return cookPortions() ?? current?.baseServings ?? 1;
+    });
 
     return {
       steps,
+      effectivePortions,
+      scaleFactor: computed(() => {
+        const current = recipe();
+        if (!current || current.baseServings <= 0) return 1;
+        return effectivePortions() / current.baseServings;
+      }),
       totalSteps: computed(() => steps().length),
       currentStep: computed(() => steps()[currentStepIndex()] ?? null),
       currentStepId: computed(() => steps()[currentStepIndex()]?.id ?? null),
@@ -68,9 +76,8 @@ export const CookingSessionStore = signalStore(
   withMethods((store, recipesApi = inject(RecipesApiService)) => {
     const startSession = rxMethod<{ recipeId: string; cookPortions: number | null }>(
       pipe(
-        tap(({ recipeId, cookPortions }) =>
+        tap(({ cookPortions }) =>
           patchState(store, {
-            recipeId,
             recipe: null,
             isLoading: true,
             error: null,
