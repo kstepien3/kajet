@@ -7,12 +7,13 @@ import { ZenAlert } from '@ui/alert';
 import { ZenButton } from '@ui/button';
 import { ZenChip } from '@ui/chip';
 import { ZenIcon } from '@ui/icon';
-import { ArrowDownIcon, ArrowUpIcon, PlusIcon, Trash2Icon } from '@ui/icon/icons';
+import { ArrowDownIcon, ArrowUpIcon, ClockIcon, PlusIcon, Trash2Icon } from '@ui/icon/icons';
 import { ZenInput } from '@ui/input';
 import { ZenSelect } from '@ui/select';
 import { ZenSwitch } from '@ui/switch';
 
 import { errorsWhenDirtyOrTouched } from '../../models/recipe-editor.field-errors';
+import { secondsToTimeInput, timeInputToSeconds } from '../../models/recipe-editor.form';
 import type { RecipeStepFormRow } from '../../models/recipe-editor.types';
 import { StepMentionInput } from '../step-mention-input/step-mention-input';
 import type { EarlierStepOption, StepViewModel } from './editor-steps-section.types';
@@ -44,12 +45,42 @@ export class EditorStepsSection {
 
   protected readonly mentionInputs = viewChildren(StepMentionInput);
 
+  private readonly zenInputs = viewChildren(ZenInput);
+
   protected readonly steps = computed(() => this.stepsField()().value());
 
   protected readonly collectionErrors = computed(() => errorsWhenDirtyOrTouched(this.stepsField()()));
 
+  /**
+   * 1-based numbers of steps whose timer input is in the native "bad input" state
+   * (e.g. only the minutes segment filled: value sanitises to `''` and would be
+   * silently dropped on save). One `type="time"` input per step, so the filtered
+   * query order matches the step order.
+   */
+  readonly incompleteTimerStepNumbers = computed<readonly number[]>(() => {
+    const numbers: number[] = [];
+    this.zenInputs()
+      .filter(input => input.type() === 'time')
+      .forEach((input, idx) => {
+        if (input.nativeBadInput()) numbers.push(idx + 1);
+      });
+    return numbers;
+  });
+
+  /** Timer data for the section header: count of steps with a timer plus their total (hh:mm:ss). */
+  protected readonly timerSummary = computed<{ readonly count: number; readonly total: string } | null>(() => {
+    void this.#activeLang();
+    const durations = this.steps()
+      .map(step => timeInputToSeconds(step.timerDuration))
+      .filter((seconds): seconds is number => seconds !== undefined);
+    if (durations.length === 0) return null;
+    const totalSeconds = durations.reduce((sum, seconds) => sum + seconds, 0);
+    return { count: durations.length, total: secondsToTimeInput(totalSeconds) };
+  });
+
   protected readonly arrowDownIcon = ArrowDownIcon;
   protected readonly arrowUpIcon = ArrowUpIcon;
+  protected readonly clockIcon = ClockIcon;
   protected readonly plusIcon = PlusIcon;
   protected readonly trashIcon = Trash2Icon;
 

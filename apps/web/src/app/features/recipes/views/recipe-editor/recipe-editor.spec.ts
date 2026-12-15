@@ -325,6 +325,68 @@ describe('RecipeEditorView', () => {
     expect(timeInputToSeconds('invalid')).toBeUndefined();
   });
 
+  it('should show a clock-icon timer summary next to the Preparation steps heading when steps carry timers', async () => {
+    const { fixture, el } = await setup();
+
+    expect(el.querySelector('[data-testid="editor-steps-timer-summary"]')).toBeNull();
+
+    setInputValue(el, 'step-timer-0', '00:06:00');
+    el.querySelector<HTMLButtonElement>('[data-testid="editor-add-step"]')?.click();
+    await fixture.whenStable();
+    setInputValue(el, 'step-timer-1', '00:03:30');
+    await fixture.whenStable();
+
+    const summary = el.querySelector('[data-testid="editor-steps-timer-summary"]');
+    expect(summary).not.toBeNull();
+    expect(summary?.querySelector('zen-icon svg')).not.toBeNull();
+    expect(summary?.textContent).toContain('Step timers: 2');
+    expect(summary?.textContent).toContain('00:09:30');
+  });
+
+  it('should block submit and flag partially typed step timers instead of silently dropping them', async () => {
+    const { fixture, el, httpTesting } = await setup();
+
+    setInputValue(el, 'recipe-title', 'Partial Timer');
+    setInputValue(el, 'ing-name-0', 'Water');
+    setTextareaValue(el, 'step-text-0', 'Boil.');
+    await fixture.whenStable();
+
+    const timer = el.querySelector<HTMLInputElement>('#step-timer-0');
+    if (!timer) throw new Error('Expected input #step-timer-0');
+    // A partially typed time input (e.g. minutes only) emits NO input events in
+    // Chromium and sanitises the value to '' with validity.badInput = true; jsdom
+    // cannot produce that, so stub the native validity flag the component reads
+    // on input/blur and drive the blur path the real gesture takes.
+    Object.defineProperty(timer, 'validity', { configurable: true, value: { badInput: true } });
+    timer.value = '';
+    timer.dispatchEvent(new Event('blur'));
+    await fixture.whenStable();
+
+    expect(el.querySelector('[data-testid="zen-input-bad-input"]')?.textContent).toContain(
+      'Complete or clear this timer'
+    );
+
+    el.querySelector<HTMLButtonElement>('[data-testid="recipe-editor-submit"]')?.click();
+    await fixture.whenStable();
+
+    httpTesting.expectNone('/api/recipes');
+    expect(el.querySelector('[data-testid="editor-steps-error"]')?.textContent).toContain('step 1');
+
+    Object.defineProperty(timer, 'validity', { configurable: true, value: { badInput: false } });
+    timer.value = '00:06:00';
+    timer.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+
+    el.querySelector<HTMLButtonElement>('[data-testid="recipe-editor-submit"]')?.click();
+    await fixture.whenStable();
+
+    const postReq = httpTesting.expectOne('/api/recipes');
+    expect(postReq.request.body.steps[0].timerSeconds).toBe(360);
+    postReq.flush({ ...existingOriginal, id: '55555555-5555-4555-8555-555555555555', title: 'Partial Timer' });
+    await fixture.whenStable();
+    httpTesting.verify();
+  });
+
   it('should render zen-details disclosures, zen-chip controls, and normalize custom tags', async () => {
     const { el } = await setup();
 
