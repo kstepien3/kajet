@@ -2,6 +2,7 @@ import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { marker } from '@jsverse/transloco-keys-manager/marker';
 import {
   parseStepTextSegments,
   scaleStepIngredients,
@@ -10,9 +11,23 @@ import {
 } from '@kajet/nutrition-engine';
 import { ZenAlert } from '@ui/alert';
 import { ZenButton } from '@ui/button';
+import { ZenDialogService } from '@ui/dialog';
 import { ZenDrawer } from '@ui/drawer';
 import { ZenIcon } from '@ui/icon';
-import { CheckIcon, ChevronLeftIcon, ChevronRightIcon, ListPlusIcon, XIcon } from '@ui/icon/icons';
+import {
+  BellRingIcon,
+  CheckIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  ListPlusIcon,
+  PauseIcon,
+  PlayIcon,
+  RotateCcwIcon,
+  Volume2Icon,
+  VolumeXIcon,
+  XIcon,
+  ZapIcon,
+} from '@ui/icon/icons';
 import { map } from 'rxjs';
 
 import {
@@ -23,9 +38,41 @@ import {
 } from '@/features/recipes';
 
 import { AllStepsDrawer } from '../../components/all-steps-drawer/all-steps-drawer';
-import { resolveCookingLaunchInputs } from '../../cooking-launch';
+import { CookingSessionConfirmDialog } from '../../components/cooking-session-confirm-dialog/cooking-session-confirm-dialog';
+import { resolveCookingLaunchInputs, resolveSessionLaunchAction } from '../../cooking-launch';
+import { formatTimerCountdown } from '../../cooking-timer';
+import { AudioCueService } from '../../services/audio-cue.service';
+import { CookingSessionStorageService } from '../../services/cooking-session-storage.service';
+import { WakeLockService } from '../../services/wake-lock.service';
 import { CookingSessionStore } from '../../store/cooking-session.store';
-import type { SheetStepView, StepIngredientRow, StripStepView } from './cooking-mode.types';
+import type {
+  SessionConfirmKeys,
+  SheetStepView,
+  StepIngredientRow,
+  StepTimerCardView,
+  StripStepView,
+  TimerPillView,
+} from './cooking-mode.types';
+
+// Dialog copy is referenced through variables, so each key is wrapped in `marker()`
+// for transloco-keys-manager extraction (identity at runtime).
+const DISCARD_DIALOG_KEYS: SessionConfirmKeys = {
+  title: marker('COOKING.DISCARD_TITLE'),
+  body: marker('COOKING.DISCARD_BODY'),
+  action: marker('COOKING.DISCARD_ACTION'),
+};
+
+const REPLACE_DIALOG_KEYS: SessionConfirmKeys = {
+  title: marker('COOKING.REPLACE_TITLE'),
+  body: marker('COOKING.REPLACE_BODY'),
+  action: marker('COOKING.REPLACE_ACTION'),
+};
+
+const RESTART_DIALOG_KEYS: SessionConfirmKeys = {
+  title: marker('COOKING.RESTART_TITLE'),
+  body: marker('COOKING.RESTART_BODY'),
+  action: marker('COOKING.RESTART_ACTION'),
+};
 
 /**
  * Distraction-free Cooking Mode rendered outside the app shell (`/cook/:id`).
@@ -95,21 +142,80 @@ export default class CookingModeView {
     return index === null ? null : index + 1;
   });
 
+  /** Countdown card for the current step when it carries `timerSeconds` (prototype timer card). */
+  protected readonly stepTimerCard = computed<StepTimerCardView | null>(() => {
+    const step = this.store.currentStep();
+    if (!step?.timerSeconds) return null;
+    const timer = this.store.currentStepTimer();
+    const remaining = timer ? this.store.timerRemainingSeconds(timer) : step.timerSeconds;
+    return {
+      stepId: step.id,
+      countdown: formatTimerCountdown(remaining),
+      isRunning: timer?.isRunning ?? false,
+      hasStarted: timer !== null,
+    };
+  });
+
+  /** Sage Background Timer bar pills, ordered by step, with live countdowns. */
+  protected readonly timerPills = computed<readonly TimerPillView[]>(() => {
+    const entries = Object.values(this.store.timers());
+    if (entries.length === 0) return [];
+    void this.#activeLang();
+    const steps = this.store.steps();
+    const orderOf = (stepId: string): number => {
+      const index = steps.findIndex(step => step.id === stepId);
+      return index < 0 ? Number.MAX_SAFE_INTEGER : index;
+    };
+    return entries
+      .slice()
+      .sort((a, b) => orderOf(a.stepId) - orderOf(b.stepId))
+      .map(timer => {
+        const index = steps.findIndex(step => step.id === timer.stepId);
+        const step = index >= 0 ? steps[index] : undefined;
+        const fallback = this.#transloco.translate<string>('RECIPES.STEP_DEFAULT_LABEL', { number: index + 1 });
+        const label = step?.label ?? fallback;
+        return {
+          stepId: timer.stepId,
+          stepNumber: index + 1,
+          label,
+          countdown: formatTimerCountdown(this.store.timerRemainingSeconds(timer)),
+          isRunning: timer.isRunning,
+          isFinished: timer.isFinished,
+          isAcknowledged: timer.isAcknowledged,
+        };
+      });
+  });
+
+  protected readonly hasTimerEntries = computed(() => Object.keys(this.store.timers()).length > 0);
+
   protected readonly unitLabelKeys = UNIT_LABEL_KEYS;
+  protected readonly bellRingIcon = BellRingIcon;
   protected readonly checkIcon = CheckIcon;
   protected readonly chevronLeftIcon = ChevronLeftIcon;
   protected readonly chevronRightIcon = ChevronRightIcon;
   protected readonly listPlusIcon = ListPlusIcon;
+  protected readonly pauseIcon = PauseIcon;
+  protected readonly playIcon = PlayIcon;
+  protected readonly rotateCcwIcon = RotateCcwIcon;
+  protected readonly volume2Icon = Volume2Icon;
+  protected readonly volumeXIcon = VolumeXIcon;
   protected readonly xIcon = XIcon;
+  protected readonly zapIcon = ZapIcon;
+  protected readonly wakeLock = inject(WakeLockService);
 
   readonly #route = inject(ActivatedRoute);
   readonly #router = inject(Router);
   readonly #transloco = inject(TranslocoService);
   readonly #destroyRef = inject(DestroyRef);
+  readonly #dialog = inject(ZenDialogService);
+  readonly #audioCue = inject(AudioCueService);
+  readonly #sessionStorage = inject(CookingSessionStorageService);
   // Tracked by the computeds that translate strings so they re-run on language change.
   readonly #activeLang = toSignal(this.#transloco.langChanges$, { initialValue: this.#transloco.getActiveLang() });
 
   constructor() {
+    void this.wakeLock.request();
+    this.#destroyRef.onDestroy(() => this.wakeLock.release());
     this.#watchRouteParam();
   }
 
@@ -138,11 +244,34 @@ export default class CookingModeView {
     }
   }
 
+  protected onToggleTimer(stepId: string): void {
+    const timer = this.store.timers()[stepId];
+    if (timer?.isRunning) {
+      this.store.pauseTimer(stepId);
+    } else {
+      this.store.startTimer(stepId);
+    }
+  }
+
+  protected onTimerPillClick(pill: TimerPillView): void {
+    this.store.goToStep(pill.stepNumber - 1);
+    if (pill.isFinished && !pill.isAcknowledged) {
+      this.store.acknowledgeTimer(pill.stepId);
+    }
+  }
+
+  /** Close/Escape: discards only after confirmation while timers run or await acknowledgement. */
   protected exitCooking(): void {
-    // On 404 the default returnTo (/recipes/:id) is the missing recipe's own Kartka,
-    // so Back falls back to the cookbook instead of landing on another 404.
-    const target = this.store.isRecipeMissing() ? '/recipes' : this.returnTo();
-    void this.#router.navigateByUrl(target);
+    if (this.store.hasActiveTimers()) {
+      void this.#confirmDiscardAndExit();
+      return;
+    }
+    this.#leaveCooking();
+  }
+
+  /** Finish!: the session is done — clear it and leave without asking. */
+  protected finishCooking(): void {
+    this.#leaveCooking();
   }
 
   #mentionIngredientInputs(): StepMentionIngredientInput[] {
@@ -185,6 +314,35 @@ export default class CookingModeView {
     }));
   }
 
+  #leaveCooking(): void {
+    // On 404 the default returnTo (/recipes/:id) is the missing recipe's own Kartka,
+    // so Back falls back to the cookbook instead of landing on another 404.
+    const target = this.store.isRecipeMissing() ? '/recipes' : this.returnTo();
+    this.store.clearSession();
+    void this.#router.navigateByUrl(target);
+  }
+
+  async #confirmDiscardAndExit(): Promise<void> {
+    const confirmed = await this.#openSessionConfirmDialog(DISCARD_DIALOG_KEYS);
+    if (confirmed) this.#leaveCooking();
+  }
+
+  #openSessionConfirmDialog(keys: SessionConfirmKeys): Promise<boolean | undefined> {
+    const ref = this.#dialog.open<CookingSessionConfirmDialog, { body: string; confirmLabel: string }, boolean>(
+      CookingSessionConfirmDialog,
+      {
+        header: this.#transloco.translate(keys.title),
+        closeLabel: this.#transloco.translate('COMMON.CLOSE'),
+        size: 'sm',
+        data: {
+          body: this.#transloco.translate(keys.body),
+          confirmLabel: this.#transloco.translate(keys.action),
+        },
+      }
+    );
+    return ref.closed;
+  }
+
   #watchRouteParam(): void {
     this.#route.paramMap
       .pipe(
@@ -196,7 +354,45 @@ export default class CookingModeView {
         const rawState: unknown = history.state;
         const inputs = resolveCookingLaunchInputs(rawState, id);
         this.returnTo.set(inputs.returnTo);
-        this.store.startSession({ recipeId: id, cookPortions: inputs.cookPortions });
+        this.#launchSession(id, inputs.cookPortions);
       });
+  }
+
+  #launchSession(recipeId: string, launchPortions: number | null): void {
+    const stored = this.#sessionStorage.read();
+    const action = resolveSessionLaunchAction(stored, recipeId, launchPortions);
+
+    switch (action) {
+      case 'resume':
+        this.store.startSession({ recipeId, cookPortions: launchPortions, mode: 'resume' });
+        return;
+      case 'fresh':
+        this.store.startSession({ recipeId, cookPortions: launchPortions, mode: 'fresh' });
+        return;
+      case 'confirm-replace':
+        void this.#confirmLaunch(recipeId, launchPortions, 'replace');
+        return;
+      case 'confirm-restart':
+        void this.#confirmLaunch(recipeId, launchPortions, 'restart');
+        return;
+    }
+  }
+
+  async #confirmLaunch(recipeId: string, launchPortions: number | null, kind: 'replace' | 'restart'): Promise<void> {
+    const confirmed = await this.#openSessionConfirmDialog(
+      kind === 'replace' ? REPLACE_DIALOG_KEYS : RESTART_DIALOG_KEYS
+    );
+    if (confirmed) {
+      this.#audioCue.unlock();
+      this.store.startSession({ recipeId, cookPortions: launchPortions, mode: 'fresh' });
+      return;
+    }
+    // Cancelled: keep the stored session untouched — a restart launch resumes it with its own
+    // portions (`null` keeps the stored ones), a replace launch steps aside.
+    if (kind === 'restart') {
+      this.store.startSession({ recipeId, cookPortions: null, mode: 'resume' });
+    } else {
+      void this.#router.navigateByUrl(this.returnTo());
+    }
   }
 }

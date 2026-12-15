@@ -7,6 +7,28 @@
       </h1>
 
       <div class="cooking-header-actions">
+        @if (hasTimerEntries()) {
+          <button
+            data-testid="cooking-mute-button"
+            size="sm"
+            type="button"
+            variant="outline"
+            zen-button
+            [attr.aria-label]="(store.isMuted() ? 'COOKING.UNMUTE_TIMER' : 'COOKING.MUTE_TIMER') | transloco"
+            [attr.aria-pressed]="store.isMuted()"
+            (click)="store.toggleMute()"
+          >
+            <zen-icon [icon]="store.isMuted() ? volumeXIcon : volume2Icon" [size]="16" />
+          </button>
+        }
+
+        @if (wakeLock.isActive()) {
+          <span class="cooking-screen-awake" data-testid="cooking-screen-awake">
+            <zen-icon [icon]="zapIcon" [size]="14" />
+            <span>{{ 'COOKING.SCREEN_AWAKE' | transloco }}</span>
+          </span>
+        }
+
         <button
           data-testid="cooking-all-steps-button"
           size="sm"
@@ -33,6 +55,33 @@
       </div>
     </div>
   </header>
+
+  @if (timerPills().length > 0) {
+    <div
+      class="cooking-timer-bar"
+      data-testid="cooking-timer-bar"
+      [attr.aria-label]="'COOKING.TIMER_BAR_ARIA' | transloco"
+    >
+      <div class="cooking-timer-bar-inner">
+        @for (pill of timerPills(); track pill.stepId) {
+          <button
+            class="cooking-timer-pill"
+            data-testid="cooking-timer-pill"
+            type="button"
+            variant="outline"
+            zen-button
+            [class.cooking-timer-pill-finished]="pill.isFinished && !pill.isAcknowledged"
+            (click)="onTimerPillClick(pill)"
+          >
+            <zen-icon class="cooking-timer-pill-bell" [icon]="bellRingIcon" [size]="16" />
+            <span class="cooking-timer-pill-label" data-testid="cooking-timer-pill-label">
+              {{ pill.label }}: {{ pill.countdown }}
+            </span>
+          </button>
+        }
+      </div>
+    </div>
+  }
 
   @if (store.isLoading() && !store.recipe()) {
     <div class="cooking-state-panel" data-testid="cooking-loading">
@@ -97,6 +146,49 @@
             </span>
           }
         </p>
+
+        @if (stepTimerCard(); as timerCard) {
+          <div class="cooking-timer-card" data-testid="cooking-timer-card">
+            <span class="cooking-timer-countdown" data-testid="cooking-timer-countdown">
+              {{ timerCard.countdown }}
+            </span>
+            <div class="cooking-timer-actions">
+              <button
+                class="cooking-timer-toggle"
+                color="primary"
+                data-testid="cooking-timer-toggle-button"
+                size="lg"
+                type="button"
+                variant="solid"
+                zen-button
+                (click)="onToggleTimer(timerCard.stepId)"
+              >
+                @if (timerCard.isRunning) {
+                  <zen-icon [icon]="pauseIcon" [size]="16" />
+                  <span>{{ 'COOKING.PAUSE_TIMER' | transloco }}</span>
+                } @else {
+                  <zen-icon [icon]="playIcon" [size]="16" />
+                  <span>{{ 'COOKING.START_TIMER' | transloco }}</span>
+                }
+              </button>
+
+              @if (timerCard.hasStarted) {
+                <button
+                  class="cooking-timer-reset"
+                  data-testid="cooking-timer-reset-button"
+                  size="sm"
+                  type="button"
+                  variant="outline"
+                  zen-button
+                  (click)="store.resetTimer(timerCard.stepId)"
+                >
+                  <zen-icon [icon]="rotateCcwIcon" [size]="16" />
+                  <span>{{ 'COOKING.RESET_TIMER' | transloco }}</span>
+                </button>
+              }
+            </div>
+          </div>
+        }
       </section>
     </main>
 
@@ -152,7 +244,7 @@
               size="lg"
               type="button"
               zen-button
-              (click)="exitCooking()"
+              (click)="finishCooking()"
             >
               <zen-icon [icon]="checkIcon" [size]="20" />
               <span>{{ 'COOKING.FINISH' | transloco }}</span>

@@ -61,6 +61,12 @@ $space-scale: (
   --family-note-heading: light-dark(var(--note-700), var(--note-200));
   --family-note-body: light-dark(var(--note-900), var(--note-100));
 
+  // Background Timer bar (Cooking Mode) — calm sage strip pinning every started timer;
+  // finished pills flip to terracotta (--primary) until acknowledged
+  --timer-bar-bg: light-dark(var(--sage-100), color-mix(in oklch, var(--sage-400) 18%, var(--card)));
+  --timer-bar-border: light-dark(var(--sage-200), color-mix(in oklch, var(--sage-400) 38%, var(--border)));
+  --timer-bar-icon: light-dark(var(--sage-600), var(--sage-400));
+
   // Radius scale (xl/2xl/3xl anchored to Tailwind values for prototype parity)
   --radius: 0.625rem;
   --radius-sm: calc(var(--radius) * 0.6);

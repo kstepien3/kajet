@@ -31,7 +31,7 @@ import { ZenToastService } from '@ui/toast';
 import { firstValueFrom, map } from 'rxjs';
 
 import { AuthStore } from '@/core/auth';
-import { CookingPaths } from '@/features/cooking';
+import { AudioCueService, CookingPaths, CookingSessionStorageService } from '@/features/cooking';
 
 import { DeleteRecipeConfirmDialog } from '../../components/delete-recipe-confirm-dialog/delete-recipe-confirm-dialog';
 import { RecipeAttributionCard } from '../../components/recipe-attribution-card/recipe-attribution-card';
@@ -70,6 +70,8 @@ export default class RecipeDetailView {
   readonly portions = signal<number>(1);
   readonly selectedUnit = signal<EatUnit>('portion');
   readonly isExportingPdf = signal<boolean>(false);
+  /** True while a persisted cooking session exists for this recipe (drives the Resume pill). */
+  readonly hasActiveSession = signal<boolean>(false);
 
   protected readonly availableUnits = computed<readonly UnitOption[]>(() => {
     const current = this.recipe();
@@ -164,6 +166,8 @@ export default class RecipeDetailView {
   readonly #shareService = inject(RecipeShareService);
   readonly #dialog = inject(ZenDialogService);
   readonly #toast = inject(ZenToastService);
+  readonly #audioCue = inject(AudioCueService);
+  readonly #sessionStorage = inject(CookingSessionStorageService);
   readonly #transloco = inject(TranslocoService);
   readonly #route = inject(ActivatedRoute);
   readonly #router = inject(Router);
@@ -209,6 +213,8 @@ export default class RecipeDetailView {
   startCooking(): void {
     const current = this.recipe();
     if (!current) return;
+    // Unlock the timer chime inside this user gesture (browser autoplay policy).
+    this.#audioCue.unlock();
     void this.#router.navigate([`/${CookingPaths.ROOT}`, current.id], {
       state: {
         cookPortions: this.portions(),
@@ -292,6 +298,15 @@ export default class RecipeDetailView {
         untracked(() => {
           this.portions.set(roundToHalfStep(current.baseServings));
           this.selectedUnit.set('portion');
+
+          // A persisted session for this recipe pre-fills Cook Portions and surfaces the pill.
+          const stored = this.#sessionStorage.read();
+          if (stored?.activeRecipeId === current.id) {
+            this.hasActiveSession.set(true);
+            this.portions.set(roundToHalfStep(stored.cookPortions));
+          } else {
+            this.hasActiveSession.set(false);
+          }
         });
       }
     });

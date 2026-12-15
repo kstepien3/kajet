@@ -1,5 +1,8 @@
 import type { RecipeResponse } from '@kajet/shared-contracts';
 
+/** Stable id of the shared cooking fixture, for specs that reference the recipe outside the factory. */
+export const MOCK_COOKING_RECIPE_ID = '33333333-3333-4333-8333-333333333333';
+
 /**
  * Cooking Mode fixture: step texts carry `@{ing:ingredientId|quantity}` mentions so
  * specs can exercise step-scoped ingredient scaling. Quantities are base-recipe
@@ -7,7 +10,7 @@ import type { RecipeResponse } from '@kajet/shared-contracts';
  */
 export function createMockCookingRecipe(overrides: Partial<RecipeResponse> = {}): RecipeResponse {
   return {
-    id: '33333333-3333-4333-8333-333333333333',
+    id: MOCK_COOKING_RECIPE_ID,
     ownerUserId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
     householdId: null,
     title: 'Shakshuka with Feta',
