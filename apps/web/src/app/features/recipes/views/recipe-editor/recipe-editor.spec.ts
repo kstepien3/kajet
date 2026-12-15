@@ -1,63 +1,11 @@
-import { provideHttpClient } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
-import type { RecipeResponse, UserProfile } from '@kajet/shared-contracts';
-import { BehaviorSubject, firstValueFrom } from 'rxjs';
-import { vi } from 'vitest';
-
-import { AuthStore, createMockUserProfile } from '@/core';
+import type { RecipeResponse } from '@kajet/shared-contracts';
 
 import { secondsToTimeInput, timeInputToSeconds } from '../../models/recipe-editor.form';
 import { normalizeRecipeTag } from '../../models/recipe-editor.meta';
-import { createMockOriginalRecipe, createMockRecipe } from '../../testing/mock-recipe';
-import RecipeEditorView from './recipe-editor';
+import { existingImported, existingOriginal, setupRecipeEditorView } from '../../testing/recipe-editor-view-harness';
 
 describe('RecipeEditorView', () => {
-  const existingImported = createMockRecipe();
-  const existingOriginal = createMockOriginalRecipe();
-
-  async function setup(options?: { recipeId?: string; recipe?: RecipeResponse; profile?: Partial<UserProfile> }) {
-    const paramMap$ = new BehaviorSubject(convertToParamMap(options?.recipeId ? { id: options.recipeId } : {}));
-
-    await TestBed.configureTestingModule({
-      imports: [RecipeEditorView],
-      providers: [
-        provideHttpClient(),
-        provideHttpClientTesting(),
-        provideRouter([]),
-        {
-          provide: ActivatedRoute,
-          useValue: { paramMap: paramMap$.asObservable() },
-        },
-      ],
-    }).compileComponents();
-
-    const authStore = TestBed.inject(AuthStore);
-    const httpTesting = TestBed.inject(HttpTestingController);
-    const router = TestBed.inject(Router);
-    const navigateSpy = vi.spyOn(router, 'navigate').mockResolvedValue(true);
-
-    const hydratePromise = firstValueFrom(authStore.hydrateSession());
-    httpTesting.expectOne('/api/auth/me').flush(createMockUserProfile(options?.profile));
-    await hydratePromise;
-
-    const fixture = TestBed.createComponent(RecipeEditorView);
-    if (options?.recipeId) {
-      const req = httpTesting.expectOne(`/api/recipes/${options.recipeId}`);
-      req.flush(options.recipe ?? existingImported);
-    }
-    await fixture.whenStable();
-
-    return {
-      fixture,
-      el: fixture.nativeElement as HTMLElement,
-      authStore,
-      httpTesting,
-      router,
-      navigateSpy,
-    };
-  }
+  const setup = setupRecipeEditorView;
 
   function setInputValue(el: HTMLElement, id: string, value: string): void {
     const input = el.querySelector<HTMLInputElement>(`#${id}`);

@@ -76,8 +76,6 @@ export default class RecipeEditorView {
   readonly submitError = signal<string | null>(null);
   readonly model = signal<RecipeFormModel>(createEmptyRecipeFormModel());
 
-  private readonly stepsSection = viewChildren(EditorStepsSection);
-
   readonly recipeForm = form(this.model, schemaPath => {
     applyZodSchema(schemaPath, createRecipeFormSchema());
     hidden(schemaPath.perPortionMacrosOverride, { when: () => !this.isMacroMode() });
@@ -131,6 +129,8 @@ export default class RecipeEditorView {
   protected readonly showLoadingDetail = computed(
     () => this.isEditMode() && this.store.isLoadingDetail() && !this.store.selectedRecipe()
   );
+
+  private readonly stepsSection = viewChildren(EditorStepsSection);
 
   readonly #authStore = inject(AuthStore);
   readonly #route = inject(ActivatedRoute);

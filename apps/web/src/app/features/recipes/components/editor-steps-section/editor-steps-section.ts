@@ -43,14 +43,6 @@ export class EditorStepsSection {
   readonly removeStep = output<string>();
   readonly moveStep = output<{ readonly index: number; readonly delta: -1 | 1 }>();
 
-  protected readonly mentionInputs = viewChildren(StepMentionInput);
-
-  private readonly zenInputs = viewChildren(ZenInput);
-
-  protected readonly steps = computed(() => this.stepsField()().value());
-
-  protected readonly collectionErrors = computed(() => errorsWhenDirtyOrTouched(this.stepsField()()));
-
   /**
    * 1-based numbers of steps whose timer input is in the native "bad input" state
    * (e.g. only the minutes segment filled: value sanitises to `''` and would be
@@ -66,6 +58,12 @@ export class EditorStepsSection {
       });
     return numbers;
   });
+
+  protected readonly mentionInputs = viewChildren(StepMentionInput);
+
+  protected readonly steps = computed(() => this.stepsField()().value());
+
+  protected readonly collectionErrors = computed(() => errorsWhenDirtyOrTouched(this.stepsField()()));
 
   /** Timer data for the section header: count of steps with a timer plus their total (hh:mm:ss). */
   protected readonly timerSummary = computed<{ readonly count: number; readonly total: string } | null>(() => {
@@ -92,6 +90,8 @@ export class EditorStepsSection {
       ingredientSelectedMap: this.#ingredientSelectionMap(step),
     }));
   });
+
+  private readonly zenInputs = viewChildren(ZenInput);
 
   readonly #transloco = inject(TranslocoService);
   readonly #activeLang = toSignal(this.#transloco.langChanges$, {

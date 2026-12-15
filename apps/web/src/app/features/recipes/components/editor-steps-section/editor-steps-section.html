@@ -7,7 +7,9 @@
       @if (timerSummary(); as summary) {
         <span class="steps-timer-summary" data-testid="editor-steps-timer-summary">
           <zen-icon [icon]="clockIcon" [size]="14" />
-          <span>{{ 'RECIPE_EDITOR.STEP_TIMERS_SUMMARY' | transloco: { count: summary.count, total: summary.total } }}</span>
+          <span>
+            {{ 'RECIPE_EDITOR.STEP_TIMERS_SUMMARY' | transloco: { count: summary.count, total: summary.total } }}
+          </span>
         </span>
       }
     </div>

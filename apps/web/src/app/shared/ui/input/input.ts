@@ -47,11 +47,13 @@ export class ZenInput extends ZenFormControl<string | number | null> {
   readonly clear = output<void>();
   readonly inputElement = viewChild<ElementRef<HTMLInputElement>>('inputRef');
 
-  readonly #nativeBadInput = signal(false);
-  /** Live `validity.badInput` flag of the native input; refreshed on every input event. */
-  readonly nativeBadInput = this.#nativeBadInput.asReadonly();
+  /**
+   * Live `validity.badInput` flag of the native input; refreshed on every input event.
+   * A plain public signal (like ZenChip's `selected`) — consumers only read it.
+   */
+  readonly nativeBadInput = signal(false);
 
-  protected readonly showBadInputError = computed(() => this.#nativeBadInput() && this.badInputMessage().length > 0);
+  protected readonly showBadInputError = computed(() => this.nativeBadInput() && this.badInputMessage().length > 0);
   protected readonly showFieldError = computed(() => this.shouldShowError() || this.showBadInputError());
 
   protected readonly inputValue = computed(() => {
@@ -88,7 +90,7 @@ export class ZenInput extends ZenFormControl<string | number | null> {
 
   onClear(): void {
     if (this.disabled()) return;
-    this.#nativeBadInput.set(false);
+    this.nativeBadInput.set(false);
     this.onInput(this.type() === 'number' ? null : '');
     this.clear.emit();
   }
@@ -99,6 +101,6 @@ export class ZenInput extends ZenFormControl<string | number | null> {
    * handler is what catches them before submit.
    */
   protected syncNativeValidity(): void {
-    this.#nativeBadInput.set(this.inputElement()?.nativeElement.validity.badInput ?? false);
+    this.nativeBadInput.set(this.inputElement()?.nativeElement.validity.badInput ?? false);
   }
 }
