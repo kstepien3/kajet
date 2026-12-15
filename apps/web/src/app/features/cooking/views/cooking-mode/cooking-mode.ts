@@ -128,6 +128,8 @@ export default class CookingModeView {
       }
       return;
     }
+    // Escape stays inert with no dialog open: exiting is the Close button's explicit
+    // job, so a stray keypress never strands the cook's place.
     if (event.key === 'ArrowLeft') {
       this.store.previous();
     } else if (event.key === 'ArrowRight') {
@@ -136,7 +138,10 @@ export default class CookingModeView {
   }
 
   protected exitCooking(): void {
-    void this.#router.navigateByUrl(this.returnTo());
+    // On 404 the default returnTo (/recipes/:id) is the missing recipe's own Kartka,
+    // so Back falls back to the cookbook instead of landing on another 404.
+    const target = this.store.isRecipeMissing() ? '/recipes' : this.returnTo();
+    void this.#router.navigateByUrl(target);
   }
 
   #mentionIngredientInputs(): StepMentionIngredientInput[] {

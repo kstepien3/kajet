@@ -268,10 +268,15 @@
   gap: var(--space-3);
 
   button {
-    --zen-button-bg: var(--background);
     --zen-button-border-radius: var(--radius-2xl);
     --zen-button-font-weight: var(--font-extrabold);
     --zen-button-height: 3.375rem;
+  }
+
+  // Only the outline Previous button reads the bg token; solid Next/Finish
+  // take their fill from the color variant.
+  button[data-variant='outline'] {
+    --zen-button-bg: var(--background);
   }
 }
 

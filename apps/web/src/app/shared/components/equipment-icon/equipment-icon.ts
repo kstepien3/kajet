@@ -8,7 +8,12 @@ import { ZenIcon } from '@ui/icon';
 interface EquipmentMeta {
   readonly labelKey: string;
   readonly svg: string;
-  /** Kartka icon-tile tone (prototype EQUIPMENT_CATALOG). */
+  /**
+   * Kartka icon-tile tone, mirrored 1:1 from the prototype's EQUIPMENT_CATALOG
+   * (docs/reference/prototype-recipes.tsx): heat-producing equipment renders
+   * terracotta, prep equipment sage. Exposed as `[attr.data-tone]` so views and
+   * SCSS stay tone-agnostic.
+   */
   readonly tone: 'terracotta' | 'sage';
 }
 

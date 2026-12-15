@@ -101,7 +101,11 @@
 
     <footer class="cooking-footer">
       <div class="cooking-footer-inner">
-        <nav class="cooking-strip" data-testid="cooking-strip" [attr.aria-label]="'COOKING.ALL_STEPS' | transloco">
+        <nav
+          class="cooking-strip"
+          data-testid="cooking-strip"
+          [attr.aria-label]="'COOKING.STEP_STRIP_ARIA' | transloco"
+        >
           @for (item of stripSteps(); track item.id) {
             <button
               class="strip-dot"

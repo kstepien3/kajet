@@ -48,7 +48,7 @@ function resolveCookingErrorKey(err: unknown): string {
 export const CookingSessionStore = signalStore(
   { providedIn: 'root' },
   withState(initialState),
-  withComputed(({ recipe, currentStepIndex, completedStepIds }) => {
+  withComputed(({ recipe, currentStepIndex, completedStepIds, error }) => {
     const steps = computed(() => {
       const current = recipe();
       return current ? [...current.steps].sort((a, b) => a.order - b.order) : [];
@@ -61,6 +61,8 @@ export const CookingSessionStore = signalStore(
       currentStepId: computed(() => steps()[currentStepIndex()]?.id ?? null),
       isFirstStep: computed(() => currentStepIndex() === 0),
       isLastStep: computed(() => steps().length > 0 && currentStepIndex() >= steps().length - 1),
+      // A 404 means the default returnTo (/recipes/:id) points at the missing recipe too.
+      isRecipeMissing: computed(() => error() === marker('ERRORS.RECIPE_NOT_FOUND')),
     };
   }),
   withMethods((store, recipesApi = inject(RecipesApiService)) => {

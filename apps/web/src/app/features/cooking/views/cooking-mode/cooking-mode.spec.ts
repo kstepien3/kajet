@@ -332,7 +332,8 @@ describe('CookingModeView', () => {
 
     click(el, 'cooking-error-back-button');
     await fixture.whenStable();
-    expect(navigateByUrlSpy).toHaveBeenCalledWith(`/recipes/${recipe.id}`);
+    // The missing recipe's own Kartka would 404 too, so Back falls back to the cookbook.
+    expect(navigateByUrlSpy).toHaveBeenCalledWith('/recipes');
 
     httpTesting.verify();
   });

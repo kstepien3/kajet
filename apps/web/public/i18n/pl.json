@@ -56,6 +56,7 @@
     "NEXT": "Następny",
     "PREVIOUS": "Poprzedni",
     "STEP_ARIA": "Przejdź do kroku {{ number }}",
+    "STEP_STRIP_ARIA": "Postęp kroków",
     "STEP_ARIA_COMPLETED": "Krok {{ number }}, ukończony",
     "STEP_COUNTER": "Krok {{ current }} z {{ total }}"
   },
