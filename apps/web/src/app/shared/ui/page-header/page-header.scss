@@ -1,10 +1,5 @@
 :host {
   display: block;
-
-  --zen-page-header-title-font-size: var(--text-2xl);
-  --zen-page-header-title-font-weight: 700;
-  --zen-page-header-subtitle-font-size: var(--text-body);
-  --zen-page-header-subtitle-font-weight: 400;
 }
 
 .page-header-container {
@@ -27,16 +22,16 @@
 
 .page-header-title {
   margin: 0;
-  font-size: var(--zen-page-header-title-font-size);
+  font-size: var(--zen-page-header-title-font-size, var(--text-2xl));
   line-height: 1.25;
-  font-weight: var(--zen-page-header-title-font-weight);
+  font-weight: var(--zen-page-header-title-font-weight, var(--font-extrabold));
   color: var(--foreground);
 }
 
 .page-header-subtitle {
   margin: 0;
-  font-size: var(--zen-page-header-subtitle-font-size);
-  font-weight: var(--zen-page-header-subtitle-font-weight);
+  font-size: var(--zen-page-header-subtitle-font-size, var(--text-sm));
+  font-weight: var(--zen-page-header-subtitle-font-weight, var(--font-medium));
   line-height: 1.45;
   color: var(--muted-foreground);
 }

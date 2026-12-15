@@ -9,20 +9,23 @@
   [attr.aria-invalid]="shouldShowError() || null"
   [attr.aria-label]="ariaLabel() || (!label() ? ('MEAL_SLOT.LABEL' | transloco) : null)"
   [attr.aria-labelledby]="label() ? labelId() : null"
+  [attr.data-layout]="layout()"
   [class.is-invalid]="shouldShowError()"
 >
   @if (showAll()) {
     <button
-      class="slot-pill"
+      class="meal-slot-pill"
       color="neutral"
       data-slot="all"
+      size="sm"
       type="button"
-      variant="outline"
+      variant="surface"
       zen-button
       [attr.aria-pressed]="isAllActive()"
       [attr.data-active]="isAllActive() ? '' : null"
       [attr.data-testid]="testIdPrefix() + '-all'"
       [disabled]="disabled()"
+      [surface]="surface()"
       (click)="selectSlot(null)"
     >
       <span>{{ 'MEAL_SLOT.ALL' | transloco }}</span>
@@ -31,16 +34,18 @@
 
   @for (option of slotOptions; track option.id) {
     <button
-      class="slot-pill"
+      class="meal-slot-pill"
       color="neutral"
+      size="sm"
       type="button"
-      variant="outline"
+      variant="surface"
       zen-button
       [attr.aria-pressed]="!!selectedSlotMap()[option.id]"
       [attr.data-active]="selectedSlotMap()[option.id] ? '' : null"
       [attr.data-slot]="option.id"
       [attr.data-testid]="testIdPrefix() + '-' + option.id"
       [disabled]="disabled()"
+      [surface]="surface()"
       (click)="selectSlot(option.id)"
     >
       <zen-icon class="slot-pill-icon" [icon]="option.icon" [size]="16" />

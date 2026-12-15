@@ -4,7 +4,7 @@
   <div class="profile-grid">
     <zen-card class="profile-card">
       <div class="member-banner">
-        <zen-avatar class="profile-avatar" data-testid="profile-avatar">
+        <zen-avatar data-testid="profile-avatar" size="lg">
           {{ model().displayName || displayName() | initials: userEmail() }}
         </zen-avatar>
         <div class="member-banner-info">
@@ -66,25 +66,22 @@
         <h2 card-title>{{ 'PROFILE.APPEARANCE_TITLE' | transloco }}</h2>
         <p card-subtitle>{{ 'PROFILE.APPEARANCE_SUBTITLE' | transloco }}</p>
 
-        <div class="theme-segmented" role="radiogroup" [attr.aria-label]="'PROFILE.APPEARANCE_TITLE' | transloco">
+        <zen-segmented role="radiogroup" [attr.aria-label]="'PROFILE.APPEARANCE_TITLE' | transloco" [columns]="3">
           @for (option of themeService.themeOptions; track option.value) {
             <button
-              class="theme-segment-btn"
               role="radio"
               type="button"
-              zen-button
+              zen-segmented-item
+              [active]="themeService.theme() === option.value"
               [attr.aria-checked]="themeService.theme() === option.value"
               [attr.data-theme-option]="option.value"
-              [class.is-active]="themeService.theme() === option.value"
-              [color]="themeService.theme() === option.value ? 'primary' : 'neutral'"
-              [variant]="themeService.theme() === option.value ? 'filled' : 'ghost'"
               (click)="setTheme(option.value, $event)"
             >
               <zen-icon [icon]="option.icon" [size]="18" />
               <span>{{ option.labelKey | transloco }}</span>
             </button>
           }
-        </div>
+        </zen-segmented>
       </zen-card>
 
       <zen-card class="profile-card">

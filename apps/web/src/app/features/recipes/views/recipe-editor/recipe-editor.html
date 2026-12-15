@@ -1,6 +1,6 @@
 <div class="recipe-editor-page" data-testid="recipe-editor-page">
   <div class="editor-topbar">
-    <a class="back-link" data-testid="editor-back-button" variant="outline" zen-button [routerLink]="backLink()">
+    <a data-testid="editor-back-button" variant="surface" zen-button [routerLink]="backLink()">
       <zen-icon [icon]="arrowLeftIcon" [size]="18" />
       <span>
         {{ (isEditMode() ? 'RECIPE_EDITOR.BACK_TO_RECIPE' : 'RECIPES.BACK_TO_COOKBOOK') | transloco }}
@@ -84,6 +84,7 @@
             <div class="appearance-fields">
               <zen-input
                 id="recipe-image-url"
+                surface="card"
                 type="url"
                 [formField]="recipeForm.imageUrl"
                 [label]="'RECIPE_EDITOR.IMAGE_URL_LABEL' | transloco"
@@ -103,6 +104,7 @@
           <div class="conversions-grid">
             <zen-input
               id="recipe-yield-label"
+              surface="card"
               [formField]="recipeForm.unitConversions.yieldLabel"
               [label]="'RECIPE_EDITOR.YIELD_LABEL' | transloco"
               [placeholder]="'RECIPE_EDITOR.YIELD_PLACEHOLDER' | transloco"
@@ -110,24 +112,28 @@
             <zen-input
               id="recipe-pieces-per-portion"
               step="0.5"
+              surface="card"
               type="number"
               [formField]="recipeForm.unitConversions.piecesPerPortion"
               [label]="'RECIPE_EDITOR.PIECES_PER_PORTION_LABEL' | transloco"
             />
             <zen-input
               id="recipe-grams-per-portion"
+              surface="card"
               type="number"
               [formField]="recipeForm.unitConversions.gramsPerPortion"
               [label]="'RECIPE_EDITOR.GRAMS_PER_PORTION_LABEL' | transloco"
             />
             <zen-input
               id="recipe-grams-per-piece"
+              surface="card"
               type="number"
               [formField]="recipeForm.unitConversions.gramsPerPiece"
               [label]="'RECIPE_EDITOR.GRAMS_PER_PIECE_LABEL' | transloco"
             />
             <zen-input
               id="recipe-ml-per-portion"
+              surface="card"
               type="number"
               [formField]="recipeForm.unitConversions.mlPerPortion"
               [label]="'RECIPE_EDITOR.ML_PER_PORTION_LABEL' | transloco"
@@ -142,8 +148,9 @@
           <p class="section-hint">{{ 'RECIPE_EDITOR.MEAL_SLOT_HINT' | transloco }}</p>
         </div>
         <app-meal-slot-picker
-          class="editor-slot-picker"
+          layout="grid"
           multiple
+          surface="sunken"
           testIdPrefix="editor-slot"
           [ariaLabel]="'RECIPE_EDITOR.MEAL_SLOT_HEADING' | transloco"
           [selectedSlots]="model().defaultSlots"
@@ -165,12 +172,9 @@
             <button
               class="equipment-tile-btn"
               type="button"
-              variant="outline"
-              zen-button
               [attr.aria-pressed]="!!selectedEquipmentMap()[eq]"
               [attr.data-testid]="'editor-equipment-' + eq"
               [class.is-selected]="!!selectedEquipmentMap()[eq]"
-              [color]="selectedEquipmentMap()[eq] ? 'primary' : 'neutral'"
               (click)="toggleEquipment(eq)"
             >
               <app-equipment-icon
@@ -246,17 +250,16 @@
 
       <div class="editor-submit-bar">
         <a
-          class="cancel-btn"
           color="neutral"
           data-testid="recipe-editor-cancel"
-          variant="outline"
+          surface="sunken"
+          variant="surface"
           zen-button
           [routerLink]="backLink()"
         >
           {{ 'COMMON.CANCEL' | transloco }}
         </a>
         <button
-          class="submit-btn"
           color="primary"
           data-testid="recipe-editor-submit"
           type="submit"

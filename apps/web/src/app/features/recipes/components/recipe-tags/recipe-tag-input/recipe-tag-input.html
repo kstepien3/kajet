@@ -6,7 +6,6 @@
   <div class="selected-tags-row" data-testid="editor-selected-tags">
     @for (tag of value(); track tag) {
       <button
-        class="selected-tag-chip"
         color="success"
         size="sm"
         type="button"
@@ -42,6 +41,7 @@
     class="tag-add-btn"
     color="success"
     data-testid="editor-tag-add"
+    size="sm"
     type="button"
     variant="solid"
     zen-button
@@ -57,9 +57,10 @@
   <div class="suggested-tags-row">
     @for (label of unselectedSuggestedTags(); track label) {
       <button
-        class="suggested-tag-pill"
         color="neutral"
-        size="sm"
+        hoverColor="success"
+        size="xs"
+        surface="sunken"
         type="button"
         variant="outline"
         zen-chip

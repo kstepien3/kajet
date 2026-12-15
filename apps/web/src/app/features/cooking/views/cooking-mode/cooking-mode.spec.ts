@@ -170,7 +170,7 @@ describe('CookingModeView', () => {
     click(el, 'cooking-next-button');
     await fixture.whenStable();
 
-    expect(el.querySelectorAll('[data-testid="cooking-strip-step"].strip-dot-done').length).toBe(1);
+    expect(el.querySelectorAll('[data-testid="cooking-strip-step"][data-color="success"]').length).toBe(1);
     expect(el.querySelector('[data-testid="cooking-strip-step"]')?.getAttribute('aria-label')).toBe(
       'Step 1, completed'
     );

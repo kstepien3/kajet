@@ -1,6 +1,6 @@
 <div class="recipe-detail-page">
   <div class="detail-topbar">
-    <a class="back-link topbar-btn" data-testid="recipe-back-button" routerLink="/recipes" variant="outline" zen-button>
+    <a data-testid="recipe-back-button" routerLink="/recipes" size="lg" variant="surface" zen-button>
       <zen-icon [icon]="arrowLeftIcon" [size]="16" />
       <span>{{ 'RECIPES.BACK_TO_COOKBOOK' | transloco }}</span>
     </a>
@@ -8,9 +8,9 @@
     @if (recipe()) {
       <div class="detail-topbar-actions">
         <button
-          class="topbar-btn"
           color="primary"
           data-testid="recipe-pdf-button"
+          size="lg"
           type="button"
           variant="outline"
           zen-button
@@ -24,11 +24,11 @@
         </button>
 
         <button
-          class="topbar-btn edit-btn"
           color="primary"
           data-testid="recipe-edit-button"
+          size="lg"
           type="button"
-          variant="filled"
+          variant="subtle"
           zen-button
           (click)="editRecipe()"
         >
@@ -37,9 +37,9 @@
         </button>
 
         <button
-          class="topbar-btn"
           color="danger"
           data-testid="recipe-delete-button"
+          size="lg"
           type="button"
           variant="outline"
           zen-button
@@ -115,10 +115,11 @@
 
           <div class="stepper-group">
             <button
-              class="stepper-btn"
               data-testid="recipe-scale-decrease"
+              shape="square"
+              surface="sunken"
               type="button"
-              variant="outline"
+              variant="surface"
               zen-button
               [aria-label]="'RECIPES.SCALE_DECREASE' | transloco"
               [disabled]="portions() <= 0.5"
@@ -132,10 +133,11 @@
             </span>
 
             <button
-              class="stepper-btn"
               data-testid="recipe-scale-increase"
+              shape="square"
+              surface="sunken"
               type="button"
-              variant="outline"
+              variant="surface"
               zen-button
               [aria-label]="'RECIPES.SCALE_INCREASE' | transloco"
               (click)="increasePortions()"
@@ -148,6 +150,8 @@
             <zen-select
               class="unit-select"
               data-testid="recipe-unit-select"
+              size="sm"
+              surface="sunken"
               [ariaLabel]="'RECIPES.SCALE_UNIT_LABEL' | transloco"
               [value]="selectedUnit()"
               (valueChange)="onUnitChange($event)"
@@ -235,7 +239,7 @@
         class="start-cooking-btn"
         color="primary"
         data-testid="recipe-start-cooking-button"
-        size="lg"
+        size="xl"
         type="button"
         zen-button
         (click)="startCooking()"

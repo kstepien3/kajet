@@ -2,25 +2,27 @@ $error: var(--zen-error, var(--destructive));
 $disabled-opacity: var(--zen-disabled-opacity, 0.5);
 
 :host {
-  --zen-textarea-border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
-  --zen-textarea-border-radius: var(--radius-xl, 0.75rem);
-  --zen-textarea-padding: var(--space-3) var(--space-3-5);
-  --zen-textarea-focus-shadow: 0 0 0 2px color-mix(in srgb, var(--ring) 25%, transparent);
-  --zen-textarea-font-size: var(--text-body);
-
   display: flex;
   flex-direction: column;
   gap: var(--space-1-5);
   width: var(--zen-textarea-width, 100%);
 }
 
+:host([data-surface='card']) {
+  --zen-textarea-bg: var(--card);
+}
+
+:host([data-surface='sunken']) {
+  --zen-textarea-bg: var(--background);
+}
+
 .zen-textarea-container {
   display: flex;
   width: 100%;
   min-height: var(--kajet-touch-target, 2.5rem);
-  border: var(--zen-textarea-border);
-  border-radius: var(--zen-textarea-border-radius);
-  padding: var(--zen-textarea-padding);
+  border: var(--zen-textarea-border, 1px solid color-mix(in srgb, var(--border) 80%, transparent));
+  border-radius: var(--zen-textarea-border-radius, var(--radius-xl, 0.75rem));
+  padding: var(--zen-textarea-padding, var(--space-3) var(--space-3-5));
   box-sizing: border-box;
   background-color: var(--zen-textarea-bg, var(--card));
   color: var(--foreground);
@@ -31,7 +33,7 @@ $disabled-opacity: var(--zen-disabled-opacity, 0.5);
 
   &:focus-within {
     outline: none;
-    box-shadow: var(--zen-textarea-focus-shadow);
+    box-shadow: var(--zen-textarea-focus-shadow, 0 0 0 2px color-mix(in srgb, var(--ring) 25%, transparent));
     border-color: var(--ring);
   }
 
@@ -56,7 +58,7 @@ $disabled-opacity: var(--zen-disabled-opacity, 0.5);
     background: transparent;
     color: inherit;
     font-family: inherit;
-    font-size: var(--zen-textarea-font-size);
+    font-size: var(--zen-textarea-font-size, var(--text-body));
     line-height: 1.5;
 
     &:disabled {

@@ -55,9 +55,30 @@
   --zen-chip-solid-fg: var(--background);
 }
 
+:host([data-borderless]) {
+  --zen-chip-border-width: 0;
+}
+
+:host([data-surface='sunken']) {
+  --zen-chip-bg: var(--background);
+  --zen-chip-hover-bg: var(--background);
+}
+
+:host([data-hover-color='success']) {
+  --zen-chip-hover-color: var(--sage);
+  --zen-chip-hover-border-color: var(--sage);
+}
+
+:host([data-size='xs']) {
+  min-height: var(--zen-chip-height, 1.75rem);
+  padding: var(--zen-chip-padding, var(--space-1) var(--space-2-5));
+  font-size: var(--zen-chip-font-size, var(--text-2xs));
+  line-height: 1.15;
+}
+
 :host([data-size='sm']) {
   min-height: var(--zen-chip-height, 1.75rem);
-  padding: var(--zen-chip-padding, var(--space-1) var(--space-3));
+  padding: var(--zen-chip-padding, var(--space-1) var(--space-2-5));
   font-size: var(--zen-chip-font-size, var(--text-xs));
   line-height: 1.15;
 }

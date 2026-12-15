@@ -2,7 +2,7 @@
   @for (item of visibleTags(); track item.tag) {
     @if (interactive()) {
       <button
-        class="recipe-tag-chip"
+        borderless
         color="success"
         size="sm"
         type="button"
@@ -14,7 +14,14 @@
         {{ item.tag }}
       </button>
     } @else {
-      <zen-badge class="recipe-tag-badge" color="success" size="sm" variant="subtle" [attr.data-testid]="item.testId">
+      <zen-badge
+        borderless
+        class="recipe-tag-badge"
+        color="success"
+        size="sm"
+        variant="subtle"
+        [attr.data-testid]="item.testId"
+      >
         <span class="recipe-tag-badge-label">{{ item.tag }}</span>
       </zen-badge>
     }

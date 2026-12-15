@@ -72,8 +72,19 @@
   --zen-button-warning: var(--warning);
   --zen-button-info: var(--info);
   --zen-button-height: var(--kajet-touch-target, 2.5rem);
-  --zen-button-border-radius: var(--radius-lg);
+  --zen-button-border-radius: var(--radius-2xl);
+  --zen-button-font-weight: var(--font-bold);
   --zen-button-shadow: var(--shadow-xs);
+
+  // Focus layout
+  --zen-focus-min-height: 100dvh;
+  --zen-focus-padding: var(--space-6);
+
+  // Page header
+  --zen-page-header-title-font-size: var(--text-2xl);
+  --zen-page-header-title-font-weight: var(--font-extrabold);
+  --zen-page-header-subtitle-font-size: var(--text-sm);
+  --zen-page-header-subtitle-font-weight: var(--font-medium);
 
   // Inputs & Form Controls (>= 40px Parents Test touch target)
   --zen-input-border: 1px solid color-mix(in oklch, var(--border) 80%, transparent);
@@ -103,8 +114,11 @@
   --zen-search-input-ring: 0 0 0 2px color-mix(in oklch, var(--ring) 20%, transparent);
 
   // Segmented controls & tabs
-  --zen-segmented-radius: var(--radius-lg);
-  --zen-segmented-item-radius: var(--radius-md);
+  --zen-segmented-bg: var(--muted);
+  --zen-segmented-border: 1px solid color-mix(in oklch, var(--border) 75%, transparent);
+  --zen-segmented-radius: var(--radius-2xl);
+  --zen-segmented-item-radius: var(--radius-xl);
+  --zen-segmented-item-active-bg: var(--card);
 
   // Dialogs & Drawers
   --zen-dialog-bg: var(--card);

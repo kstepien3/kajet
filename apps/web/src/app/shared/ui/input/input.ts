@@ -21,11 +21,19 @@ import { ZenLabel } from '../label';
   imports: [ZenHint, ZenLabel, ZenIcon],
   templateUrl: './input.html',
   styleUrl: './input.scss',
+  host: {
+    '[attr.data-size]': 'size()',
+    '[attr.data-surface]': 'surface()',
+    '[attr.data-radius]': 'radius()',
+  },
 })
 export class ZenInput extends ZenFormControl<string | number | null> {
   readonly value = model<string | number | null>('');
   readonly placeholder = input<string>('');
   readonly type = input<'text' | 'email' | 'url' | 'password' | 'number' | 'search' | 'time'>('text');
+  readonly size = input<'sm' | 'md'>('md');
+  readonly surface = input<'card' | 'sunken' | null>(null);
+  readonly radius = input<'default' | '2xl'>('default');
   readonly step = input<string | number | null | undefined>(null);
   readonly min = input<string | number | null | undefined>(null);
   readonly max = input<string | number | null | undefined>(null);

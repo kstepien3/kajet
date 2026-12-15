@@ -40,10 +40,16 @@ import { ZenLabel } from '../label';
   `,
   styleUrl: './select.scss',
   imports: [ZenHint, ZenIcon, ZenLabel],
+  host: {
+    '[attr.data-size]': 'size()',
+    '[attr.data-surface]': 'surface()',
+  },
 })
 export class ZenSelect extends ZenFormControl<string | number> {
   readonly value = model<string | number>('');
   readonly ariaLabel = input<string | null>(null);
+  readonly size = input<'sm' | 'md'>('md');
+  readonly surface = input<'card' | 'sunken' | null>(null);
 
   protected readonly selectValue = computed(() => {
     const v = this.value();

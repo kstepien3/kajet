@@ -23,9 +23,12 @@ describe('ZenChip and ZenChipGroup', () => {
           [(value)]="groupValue"
         />
         <button
+          borderless
           class="standalone-chip"
           color="success"
-          size="sm"
+          hoverColor="success"
+          size="xs"
+          surface="sunken"
           type="button"
           zen-chip
           [variant]="standaloneVariant()"
@@ -102,6 +105,9 @@ describe('ZenChip and ZenChipGroup', () => {
 
     expect(standalone.getAttribute('data-variant')).toBe('solid');
     expect(standalone.getAttribute('data-color')).toBe('success');
-    expect(standalone.getAttribute('data-size')).toBe('sm');
+    expect(standalone.getAttribute('data-size')).toBe('xs');
+    expect(standalone.getAttribute('data-surface')).toBe('sunken');
+    expect(standalone.getAttribute('data-hover-color')).toBe('success');
+    expect(standalone.hasAttribute('data-borderless')).toBe(true);
   });
 });

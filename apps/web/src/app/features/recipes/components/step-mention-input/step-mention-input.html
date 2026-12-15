@@ -72,8 +72,8 @@
 
       <div class="mention-popover-controls">
         <button
-          class="mention-stepper-btn"
           data-testid="step-mention-qty-decrease"
+          shape="square"
           type="button"
           variant="outline"
           zen-button
@@ -88,6 +88,7 @@
           class="mention-qty-input"
           data-testid="step-mention-qty-input"
           min="0"
+          size="sm"
           step="any"
           type="number"
           [ariaLabel]="'RECIPE_EDITOR.STEP_MENTION_QTY_LABEL' | transloco"
@@ -97,8 +98,8 @@
         />
 
         <button
-          class="mention-stepper-btn"
           data-testid="step-mention-qty-increase"
+          shape="square"
           type="button"
           variant="outline"
           zen-button
@@ -109,9 +110,9 @@
         </button>
 
         <button
-          class="mention-remove-btn"
           color="danger"
           data-testid="step-mention-remove"
+          shape="square"
           type="button"
           variant="outline"
           zen-button

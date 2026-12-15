@@ -1,7 +1,4 @@
 :host {
-  --kajet-recipe-tags-gap: var(--space-1-5);
-  --kajet-recipe-tags-justify: flex-start;
-
   display: block;
 }
 
@@ -9,24 +6,15 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: var(--kajet-recipe-tags-justify);
-  gap: var(--kajet-recipe-tags-gap);
+  justify-content: flex-start;
+  gap: var(--space-1-5);
 }
 
-.recipe-tag-chip {
-  // Kartka parity: prototype tag chips are borderless. The sage-12% fill stays
-  // subtle (1.15:1 vs card), so the text (5.2:1, AA) and the focus ring carry
-  // identification; the previous sage-22% border measured 1.39:1 and added no
-  // meaningful 1.4.11 contrast. Flagged to the design owner in #37.
-  --zen-chip-border-width: 0;
-  --zen-chip-padding: var(--space-1) var(--space-2-5);
-
-  font-weight: var(--font-bold);
+:host([data-density='compact']) .recipe-tags-list {
+  gap: var(--space-1);
 }
 
 .recipe-tag-badge {
-  --zen-badge-border-color: transparent;
-
   max-width: 8rem;
   font-weight: var(--font-bold);
 }

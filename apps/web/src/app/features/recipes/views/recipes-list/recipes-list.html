@@ -1,14 +1,13 @@
 <div class="recipes-page">
   <zen-page-header
-    class="recipes-page-header"
     [subtitle]="'RECIPES.LIST_SUBTITLE' | transloco: { count: store.recipeCount() }"
     [title]="'RECIPES.LIST_TITLE' | transloco"
   >
     <button
       actions
-      class="add-recipe-btn"
       color="primary"
       data-testid="recipes-add-recipe-button"
+      size="sm"
       type="button"
       variant="solid"
       zen-button
@@ -23,6 +22,8 @@
     <zen-input
       clearable
       data-testid="recipes-search-input"
+      radius="2xl"
+      size="sm"
       type="search"
       [ariaLabel]="'RECIPES.SEARCH_PLACEHOLDER' | transloco"
       [clearLabel]="'COMMON.CLOSE' | transloco"
@@ -96,14 +97,7 @@
         } @else {
           <h2>{{ 'RECIPES.EMPTY_TITLE' | transloco }}</h2>
           <p>{{ 'RECIPES.EMPTY_BODY' | transloco }}</p>
-          <button
-            class="add-recipe-btn"
-            color="primary"
-            type="button"
-            variant="solid"
-            zen-button
-            (click)="openAddRecipeDialog()"
-          >
+          <button color="primary" size="sm" type="button" variant="solid" zen-button (click)="openAddRecipeDialog()">
             <zen-icon [icon]="plusIcon" [size]="18" />
             <span>{{ 'NAV.ADD_RECIPE' | transloco }}</span>
           </button>
@@ -151,7 +145,7 @@
                 }
               </div>
 
-              <app-recipe-tags class="recipe-card-tags" [tags]="recipe.tags" />
+              <app-recipe-tags class="recipe-card-tags" density="compact" [tags]="recipe.tags" />
             </div>
           }
         </a>

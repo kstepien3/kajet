@@ -66,17 +66,6 @@
   gap: var(--space-2);
 }
 
-.cooking-header-btn {
-  --zen-button-bg: var(--background);
-  --zen-button-border-radius: var(--radius-xl);
-  --zen-button-font-size: var(--text-sm);
-  --zen-button-font-weight: var(--font-bold);
-  --zen-button-height: 2.75rem;
-
-  gap: var(--space-1-5);
-  padding: 0 var(--space-4);
-}
-
 .cooking-state-panel {
   box-sizing: border-box;
   width: 100%;
@@ -107,34 +96,11 @@
 }
 
 .strip-dot {
-  --zen-button-border-radius: var(--radius-full);
-
-  width: var(--kajet-touch-target);
-  height: var(--kajet-touch-target);
-  padding: 0;
-  font-weight: var(--font-extrabold);
   font-variant-numeric: tabular-nums;
-}
-
-.strip-dot-done {
-  --zen-button-bg: color-mix(in srgb, var(--success) 15%, transparent);
-  --zen-button-border-color: color-mix(in srgb, var(--success) 40%, transparent);
-  --zen-button-color: var(--success);
-}
-
-.strip-dot-current {
-  --zen-button-bg: color-mix(in srgb, var(--primary) 13%, transparent);
-  --zen-button-border-color: var(--primary);
-  --zen-button-color: var(--primary);
 }
 
 .cooking-back-to-step {
   align-self: center;
-
-  --zen-button-border-radius: var(--radius-2xl);
-  --zen-button-font-size: var(--text-sm);
-
-  font-weight: var(--font-extrabold);
 }
 
 .cooking-main {
@@ -261,23 +227,9 @@
 }
 
 .cooking-footer-nav {
-  --zen-disabled-opacity: 0.4;
-
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: var(--space-3);
-
-  button {
-    --zen-button-border-radius: var(--radius-2xl);
-    --zen-button-font-weight: var(--font-extrabold);
-    --zen-button-height: 3.375rem;
-  }
-
-  // Only the outline Previous button reads the bg token; solid Next/Finish
-  // take their fill from the color variant.
-  button[data-variant='outline'] {
-    --zen-button-bg: var(--background);
-  }
 }
 
 .cooking-sheet-header {
@@ -292,8 +244,4 @@
   margin: 0;
   font-size: var(--text-lg);
   font-weight: var(--font-extrabold);
-}
-
-.cooking-sheet-close {
-  --zen-button-border-radius: var(--radius-full);
 }

@@ -8,10 +8,11 @@
 
       <div class="cooking-header-actions">
         <button
-          class="cooking-header-btn"
           data-testid="cooking-all-steps-button"
+          size="sm"
+          surface="sunken"
           type="button"
-          variant="outline"
+          variant="surface"
           zen-button
           (click)="store.openAllSteps()"
         >
@@ -20,10 +21,11 @@
         </button>
 
         <button
-          class="cooking-header-btn"
           data-testid="cooking-close-button"
+          size="sm"
+          surface="sunken"
           type="button"
-          variant="outline"
+          variant="surface"
           zen-button
           (click)="exitCooking()"
         >
@@ -58,6 +60,7 @@
       <button
         class="cooking-back-to-step"
         data-testid="cooking-back-to-step-button"
+        size="sm"
         type="button"
         variant="outline"
         zen-button
@@ -110,14 +113,15 @@
             <button
               class="strip-dot"
               data-testid="cooking-strip-step"
+              shape="circle"
               type="button"
               zen-button
               [attr.aria-current]="item.isCurrent ? 'step' : null"
               [attr.aria-label]="
                 (item.isDone ? 'COOKING.STEP_ARIA_COMPLETED' : 'COOKING.STEP_ARIA') | transloco: { number: item.number }
               "
-              [class.strip-dot-current]="item.isCurrent"
-              [class.strip-dot-done]="item.isDone"
+              [color]="item.isCurrent ? 'primary' : item.isDone ? 'success' : 'neutral'"
+              [variant]="item.isCurrent || item.isDone ? 'subtle' : 'outline'"
               (click)="store.goToStep(item.number - 1)"
             >
               @if (item.isDone) {
@@ -132,9 +136,10 @@
         <div class="cooking-footer-nav">
           <button
             data-testid="cooking-previous-button"
-            size="lg"
+            size="xl"
+            surface="sunken"
             type="button"
-            variant="outline"
+            variant="surface"
             zen-button
             [disabled]="store.isFirstStep()"
             (click)="store.previous()"
@@ -147,7 +152,7 @@
             <button
               color="success"
               data-testid="cooking-finish-button"
-              size="lg"
+              size="xl"
               type="button"
               zen-button
               (click)="exitCooking()"
@@ -159,7 +164,7 @@
             <button
               color="primary"
               data-testid="cooking-next-button"
-              size="lg"
+              size="xl"
               type="button"
               zen-button
               (click)="store.next()"
@@ -184,8 +189,8 @@
   <div class="cooking-sheet-header" drawer-header>
     <h2 class="cooking-sheet-title">{{ 'COOKING.ALL_STEPS' | transloco }}</h2>
     <button
-      class="cooking-sheet-close"
       data-testid="cooking-sheet-close-button"
+      shape="circle"
       type="button"
       variant="ghost"
       zen-button

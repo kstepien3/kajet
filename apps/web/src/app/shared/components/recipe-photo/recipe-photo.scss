@@ -3,7 +3,7 @@
   display: block;
   flex-shrink: 0;
   overflow: hidden;
-  border-radius: var(--kajet-recipe-photo-radius, var(--radius-2xl));
+  border-radius: var(--radius-2xl);
   background: var(--muted);
 }
 
