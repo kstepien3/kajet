@@ -5,6 +5,16 @@
   --zen-avatar-font-size: var(--text-sm);
 }
 
+:host([data-size='sm']) {
+  --zen-avatar-size: 1.75rem;
+  --zen-avatar-font-size: var(--text-xs);
+}
+
+:host([data-size='lg']) {
+  --zen-avatar-size: 3rem;
+  --zen-avatar-font-size: var(--text-base);
+}
+
 /* stylelint-disable-next-line no-duplicate-selectors -- separate variables and styles */
 :host {
   height: var(--zen-avatar-size);

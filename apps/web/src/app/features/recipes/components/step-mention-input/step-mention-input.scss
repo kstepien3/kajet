@@ -154,16 +154,7 @@ app-step-mention-input {
     gap: var(--space-1-5);
   }
 
-  .mention-stepper-btn,
-  .mention-remove-btn {
-    min-width: var(--kajet-touch-target, 3rem);
-    padding-inline: 0;
-  }
-
   .mention-qty-input {
-    --zen-input-width: 5.5rem;
-    --zen-input-padding: 0 var(--space-2);
-
     width: 5.5rem;
   }
 }

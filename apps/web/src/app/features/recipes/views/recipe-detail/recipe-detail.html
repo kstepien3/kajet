@@ -1,6 +1,6 @@
 <div class="recipe-detail-page">
   <div class="detail-topbar">
-    <a class="back-link topbar-btn" data-testid="recipe-back-button" routerLink="/recipes" variant="outline" zen-button>
+    <a data-testid="recipe-back-button" routerLink="/recipes" size="lg" variant="outline" zen-button>
       <zen-icon [icon]="arrowLeftIcon" [size]="16" />
       <span>{{ 'RECIPES.BACK_TO_COOKBOOK' | transloco }}</span>
     </a>
@@ -8,9 +8,9 @@
     @if (recipe()) {
       <div class="detail-topbar-actions">
         <button
-          class="topbar-btn"
           color="primary"
           data-testid="recipe-pdf-button"
+          size="lg"
           type="button"
           variant="outline"
           zen-button
@@ -24,9 +24,9 @@
         </button>
 
         <button
-          class="topbar-btn edit-btn"
           color="primary"
           data-testid="recipe-edit-button"
+          size="lg"
           type="button"
           variant="filled"
           zen-button
@@ -37,9 +37,9 @@
         </button>
 
         <button
-          class="topbar-btn"
           color="danger"
           data-testid="recipe-delete-button"
+          size="lg"
           type="button"
           variant="outline"
           zen-button
@@ -109,14 +109,14 @@
         </div>
       </section>
 
-      <section class="detail-card scaling-card">
+      <section class="detail-card scaling-card surface-card">
         <div class="scaling-controls">
           <span class="scaling-label">{{ 'RECIPES.SCALE_LABEL' | transloco }}</span>
 
           <div class="stepper-group">
             <button
-              class="stepper-btn"
               data-testid="recipe-scale-decrease"
+              shape="square"
               type="button"
               variant="outline"
               zen-button
@@ -132,8 +132,8 @@
             </span>
 
             <button
-              class="stepper-btn"
               data-testid="recipe-scale-increase"
+              shape="square"
               type="button"
               variant="outline"
               zen-button

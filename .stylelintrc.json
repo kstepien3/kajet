@@ -5,10 +5,12 @@
     "no-empty-source": null,
     "selector-pseudo-element-no-unknown": null,
     "selector-pseudo-element-disallowed-list": ["ng-deep"],
+    "selector-disallowed-list": ["/(^|[\\s>+~,(])zen-[a-z-]+/"],
     "scss/at-use-no-unnamespaced": true,
     "color-no-hex": true,
     "color-named": "never",
     "function-disallowed-list": ["rgb", "rgba", "hsl", "hsla", "oklch", "oklab", "hwb", "light-dark"],
+    "property-disallowed-list": ["/^--/"],
     "declaration-property-value-disallowed-list": {
       "/^font-size$/": ["/\\d+(\\.\\d+)?(rem|px|em)\\b/"],
       "/^(padding|margin|gap|row-gap|column-gap)(-(inline|block|start|end|top|bottom))*$/": [
@@ -18,8 +20,17 @@
   },
   "overrides": [
     {
+      "files": ["apps/web/src/theme/**/*.{css,scss}"],
+      "rules": {
+        "property-disallowed-list": null,
+        "selector-disallowed-list": null
+      }
+    },
+    {
       "files": ["apps/web/src/app/shared/ui/**/*.scss"],
       "rules": {
+        "property-disallowed-list": null,
+        "selector-disallowed-list": null,
         "declaration-property-value-allowed-list": {
           "/^font-size$/": ["/^var\\(--zen-/", "/^map\\.get\\(/"]
         }

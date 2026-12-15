@@ -14,12 +14,14 @@ interface PreviewTagItem {
   styleUrl: './recipe-tags.scss',
   host: {
     '[hidden]': 'visibleTags().length === 0',
+    '[attr.data-density]': 'density()',
   },
 })
 export class RecipeTags {
   readonly tags = input<readonly string[]>([]);
   readonly interactive = input(false, { transform: booleanAttribute });
   readonly maxTags = input<number | null>(null);
+  readonly density = input<'default' | 'compact'>('default');
   readonly ariaLabel = input<string | null>(null);
   readonly testIdPrefix = input<string>('');
 

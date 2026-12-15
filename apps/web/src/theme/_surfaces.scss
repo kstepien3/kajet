@@ -1,0 +1,51 @@
+.surface-card,
+.editor-card {
+  --zen-input-bg: var(--background);
+  --zen-textarea-bg: var(--background);
+  --zen-select-bg: var(--background);
+  --zen-button-bg: var(--background);
+  --zen-input-border: 1px solid var(--border);
+  --zen-textarea-border: 1px solid var(--border);
+  --zen-select-border: 1px solid var(--border);
+  --zen-input-border-radius: var(--radius-xl);
+  --zen-textarea-border-radius: var(--radius-xl);
+  --zen-input-font-weight: var(--font-semibold);
+  --zen-label-font-size: var(--text-xs);
+  --zen-label-font-weight: var(--font-bold);
+  --zen-label-color: var(--muted-foreground);
+}
+
+.surface-sunken,
+zen-details {
+  --zen-input-bg: var(--card);
+  --zen-textarea-bg: var(--card);
+  --zen-select-bg: var(--card);
+  --zen-button-bg: var(--card);
+}
+
+.editor-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-2xl, 1rem);
+  background: var(--card);
+}
+
+.section-heading {
+  margin: 0;
+  font-size: var(--text-xs);
+  font-weight: var(--font-extrabold);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+.section-hint,
+.field-caption {
+  margin: 0;
+  font-size: var(--text-xs);
+  font-weight: var(--font-semibold);
+  color: var(--muted-foreground);
+}

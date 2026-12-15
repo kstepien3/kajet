@@ -1,19 +1,11 @@
 $disabled-opacity: var(--zen-disabled-opacity, 0.5);
 
 :host {
-  --zen-label-font-size: var(--text-body);
-  --zen-label-font-weight: 500;
-  --zen-label-color: var(--zen-label-color, var(--foreground));
-  --zen-label-required-color: var(--zen-danger, var(--destructive));
-}
-
-/* stylelint-disable-next-line no-duplicate-selectors -- separate variables and styles */
-:host {
   display: inline-flex;
   align-items: center;
-  font-size: var(--zen-label-font-size);
-  font-weight: var(--zen-label-font-weight);
-  color: var(--zen-label-color);
+  font-size: var(--zen-label-font-size, var(--text-body));
+  font-weight: var(--zen-label-font-weight, 500);
+  color: var(--zen-label-color, var(--foreground));
   line-height: 1.35;
   user-select: none;
 
@@ -46,7 +38,7 @@ label {
 }
 
 .required {
-  color: var(--zen-label-required-color);
+  color: var(--zen-label-required-color, var(--zen-danger, var(--destructive)));
   margin-inline-start: var(--space-1);
   font-weight: 600;
 }
