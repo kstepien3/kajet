@@ -49,6 +49,7 @@
   "COOKING": {
     "ALL_STEPS": "All steps",
     "BACK": "Back",
+    "BACK_TO_LATEST_STEP": "Go back to latest step",
     "BACK_TO_STEP": "Back to Step {{ number }}",
     "DISCARD_ACTION": "Close & discard",
     "DISCARD_BODY": "A timer is still running or waiting to be acknowledged. Closing now will discard the session and its timers.",
@@ -60,6 +61,8 @@
     "MUTE_TIMER": "Mute timer chime",
     "NEXT": "Next",
     "PAUSE_TIMER": "Pause",
+    "PREVIEW_STEP": "Step preview",
+    "PREVIEW_WAITING_FOR_STEP": "Preview — waiting for Step {{ number }}",
     "PREVIOUS": "Previous",
     "RESET_TIMER": "Reset",
     "RESTART_ACTION": "Restart session",

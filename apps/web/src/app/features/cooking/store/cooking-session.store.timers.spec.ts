@@ -7,7 +7,7 @@ import { ZenToastService } from '@ui/toast';
 import { COOKING_SESSION_STORAGE_KEY } from '../cooking-session.record';
 import { AudioCueService } from '../services/audio-cue.service';
 import { CookingSessionStorageService } from '../services/cooking-session-storage.service';
-import { createMockCookingRecipe } from '../testing/mock-cooking-recipe';
+import { createDependencyFreeCookingRecipe, createMockCookingRecipe } from '../testing/mock-cooking-recipe';
 import { CookingSessionStore } from './cooking-session.store';
 
 describe('CookingSessionStore step timers', () => {
@@ -217,7 +217,10 @@ describe('CookingSessionStore step timers', () => {
     it('should un-mark completion on Reset only for timer-expiry completion', () => {
       vi.useFakeTimers();
       const { store, httpTesting } = setup();
-      loadWithTimer(store, httpTesting);
+      // Dependency-free fixture: the Reset scenario advances past step-2, which the 3C
+      // preview gate would otherwise hold while step-1's expiry completion is un-marked.
+      const recipe = createDependencyFreeCookingRecipe();
+      loadRecipe(store, httpTesting, recipe.id).flush(recipe);
 
       // step-1 completes by expiry, then Reset restores the step and un-marks completion.
       store.startTimer('step-1');

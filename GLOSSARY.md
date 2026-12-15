@@ -53,8 +53,12 @@ Any started **Micro-Step** timer that continues ticking in the **Cooking Mode** 
 _Avoid_: Async step, Alarm, Countdown
 
 **Step Dependency**:
-A non-blocking prerequisite link from a **Micro-Step** to an earlier **Micro-Step**, warning the cook (with remaining countdown if timed) when reached before the prerequisite is completed.
-_Avoid_: Prerequisite, Blocker, Lock
+A link from a **Micro-Step** to an earlier **Micro-Step** that must finish first. While the dependency is open, `Next` shows a read-only **Step Preview** of the following step in place (with a waiting badge naming the unfinished step) instead of advancing; the cook returns with "Go back to latest step". Completion comes only from auto-complete-on-`Next` or timer expiry — never a manual override.
+_Avoid_: Prerequisite, Blocker, Lock, warning banner
+
+**Step Preview**:
+The read-only display of the following step shown when a gated `Next` is held by an open **Step Dependency**. Carries a waiting badge naming the step to finish first, and swaps the footer to "Go back to latest step". Ephemeral UI state: never persisted, so a reload always returns to the active step.
+_Avoid_: Banner, Modal, dialog
 
 ### Nutrition & Products
 

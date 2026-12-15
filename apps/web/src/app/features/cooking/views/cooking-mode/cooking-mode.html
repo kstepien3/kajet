@@ -68,6 +68,7 @@
             type="button"
             variant="outline"
             zen-button
+            [attr.data-finished]="pill.isFinished && !pill.isAcknowledged ? 'true' : null"
             [class.cooking-timer-pill-finished]="pill.isFinished && !pill.isAcknowledged"
             (click)="onTimerPillClick(pill)"
           >
@@ -100,7 +101,7 @@
         <span>{{ 'COOKING.BACK' | transloco }}</span>
       </button>
     </zen-alert>
-  } @else if (store.currentStep()) {
+  } @else if (displayedStep()) {
     @if (backToStepNumber(); as backToStep) {
       <button
         class="cooking-back-to-step"
@@ -117,6 +118,15 @@
     }
 
     <main class="cooking-main">
+      <div aria-live="polite" class="cooking-preview-live" data-testid="cooking-preview-live">
+        @if (store.isPreviewingNext()) {
+          <span class="cooking-preview-badge" data-testid="cooking-preview-badge">
+            <zen-icon [icon]="clockIcon" [size]="14" />
+            <span>{{ previewBadgeText() }}</span>
+          </span>
+        }
+      </div>
+
       <section class="cooking-card cooking-step-card">
         @if (stepIngredientRows().length > 0) {
           <div class="cooking-ingredients-panel" data-testid="cooking-step-ingredients">
@@ -159,6 +169,7 @@
                 type="button"
                 variant="solid"
                 zen-button
+                [disabled]="store.isPreviewingNext()"
                 (click)="onToggleTimer(timerCard.stepId)"
               >
                 @if (timerCard.isRunning) {
@@ -170,7 +181,7 @@
                 }
               </button>
 
-              @if (timerCard.hasStarted) {
+              @if (timerCard.hasStarted && !store.isPreviewingNext()) {
                 <button
                   class="cooking-timer-reset"
                   data-testid="cooking-timer-reset-button"
@@ -222,43 +233,58 @@
         </nav>
 
         <div class="cooking-footer-nav">
-          <button
-            data-testid="cooking-previous-button"
-            size="lg"
-            type="button"
-            variant="outline"
-            zen-button
-            [disabled]="store.isFirstStep()"
-            (click)="store.previous()"
-          >
-            <zen-icon [icon]="chevronLeftIcon" [size]="20" />
-            <span>{{ 'COOKING.PREVIOUS' | transloco }}</span>
-          </button>
-
-          @if (store.isLastStep()) {
+          @if (store.isPreviewingNext()) {
             <button
-              color="success"
-              data-testid="cooking-finish-button"
+              class="cooking-back-to-latest"
+              color="primary"
+              data-testid="cooking-back-to-latest-button"
               size="lg"
               type="button"
               zen-button
-              (click)="finishCooking()"
+              (click)="store.closePreview()"
             >
-              <zen-icon [icon]="checkIcon" [size]="20" />
-              <span>{{ 'COOKING.FINISH' | transloco }}</span>
+              <zen-icon [icon]="chevronLeftIcon" [size]="20" />
+              <span>{{ 'COOKING.BACK_TO_LATEST_STEP' | transloco }}</span>
             </button>
           } @else {
             <button
-              color="primary"
-              data-testid="cooking-next-button"
+              data-testid="cooking-previous-button"
               size="lg"
               type="button"
+              variant="outline"
               zen-button
-              (click)="store.next()"
+              [disabled]="store.isFirstStep()"
+              (click)="store.previous()"
             >
-              <span>{{ 'COOKING.NEXT' | transloco }}</span>
-              <zen-icon [icon]="chevronRightIcon" [size]="20" />
+              <zen-icon [icon]="chevronLeftIcon" [size]="20" />
+              <span>{{ 'COOKING.PREVIOUS' | transloco }}</span>
             </button>
+
+            @if (store.isLastStep()) {
+              <button
+                color="success"
+                data-testid="cooking-finish-button"
+                size="lg"
+                type="button"
+                zen-button
+                (click)="finishCooking()"
+              >
+                <zen-icon [icon]="checkIcon" [size]="20" />
+                <span>{{ 'COOKING.FINISH' | transloco }}</span>
+              </button>
+            } @else {
+              <button
+                color="primary"
+                data-testid="cooking-next-button"
+                size="lg"
+                type="button"
+                zen-button
+                (click)="store.next()"
+              >
+                <span>{{ 'COOKING.NEXT' | transloco }}</span>
+                <zen-icon [icon]="chevronRightIcon" [size]="20" />
+              </button>
+            }
           }
         </div>
       </div>

@@ -12,7 +12,7 @@ import { signalStoreDevtools } from '@/core/devtools';
 import { RecipesApiService } from '@/features/recipes';
 
 import { COOKING_SESSION_STORAGE_KEY, hasActiveTimerStates } from '../cooking-session.record';
-import type { PersistedCookingSession, StepTimerState } from '../cooking-session.types';
+import type { StepTimerState } from '../cooking-session.types';
 import { stepLabelOrFallback } from '../cooking-step-label';
 import {
   expireInTimers,
@@ -25,11 +25,13 @@ import {
 import { AudioCueService } from '../services/audio-cue.service';
 import { CookingSessionStorageService } from '../services/cooking-session-storage.service';
 import {
-  type CookingSessionLaunchMode,
+  type CookingSessionLaunchInput,
+  expiryToastParams,
   initialCookingSessionState,
   mergeIds,
   resolveCookingErrorKey,
   resolveLaunchCommit,
+  toPersistedSession,
   unmarkExpiryCompletion,
   validateRestoredSession,
 } from './cooking-session.store.state';
@@ -37,7 +39,7 @@ import {
 export const CookingSessionStore = signalStore(
   { providedIn: 'root' },
   withState(initialCookingSessionState),
-  withComputed(({ recipe, cookPortions, currentStepIndex, error, timers }) => {
+  withComputed(({ recipe, cookPortions, currentStepIndex, error, timers, isPreviewingNext }) => {
     const steps = computed(() => {
       const current = recipe();
       return current ? [...current.steps].sort((a, b) => a.order - b.order) : [];
@@ -58,12 +60,17 @@ export const CookingSessionStore = signalStore(
       totalSteps: computed(() => steps().length),
       currentStep: computed(() => steps()[currentStepIndex()] ?? null),
       currentStepId: computed(() => steps()[currentStepIndex()]?.id ?? null),
-      currentStepTimer: computed(() => {
-        const stepId = steps()[currentStepIndex()]?.id;
-        return stepId ? (timers()[stepId] ?? null) : null;
-      }),
       isFirstStep: computed(() => currentStepIndex() === 0),
       isLastStep: computed(() => steps().length > 0 && currentStepIndex() >= steps().length - 1),
+      /** The read-only preview target: the next step, exposed only while a gated `Next` holds the preview open. */
+      previewStep: computed(() => (isPreviewingNext() ? (steps()[currentStepIndex() + 1] ?? null) : null)),
+      /** 1-based number of the current step's incomplete `dependsOnStepId` dependency, for the preview header. */
+      previewWaitStepNumber: computed(() => {
+        const dependencyId = steps()[currentStepIndex()]?.dependsOnStepId;
+        if (!dependencyId) return null;
+        const index = steps().findIndex(step => step.id === dependencyId);
+        return index < 0 ? null : index + 1;
+      }),
       // A 404 means the default returnTo (/recipes/:id) points at the missing recipe too.
       isRecipeMissing: computed(() => error() === marker('ERRORS.RECIPE_NOT_FOUND')),
       /** True while any timer runs or sits finished-but-unacknowledged (Close/switch guards). */
@@ -122,18 +129,7 @@ export const CookingSessionStore = signalStore(
     const persist = (): void => {
       const recipe = store.recipe();
       if (!recipe) return;
-      const session: PersistedCookingSession = {
-        version: 1,
-        activeRecipeId: recipe.id,
-        cookPortions: store.cookPortions() ?? recipe.baseServings,
-        currentStepIndex: store.currentStepIndex(),
-        returnStepIndex: store.returnStepIndex(),
-        completedStepIds: [...store.completedStepIds()],
-        autoCompletedStepIds: [...store.autoCompletedStepIds()],
-        timers: { ...store.timers() },
-        isMuted: store.isMuted(),
-      };
-      storage.write(session);
+      storage.write(toPersistedSession(recipe, store));
     };
 
     /**
@@ -150,13 +146,8 @@ export const CookingSessionStore = signalStore(
       if (options.playChime && !store.isMuted()) audioCue.playChime();
       // One toast per expiry batch (prototype parity); the chime above also plays once.
       const labels = stepIds.map(stepId => stepLabelFor(stepId));
-      const message =
-        labels.length === 1
-          ? transloco.translate('COOKING.TIMER_FINISHED', { label: labels[0] })
-          : transloco.translate('COOKING.TIMERS_FINISHED', {
-              labels: new Intl.ListFormat(transloco.getActiveLang()).format(labels),
-            });
-      toast.show({ message, variant: 'success' });
+      const expiry = expiryToastParams(labels, transloco.getActiveLang());
+      toast.show({ message: transloco.translate(expiry.key, expiry.params), variant: 'success' });
 
       persist();
       ensureTicking();
@@ -169,12 +160,7 @@ export const CookingSessionStore = signalStore(
       ensureTicking();
     };
 
-    const startSession = rxMethod<{
-      recipeId: string;
-      cookPortions: number | null;
-      // Resolved by the view through `resolveSessionLaunchAction` (cooking-launch.ts).
-      mode: CookingSessionLaunchMode;
-    }>(
+    const startSession = rxMethod<CookingSessionLaunchInput>(
       pipe(
         tap(({ recipeId, cookPortions, mode }) => {
           stopTicking();
@@ -230,13 +216,19 @@ export const CookingSessionStore = signalStore(
       goToStep(index: number): void {
         const total = store.recipe()?.steps.length ?? 0;
         const current = store.currentStepIndex();
-        if (total === 0 || index < 0 || index >= total || index === current) return;
+        if (total === 0 || index < 0 || index >= total) return;
+
+        if (index === current) {
+          patchState(store, { isPreviewingNext: false });
+          return;
+        }
 
         const returnIndex = store.returnStepIndex();
         // Landing on the recorded return step clears the affordance.
         patchState(store, {
           currentStepIndex: index,
           returnStepIndex: returnIndex === index ? null : (returnIndex ?? current),
+          isPreviewingNext: false,
         });
         persist();
       },
@@ -245,7 +237,7 @@ export const CookingSessionStore = signalStore(
       returnToStep(): void {
         const returnIndex = store.returnStepIndex();
         if (returnIndex === null) return;
-        patchState(store, { currentStepIndex: returnIndex, returnStepIndex: null });
+        patchState(store, { currentStepIndex: returnIndex, returnStepIndex: null, isPreviewingNext: false });
         persist();
       },
 
@@ -253,20 +245,39 @@ export const CookingSessionStore = signalStore(
         const total = store.recipe()?.steps.length ?? 0;
         const current = store.currentStepIndex();
         if (total === 0 || current >= total - 1) return;
+        // While a dependency preview is open, Next never advances further (ArrowRight is a no-op).
+        if (store.isPreviewingNext()) return;
+
+        // Preview-gated Step Dependency (#39): while the current step's `dependsOnStepId`
+        // dependency is not completed, Next opens a read-only preview of the next step in
+        // place instead of advancing. Completion comes only from auto-complete-on-Next (3A)
+        // and timer expiry (3B) — there is no manual override.
+        const leaving = store.currentStep();
+        const dependencyId = leaving?.dependsOnStepId;
+        if (dependencyId && !store.completedStepIds().includes(dependencyId)) {
+          patchState(store, { isPreviewingNext: true });
+          return;
+        }
 
         // Prototype guard (#37 close-out): a step carrying `timerSeconds` is NOT auto-completed
         // by Next — it completes on timer expiry instead. The prototype simply skips the mark.
-        const leaving = store.currentStep();
         const leavingId = leaving?.id ?? null;
         const done = store.completedStepIds();
         const completesOnLeave = leaving !== null && leaving.timerSeconds === undefined;
         patchState(store, {
           currentStepIndex: current + 1,
           // Sequential navigation keeps the return affordance until the cook lands on it.
+          isPreviewingNext: false,
           completedStepIds:
             leavingId !== null && completesOnLeave && !done.includes(leavingId) ? [...done, leavingId] : done,
         });
         persist();
+      },
+
+      /** Closes the dependency preview, restoring the normal Previous / Next row on the active step. */
+      closePreview(): void {
+        if (!store.isPreviewingNext()) return;
+        patchState(store, { isPreviewingNext: false });
       },
 
       previous(): void {
@@ -278,6 +289,7 @@ export const CookingSessionStore = signalStore(
         patchState(store, {
           currentStepIndex: target,
           returnStepIndex: returnIndex !== null && target === returnIndex ? null : returnIndex,
+          isPreviewingNext: false,
         });
         persist();
       },

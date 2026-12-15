@@ -3,12 +3,8 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { marker } from '@jsverse/transloco-keys-manager/marker';
-import {
-  parseStepTextSegments,
-  scaleStepIngredients,
-  type StepMentionIngredientInput,
-  type StepTextSegment,
-} from '@kajet/nutrition-engine';
+import { parseStepTextSegments, type StepMentionIngredientInput, type StepTextSegment } from '@kajet/nutrition-engine';
+import type { RecipeMicroStep } from '@kajet/shared-contracts';
 import { ZenAlert } from '@ui/alert';
 import { ZenButton } from '@ui/button';
 import { ZenDialogService } from '@ui/dialog';
@@ -19,6 +15,7 @@ import {
   CheckIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
+  ClockIcon,
   ListPlusIcon,
   PauseIcon,
   PlayIcon,
@@ -31,12 +28,7 @@ import {
 import { ZenToastService } from '@ui/toast';
 import { map } from 'rxjs';
 
-import {
-  toScalableIngredients,
-  toStepMentionIngredients,
-  toStepTimerMinutes,
-  UNIT_LABEL_KEYS,
-} from '@/features/recipes';
+import { toStepMentionIngredients, UNIT_LABEL_KEYS } from '@/features/recipes';
 
 import { AllStepsDrawer } from '../../components/all-steps-drawer/all-steps-drawer';
 import { CookingSessionConfirmDialog } from '../../components/cooking-session-confirm-dialog/cooking-session-confirm-dialog';
@@ -55,6 +47,7 @@ import type {
   StripStepView,
   TimerPillView,
 } from './cooking-mode.types';
+import { buildSheetStepViews, buildStepIngredientRows } from './cooking-mode.view-model';
 
 /**
  * Distraction-free Cooking Mode rendered outside the app shell (`/cook/:id`).
@@ -72,6 +65,19 @@ export default class CookingModeView {
 
   protected readonly returnTo = signal('/recipes');
 
+  /** The step rendered in the main card: the active step, or the read-only preview target while gated. */
+  protected readonly displayedStep = computed(() =>
+    this.store.isPreviewingNext() ? this.store.previewStep() : this.store.currentStep()
+  );
+
+  protected readonly previewBadgeText = computed(() => {
+    void this.#activeLang();
+    const waitNumber = this.store.previewWaitStepNumber();
+    return waitNumber === null
+      ? this.#transloco.translate('COOKING.PREVIEW_STEP')
+      : this.#transloco.translate('COOKING.PREVIEW_WAITING_FOR_STEP', { number: waitNumber });
+  });
+
   protected readonly headerTitle = computed(() => {
     const step = this.store.currentStep();
     if (!step) return '';
@@ -84,13 +90,13 @@ export default class CookingModeView {
   });
 
   protected readonly stepIngredientRows = computed<readonly StepIngredientRow[]>(() => {
-    if (!this.store.currentStep() || !this.store.recipe()) return [];
+    if (!this.displayedStep() || !this.store.recipe()) return [];
     void this.#activeLang();
-    return this.#buildStepIngredientRows();
+    return this.#buildStepIngredientRows(this.displayedStep());
   });
 
   protected readonly stepSegments = computed<readonly StepTextSegment[]>(() => {
-    const step = this.store.currentStep();
+    const step = this.displayedStep();
     const recipe = this.store.recipe();
     if (!step || !recipe) return [];
     void this.#activeLang();
@@ -114,9 +120,17 @@ export default class CookingModeView {
   });
 
   protected readonly sheetSteps = computed<readonly SheetStepView[]>(() => {
-    if (!this.store.recipe()) return [];
+    const recipe = this.store.recipe();
+    if (!recipe) return [];
     void this.#activeLang();
-    return this.#buildSheetStepViews();
+    return buildSheetStepViews({
+      steps: this.store.steps(),
+      recipe,
+      scaleFactor: this.store.scaleFactor(),
+      doneIds: this.store.completedStepIds(),
+      mentionInputs: this.#mentionIngredientInputs(),
+      fallbackName: this.#transloco.translate('RECIPES.INGREDIENT_FALLBACK'),
+    });
   });
 
   protected readonly backToStepNumber = computed(() => {
@@ -124,11 +138,11 @@ export default class CookingModeView {
     return index === null ? null : index + 1;
   });
 
-  /** Countdown card for the current step when it carries `timerSeconds` (prototype timer card). */
+  /** Countdown card for the displayed step when it carries `timerSeconds` (prototype timer card). */
   protected readonly stepTimerCard = computed<StepTimerCardView | null>(() => {
-    const step = this.store.currentStep();
+    const step = this.displayedStep();
     if (!step?.timerSeconds) return null;
-    const timer = this.store.currentStepTimer();
+    const timer = this.store.timers()[step.id] ?? null;
     const remaining = timer ? this.store.timerRemainingSeconds(timer) : step.timerSeconds;
     return {
       stepId: step.id,
@@ -173,6 +187,7 @@ export default class CookingModeView {
   protected readonly checkIcon = CheckIcon;
   protected readonly chevronLeftIcon = ChevronLeftIcon;
   protected readonly chevronRightIcon = ChevronRightIcon;
+  protected readonly clockIcon = ClockIcon;
   protected readonly listPlusIcon = ListPlusIcon;
   protected readonly pauseIcon = PauseIcon;
   protected readonly playIcon = PlayIcon;
@@ -227,6 +242,14 @@ export default class CookingModeView {
       return;
     }
     if (document.querySelector('dialog[open]')) return;
+    if (this.store.isPreviewingNext()) {
+      // Preview-gated Step Dependency (#39): ArrowRight is a no-op while previewing;
+      // ArrowLeft/Escape close the preview and return to the active step.
+      if (event.key === 'ArrowLeft' || event.key === 'Escape') {
+        this.store.closePreview();
+      }
+      return;
+    }
     if (event.key === 'ArrowLeft') {
       this.store.previous();
     } else if (event.key === 'ArrowRight') {
@@ -281,38 +304,15 @@ export default class CookingModeView {
     return toStepMentionIngredients(recipe.ingredients, key => this.#transloco.translate(key));
   }
 
-  #buildStepIngredientRows(): readonly StepIngredientRow[] {
-    const step = this.store.currentStep();
+  #buildStepIngredientRows(step: RecipeMicroStep | null): readonly StepIngredientRow[] {
     const recipe = this.store.recipe();
     if (!step || !recipe) return [];
-    const fallbackName = this.#transloco.translate('RECIPES.INGREDIENT_FALLBACK');
-    const scaled = scaleStepIngredients(
-      { ingredientIds: step.ingredientIds, stepText: step.stepText },
-      toScalableIngredients(recipe.ingredients, fallbackName),
-      recipe.baseServings,
-      this.store.effectivePortions()
+    return buildStepIngredientRows(
+      step,
+      recipe,
+      this.store.effectivePortions(),
+      this.#transloco.translate('RECIPES.INGREDIENT_FALLBACK')
     );
-    return scaled.map(item => ({
-      id: item.id,
-      name: item.name,
-      quantity: item.scaledQuantity,
-      unit: item.unit,
-    }));
-  }
-
-  #buildSheetStepViews(): readonly SheetStepView[] {
-    const mentionInputs = this.#mentionIngredientInputs();
-    const scaleFactor = this.store.scaleFactor();
-    const fallbackName = this.#transloco.translate('RECIPES.INGREDIENT_FALLBACK');
-    const doneIds = this.store.completedStepIds();
-    return this.store.steps().map((step, index) => ({
-      id: step.id,
-      number: index + 1,
-      label: step.label,
-      timerMinutes: toStepTimerMinutes(step.timerSeconds),
-      isDone: doneIds.includes(step.id),
-      segments: parseStepTextSegments(step.stepText, mentionInputs, scaleFactor, fallbackName),
-    }));
   }
 
   #leaveCooking(): void {
