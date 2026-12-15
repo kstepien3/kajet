@@ -9,6 +9,14 @@ export interface ThemeOption {
   readonly icon: string;
 }
 
+export interface ViewTransitionHandle {
+  ready: Promise<void>;
+}
+
+export type ViewTransitionDocument = Document & {
+  startViewTransition: (callback: () => void) => ViewTransitionHandle;
+};
+
 export const THEME_STORAGE_KEY = 'kajet_theme';
 
 export const THEME_TRANSLATION_KEYS = [

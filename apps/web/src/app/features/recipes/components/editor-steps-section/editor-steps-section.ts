@@ -15,16 +15,7 @@ import { ZenSwitch } from '@ui/switch';
 import { errorsWhenDirtyOrTouched } from '../../models/recipe-editor.field-errors';
 import type { RecipeStepFormRow } from '../../models/recipe-editor.types';
 import { StepMentionInput } from '../step-mention-input/step-mention-input';
-
-interface EarlierStepOption {
-  readonly id: string;
-  readonly label: string;
-}
-
-interface StepViewModel {
-  readonly earlierOptions: readonly EarlierStepOption[];
-  readonly ingredientSelectedMap: Partial<Record<string, boolean>>;
-}
+import type { EarlierStepOption, StepViewModel } from './editor-steps-section.types';
 
 @Component({
   selector: 'app-editor-steps-section',

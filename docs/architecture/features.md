@@ -19,6 +19,7 @@
 - **State Management:** Use `@ngrx/signals` `signalStore` with `withState`, `withComputed`, `withMethods` (`rxMethod` + `tapResponse`), and call `signalStoreDevtools('<StoreName>', store)` inside `withHooks({ onInit })`.
 - **Templates:** Use native `@if`, `@for (...; track ...)`, `@switch`, `[class]`, `[style]`, `NgOptimizedImage`, and `AsyncPipe`. Never add `<!-- eslint-disable-next-line -->` in HTML templates.
 - **TypeScript:** Use `#field` ECMAScript private fields over `private` in frontend classes; use `unknown` instead of `any` and avoid `as` assertions in production code.
+- **Co-located Types:** Non-trivial local interfaces and type aliases live in a sibling `<name>.types.ts` next to the module that consumes them (enforced repo-wide by the `kajetShared/max-local-types` ESLint rule), keeping component and service files focused on logic.
 
 ---
 

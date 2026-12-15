@@ -1,0 +1,170 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import { computed, inject } from '@angular/core';
+import { marker } from '@jsverse/transloco-keys-manager/marker';
+import type { RecipeResponse } from '@kajet/shared-contracts';
+import { tapResponse } from '@ngrx/operators';
+import { patchState, signalStore, withComputed, withHooks, withMethods, withState } from '@ngrx/signals';
+import { rxMethod } from '@ngrx/signals/rxjs-interop';
+import { pipe, switchMap, tap } from 'rxjs';
+
+import { signalStoreDevtools } from '@/core/devtools';
+import { RecipesApiService } from '@/features/recipes';
+
+interface CookingSessionState {
+  recipeId: string | null;
+  recipe: RecipeResponse | null;
+  isLoading: boolean;
+  error: string | null;
+  cookPortions: number | null;
+  currentStepIndex: number;
+  returnStepIndex: number | null;
+  completedStepIds: readonly string[];
+  isAllStepsOpen: boolean;
+}
+
+const initialState: CookingSessionState = {
+  recipeId: null,
+  recipe: null,
+  isLoading: false,
+  error: null,
+  cookPortions: null,
+  currentStepIndex: 0,
+  returnStepIndex: null,
+  completedStepIds: [],
+  isAllStepsOpen: false,
+};
+
+/** Maps a recipe fetch rejection to an i18n key; raw server text is never surfaced to the user. */
+function resolveCookingErrorKey(err: unknown): string {
+  if (err instanceof HttpErrorResponse) {
+    if (err.status === 404) return marker('ERRORS.RECIPE_NOT_FOUND');
+    if (err.status === 0 || err.status === 502 || err.status === 503 || err.status === 504) {
+      return marker('ERRORS.SERVICE_UNAVAILABLE');
+    }
+  }
+  return marker('ERRORS.RECIPE_LOAD_FAILED');
+}
+
+export const CookingSessionStore = signalStore(
+  { providedIn: 'root' },
+  withState(initialState),
+  withComputed(({ recipe, currentStepIndex, completedStepIds }) => {
+    const steps = computed(() => {
+      const current = recipe();
+      return current ? [...current.steps].sort((a, b) => a.order - b.order) : [];
+    });
+
+    return {
+      steps,
+      totalSteps: computed(() => steps().length),
+      currentStep: computed(() => steps()[currentStepIndex()] ?? null),
+      currentStepId: computed(() => steps()[currentStepIndex()]?.id ?? null),
+      isFirstStep: computed(() => currentStepIndex() === 0),
+      isLastStep: computed(() => steps().length > 0 && currentStepIndex() >= steps().length - 1),
+      isCurrentStepDone: computed(() => {
+        const id = steps()[currentStepIndex()]?.id;
+        return id !== undefined && completedStepIds().includes(id);
+      }),
+    };
+  }),
+  withMethods((store, recipesApi = inject(RecipesApiService)) => {
+    const startSession = rxMethod<{ recipeId: string; cookPortions: number | null }>(
+      pipe(
+        tap(({ recipeId, cookPortions }) =>
+          patchState(store, {
+            recipeId,
+            recipe: null,
+            isLoading: true,
+            error: null,
+            cookPortions,
+            currentStepIndex: 0,
+            returnStepIndex: null,
+            completedStepIds: [],
+            isAllStepsOpen: false,
+          })
+        ),
+        switchMap(({ recipeId }) =>
+          recipesApi.getById(recipeId).pipe(
+            tapResponse({
+              next: recipe =>
+                patchState(store, {
+                  recipe,
+                  isLoading: false,
+                  error: null,
+                  cookPortions: store.cookPortions() ?? recipe.baseServings,
+                }),
+              error: err =>
+                patchState(store, {
+                  recipe: null,
+                  isLoading: false,
+                  error: resolveCookingErrorKey(err),
+                }),
+            })
+          )
+        )
+      )
+    );
+
+    return {
+      startSession,
+
+      /** Jump to a step via the progress strip, recording the origin step for "Back to Step X". */
+      goToStep(index: number): void {
+        const total = store.recipe()?.steps.length ?? 0;
+        if (total === 0 || index < 0 || index >= total) return;
+
+        const current = store.currentStepIndex();
+        if (index === current) return;
+
+        const returnIndex = store.returnStepIndex();
+        if (returnIndex !== null && index === returnIndex) {
+          patchState(store, { currentStepIndex: index, returnStepIndex: null });
+          return;
+        }
+
+        patchState(store, { currentStepIndex: index, returnStepIndex: returnIndex ?? current });
+      },
+
+      /** Return to the step recorded before a non-sequential jump. */
+      returnToStep(): void {
+        const returnIndex = store.returnStepIndex();
+        if (returnIndex === null) return;
+        patchState(store, { currentStepIndex: returnIndex, returnStepIndex: null });
+      },
+
+      next(): void {
+        const total = store.recipe()?.steps.length ?? 0;
+        const current = store.currentStepIndex();
+        if (total === 0 || current >= total - 1) return;
+        patchState(store, { currentStepIndex: current + 1, returnStepIndex: null });
+      },
+
+      previous(): void {
+        const current = store.currentStepIndex();
+        if (current <= 0) return;
+        patchState(store, { currentStepIndex: current - 1, returnStepIndex: null });
+      },
+
+      toggleStepDone(stepId: string): void {
+        if (!stepId) return;
+        const done = store.completedStepIds();
+        patchState(store, {
+          completedStepIds: done.includes(stepId) ? done.filter(id => id !== stepId) : [...done, stepId],
+        });
+      },
+
+      openAllSteps(): void {
+        patchState(store, { isAllStepsOpen: true });
+      },
+
+      closeAllSteps(): void {
+        patchState(store, { isAllStepsOpen: false });
+      },
+    };
+  }),
+  withHooks({
+    onInit(store) {
+      signalStoreDevtools('CookingSessionStore', store);
+    },
+  })
+);

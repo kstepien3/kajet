@@ -41,6 +41,12 @@ export interface ScaledIngredient extends ScalableIngredient {
   scaledQuantity: number;
 }
 
+/** The part of a Micro-Step deciding which recipe ingredients belong to that step. */
+export interface StepIngredientScope {
+  readonly ingredientIds: readonly string[];
+  readonly stepText: string;
+}
+
 export interface PlannedShoppingSource {
   memberId: string;
   eatingOut: boolean;

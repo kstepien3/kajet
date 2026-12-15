@@ -3,7 +3,7 @@ $disabled-opacity: var(--zen-disabled-opacity, 0.5);
 
 :host {
   --zen-textarea-border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
-  --zen-textarea-border-radius: var(--radius-xl, 0.875rem);
+  --zen-textarea-border-radius: var(--radius-xl, 0.75rem);
   --zen-textarea-padding: var(--space-3) var(--space-3-5);
   --zen-textarea-focus-shadow: 0 0 0 2px color-mix(in srgb, var(--ring) 25%, transparent);
   --zen-textarea-font-size: var(--text-body);

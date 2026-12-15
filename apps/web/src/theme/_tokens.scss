@@ -1,11 +1,11 @@
-// Radius scale
+// Radius scale (mirrors the --radius-* custom properties in _theme-vars.scss)
 $radius: 0.625rem !default;
 $radius-sm: calc(#{$radius} * 0.6) !default;
 $radius-md: calc(#{$radius} * 0.8) !default;
 $radius-lg: $radius !default;
-$radius-xl: calc(#{$radius} * 1.4) !default;
-$radius-2xl: calc(#{$radius} * 1.8) !default;
-$radius-3xl: calc(#{$radius} * 2.2) !default;
+$radius-xl: 0.75rem !default;
+$radius-2xl: 1rem !default;
+$radius-3xl: 1.5rem !default;
 $radius-4xl: calc(#{$radius} * 2.6) !default;
 $radius-full: 9999px !default;
 

@@ -34,7 +34,7 @@ $disabled-opacity: var(--zen-disabled-opacity, 0.5);
   box-sizing: border-box;
   line-height: 1.2;
   font-family: inherit;
-  font-weight: 500;
+  font-weight: var(--zen-button-font-weight, 500);
   text-align: center;
   text-decoration: none;
   white-space: nowrap;
@@ -81,7 +81,8 @@ $disabled-opacity: var(--zen-disabled-opacity, 0.5);
 :host([data-size='lg']) {
   --zen-button-font-size: var(--text-base);
 
-  min-height: 3.25rem;
+  // lg floor stays 3.25rem; --zen-button-height may raise it (e.g. 54px/56px prototype bars)
+  min-height: max(var(--zen-button-height, 3.25rem), 3.25rem);
   padding: 0 var(--space-6);
 }
 

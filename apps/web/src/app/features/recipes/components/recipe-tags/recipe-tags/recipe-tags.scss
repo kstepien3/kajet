@@ -14,6 +14,11 @@
 }
 
 .recipe-tag-chip {
+  // Kartka parity: prototype tag chips are borderless. The sage-12% fill stays
+  // subtle (1.15:1 vs card), so the text (5.2:1, AA) and the focus ring carry
+  // identification; the previous sage-22% border measured 1.39:1 and added no
+  // meaningful 1.4.11 contrast. Flagged to the design owner in #37.
+  --zen-chip-border-width: 0;
   --zen-chip-padding: var(--space-1) var(--space-2-5);
 
   font-weight: var(--font-bold);

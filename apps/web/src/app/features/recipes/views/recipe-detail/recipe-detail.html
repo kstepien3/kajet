@@ -1,7 +1,7 @@
 <div class="recipe-detail-page">
   <div class="detail-topbar">
     <a class="back-link topbar-btn" data-testid="recipe-back-button" routerLink="/recipes" variant="outline" zen-button>
-      <zen-icon [icon]="arrowLeftIcon" [size]="18" />
+      <zen-icon [icon]="arrowLeftIcon" [size]="16" />
       <span>{{ 'RECIPES.BACK_TO_COOKBOOK' | transloco }}</span>
     </a>
 
@@ -17,7 +17,7 @@
           [disabled]="isExportingPdf()"
           (click)="downloadOrSharePdf()"
         >
-          <zen-icon [icon]="downloadIcon" [size]="18" />
+          <zen-icon [icon]="downloadIcon" [size]="16" />
           <span>
             {{ (isExportingPdf() ? 'RECIPES.PDF_GENERATING' : 'RECIPES.EXPORT_PDF') | transloco }}
           </span>
@@ -32,7 +32,7 @@
           zen-button
           (click)="editRecipe()"
         >
-          <zen-icon [icon]="pencilIcon" [size]="18" />
+          <zen-icon [icon]="pencilIcon" [size]="16" />
           <span>{{ 'RECIPES.EDIT_RECIPE' | transloco }}</span>
         </button>
 
@@ -46,7 +46,7 @@
           [disabled]="store.isDeleting()"
           (click)="confirmDelete()"
         >
-          <zen-icon [icon]="trashIcon" [size]="18" />
+          <zen-icon [icon]="trashIcon" [size]="16" />
           <span>{{ (store.isDeleting() ? 'RECIPES.DELETING' : 'RECIPES.DELETE_RECIPE') | transloco }}</span>
         </button>
       </div>
@@ -98,11 +98,11 @@
         <app-recipe-attribution-card [recipe]="current" />
       </section>
 
-      <section class="detail-card" data-testid="recipe-equipment-section">
+      <section class="detail-card equipment-card" data-testid="recipe-equipment-section">
         <h2 class="section-heading">{{ 'RECIPES.EQUIPMENT_HEADING' | transloco }}</h2>
         <div class="equipment-list">
           @for (eq of current.equipment; track eq) {
-            <app-equipment-icon showLabel [type]="eq" />
+            <app-equipment-icon showLabel [size]="24" [type]="eq" />
           } @empty {
             <span class="equipment-empty">{{ 'RECIPES.EQUIPMENT_EMPTY' | transloco }}</span>
           }
@@ -228,6 +228,19 @@
           </div>
         </aside>
       }
+
+      <button
+        class="start-cooking-btn"
+        color="primary"
+        data-testid="recipe-start-cooking-button"
+        size="lg"
+        type="button"
+        zen-button
+        (click)="startCooking()"
+      >
+        <zen-icon [icon]="chefHatIcon" [size]="20" />
+        <span>{{ 'RECIPES.START_COOKING' | transloco }}</span>
+      </button>
     </article>
   }
 </div>

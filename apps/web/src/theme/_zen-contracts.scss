@@ -77,7 +77,7 @@
 
   // Inputs & Form Controls (>= 40px Parents Test touch target)
   --zen-input-border: 1px solid color-mix(in oklch, var(--border) 80%, transparent);
-  --zen-input-border-radius: var(--radius-xl, 0.875rem);
+  --zen-input-border-radius: var(--radius-xl, 0.75rem);
   --zen-input-height: var(--kajet-touch-target, 2.5rem);
   --zen-input-padding: 0 var(--space-3-5);
   --zen-input-focus-shadow: 0 0 0 2px color-mix(in oklch, var(--ring) 25%, transparent);
@@ -99,7 +99,7 @@
   --zen-search-input-placeholder-color: var(--muted-foreground);
   --zen-search-input-height: var(--kajet-touch-target, 2.5rem);
   --zen-search-input-width: 16rem;
-  --zen-search-input-radius: var(--radius-xl, 0.875rem);
+  --zen-search-input-radius: var(--radius-xl, 0.75rem);
   --zen-search-input-ring: 0 0 0 2px color-mix(in oklch, var(--ring) 20%, transparent);
 
   // Segmented controls & tabs
@@ -109,7 +109,7 @@
   // Dialogs & Drawers
   --zen-dialog-bg: var(--card);
   --zen-dialog-color: var(--card-foreground);
-  --zen-dialog-border-radius: var(--radius-xl, 0.875rem);
+  --zen-dialog-border-radius: var(--radius-xl, 0.75rem);
   --zen-dialog-border: 1px solid var(--border);
   --zen-dialog-header-border: 1px solid var(--border);
   --zen-dialog-shadow-color: light-dark(
@@ -126,7 +126,7 @@
   --zen-dialog-close-btn-hover-bg: var(--accent);
   --zen-drawer-bg: var(--card);
   --zen-drawer-color: var(--card-foreground);
-  --zen-drawer-leading-border-radius: var(--radius-xl, 0.875rem);
+  --zen-drawer-leading-border-radius: var(--radius-xl, 0.75rem);
   --zen-drawer-shadow: 0 8px 32px var(--zen-dialog-shadow-color);
   --zen-drawer-backdrop-bg: var(--zen-dialog-backdrop-bg);
   --zen-drawer-border: 1px solid var(--border);

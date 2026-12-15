@@ -1,0 +1,245 @@
+<div class="cooking-page">
+  <header class="cooking-header" data-testid="cooking-header">
+    <div class="cooking-header-inner">
+      <h1 class="cooking-header-titles">
+        <span class="cooking-title">{{ store.recipe()?.title }}</span>
+        <span class="cooking-step-counter" data-testid="cooking-step-counter">{{ headerTitle() }}</span>
+      </h1>
+
+      <div class="cooking-header-actions">
+        <button
+          class="cooking-header-btn"
+          data-testid="cooking-all-steps-button"
+          type="button"
+          variant="outline"
+          zen-button
+          (click)="store.openAllSteps()"
+        >
+          <zen-icon [icon]="listPlusIcon" [size]="16" />
+          <span>{{ 'COOKING.ALL_STEPS' | transloco }}</span>
+        </button>
+
+        <button
+          class="cooking-header-btn"
+          data-testid="cooking-close-button"
+          type="button"
+          variant="outline"
+          zen-button
+          (click)="exitCooking()"
+        >
+          <zen-icon [icon]="xIcon" [size]="16" />
+          <span>{{ 'COMMON.CLOSE' | transloco }}</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  @if (store.isLoading() && !store.recipe()) {
+    <div class="cooking-state-panel" data-testid="cooking-loading">
+      {{ 'COOKING.LOADING' | transloco }}
+    </div>
+  } @else if (store.error(); as errorKey) {
+    <zen-alert class="cooking-error" data-testid="cooking-error" variant="danger">
+      {{ errorKey | transloco }}
+      <button
+        alert-action
+        class="cooking-error-back"
+        data-testid="cooking-error-back-button"
+        type="button"
+        variant="outline"
+        zen-button
+        (click)="exitCooking()"
+      >
+        <span>{{ 'COOKING.BACK' | transloco }}</span>
+      </button>
+    </zen-alert>
+  } @else if (store.currentStep()) {
+    <nav class="cooking-strip" data-testid="cooking-strip" [attr.aria-label]="'COOKING.ALL_STEPS' | transloco">
+      @for (item of stripSteps(); track item.id) {
+        <button
+          class="strip-dot"
+          data-testid="cooking-strip-step"
+          type="button"
+          zen-button
+          [attr.aria-current]="item.isCurrent ? 'step' : null"
+          [attr.aria-label]="
+            (item.isDone ? 'COOKING.STEP_ARIA_COMPLETED' : 'COOKING.STEP_ARIA') | transloco: { number: item.number }
+          "
+          [class.strip-dot-current]="item.isCurrent"
+          [class.strip-dot-done]="item.isDone"
+          (click)="store.goToStep(item.number - 1)"
+        >
+          @if (item.isDone) {
+            <zen-icon [icon]="checkIcon" [size]="14" />
+          } @else {
+            <span>{{ item.number }}</span>
+          }
+        </button>
+      }
+    </nav>
+
+    @if (backToStepNumber(); as backToStep) {
+      <button
+        class="cooking-back-to-step"
+        data-testid="cooking-back-to-step-button"
+        type="button"
+        variant="outline"
+        zen-button
+        (click)="store.returnToStep()"
+      >
+        <zen-icon [icon]="chevronLeftIcon" [size]="16" />
+        <span>{{ 'COOKING.BACK_TO_STEP' | transloco: { number: backToStep } }}</span>
+      </button>
+    }
+
+    <main class="cooking-main">
+      <section class="cooking-card cooking-step-card">
+        @if (stepIngredientRows().length > 0) {
+          <div class="cooking-ingredients-panel" data-testid="cooking-step-ingredients">
+            <h2 class="cooking-card-heading">{{ 'COOKING.INGREDIENTS_IN_STEP' | transloco }}</h2>
+            <ul class="cooking-ingredient-grid">
+              @for (row of stepIngredientRows(); track row.id) {
+                <li class="cooking-ingredient-chip" data-testid="cooking-step-ingredient-row">
+                  <span class="cooking-ingredient-name">{{ row.name }}</span>
+                  <span class="cooking-ingredient-quantity" data-testid="cooking-step-ingredient-quantity">
+                    {{ row.quantity }} {{ unitLabelKeys[row.unit] | transloco }}
+                  </span>
+                </li>
+              }
+            </ul>
+          </div>
+        }
+
+        <p class="cooking-step-text" data-testid="cooking-step-text">
+          @for (segment of stepSegments(); track $index) {
+            <span
+              [attr.data-testid]="segment.kind === 'mention' ? 'cooking-step-mention' : null"
+              [class.cooking-step-mention]="segment.kind === 'mention'"
+            >
+              {{ segment.text }}
+            </span>
+          }
+        </p>
+      </section>
+    </main>
+
+    <footer class="cooking-footer">
+      <div class="cooking-footer-inner">
+        <button
+          class="cooking-mark-done"
+          data-testid="cooking-mark-done-button"
+          type="button"
+          zen-button
+          [attr.aria-pressed]="store.isCurrentStepDone()"
+          [color]="store.isCurrentStepDone() ? 'success' : 'neutral'"
+          [variant]="store.isCurrentStepDone() ? 'solid' : 'outline'"
+          (click)="toggleCurrentStepDone()"
+        >
+          @if (store.isCurrentStepDone()) {
+            <zen-icon [icon]="checkIcon" [size]="18" />
+            <span>{{ 'COOKING.DONE' | transloco }}</span>
+          } @else {
+            <span>{{ 'COOKING.MARK_DONE' | transloco }}</span>
+          }
+        </button>
+
+        <div class="cooking-footer-nav">
+          <button
+            data-testid="cooking-previous-button"
+            size="lg"
+            type="button"
+            variant="outline"
+            zen-button
+            [disabled]="store.isFirstStep()"
+            (click)="store.previous()"
+          >
+            <zen-icon [icon]="chevronLeftIcon" [size]="20" />
+            <span>{{ 'COOKING.PREVIOUS' | transloco }}</span>
+          </button>
+
+          @if (store.isLastStep()) {
+            <button
+              color="success"
+              data-testid="cooking-finish-button"
+              size="lg"
+              type="button"
+              zen-button
+              (click)="exitCooking()"
+            >
+              <zen-icon [icon]="checkIcon" [size]="20" />
+              <span>{{ 'COOKING.FINISH' | transloco }}</span>
+            </button>
+          } @else {
+            <button
+              color="primary"
+              data-testid="cooking-next-button"
+              size="lg"
+              type="button"
+              zen-button
+              (click)="store.next()"
+            >
+              <span>{{ 'COOKING.NEXT' | transloco }}</span>
+              <zen-icon [icon]="chevronRightIcon" [size]="20" />
+            </button>
+          }
+        </div>
+      </div>
+    </footer>
+  }
+</div>
+
+<dialog
+  #sheetElement
+  aria-modal="true"
+  class="cooking-sheet"
+  data-testid="cooking-sheet"
+  (close)="store.closeAllSteps()"
+>
+  <div class="cooking-sheet-header">
+    <h2 class="cooking-sheet-title">{{ 'COOKING.ALL_STEPS' | transloco }}</h2>
+    <button
+      class="cooking-sheet-close"
+      data-testid="cooking-sheet-close-button"
+      type="button"
+      variant="ghost"
+      zen-button
+      [attr.aria-label]="'COMMON.CLOSE' | transloco"
+      (click)="store.closeAllSteps()"
+    >
+      <zen-icon [icon]="xIcon" [size]="18" />
+    </button>
+  </div>
+
+  <ol class="cooking-sheet-list">
+    @for (item of sheetSteps(); track item.id) {
+      <li class="cooking-sheet-step" data-testid="cooking-sheet-step" [class.cooking-sheet-step-done]="item.isDone">
+        <span class="sheet-step-number">
+          @if (item.isDone) {
+            <zen-icon [icon]="checkIcon" [size]="14" />
+          } @else {
+            <span>{{ item.number }}</span>
+          }
+        </span>
+
+        <div class="sheet-step-content">
+          <div class="sheet-step-title-row">
+            <span class="sheet-step-label">
+              {{ item.label || ('RECIPES.STEP_DEFAULT_LABEL' | transloco: { number: item.number }) }}
+            </span>
+            @if (item.timerMinutes; as timerMin) {
+              <span class="sheet-step-timer">
+                <zen-icon [icon]="clockIcon" [size]="12" />
+                <span>{{ 'RECIPES.TIMER_BADGE' | transloco: { min: timerMin } }}</span>
+              </span>
+            }
+          </div>
+          <p class="sheet-step-text">
+            @for (segment of item.segments; track $index) {
+              <span>{{ segment.text }}</span>
+            }
+          </p>
+        </div>
+      </li>
+    }
+  </ol>
+</dialog>

@@ -1,6 +1,6 @@
 :host {
   --zen-select-height: var(--kajet-touch-target, 3rem);
-  --zen-select-border-radius: var(--zen-input-border-radius, var(--radius-xl, 0.875rem));
+  --zen-select-border-radius: var(--zen-input-border-radius, var(--radius-xl, 0.75rem));
   --zen-select-border: var(--zen-input-border, 1px solid color-mix(in srgb, var(--border) 80%, transparent));
   --zen-select-bg: var(--zen-input-bg, var(--card));
   --zen-select-color: var(--zen-text-main, var(--foreground));

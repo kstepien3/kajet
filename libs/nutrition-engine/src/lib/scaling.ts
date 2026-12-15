@@ -1,3 +1,4 @@
+import { extractMentionedIngredientIds, sumMentionedQuantities } from './step-mentions.js';
 import type {
   AggregatedShoppingItem,
   EatUnit,
@@ -8,6 +9,7 @@ import type {
   PlannedShoppingSource,
   ScalableIngredient,
   ScaledIngredient,
+  StepIngredientScope,
   UnitConversionTable,
 } from './types.js';
 
@@ -36,6 +38,46 @@ export function scaleIngredientsForCookPortions(
     ...ingredient,
     scaledQuantity: roundTo(ingredient.quantity * ratio, 2),
   }));
+}
+
+/**
+ * Scales only the ingredients a single Micro-Step needs for Cooking Mode.
+ *
+ * Unites `step.ingredientIds` with inline `@` mentions from `step.stepText`,
+ * summing step-specific `@{ing:id|qty}` amounts per ingredient when present and
+ * falling back to the full scaled recipe quantity when the ingredient is
+ * selected only via `ingredientIds` or a quantity-less mention. Stale IDs that
+ * no longer resolve to a recipe ingredient are ignored.
+ */
+export function scaleStepIngredients(
+  step: StepIngredientScope,
+  ingredients: readonly ScalableIngredient[],
+  baseServings: number,
+  cookPortions: number
+): ScaledIngredient[] {
+  if (!Number.isFinite(baseServings) || baseServings <= 0) throw new RangeError('baseServings must be positive');
+  if (!Number.isFinite(cookPortions) || cookPortions <= 0) throw new RangeError('cookPortions must be positive');
+
+  const mentionQuantities = sumMentionedQuantities(step.stepText);
+  const scopedIds: string[] = [];
+  const seen = new Set<string>();
+  for (const id of [...step.ingredientIds, ...extractMentionedIngredientIds(step.stepText)]) {
+    if (!seen.has(id)) {
+      seen.add(id);
+      scopedIds.push(id);
+    }
+  }
+
+  const byId = new Map(ingredients.map(ingredient => [ingredient.id, ingredient]));
+  const ratio = cookPortions / baseServings;
+
+  return scopedIds.flatMap(id => {
+    const ingredient = byId.get(id);
+    if (!ingredient) return [];
+    const stepQuantity = mentionQuantities.get(id);
+    const baseQuantity = stepQuantity !== undefined && stepQuantity > 0 ? stepQuantity : ingredient.quantity;
+    return [{ ...ingredient, scaledQuantity: roundTo(baseQuantity * ratio, 2) }];
+  });
 }
 
 /**

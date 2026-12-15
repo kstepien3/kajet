@@ -5,18 +5,16 @@ import { MonitorSmartphoneIcon, MoonIcon, SunIcon } from '@ui/icon/icons';
 
 import { LocalStorageService } from '@/core/storage';
 
-import { type EffectiveTheme, type Theme, THEME_STORAGE_KEY, type ThemeOption } from './theme.types';
+import {
+  type EffectiveTheme,
+  type Theme,
+  THEME_STORAGE_KEY,
+  type ThemeOption,
+  type ViewTransitionDocument,
+} from './theme.types';
 
 export const LIGHT_THEME_COLOR = '#FAF8F4';
 export const DARK_THEME_COLOR = '#1C1B18';
-
-interface ViewTransitionHandle {
-  ready: Promise<void>;
-}
-
-type ViewTransitionDocument = Document & {
-  startViewTransition: (callback: () => void) => ViewTransitionHandle;
-};
 
 function supportsViewTransition(doc: Document): doc is ViewTransitionDocument {
   return 'startViewTransition' in doc && typeof doc.startViewTransition === 'function';

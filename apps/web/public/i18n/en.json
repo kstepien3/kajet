@@ -46,6 +46,21 @@
     "LOGOUT": "Sign out",
     "SAVE": "Save"
   },
+  "COOKING": {
+    "ALL_STEPS": "All steps",
+    "BACK": "Back",
+    "BACK_TO_STEP": "Back to Step {{ number }}",
+    "DONE": "Done",
+    "FINISH": "Finish!",
+    "INGREDIENTS_IN_STEP": "Ingredients in this step",
+    "LOADING": "Loading recipe...",
+    "MARK_DONE": "Mark done",
+    "NEXT": "Next",
+    "PREVIOUS": "Previous",
+    "STEP_ARIA": "Go to step {{ number }}",
+    "STEP_ARIA_COMPLETED": "Step {{ number }}, completed",
+    "STEP_COUNTER": "Step {{ current }} of {{ total }}"
+  },
   "EQUIPMENT": {
     "AIR_FRYER": "Air fryer",
     "BAKING_SHEET": "Baking sheet",
@@ -208,6 +223,7 @@
     "SCALE_LABEL": "Scale portions:",
     "SCALE_UNIT_LABEL": "Display unit",
     "SEARCH_PLACEHOLDER": "Search by title, ingredient, or tag...",
+    "START_COOKING": "Start Cooking",
     "STEPS_HEADING": "Preparation steps ({{ count }})",
     "STEP_DEFAULT_LABEL": "Step {{ number }}",
     "TIMER_BADGE": "{{ min }} min timer",
