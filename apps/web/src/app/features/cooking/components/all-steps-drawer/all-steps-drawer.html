@@ -1,0 +1,32 @@
+<ol class="cooking-sheet-list" data-testid="cooking-sheet">
+  @for (item of steps(); track item.id) {
+    <li class="cooking-sheet-step" data-testid="cooking-sheet-step" [class.cooking-sheet-step-done]="item.isDone">
+      <span class="sheet-step-number">
+        @if (item.isDone) {
+          <zen-icon [icon]="checkIcon" [size]="14" />
+        } @else {
+          <span>{{ item.number }}</span>
+        }
+      </span>
+
+      <div class="sheet-step-content">
+        <div class="sheet-step-title-row">
+          <span class="sheet-step-label">
+            {{ item.label || ('RECIPES.STEP_DEFAULT_LABEL' | transloco: { number: item.number }) }}
+          </span>
+          @if (item.timerMinutes; as timerMin) {
+            <span class="sheet-step-timer">
+              <zen-icon [icon]="clockIcon" [size]="12" />
+              <span>{{ 'RECIPES.TIMER_BADGE' | transloco: { min: timerMin } }}</span>
+            </span>
+          }
+        </div>
+        <p class="sheet-step-text">
+          @for (segment of item.segments; track $index) {
+            <span>{{ segment.text }}</span>
+          }
+        </p>
+      </div>
+    </li>
+  }
+</ol>

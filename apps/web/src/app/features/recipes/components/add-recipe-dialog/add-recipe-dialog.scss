@@ -27,7 +27,7 @@
   min-height: var(--kajet-touch-target, 3rem);
   padding: var(--space-2) var(--space-1-5);
   border: none;
-  border-radius: var(--radius-xl, 0.875rem);
+  border-radius: var(--radius-xl, 0.75rem);
   background: transparent;
   color: var(--muted-foreground);
   font-family: inherit;
@@ -78,7 +78,7 @@
   justify-content: center;
   width: 2.75rem;
   height: 2.75rem;
-  border-radius: var(--radius-xl, 0.875rem);
+  border-radius: var(--radius-xl, 0.75rem);
   background: color-mix(in srgb, var(--primary) 12%, transparent);
   color: var(--primary);
   flex-shrink: 0;

@@ -1,13 +1,6 @@
 import { type StateSource, watchState } from '@ngrx/signals';
 
-interface ReduxDevtoolsInstance {
-  init: (state: unknown) => void;
-  send: (action: string, state: unknown) => void;
-}
-
-interface ReduxDevtoolsExtension {
-  connect: (options: { name: string }) => ReduxDevtoolsInstance | undefined;
-}
+import type { ReduxDevtoolsExtension } from './signal-store-devtools.types';
 
 function isReduxDevtoolsExtension(value: unknown): value is ReduxDevtoolsExtension {
   return typeof value === 'object' && value !== null && 'connect' in value && typeof value.connect === 'function';

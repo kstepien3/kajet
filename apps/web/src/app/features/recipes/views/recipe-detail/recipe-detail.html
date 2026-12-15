@@ -1,52 +1,52 @@
 <div class="recipe-detail-page">
   <div class="detail-topbar">
-    <a class="back-link topbar-btn" data-testid="recipe-back-button" routerLink="/recipes" variant="outline" zen-button>
-      <zen-icon [icon]="arrowLeftIcon" [size]="18" />
+    <a data-testid="recipe-back-button" routerLink="/recipes" size="lg" variant="outline" zen-button>
+      <zen-icon [icon]="arrowLeftIcon" [size]="16" />
       <span>{{ 'RECIPES.BACK_TO_COOKBOOK' | transloco }}</span>
     </a>
 
     @if (recipe()) {
       <div class="detail-topbar-actions">
         <button
-          class="topbar-btn"
           color="primary"
           data-testid="recipe-pdf-button"
+          size="lg"
           type="button"
           variant="outline"
           zen-button
           [disabled]="isExportingPdf()"
           (click)="downloadOrSharePdf()"
         >
-          <zen-icon [icon]="downloadIcon" [size]="18" />
+          <zen-icon [icon]="downloadIcon" [size]="16" />
           <span>
             {{ (isExportingPdf() ? 'RECIPES.PDF_GENERATING' : 'RECIPES.EXPORT_PDF') | transloco }}
           </span>
         </button>
 
         <button
-          class="topbar-btn edit-btn"
           color="primary"
           data-testid="recipe-edit-button"
+          size="lg"
           type="button"
           variant="filled"
           zen-button
           (click)="editRecipe()"
         >
-          <zen-icon [icon]="pencilIcon" [size]="18" />
+          <zen-icon [icon]="pencilIcon" [size]="16" />
           <span>{{ 'RECIPES.EDIT_RECIPE' | transloco }}</span>
         </button>
 
         <button
-          class="topbar-btn"
           color="danger"
           data-testid="recipe-delete-button"
+          size="lg"
           type="button"
           variant="outline"
           zen-button
           [disabled]="store.isDeleting()"
           (click)="confirmDelete()"
         >
-          <zen-icon [icon]="trashIcon" [size]="18" />
+          <zen-icon [icon]="trashIcon" [size]="16" />
           <span>{{ (store.isDeleting() ? 'RECIPES.DELETING' : 'RECIPES.DELETE_RECIPE') | transloco }}</span>
         </button>
       </div>
@@ -98,24 +98,25 @@
         <app-recipe-attribution-card [recipe]="current" />
       </section>
 
-      <section class="detail-card" data-testid="recipe-equipment-section">
+      <section class="detail-card equipment-card" data-testid="recipe-equipment-section">
         <h2 class="section-heading">{{ 'RECIPES.EQUIPMENT_HEADING' | transloco }}</h2>
         <div class="equipment-list">
           @for (eq of current.equipment; track eq) {
-            <app-equipment-icon showLabel [type]="eq" />
+            <app-equipment-icon showLabel [size]="24" [type]="eq" />
           } @empty {
             <span class="equipment-empty">{{ 'RECIPES.EQUIPMENT_EMPTY' | transloco }}</span>
           }
         </div>
       </section>
 
-      <section class="detail-card scaling-card">
+      <section class="detail-card scaling-card surface-card">
         <div class="scaling-controls">
           <span class="scaling-label">{{ 'RECIPES.SCALE_LABEL' | transloco }}</span>
 
           <div class="stepper-group">
             <button
               data-testid="recipe-scale-decrease"
+              shape="square"
               type="button"
               variant="outline"
               zen-button
@@ -132,6 +133,7 @@
 
             <button
               data-testid="recipe-scale-increase"
+              shape="square"
               type="button"
               variant="outline"
               zen-button
@@ -228,6 +230,19 @@
           </div>
         </aside>
       }
+
+      <button
+        class="start-cooking-btn"
+        color="primary"
+        data-testid="recipe-start-cooking-button"
+        size="lg"
+        type="button"
+        zen-button
+        (click)="startCooking()"
+      >
+        <zen-icon [icon]="chefHatIcon" [size]="20" />
+        <span>{{ 'RECIPES.START_COOKING' | transloco }}</span>
+      </button>
     </article>
   }
 </div>

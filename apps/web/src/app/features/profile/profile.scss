@@ -30,11 +30,6 @@
   border-bottom: 1px solid color-mix(in srgb, var(--border) 72%, transparent);
 }
 
-.profile-avatar {
-  --zen-avatar-size: 3rem;
-  --zen-avatar-font-size: var(--text-base);
-}
-
 .member-banner-info {
   flex: 1 1 auto;
   min-width: 0;
@@ -85,7 +80,7 @@
   gap: var(--space-4);
   flex-wrap: wrap;
   padding: var(--space-4) var(--space-4);
-  border-radius: var(--radius-xl, 0.875rem);
+  border-radius: var(--radius-xl, 0.75rem);
   background: var(--muted);
   border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
 }
@@ -104,36 +99,12 @@
   border-top: 1px solid color-mix(in srgb, var(--border) 72%, transparent);
 }
 
-.theme-segmented {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-1-5);
-  padding: var(--space-1-5);
-  border-radius: var(--radius-xl, 0.875rem);
-  background: var(--muted);
-  border: 1px solid color-mix(in srgb, var(--border) 75%, transparent);
-}
-
-.theme-segment-btn {
-  --zen-button-shadow: none;
-
-  padding-inline: var(--space-3);
-  font-size: var(--text-sm);
-
-  &.is-active {
-    background: var(--card);
-    color: var(--foreground);
-    font-weight: 600;
-    box-shadow: var(--shadow-xs);
-  }
-}
-
 .household-summary {
   display: flex;
   align-items: center;
   gap: var(--space-4);
   padding: var(--space-4);
-  border-radius: var(--radius-xl, 0.875rem);
+  border-radius: var(--radius-xl, 0.75rem);
   background: var(--muted);
 }
 

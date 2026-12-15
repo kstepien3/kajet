@@ -8,17 +8,8 @@ import {
   parseStepTextSegments,
   roundToHalfStep,
   scaleIngredientsForCookPortions,
-  type StepMentionIngredientInput,
-  type StepTextSegment,
 } from '@kajet/nutrition-engine';
-import {
-  type EatUnit,
-  EatUnitSchema,
-  type Language,
-  LanguageSchema,
-  type RecipeIngredient,
-  type RecipeMicroStep,
-} from '@kajet/shared-contracts';
+import { type EatUnit, EatUnitSchema, type Language, LanguageSchema } from '@kajet/shared-contracts';
 import { EquipmentIcon, MacroPill, MealSlotBadges, RecipePhoto } from '@shared/components';
 import { ZenAlert } from '@ui/alert';
 import { ZenButton } from '@ui/button';
@@ -26,6 +17,7 @@ import { ZenDialogService } from '@ui/dialog';
 import { ZenIcon } from '@ui/icon';
 import {
   ArrowLeftIcon,
+  ChefHatIcon,
   ClockIcon,
   DownloadIcon,
   MinusIcon,
@@ -39,34 +31,18 @@ import { ZenToastService } from '@ui/toast';
 import { firstValueFrom, map } from 'rxjs';
 
 import { AuthStore } from '@/core/auth';
+import { CookingPaths } from '@/features/cooking';
 
 import { DeleteRecipeConfirmDialog } from '../../components/delete-recipe-confirm-dialog/delete-recipe-confirm-dialog';
 import { RecipeAttributionCard } from '../../components/recipe-attribution-card/recipe-attribution-card';
 import { RecipeTags } from '../../components/recipe-tags';
 import { UNIT_LABEL_KEYS } from '../../models/recipe-editor.meta';
+import { toScalableIngredients, toStepMentionIngredients, toStepTimerMinutes } from '../../models/recipe-step-mapper';
+import { RecipesPaths } from '../../recipes.paths';
 import { RecipeShareService } from '../../services/recipe-share.service';
 import { RecipesApiService } from '../../services/recipes-api.service';
 import { RecipesStore } from '../../store/recipes.store';
-
-interface ScaledIngredientView {
-  readonly id: string;
-  readonly name: string;
-  readonly quantity: number;
-  readonly unit: RecipeIngredient['unit'];
-  readonly isStaple: boolean;
-  readonly optional: boolean;
-  readonly notes?: string;
-}
-
-interface OrderedStepView extends RecipeMicroStep {
-  readonly timerMinutes: number | null;
-  readonly segments: readonly StepTextSegment[];
-}
-
-interface UnitOption {
-  readonly id: EatUnit;
-  readonly labelKey: string;
-}
+import type { OrderedStepView, ScaledIngredientView, UnitOption } from './recipe-detail.types';
 
 @Component({
   selector: 'app-recipe-detail',
@@ -135,15 +111,7 @@ export default class RecipeDetailView {
     void this.#activeLang();
     const fallbackName = this.#transloco.translate('RECIPES.INGREDIENT_FALLBACK');
     const scaled = scaleIngredientsForCookPortions(
-      current.ingredients.map(ing => ({
-        id: ing.id,
-        productId: ing.productId,
-        name: ing.customName ?? ing.productId ?? fallbackName,
-        quantity: ing.quantity,
-        unit: ing.unit,
-        aisle: ing.aisle,
-        optional: ing.optional,
-      })),
+      toScalableIngredients(current.ingredients, fallbackName),
       current.baseServings,
       this.portions()
     );
@@ -169,24 +137,20 @@ export default class RecipeDetailView {
     void this.#activeLang();
     const fallbackName = this.#transloco.translate('RECIPES.INGREDIENT_FALLBACK');
     const scaleFactor = current.baseServings > 0 ? this.portions() / current.baseServings : 1;
-    const mentionIngredients: StepMentionIngredientInput[] = current.ingredients.map(ing => ({
-      id: ing.id,
-      name: ing.customName ?? ing.productId ?? fallbackName,
-      unit: ing.unit,
-      unitLabel: this.#transloco.translate(UNIT_LABEL_KEYS[ing.unit]),
-    }));
+    const mentionIngredients = toStepMentionIngredients(current.ingredients, key => this.#transloco.translate(key));
 
     return [...current.steps]
       .sort((a, b) => a.order - b.order)
       .map(step => ({
         ...step,
-        timerMinutes: step.timerSeconds !== undefined ? Math.max(1, Math.round(step.timerSeconds / 60)) : null,
+        timerMinutes: toStepTimerMinutes(step.timerSeconds),
         segments: parseStepTextSegments(step.stepText, mentionIngredients, scaleFactor, fallbackName),
       }));
   });
 
   protected readonly unitLabelKeys = UNIT_LABEL_KEYS;
   protected readonly arrowLeftIcon = ArrowLeftIcon;
+  protected readonly chefHatIcon = ChefHatIcon;
   protected readonly clockIcon = ClockIcon;
   protected readonly downloadIcon = DownloadIcon;
   protected readonly minusIcon = MinusIcon;
@@ -208,29 +172,8 @@ export default class RecipeDetailView {
   #initializedRecipeId: string | null = null;
 
   constructor() {
-    this.#route.paramMap
-      .pipe(
-        map(params => params.get('id')),
-        takeUntilDestroyed(this.#destroyRef)
-      )
-      .subscribe(id => {
-        if (id) {
-          this.store.loadRecipeById(id);
-        } else {
-          this.store.clearSelectedRecipe();
-        }
-      });
-
-    effect(() => {
-      const current = this.recipe();
-      if (current && current.id !== this.#initializedRecipeId) {
-        this.#initializedRecipeId = current.id;
-        untracked(() => {
-          this.portions.set(roundToHalfStep(current.baseServings));
-          this.selectedUnit.set('portion');
-        });
-      }
-    });
+    this.#watchRouteParam();
+    this.#watchRecipeInit();
 
     this.#destroyRef.onDestroy(() => {
       this.store.clearSelectedRecipe();
@@ -261,6 +204,17 @@ export default class RecipeDetailView {
     const current = this.recipe();
     if (!current) return;
     void this.#router.navigate(['/recipes', current.id, 'edit']);
+  }
+
+  startCooking(): void {
+    const current = this.recipe();
+    if (!current) return;
+    void this.#router.navigate([`/${CookingPaths.ROOT}`, current.id], {
+      state: {
+        cookPortions: this.portions(),
+        returnTo: `/${RecipesPaths.ROOT}/${current.id}`,
+      },
+    });
   }
 
   async downloadOrSharePdf(): Promise<void> {
@@ -312,6 +266,34 @@ export default class RecipeDetailView {
       onError: () => {
         this.#toast.error(this.#transloco.translate('ERRORS.RECIPE_DELETE_FAILED'));
       },
+    });
+  }
+
+  #watchRouteParam(): void {
+    this.#route.paramMap
+      .pipe(
+        map(params => params.get('id')),
+        takeUntilDestroyed(this.#destroyRef)
+      )
+      .subscribe(id => {
+        if (id) {
+          this.store.loadRecipeById(id);
+        } else {
+          this.store.clearSelectedRecipe();
+        }
+      });
+  }
+
+  #watchRecipeInit(): void {
+    effect(() => {
+      const current = this.recipe();
+      if (current && current.id !== this.#initializedRecipeId) {
+        this.#initializedRecipeId = current.id;
+        untracked(() => {
+          this.portions.set(roundToHalfStep(current.baseServings));
+          this.selectedUnit.set('portion');
+        });
+      }
     });
   }
 }

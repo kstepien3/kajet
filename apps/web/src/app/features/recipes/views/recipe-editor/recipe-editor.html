@@ -1,6 +1,6 @@
 <div class="recipe-editor-page" data-testid="recipe-editor-page">
   <div class="editor-topbar">
-    <a class="back-link" data-testid="editor-back-button" variant="outline" zen-button [routerLink]="backLink()">
+    <a data-testid="editor-back-button" variant="outline" zen-button [routerLink]="backLink()">
       <zen-icon [icon]="arrowLeftIcon" [size]="18" />
       <span>
         {{ (isEditMode() ? 'RECIPE_EDITOR.BACK_TO_RECIPE' : 'RECIPES.BACK_TO_COOKBOOK') | transloco }}
@@ -142,7 +142,7 @@
           <p class="section-hint">{{ 'RECIPE_EDITOR.MEAL_SLOT_HINT' | transloco }}</p>
         </div>
         <app-meal-slot-picker
-          class="editor-slot-picker"
+          layout="grid"
           multiple
           testIdPrefix="editor-slot"
           [ariaLabel]="'RECIPE_EDITOR.MEAL_SLOT_HEADING' | transloco"
@@ -165,12 +165,9 @@
             <button
               class="equipment-tile-btn"
               type="button"
-              variant="outline"
-              zen-button
               [attr.aria-pressed]="!!selectedEquipmentMap()[eq]"
               [attr.data-testid]="'editor-equipment-' + eq"
               [class.is-selected]="!!selectedEquipmentMap()[eq]"
-              [color]="selectedEquipmentMap()[eq] ? 'primary' : 'neutral'"
               (click)="toggleEquipment(eq)"
             >
               <app-equipment-icon
@@ -245,18 +242,10 @@
       />
 
       <div class="editor-submit-bar">
-        <a
-          class="cancel-btn"
-          color="neutral"
-          data-testid="recipe-editor-cancel"
-          variant="outline"
-          zen-button
-          [routerLink]="backLink()"
-        >
+        <a color="neutral" data-testid="recipe-editor-cancel" variant="outline" zen-button [routerLink]="backLink()">
           {{ 'COMMON.CANCEL' | transloco }}
         </a>
         <button
-          class="submit-btn"
           color="primary"
           data-testid="recipe-editor-submit"
           type="submit"

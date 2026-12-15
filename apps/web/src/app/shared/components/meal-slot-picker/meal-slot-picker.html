@@ -9,13 +9,15 @@
   [attr.aria-invalid]="shouldShowError() || null"
   [attr.aria-label]="ariaLabel() || (!label() ? ('MEAL_SLOT.LABEL' | transloco) : null)"
   [attr.aria-labelledby]="label() ? labelId() : null"
+  [attr.data-layout]="layout()"
   [class.is-invalid]="shouldShowError()"
 >
   @if (showAll()) {
     <button
-      class="slot-pill"
+      class="meal-slot-pill"
       color="neutral"
       data-slot="all"
+      size="sm"
       type="button"
       variant="outline"
       zen-button
@@ -31,8 +33,9 @@
 
   @for (option of slotOptions; track option.id) {
     <button
-      class="slot-pill"
+      class="meal-slot-pill"
       color="neutral"
+      size="sm"
       type="button"
       variant="outline"
       zen-button

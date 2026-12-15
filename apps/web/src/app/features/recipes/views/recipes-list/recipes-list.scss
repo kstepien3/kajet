@@ -9,26 +9,8 @@
   gap: var(--space-5);
 }
 
-.recipes-page-header {
-  --zen-page-header-title-font-weight: var(--font-extrabold);
-  --zen-page-header-subtitle-font-size: var(--text-sm);
-  --zen-page-header-subtitle-font-weight: var(--font-medium);
-}
-
-.add-recipe-btn {
-  --zen-button-border-radius: var(--radius-2xl);
-  --zen-button-font-size: var(--text-sm);
-  --zen-button-shadow: var(--shadow-sm);
-
-  font-weight: var(--font-extrabold);
-}
-
 .recipes-filters {
   gap: var(--space-3);
-
-  --zen-input-border-radius: var(--radius-2xl);
-  --zen-input-font-size: var(--text-sm);
-  --zen-input-font-weight: var(--font-medium);
 }
 
 .error-banner-row {
@@ -123,8 +105,6 @@
 .recipe-card-photo {
   width: 5rem;
   height: 5rem;
-
-  --kajet-recipe-photo-radius: var(--radius-2xl);
 }
 
 .recipe-card-info {
@@ -199,7 +179,4 @@
 
 .recipe-card-tags {
   min-width: 0;
-
-  --kajet-recipe-tags-gap: var(--space-1);
-  --kajet-recipe-tags-justify: flex-start;
 }

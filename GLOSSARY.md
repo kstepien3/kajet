@@ -40,6 +40,10 @@ _Avoid_: Visibility, License type, Privacy level
 The full-screen, distraction-free, one-step-per-screen kitchen view using Screen Wake Lock, step-scoped ingredients, and Background Timers.
 _Avoid_: Chef mode, Walkthrough, Player
 
+**Kartka z Kajetu**:
+The Cookbook's Recipe detail view — the single-Recipe card with hero, equipment, the portions scaling card, ingredients, Micro-Steps, family note, and the Cooking Mode launch CTA.
+_Avoid_: Recipe page, Detail modal, Recipe sheet
+
 **Micro-Step**:
 A single Cooking Mode screen displaying only the action, optional timer, and scaled ingredients needed for that step.
 _Avoid_: Instruction, Paragraph, Stage

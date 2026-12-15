@@ -4,23 +4,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import { marker } from '@jsverse/transloco-keys-manager/marker';
 import type { StandardSchemaV1 } from '@standard-schema/spec';
 
-type Issue = StandardSchemaV1.Issue;
-
-/**
- * Structural view of the extra props Zod 4 attaches to issues beyond the
- * StandardSchemaV1 contract (`code`, `origin`, bound/format info). Kept
- * optional so both the declared `Issue` type and Zod's concrete issues are
- * assignable without casts.
- */
-interface StructuredIssue extends Issue {
-  code?: string;
-  origin?: string;
-  minimum?: number;
-  maximum?: number;
-  inclusive?: boolean;
-  expected?: string;
-  format?: string;
-}
+import type { Issue, StructuredIssue } from './with-translated-schema.types';
 
 const CUSTOM_MESSAGE_KEY_MAP: ReadonlyMap<string, string> = new Map([
   ['totalTimeMinutes cannot be less than activeTimeMinutes', marker('ERRORS.TOTAL_TIME_BELOW_ACTIVE')],

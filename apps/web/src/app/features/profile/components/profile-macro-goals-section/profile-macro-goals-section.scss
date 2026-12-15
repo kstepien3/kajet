@@ -19,7 +19,7 @@
 
 .macro-goals-section {
   padding: var(--space-4);
-  border-radius: var(--radius-xl, 0.875rem);
+  border-radius: var(--radius-xl, 0.75rem);
   background: var(--muted);
   border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
 }

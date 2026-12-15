@@ -1,0 +1,76 @@
+@use 'mixins';
+
+.meal-slot-badge {
+  --zen-badge-font-family: inherit;
+  --zen-badge-sm-padding: var(--space-0-5) var(--space-2);
+  --zen-badge-md-padding: var(--space-1) var(--space-3);
+
+  gap: var(--space-1);
+  font-weight: var(--font-bold);
+  line-height: 1.25;
+
+  &[data-size='md'] {
+    gap: var(--space-1-5);
+  }
+
+  &[data-slot='all'] {
+    --zen-badge-bg-color-subtle: var(--secondary);
+    --zen-badge-border-color: var(--border);
+    --zen-badge-color: var(--foreground);
+  }
+
+  @each $slot in mixins.$meal-slots {
+    &[data-slot='#{$slot}'] {
+      --zen-badge-bg-color-subtle: var(--meal-slot-#{$slot}-bg);
+      --zen-badge-border-color: var(--meal-slot-#{$slot}-border);
+      --zen-badge-color: var(--meal-slot-#{$slot}-fg);
+    }
+  }
+}
+
+.meal-slot-pill {
+  --zen-button-bg: var(--card);
+  --zen-button-font-size: var(--text-xs);
+  --zen-button-font-weight: var(--font-extrabold);
+  --zen-button-color: var(--muted-foreground);
+  --zen-button-padding-inline: var(--space-3-5);
+  --zen-button-hover-bg: var(--card);
+  --zen-button-active-bg: var(--secondary);
+
+  &:hover:not([data-active]) {
+    --zen-button-border-color: color-mix(in srgb, var(--foreground) 40%, transparent);
+    --zen-button-color: var(--foreground);
+  }
+
+  &[data-slot='all'][data-active] {
+    --zen-button-bg: var(--foreground);
+    --zen-button-border-color: var(--foreground);
+    --zen-button-color: var(--background);
+    --zen-button-hover-bg: var(--foreground);
+    --zen-button-active-bg: var(--foreground);
+  }
+
+  @each $slot in mixins.$meal-slots {
+    &[data-slot='#{$slot}'][data-active] {
+      --zen-button-bg: var(--meal-slot-#{$slot}-bg);
+      --zen-button-border-color: var(--meal-slot-#{$slot}-border);
+      --zen-button-color: var(--meal-slot-#{$slot}-fg);
+      --zen-button-hover-bg: var(--meal-slot-#{$slot}-bg);
+      --zen-button-active-bg: var(--meal-slot-#{$slot}-bg);
+    }
+  }
+}
+
+.surface-card .meal-slot-pill,
+.editor-card .meal-slot-pill {
+  --zen-button-bg: var(--background);
+}
+
+.slot-picker-group[data-layout='grid'] .meal-slot-pill {
+  --zen-button-font-size: var(--text-caption);
+  --zen-button-hover-bg: var(--background);
+}
+
+.slot-picker-group.is-invalid .meal-slot-pill {
+  --zen-button-border-color: var(--destructive);
+}

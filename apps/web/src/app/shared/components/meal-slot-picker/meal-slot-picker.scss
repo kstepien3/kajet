@@ -1,13 +1,6 @@
 @use 'theme/mixins';
 
 :host {
-  --kajet-meal-slot-picker-gap: var(--space-2);
-  --kajet-meal-slot-picker-pill-bg: var(--card);
-  --kajet-meal-slot-picker-pill-flex: 0 1 auto;
-  --kajet-meal-slot-picker-pill-min-width: auto;
-  --kajet-meal-slot-picker-pill-radius: var(--radius-xl);
-  --kajet-meal-slot-picker-pill-font-size: var(--text-xs);
-
   display: flex;
   flex-direction: column;
   gap: var(--space-1-5);
@@ -17,55 +10,29 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--kajet-meal-slot-picker-gap);
+  gap: var(--space-2);
+
+  &[data-layout='grid'] .meal-slot-pill {
+    flex: 1 1 calc(50% - var(--space-2));
+    min-width: 0;
+
+    @media (width >= 36rem) {
+      flex: 1 1 0;
+    }
+  }
 }
 
-.slot-pill {
-  --zen-button-height: 2.5rem;
-  --zen-button-bg: var(--kajet-meal-slot-picker-pill-bg);
-  --zen-button-border-radius: var(--kajet-meal-slot-picker-pill-radius);
-  --zen-button-color: var(--muted-foreground);
-  --zen-button-font-size: var(--kajet-meal-slot-picker-pill-font-size);
-  --zen-button-hover-bg: var(--card);
-  --zen-button-active-bg: var(--secondary);
-
-  flex: var(--kajet-meal-slot-picker-pill-flex);
-  min-width: var(--kajet-meal-slot-picker-pill-min-width);
-  padding: 0 var(--space-3-5);
-  font-weight: var(--font-extrabold);
-
-  &:hover:not([data-active]) {
-    --zen-button-border-color: color-mix(in srgb, var(--foreground) 40%, transparent);
-    --zen-button-color: var(--foreground);
-  }
-
-  &[data-slot='all'][data-active] {
-    --zen-button-bg: var(--foreground);
-    --zen-button-border-color: var(--foreground);
-    --zen-button-color: var(--background);
-    --zen-button-hover-bg: var(--foreground);
-    --zen-button-active-bg: var(--foreground);
-  }
+.meal-slot-pill {
+  flex: 0 1 auto;
+  min-width: auto;
 
   @each $slot in mixins.$meal-slots {
-    &[data-slot='#{$slot}'] {
-      --slot-pill-icon-color: var(--meal-slot-#{$slot}-icon);
-
-      &[data-active] {
-        --zen-button-bg: var(--meal-slot-#{$slot}-bg);
-        --zen-button-border-color: var(--meal-slot-#{$slot}-border);
-        --zen-button-color: var(--meal-slot-#{$slot}-fg);
-        --zen-button-hover-bg: var(--meal-slot-#{$slot}-bg);
-        --zen-button-active-bg: var(--meal-slot-#{$slot}-bg);
-      }
+    &[data-slot='#{$slot}'] .slot-pill-icon {
+      color: var(--meal-slot-#{$slot}-icon);
     }
   }
 }
 
 .slot-pill-icon {
-  color: var(--slot-pill-icon-color, var(--muted-foreground));
-}
-
-.slot-picker-group.is-invalid .slot-pill {
-  --zen-button-border-color: var(--destructive);
+  color: var(--muted-foreground);
 }

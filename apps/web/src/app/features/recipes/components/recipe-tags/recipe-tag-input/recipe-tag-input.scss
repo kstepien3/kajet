@@ -12,21 +12,6 @@
   gap: var(--space-1-5);
 }
 
-.selected-tag-chip {
-  font-weight: var(--font-extrabold);
-}
-
-.suggested-tag-pill {
-  --zen-chip-padding: var(--space-1) var(--space-2-5);
-  --zen-chip-bg: var(--background);
-  --zen-chip-hover-bg: var(--background);
-  --zen-chip-hover-color: var(--sage);
-  --zen-chip-hover-border-color: var(--sage);
-  --zen-chip-font-size: var(--text-2xs);
-
-  font-weight: var(--font-bold);
-}
-
 .tag-entry-row {
   display: flex;
   flex-wrap: wrap;
@@ -40,7 +25,4 @@
 
 .tag-add-btn {
   flex-shrink: 0;
-  border-radius: 0.75rem;
-  font-size: var(--text-caption);
-  font-weight: var(--font-extrabold);
 }

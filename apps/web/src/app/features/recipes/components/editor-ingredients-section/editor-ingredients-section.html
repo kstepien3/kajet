@@ -5,9 +5,9 @@
     </h2>
     <div class="section-header-actions">
       <button
-        class="header-action-link"
         color="neutral"
         data-testid="editor-paste-ingredients-toggle"
+        size="sm"
         type="button"
         variant="ghost"
         zen-button
@@ -17,9 +17,9 @@
         <span>{{ 'RECIPE_EDITOR.PASTE_TOGGLE' | transloco }}</span>
       </button>
       <button
-        class="header-action-link"
         color="success"
         data-testid="editor-add-ingredient"
+        size="sm"
         type="button"
         variant="ghost"
         zen-button
@@ -32,7 +32,7 @@
   </div>
 
   @if (showPasteHelper()) {
-    <div class="paste-helper-panel" data-testid="editor-paste-panel">
+    <div class="paste-helper-panel surface-sunken" data-testid="editor-paste-panel">
       <zen-textarea
         id="recipe-paste-ingredients"
         [hint]="'RECIPE_EDITOR.PASTE_HINT' | transloco"
@@ -67,7 +67,7 @@
   <div class="rows-stack">
     @for (ingField of ingredientsField(); track rows()[$index].id; let idx = $index) {
       @let row = rows()[idx];
-      <div class="ingredient-row-card" [attr.data-testid]="'editor-ingredient-row-' + idx">
+      <div class="ingredient-row-card surface-sunken" [attr.data-testid]="'editor-ingredient-row-' + idx">
         <div class="ingredient-card-header">
           <zen-input
             class="ing-name-field"
@@ -78,7 +78,8 @@
           />
           <button
             class="ing-remove-btn"
-            color="neutral"
+            color="danger"
+            shape="square"
             type="button"
             variant="outline"
             zen-button
