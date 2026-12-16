@@ -71,14 +71,16 @@ describe('RecipeDetailView resume cooking', () => {
     window.localStorage.removeItem(COOKING_SESSION_STORAGE_KEY);
   });
 
-  it('should show the Resume cooking pill and pre-fill Cook Portions from the stored session', async () => {
+  it('should offer Resume cooking on the single CTA and pre-fill Cook Portions from the stored session', async () => {
     const { el, httpTesting, navigateSpy, unlockSpy } = await setup({ stored: storedSession() });
 
-    const pill = el.querySelector<HTMLButtonElement>('[data-testid="recipe-resume-cooking-button"]');
-    expect(pill).not.toBeNull();
-    expect(pill?.textContent).toContain('Resume cooking');
+    // One merged CTA (prototype parity): solid primary, label switches with the session state.
+    const cta = el.querySelector<HTMLButtonElement>('[data-testid="recipe-start-cooking-button"]');
+    expect(cta).not.toBeNull();
+    expect(cta?.textContent).toContain('Resume cooking');
+    expect(el.querySelector('[data-testid="recipe-resume-cooking-button"]')).toBeNull();
 
-    pill?.click();
+    cta?.click();
     expect(unlockSpy).toHaveBeenCalled();
     expect(navigateSpy).toHaveBeenCalledWith(['/cook', recipe.id], {
       state: { cookPortions: 4, returnTo: `/recipes/${recipe.id}` },
@@ -87,12 +89,13 @@ describe('RecipeDetailView resume cooking', () => {
     httpTesting.verify();
   });
 
-  it('should hide the pill and keep baseServings portions without a stored session', async () => {
+  it('should label the CTA Start Cooking and keep baseServings portions without a stored session', async () => {
     const { el, httpTesting, navigateSpy } = await setup({ stored: null });
 
-    expect(el.querySelector('[data-testid="recipe-resume-cooking-button"]')).toBeNull();
+    const cta = el.querySelector<HTMLButtonElement>('[data-testid="recipe-start-cooking-button"]');
+    expect(cta?.textContent).toContain('Start Cooking');
 
-    el.querySelector<HTMLButtonElement>('[data-testid="recipe-start-cooking-button"]')?.click();
+    cta?.click();
     expect(navigateSpy).toHaveBeenCalledWith(['/cook', recipe.id], {
       state: { cookPortions: recipe.baseServings, returnTo: `/recipes/${recipe.id}` },
     });
@@ -100,12 +103,12 @@ describe('RecipeDetailView resume cooking', () => {
     httpTesting.verify();
   });
 
-  it('should hide the pill for a stored session of a different recipe', async () => {
+  it('should label the CTA Start Cooking for a stored session of a different recipe', async () => {
     const { el, httpTesting } = await setup({
       stored: storedSession({ activeRecipeId: '44444444-4444-4444-8444-444444444444' }),
     });
 
-    expect(el.querySelector('[data-testid="recipe-resume-cooking-button"]')).toBeNull();
+    expect(el.querySelector('[data-testid="recipe-start-cooking-button"]')?.textContent).toContain('Start Cooking');
     httpTesting.verify();
   });
 });

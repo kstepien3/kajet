@@ -231,22 +231,6 @@
         </aside>
       }
 
-      @if (hasActiveSession()) {
-        <button
-          class="resume-cooking-btn"
-          color="primary"
-          data-testid="recipe-resume-cooking-button"
-          size="lg"
-          type="button"
-          variant="outline"
-          zen-button
-          (click)="startCooking()"
-        >
-          <zen-icon [icon]="chefHatIcon" [size]="20" />
-          <span>{{ 'RECIPES.RESUME_COOKING' | transloco }}</span>
-        </button>
-      }
-
       <button
         class="start-cooking-btn"
         color="primary"
@@ -257,7 +241,7 @@
         (click)="startCooking()"
       >
         <zen-icon [icon]="chefHatIcon" [size]="20" />
-        <span>{{ 'RECIPES.START_COOKING' | transloco }}</span>
+        <span>{{ (hasActiveSession() ? 'RECIPES.RESUME_COOKING' : 'RECIPES.START_COOKING') | transloco }}</span>
       </button>
     </article>
   }
