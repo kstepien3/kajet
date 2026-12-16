@@ -241,7 +241,7 @@
         (click)="startCooking()"
       >
         <zen-icon [icon]="chefHatIcon" [size]="20" />
-        <span>{{ 'RECIPES.START_COOKING' | transloco }}</span>
+        <span>{{ (hasActiveSession() ? 'RECIPES.RESUME_COOKING' : 'RECIPES.START_COOKING') | transloco }}</span>
       </button>
     </article>
   }

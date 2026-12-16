@@ -1,4 +1,51 @@
-import { resolveCookingLaunchInputs } from './cooking-launch';
+import { resolveCookingLaunchInputs, resolveSessionLaunchAction } from './cooking-launch';
+import { storedSession } from './testing/cooking-session.fixture';
+
+const RECIPE_ID = '33333333-3333-4333-8333-333333333333';
+const OTHER_RECIPE_ID = '44444444-4444-4444-8444-444444444444';
+
+const RUNNING_TIMER = {
+  stepId: 'step-1',
+  totalSeconds: 360,
+  remainingSeconds: 300,
+  targetEndTimestampMs: 1_800_000,
+  isRunning: true,
+  isFinished: false,
+  isAcknowledged: false,
+};
+
+describe('resolveSessionLaunchAction', () => {
+  it('should start fresh when no session is stored', () => {
+    expect(resolveSessionLaunchAction(null, RECIPE_ID, 2)).toBe('fresh');
+    expect(resolveSessionLaunchAction(null, RECIPE_ID, null)).toBe('fresh');
+  });
+
+  it('should resume the stored session for the same recipe on reload or direct visits', () => {
+    const stored = storedSession();
+    expect(resolveSessionLaunchAction(stored, RECIPE_ID, 2)).toBe('resume');
+    expect(resolveSessionLaunchAction(stored, RECIPE_ID, null)).toBe('resume');
+  });
+
+  it('should prompt before replacing another recipe session with active timers, and stay silent when idle', () => {
+    const active = storedSession({ timers: { 'step-1': RUNNING_TIMER } });
+    expect(resolveSessionLaunchAction(active, OTHER_RECIPE_ID, 2)).toBe('confirm-replace');
+
+    const idle = storedSession();
+    expect(resolveSessionLaunchAction(idle, OTHER_RECIPE_ID, 2)).toBe('fresh');
+  });
+
+  it('should prompt before restarting the same recipe with different portions while timers are active', () => {
+    const active = storedSession({ timers: { 'step-1': RUNNING_TIMER } });
+    expect(resolveSessionLaunchAction(active, RECIPE_ID, 3)).toBe('confirm-restart');
+    expect(resolveSessionLaunchAction(active, RECIPE_ID, 2)).toBe('resume');
+    expect(resolveSessionLaunchAction(active, RECIPE_ID, null)).toBe('resume');
+  });
+
+  it('should update portions in place when the stored session is idle', () => {
+    const idle = storedSession();
+    expect(resolveSessionLaunchAction(idle, RECIPE_ID, 3)).toBe('resume');
+  });
+});
 
 describe('resolveCookingLaunchInputs', () => {
   const recipeId = '11111111-1111-4111-8111-111111111111';

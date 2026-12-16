@@ -1,0 +1,88 @@
+import type { StepTimerState } from './cooking-session.types';
+
+/** Formats a countdown as zero-padded `MM:SS`, keeping minutes counting past 59 (prototype `formatTime`). */
+export function formatTimerCountdown(totalSeconds: number): string {
+  const safe = Math.max(0, Math.floor(totalSeconds));
+  const minutes = Math.floor(safe / 60);
+  const seconds = safe % 60;
+  return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+}
+
+/**
+ * Live countdown in whole seconds: derived from `targetEndTimestampMs - nowMs` (rounded up so
+ * `00:01` covers the final second) while running, and the frozen value while paused or finished.
+ */
+export function remainingSecondsFor(timer: StepTimerState, nowMs: number): number {
+  if (timer.isRunning && timer.targetEndTimestampMs !== null) {
+    return Math.max(0, Math.ceil((timer.targetEndTimestampMs - nowMs) / 1000));
+  }
+  return timer.remainingSeconds;
+}
+
+export function hasRunningTimers(timers: Readonly<Record<string, StepTimerState>>): boolean {
+  return Object.values(timers).some(timer => timer.isRunning);
+}
+
+/** Step ids whose running timer target has passed; drives both the tick and reload recovery. */
+export function overdueStepIds(timers: Readonly<Record<string, StepTimerState>>, nowMs: number): string[] {
+  return Object.values(timers)
+    .filter(timer => timer.isRunning && timer.targetEndTimestampMs !== null && timer.targetEndTimestampMs <= nowMs)
+    .map(timer => timer.stepId);
+}
+
+/** Transitions the given timers to `finished` (remaining 00:00, no target) in a new record. */
+export function expireInTimers(
+  timers: Readonly<Record<string, StepTimerState>>,
+  stepIds: readonly string[]
+): Record<string, StepTimerState> {
+  const nextTimers = { ...timers };
+  for (const stepId of stepIds) {
+    const timer = nextTimers[stepId];
+    if (!timer) continue;
+    nextTimers[stepId] = {
+      ...timer,
+      isRunning: false,
+      isFinished: true,
+      remainingSeconds: 0,
+      targetEndTimestampMs: null,
+    };
+  }
+  return nextTimers;
+}
+
+/**
+ * Builds the running timer for a start: a fresh round from `totalSeconds`, or a paused timer
+ * resumed from its frozen `remainingSeconds`. Anchored to `nowMs` so throttled tabs never drift.
+ */
+export function runningTimerState(
+  stepId: string,
+  totalSeconds: number,
+  existing: StepTimerState | undefined,
+  nowMs: number
+): StepTimerState {
+  const resumesPaused =
+    existing !== undefined &&
+    !existing.isFinished &&
+    existing.targetEndTimestampMs === null &&
+    existing.remainingSeconds > 0;
+  const remainingSeconds = resumesPaused ? existing.remainingSeconds : totalSeconds;
+  return {
+    stepId,
+    totalSeconds,
+    remainingSeconds,
+    targetEndTimestampMs: nowMs + remainingSeconds * 1000,
+    isRunning: true,
+    isFinished: false,
+    isAcknowledged: false,
+  };
+}
+
+/** Freezes a running timer at its current remaining seconds and drops the target timestamp. */
+export function pausedTimerState(timer: StepTimerState, nowMs: number): StepTimerState {
+  return {
+    ...timer,
+    isRunning: false,
+    remainingSeconds: remainingSecondsFor(timer, nowMs),
+    targetEndTimestampMs: null,
+  };
+}

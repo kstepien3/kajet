@@ -1,0 +1,141 @@
+import type { StepTimerState } from './cooking-session.types';
+import {
+  expireInTimers,
+  formatTimerCountdown,
+  hasRunningTimers,
+  overdueStepIds,
+  pausedTimerState,
+  remainingSecondsFor,
+  runningTimerState,
+} from './cooking-timer';
+
+function timer(overrides: Partial<StepTimerState> = {}): StepTimerState {
+  return {
+    stepId: 'step-1',
+    totalSeconds: 360,
+    remainingSeconds: 360,
+    targetEndTimestampMs: null,
+    isRunning: false,
+    isFinished: false,
+    isAcknowledged: false,
+    ...overrides,
+  };
+}
+
+describe('formatTimerCountdown', () => {
+  it('should format seconds as zero-padded MM:SS', () => {
+    expect(formatTimerCountdown(0)).toBe('00:00');
+    expect(formatTimerCountdown(5)).toBe('00:05');
+    expect(formatTimerCountdown(65)).toBe('01:05');
+    expect(formatTimerCountdown(360)).toBe('06:00');
+  });
+
+  it('should keep counting minutes past one hour instead of rolling over', () => {
+    expect(formatTimerCountdown(3599)).toBe('59:59');
+    expect(formatTimerCountdown(3600)).toBe('60:00');
+    expect(formatTimerCountdown(4525)).toBe('75:25');
+  });
+});
+
+describe('remainingSecondsFor', () => {
+  it('should derive the live countdown from targetEndTimestampMs while running', () => {
+    const running = timer({
+      remainingSeconds: 360,
+      targetEndTimestampMs: 10_000,
+      isRunning: true,
+    });
+
+    // The countdown rounds up so `00:01` covers the final second, hitting 00:00 at the target.
+    expect(remainingSecondsFor(running, 10_000 - 360_000)).toBe(360);
+    expect(remainingSecondsFor(running, 10_000 - 359_001)).toBe(360);
+    expect(remainingSecondsFor(running, 10_000 - 359_000)).toBe(359);
+    expect(remainingSecondsFor(running, 10_000 - 1_500)).toBe(2);
+    expect(remainingSecondsFor(running, 10_000 - 1_000)).toBe(1);
+    expect(remainingSecondsFor(running, 10_000 - 1)).toBe(1);
+    expect(remainingSecondsFor(running, 10_000)).toBe(0);
+  });
+
+  it('should clamp the derived countdown at zero when the target already passed', () => {
+    const running = timer({ targetEndTimestampMs: 10_000, isRunning: true });
+    expect(remainingSecondsFor(running, 999_000)).toBe(0);
+  });
+
+  it('should return the frozen remainingSeconds while paused or finished', () => {
+    const paused = timer({ remainingSeconds: 120 });
+    expect(remainingSecondsFor(paused, 5_000)).toBe(120);
+
+    const finished = timer({ remainingSeconds: 0, isFinished: true });
+    expect(remainingSecondsFor(finished, 5_000)).toBe(0);
+  });
+});
+
+describe('timer state transitions', () => {
+  it('should build a fresh running round anchored to nowMs', () => {
+    const running = runningTimerState('step-1', 360, undefined, 1_000);
+
+    expect(running).toEqual({
+      stepId: 'step-1',
+      totalSeconds: 360,
+      remainingSeconds: 360,
+      targetEndTimestampMs: 361_000,
+      isRunning: true,
+      isFinished: false,
+      isAcknowledged: false,
+    });
+  });
+
+  it('should resume a paused timer from its frozen remainingSeconds', () => {
+    const paused = timer({ remainingSeconds: 120 });
+    const resumed = runningTimerState('step-1', 360, paused, 1_000);
+
+    expect(resumed.remainingSeconds).toBe(120);
+    expect(resumed.targetEndTimestampMs).toBe(121_000);
+    expect(resumed.isRunning).toBe(true);
+  });
+
+  it('should start a new round when resuming a finished timer', () => {
+    const finished = timer({ remainingSeconds: 0, isFinished: true });
+    const resumed = runningTimerState('step-1', 360, finished, 1_000);
+
+    expect(resumed.remainingSeconds).toBe(360);
+    expect(resumed.isFinished).toBe(false);
+  });
+
+  it('should freeze a running timer at its derived remaining seconds', () => {
+    const running = timer({ remainingSeconds: 360, targetEndTimestampMs: 10_000, isRunning: true });
+    const paused = pausedTimerState(running, 8_500);
+
+    expect(paused.isRunning).toBe(false);
+    expect(paused.remainingSeconds).toBe(2);
+    expect(paused.targetEndTimestampMs).toBeNull();
+  });
+
+  it('should transition only the given step ids to finished in a new record', () => {
+    const first = timer({ stepId: 'step-1', targetEndTimestampMs: 10_000, isRunning: true });
+    const second = timer({ stepId: 'step-2', targetEndTimestampMs: 20_000, isRunning: true });
+    const timers = { 'step-1': first, 'step-2': second };
+
+    const expired = expireInTimers(timers, ['step-1']);
+
+    expect(expired['step-1']).toMatchObject({ isFinished: true, isRunning: false, remainingSeconds: 0 });
+    expect(expired['step-1'].targetEndTimestampMs).toBeNull();
+    // The source record stays untouched and the other timer keeps running.
+    expect(timers['step-1'].isRunning).toBe(true);
+    expect(expired['step-2']).toBe(second);
+  });
+
+  it('should list only running timers whose target already passed', () => {
+    const running = timer({ stepId: 'step-1', targetEndTimestampMs: 10_000, isRunning: true });
+    const paused = timer({ stepId: 'step-2' });
+    const upcoming = timer({ stepId: 'step-3', targetEndTimestampMs: 30_000, isRunning: true });
+
+    expect(overdueStepIds({ 'step-1': running, 'step-2': paused, 'step-3': upcoming }, 20_000)).toEqual(['step-1']);
+    expect(overdueStepIds({ 'step-1': running }, 9_000)).toEqual([]);
+  });
+
+  it('should detect running timers for the tick interval', () => {
+    expect(hasRunningTimers({})).toBe(false);
+    expect(hasRunningTimers({ 'step-1': timer({ isRunning: true }) })).toBe(true);
+    expect(hasRunningTimers({ 'step-1': timer() })).toBe(false);
+  });
+});

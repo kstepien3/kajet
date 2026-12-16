@@ -1,0 +1,26 @@
+<div class="confirm-dialog-content">
+  <p class="confirm-dialog-message">{{ data.body }}</p>
+  <div class="confirm-dialog-actions">
+    <button
+      data-testid="cooking-session-confirm-cancel-button"
+      type="button"
+      variant="outline"
+      zen-button
+      (click)="cancel()"
+    >
+      {{ 'COMMON.CANCEL' | transloco }}
+    </button>
+    @if (data.confirmLabel) {
+      <button
+        color="danger"
+        data-testid="cooking-session-confirm-accept-button"
+        type="button"
+        variant="solid"
+        zen-button
+        (click)="confirm()"
+      >
+        {{ data.confirmLabel }}
+      </button>
+    }
+  </div>
+</div>

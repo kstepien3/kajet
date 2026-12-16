@@ -1,81 +1,12 @@
-import { provideHttpClient } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
-import type { RecipeResponse } from '@kajet/shared-contracts';
-import { BehaviorSubject } from 'rxjs';
+import { ZenToastService } from '@ui/toast';
 import { vi } from 'vitest';
 
-import { CookingSessionStore } from '../../store/cooking-session.store';
+import { click, clickNth, setupCookingModeView as setup, text } from '../../testing/cooking-mode-view-harness';
 import { createMockCookingRecipe } from '../../testing/mock-cooking-recipe';
-import CookingModeView from './cooking-mode';
 
 describe('CookingModeView', () => {
   const recipe = createMockCookingRecipe();
-
-  async function setup(options?: {
-    recipe?: RecipeResponse;
-    state?: unknown;
-    skipFlush?: boolean;
-    error?: { status: number; statusText: string };
-  }) {
-    history.replaceState(options?.state ?? null, '');
-    const currentRecipe = options?.recipe ?? recipe;
-    const paramMap$ = new BehaviorSubject(convertToParamMap({ id: currentRecipe.id }));
-
-    await TestBed.configureTestingModule({
-      imports: [CookingModeView],
-      providers: [
-        provideZonelessChangeDetection(),
-        provideHttpClient(),
-        provideHttpClientTesting(),
-        provideRouter([]),
-        {
-          provide: ActivatedRoute,
-          useValue: { paramMap: paramMap$.asObservable() },
-        },
-      ],
-    }).compileComponents();
-
-    const httpTesting = TestBed.inject(HttpTestingController);
-    const router = TestBed.inject(Router);
-    const store = TestBed.inject(CookingSessionStore);
-    const navigateByUrlSpy = vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
-
-    const fixture = TestBed.createComponent(CookingModeView);
-    const request = httpTesting.expectOne(`/api/recipes/${currentRecipe.id}`);
-    if (!options?.skipFlush) {
-      if (options?.error) {
-        request.flush({ message: options.error.statusText }, options.error);
-      } else {
-        request.flush(currentRecipe);
-      }
-    }
-    await fixture.whenStable();
-
-    return {
-      fixture,
-      el: fixture.nativeElement as HTMLElement,
-      httpTesting,
-      request,
-      router,
-      store,
-      navigateByUrlSpy,
-    };
-  }
-
-  function click(el: HTMLElement, testId: string): void {
-    el.querySelector<HTMLButtonElement>(`[data-testid="${testId}"]`)?.click();
-  }
-
-  function clickNth(el: HTMLElement, testId: string, index: number): void {
-    el.querySelectorAll<HTMLButtonElement>(`[data-testid="${testId}"]`)[index]?.click();
-  }
-
-  function text(el: HTMLElement, testId: string): string {
-    return el.querySelector(`[data-testid="${testId}"]`)?.textContent?.trim() ?? '';
-  }
 
   it('should render the header, step counter with label, and step-scoped scaled ingredients from history.state', async () => {
     const { el, httpTesting } = await setup({ state: { cookPortions: 4, returnTo: '/meal-plan' } });
@@ -143,14 +74,19 @@ describe('CookingModeView', () => {
     httpTesting.verify();
   });
 
-  it('should navigate to the validated returnTo on Close and on Finish! on the last step', async () => {
+  it('should navigate to the validated returnTo on Close', async () => {
     const { el, fixture, httpTesting, navigateByUrlSpy } = await setup({ state: { returnTo: '/meal-plan' } });
 
     click(el, 'cooking-close-button');
     await fixture.whenStable();
     expect(navigateByUrlSpy).toHaveBeenCalledWith('/meal-plan');
 
-    navigateByUrlSpy.mockClear();
+    httpTesting.verify();
+  });
+
+  it('should clear the session and navigate to the validated returnTo on Finish! on the last step', async () => {
+    const { el, fixture, httpTesting, navigateByUrlSpy, store } = await setup({ state: { returnTo: '/meal-plan' } });
+
     click(el, 'cooking-next-button');
     click(el, 'cooking-next-button');
     await fixture.whenStable();
@@ -160,6 +96,7 @@ describe('CookingModeView', () => {
     click(el, 'cooking-finish-button');
     await fixture.whenStable();
     expect(navigateByUrlSpy).toHaveBeenCalledWith('/meal-plan');
+    expect(store.recipe()).toBeNull();
 
     httpTesting.verify();
   });
@@ -167,12 +104,18 @@ describe('CookingModeView', () => {
   it('should reflect completion in the strip and sheet after advancing with Next', async () => {
     const { el, fixture, httpTesting } = await setup();
 
+    // step-1 carries timerSeconds: Next skips its completion mark (#37 close-out guard) —
+    // it completes on timer expiry instead.
     click(el, 'cooking-next-button');
     await fixture.whenStable();
+    expect(el.querySelectorAll('[data-testid="cooking-strip-step"][data-color="success"]').length).toBe(0);
 
+    // step-2 has no timer: leaving it behind completes it.
+    click(el, 'cooking-next-button');
+    await fixture.whenStable();
     expect(el.querySelectorAll('[data-testid="cooking-strip-step"][data-color="success"]').length).toBe(1);
-    expect(el.querySelector('[data-testid="cooking-strip-step"]')?.getAttribute('aria-label')).toBe(
-      'Step 1, completed'
+    expect(el.querySelectorAll('[data-testid="cooking-strip-step"]')[1]?.getAttribute('aria-label')).toBe(
+      'Step 2, completed'
     );
 
     click(el, 'cooking-all-steps-button');
@@ -272,17 +215,23 @@ describe('CookingModeView', () => {
     httpTesting.verify();
   });
 
-  it('should clear the Back to Step button when advancing sequentially after a strip jump', async () => {
-    const { el, fixture, httpTesting } = await setup();
+  it('should keep the Back to Step button when advancing sequentially after a strip jump', async () => {
+    const { el, fixture, httpTesting, store } = await setup();
 
     clickNth(el, 'cooking-strip-step', 1);
     await fixture.whenStable();
     expect(el.querySelector('[data-testid="cooking-back-to-step-button"]')).not.toBeNull();
 
+    // Sequential navigation keeps the return affordance (prototype parity)...
     click(el, 'cooking-next-button');
     await fixture.whenStable();
-    expect(el.querySelector('[data-testid="cooking-back-to-step-button"]')).toBeNull();
+    expect(el.querySelector('[data-testid="cooking-back-to-step-button"]')).not.toBeNull();
     expect(text(el, 'cooking-step-counter')).toBe('Step 3 of 3');
+
+    // ...and landing on the recorded return step clears it.
+    store.goToStep(0);
+    await fixture.whenStable();
+    expect(el.querySelector('[data-testid="cooking-back-to-step-button"]')).toBeNull();
 
     httpTesting.verify();
   });
@@ -330,6 +279,24 @@ describe('CookingModeView', () => {
     httpTesting.verify();
   });
 
+  it('should show a farewell toast and leave cooking mode on Finish!', async () => {
+    const { el, fixture, httpTesting, store, navigateByUrlSpy } = await setup({ state: { returnTo: '/recipes' } });
+    const toastSpy = vi.spyOn(TestBed.inject(ZenToastService), 'show');
+
+    // Finish! only renders on the last step.
+    store.goToStep(2);
+    await fixture.whenStable();
+
+    click(el, 'cooking-finish-button');
+    await fixture.whenStable();
+
+    expect(toastSpy).toHaveBeenCalledWith(
+      expect.objectContaining({ message: 'Enjoy! Cooking finished.', variant: 'success' })
+    );
+    expect(navigateByUrlSpy).toHaveBeenCalledWith('/recipes');
+    httpTesting.verify();
+  });
+
   it('should show the loading state while the recipe request is pending', async () => {
     // `expectOne` consumes the pending request, so the test reuses the
     // `TestRequest` captured during setup instead of matching a second time.
@@ -338,7 +305,7 @@ describe('CookingModeView', () => {
     expect(el.querySelector('[data-testid="cooking-loading"]')).not.toBeNull();
     expect(el.querySelector('[data-testid="cooking-step-text"]')).toBeNull();
 
-    request.flush(recipe);
+    request?.flush(recipe);
     await fixture.whenStable();
 
     expect(el.querySelector('[data-testid="cooking-loading"]')).toBeNull();

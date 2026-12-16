@@ -1,8 +1,18 @@
 <section class="editor-card" data-testid="recipe-editor-steps-section">
   <div class="section-header-row">
-    <h2 class="section-heading">
-      {{ 'RECIPE_EDITOR.STEPS_HEADING' | transloco: { count: steps().length } }}
-    </h2>
+    <div class="section-heading-group">
+      <h2 class="section-heading">
+        {{ 'RECIPE_EDITOR.STEPS_HEADING' | transloco: { count: steps().length } }}
+      </h2>
+      @if (timerSummary(); as summary) {
+        <span class="steps-timer-summary" data-testid="editor-steps-timer-summary">
+          <zen-icon [icon]="clockIcon" [size]="14" />
+          <span>
+            {{ 'RECIPE_EDITOR.STEP_TIMERS_SUMMARY' | transloco: { count: summary.count, total: summary.total } }}
+          </span>
+        </span>
+      }
+    </div>
     <button
       color="primary"
       data-testid="editor-add-step"
@@ -88,6 +98,7 @@
         <div class="step-options-grid">
           <zen-input
             type="time"
+            [badInputMessage]="'RECIPE_EDITOR.STEP_TIMERS_INCOMPLETE_FIELD' | transloco"
             [formField]="stepField.timerDuration"
             [id]="'step-timer-' + idx"
             [label]="'RECIPE_EDITOR.STEP_TIMER_LABEL' | transloco"

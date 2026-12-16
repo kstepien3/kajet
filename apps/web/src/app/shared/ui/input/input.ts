@@ -7,6 +7,7 @@ import {
   input,
   model,
   output,
+  signal,
   viewChild,
 } from '@angular/core';
 import { ZenIcon } from '@ui/icon';
@@ -36,9 +37,24 @@ export class ZenInput extends ZenFormControl<string | number | null> {
   readonly ariaLabel = input<string | null>(null);
   readonly clearLabel = input<string>('Clear');
   readonly clearable = input(false, { transform: booleanAttribute });
+  /**
+   * Message shown while the native control is in its "suffering from bad input"
+   * state (e.g. a partially filled `time` input whose sanitized value is `''`).
+   * Without this, partial entries silently submit as empty and lose data.
+   */
+  readonly badInputMessage = input<string>('');
 
   readonly clear = output<void>();
   readonly inputElement = viewChild<ElementRef<HTMLInputElement>>('inputRef');
+
+  /**
+   * Live `validity.badInput` flag of the native input; refreshed on every input event.
+   * A plain public signal (like ZenChip's `selected`) — consumers only read it.
+   */
+  readonly nativeBadInput = signal(false);
+
+  protected readonly showBadInputError = computed(() => this.nativeBadInput() && this.badInputMessage().length > 0);
+  protected readonly showFieldError = computed(() => this.shouldShowError() || this.showBadInputError());
 
   protected readonly inputValue = computed(() => {
     const v = this.value();
@@ -63,6 +79,7 @@ export class ZenInput extends ZenFormControl<string | number | null> {
 
   onNativeInput(rawVal: string): void {
     if (this.disabled()) return;
+    this.syncNativeValidity();
     if (this.type() === 'number') {
       const num = rawVal === '' ? null : Number(rawVal);
       this.onInput(num);
@@ -73,7 +90,17 @@ export class ZenInput extends ZenFormControl<string | number | null> {
 
   onClear(): void {
     if (this.disabled()) return;
+    this.nativeBadInput.set(false);
     this.onInput(this.type() === 'number' ? null : '');
     this.clear.emit();
+  }
+
+  /**
+   * Re-reads `validity.badInput` from the native element. Partial `time` entries
+   * (e.g. minutes only) emit no `input` events at all in Chromium, so the blur
+   * handler is what catches them before submit.
+   */
+  protected syncNativeValidity(): void {
+    this.nativeBadInput.set(this.inputElement()?.nativeElement.validity.badInput ?? false);
   }
 }

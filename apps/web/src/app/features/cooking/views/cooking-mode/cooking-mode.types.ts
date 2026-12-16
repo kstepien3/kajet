@@ -23,3 +23,26 @@ export interface SheetStepView {
   readonly isDone: boolean;
   readonly segments: readonly StepTextSegment[];
 }
+
+export interface TimerPillView {
+  readonly stepId: string;
+  readonly stepNumber: number;
+  readonly label: string;
+  readonly countdown: string;
+  readonly isRunning: boolean;
+  readonly isFinished: boolean;
+  readonly isAcknowledged: boolean;
+}
+
+export interface StepTimerCardView {
+  readonly stepId: string;
+  readonly countdown: string;
+  readonly isRunning: boolean;
+  readonly hasStarted: boolean;
+}
+
+export interface SessionConfirmKeys {
+  readonly title: string;
+  readonly body: string;
+  readonly action: string;
+}
