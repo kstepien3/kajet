@@ -23,17 +23,23 @@ function timer(overrides: Partial<StepTimerState> = {}): StepTimerState {
 }
 
 describe('formatTimerCountdown', () => {
-  it('should format seconds as zero-padded MM:SS', () => {
+  it('should format sub-hour seconds as zero-padded MM:SS', () => {
     expect(formatTimerCountdown(0)).toBe('00:00');
     expect(formatTimerCountdown(5)).toBe('00:05');
+    expect(formatTimerCountdown(59)).toBe('00:59');
+    expect(formatTimerCountdown(60)).toBe('01:00');
     expect(formatTimerCountdown(65)).toBe('01:05');
     expect(formatTimerCountdown(360)).toBe('06:00');
   });
 
-  it('should keep counting minutes past one hour instead of rolling over', () => {
+  it('should keep counting minutes past 59 up to the last second below one hour', () => {
     expect(formatTimerCountdown(3599)).toBe('59:59');
-    expect(formatTimerCountdown(3600)).toBe('60:00');
-    expect(formatTimerCountdown(4525)).toBe('75:25');
+  });
+
+  it('should switch to zero-padded HH:MM:SS at one hour and above', () => {
+    expect(formatTimerCountdown(3600)).toBe('01:00:00');
+    expect(formatTimerCountdown(3661)).toBe('01:01:01');
+    expect(formatTimerCountdown(14400)).toBe('04:00:00');
   });
 });
 

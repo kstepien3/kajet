@@ -1,10 +1,17 @@
 import type { StepTimerState } from './cooking-session.types';
 
-/** Formats a countdown as zero-padded `MM:SS`, keeping minutes counting past 59 (prototype `formatTime`). */
+/**
+ * Formats a countdown: zero-padded `HH:MM:SS` for totals of one hour or more (`01:00:00`),
+ * `MM:SS` below that with minutes counting past 59 as today (`59:59`).
+ */
 export function formatTimerCountdown(totalSeconds: number): string {
   const safe = Math.max(0, Math.floor(totalSeconds));
-  const minutes = Math.floor(safe / 60);
+  const hours = Math.floor(safe / 3600);
+  const minutes = Math.floor((safe % 3600) / 60);
   const seconds = safe % 60;
+  if (hours > 0) {
+    return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+  }
   return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
 }
 
