@@ -3,8 +3,8 @@ import type { RecipeMicroStep, RecipeResponse } from '@kajet/shared-contracts';
 
 import { toScalableIngredients, toStepTimerMinutes } from '@/features/recipes';
 
-import { formatTimerCountdown, timerAdjustmentAvailability } from '../../cooking-timer';
 import type { StepTimerState } from '../../cooking-session.types';
+import { formatTimerCountdown, timerAdjustmentAvailability } from '../../cooking-timer';
 import type { SheetStepView, StepIngredientRow, StepTimerCardView, TimerPillView } from './cooking-mode.types';
 
 /** Step-scoped ingredient rows for one micro-step, scaled to the cook's portions (#37). */

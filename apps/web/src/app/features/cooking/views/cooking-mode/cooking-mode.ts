@@ -51,8 +51,8 @@ import type {
 } from './cooking-mode.types';
 import {
   buildSheetStepViews,
-  buildStepTimerCardView,
   buildStepIngredientRows,
+  buildStepTimerCardView,
   buildTimerPillViews,
 } from './cooking-mode.view-model';
 
