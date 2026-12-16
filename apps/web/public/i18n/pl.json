@@ -52,6 +52,8 @@
     "ALL_STEPS": "Wszystkie kroki",
     "BACK": "Wróć",
     "BACK_TO_LATEST_STEP": "Wróć do aktualnego kroku",
+    "BANNER_ARIA": "Aktywna sesja gotowania",
+    "BANNER_DISMISS": "Odrzuć sesję gotowania",
     "DISCARD_ACTION": "Zamknij i odrzuć",
     "DISCARD_BODY": "Minutnik nadal działa albo czeka na potwierdzenie. Zamknięcie odrzuci sesję i jej minutniki.",
     "DISCARD_TITLE": "Zamknąć tryb gotowania?",

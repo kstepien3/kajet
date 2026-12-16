@@ -1,0 +1,35 @@
+@if (isVisible()) {
+  <div class="cooking-banner" data-testid="cooking-banner" [attr.aria-label]="'COOKING.BANNER_ARIA' | transloco">
+    <a class="cooking-banner-link" data-testid="cooking-banner-link" [routerLink]="[cookPath, recipeId()]">
+      <span class="cooking-banner-text">
+        <span class="cooking-banner-title" data-testid="cooking-banner-title">{{ title() }}</span>
+        <span class="cooking-banner-step" data-testid="cooking-banner-step">{{ stepText() }}</span>
+      </span>
+
+      @if (timerChip(); as chip) {
+        <span
+          class="cooking-banner-chip"
+          data-testid="cooking-banner-timer"
+          [class.is-finished-unacknowledged]="chip.isFinishedUnacknowledged"
+        >
+          <zen-icon class="cooking-banner-chip-bell" [icon]="bellRingIcon" [size]="14" />
+          <span class="cooking-banner-chip-countdown">{{ chip.label }} · {{ chip.countdown }}</span>
+        </span>
+      }
+    </a>
+
+    <button
+      class="cooking-banner-dismiss"
+      data-testid="cooking-banner-dismiss"
+      shape="square"
+      size="sm"
+      type="button"
+      variant="ghost"
+      zen-button
+      [attr.aria-label]="'COOKING.BANNER_DISMISS' | transloco"
+      (click)="onDismiss()"
+    >
+      <zen-icon [icon]="xIcon" [size]="16" />
+    </button>
+  </div>
+}

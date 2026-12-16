@@ -52,6 +52,8 @@
     "ALL_STEPS": "All steps",
     "BACK": "Back",
     "BACK_TO_LATEST_STEP": "Go back to latest step",
+    "BANNER_ARIA": "Active cooking session",
+    "BANNER_DISMISS": "Discard cooking session",
     "DISCARD_ACTION": "Close & discard",
     "DISCARD_BODY": "A timer is still running or waiting to be acknowledged. Closing now will discard the session and its timers.",
     "DISCARD_TITLE": "Close Cooking Mode?",

@@ -1,6 +1,7 @@
 import { Component, input, output } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 
+import { ActiveCookingBanner } from './components/active-cooking-banner/active-cooking-banner';
 import { AppShellBottomNav } from './components/app-shell-bottom-nav/app-shell-bottom-nav';
 import { AppShellMobileTopbar } from './components/app-shell-mobile-topbar/app-shell-mobile-topbar';
 import { AppShellSidebar } from './components/app-shell-sidebar/app-shell-sidebar';
@@ -19,7 +20,7 @@ export interface ShellNavItem {
   selector: 'zen-app-shell',
   templateUrl: './app-shell.html',
   styleUrl: './app-shell.scss',
-  imports: [RouterOutlet, AppShellSidebar, AppShellMobileTopbar, AppShellBottomNav],
+  imports: [RouterOutlet, ActiveCookingBanner, AppShellSidebar, AppShellMobileTopbar, AppShellBottomNav],
 })
 export class AppShell {
   readonly desktopNavItems = input.required<readonly ShellNavItem[]>();
