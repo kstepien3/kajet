@@ -56,25 +56,6 @@ import type {
   TimerPillView,
 } from './cooking-mode.types';
 
-// Dialog copy is referenced through variables; `marker()` wraps each key for transloco extraction.
-const DISCARD_DIALOG_KEYS: SessionConfirmKeys = {
-  title: marker('COOKING.DISCARD_TITLE'),
-  body: marker('COOKING.DISCARD_BODY'),
-  action: marker('COOKING.DISCARD_ACTION'),
-};
-
-const REPLACE_DIALOG_KEYS: SessionConfirmKeys = {
-  title: marker('COOKING.REPLACE_TITLE'),
-  body: marker('COOKING.REPLACE_BODY'),
-  action: marker('COOKING.REPLACE_ACTION'),
-};
-
-const RESTART_DIALOG_KEYS: SessionConfirmKeys = {
-  title: marker('COOKING.RESTART_TITLE'),
-  body: marker('COOKING.RESTART_BODY'),
-  action: marker('COOKING.RESTART_ACTION'),
-};
-
 /**
  * Distraction-free Cooking Mode rendered outside the app shell (`/cook/:id`).
  * Deliberately macro-free in both Simple and Macro Mode (The Parents Test).
@@ -213,6 +194,25 @@ export default class CookingModeView {
   // Tracked by the computeds that translate strings so they re-run on language change.
   readonly #activeLang = toSignal(this.#transloco.langChanges$, { initialValue: this.#transloco.getActiveLang() });
 
+  // Dialog copy is referenced through variables; `marker()` wraps each key for transloco extraction.
+  readonly #discardDialogKeys: SessionConfirmKeys = {
+    title: marker('COOKING.DISCARD_TITLE'),
+    body: marker('COOKING.DISCARD_BODY'),
+    action: marker('COOKING.DISCARD_ACTION'),
+  };
+
+  readonly #replaceDialogKeys: SessionConfirmKeys = {
+    title: marker('COOKING.REPLACE_TITLE'),
+    body: marker('COOKING.REPLACE_BODY'),
+    action: marker('COOKING.REPLACE_ACTION'),
+  };
+
+  readonly #restartDialogKeys: SessionConfirmKeys = {
+    title: marker('COOKING.RESTART_TITLE'),
+    body: marker('COOKING.RESTART_BODY'),
+    action: marker('COOKING.RESTART_ACTION'),
+  };
+
   constructor() {
     void this.wakeLock.request();
     this.#destroyRef.onDestroy(() => this.wakeLock.release());
@@ -324,7 +324,7 @@ export default class CookingModeView {
   }
 
   async #confirmDiscardAndExit(): Promise<void> {
-    const confirmed = await this.#openSessionConfirmDialog(DISCARD_DIALOG_KEYS);
+    const confirmed = await this.#openSessionConfirmDialog(this.#discardDialogKeys);
     if (confirmed) this.#leaveCooking();
   }
 
@@ -381,7 +381,7 @@ export default class CookingModeView {
 
   async #confirmLaunch(recipeId: string, launchPortions: number | null, kind: 'replace' | 'restart'): Promise<void> {
     const confirmed = await this.#openSessionConfirmDialog(
-      kind === 'replace' ? REPLACE_DIALOG_KEYS : RESTART_DIALOG_KEYS
+      kind === 'replace' ? this.#replaceDialogKeys : this.#restartDialogKeys
     );
     if (confirmed) {
       this.#audioCue.unlock();

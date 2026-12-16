@@ -1,13 +1,5 @@
 import { DestroyRef, DOCUMENT, inject, Service } from '@angular/core';
 
-/** Soft two-tone "ding-dong" (E5 -> A5); peak gain kept low so the chime never jars the kitchen. */
-const CHIME_PEAK_GAIN = 0.16;
-const CHIME_NOTE_SECONDS = 0.16;
-const CHIME_SECOND_NOTE_OFFSET_SECONDS = 0.18;
-const CHIME_ATTACK_SECONDS = 0.02;
-const CHIME_CANCEL_FADE_SECONDS = 0.01;
-const CHIME_CANCEL_STOP_SECONDS = 0.05;
-
 /**
  * Synthesizes the Cooking Mode completion chime with the Web Audio API — zero external audio
  * assets. Browsers keep a fresh `AudioContext` suspended until a user gesture, so `unlock()`
@@ -15,6 +7,14 @@ const CHIME_CANCEL_STOP_SECONDS = 0.05;
  */
 @Service()
 export class AudioCueService {
+  /** Soft two-tone "ding-dong" (E5 -> A5); peak gain kept low so the chime never jars the kitchen. */
+  readonly #chimePeakGain = 0.16;
+  readonly #chimeNoteSeconds = 0.16;
+  readonly #chimeSecondNoteOffsetSeconds = 0.18;
+  readonly #chimeAttackSeconds = 0.02;
+  readonly #chimeCancelFadeSeconds = 0.01;
+  readonly #chimeCancelStopSeconds = 0.05;
+
   readonly #document = inject(DOCUMENT);
   readonly #destroyRef = inject(DestroyRef);
 
@@ -74,8 +74,8 @@ export class AudioCueService {
     const now = context.currentTime;
     for (const voice of this.#voices) {
       voice.gain.gain.cancelScheduledValues(now);
-      voice.gain.gain.setTargetAtTime(0, now, CHIME_CANCEL_FADE_SECONDS);
-      voice.oscillator.stop(now + CHIME_CANCEL_STOP_SECONDS);
+      voice.gain.gain.setTargetAtTime(0, now, this.#chimeCancelFadeSeconds);
+      voice.oscillator.stop(now + this.#chimeCancelStopSeconds);
     }
     this.#voices.clear();
   }
@@ -96,7 +96,7 @@ export class AudioCueService {
 
     const startAt = context.currentTime;
     this.#playTone(context, 659.25, startAt, 0.32);
-    this.#playTone(context, 880.0, startAt + CHIME_SECOND_NOTE_OFFSET_SECONDS, 0.45);
+    this.#playTone(context, 880.0, startAt + this.#chimeSecondNoteOffsetSeconds, 0.45);
   }
 
   #playTone(context: AudioContext, frequency: number, startAt: number, durationSeconds: number): void {
@@ -113,12 +113,12 @@ export class AudioCueService {
 
     // Ramp the gain from/to (near-)zero instead of switching at full amplitude: no clicks or pops.
     gain.gain.setValueAtTime(0, startAt);
-    gain.gain.linearRampToValueAtTime(CHIME_PEAK_GAIN, startAt + CHIME_ATTACK_SECONDS);
+    gain.gain.linearRampToValueAtTime(this.#chimePeakGain, startAt + this.#chimeAttackSeconds);
     gain.gain.exponentialRampToValueAtTime(0.0001, startAt + durationSeconds);
 
     oscillator.connect(gain);
     gain.connect(context.destination);
     oscillator.start(startAt);
-    oscillator.stop(startAt + durationSeconds + CHIME_NOTE_SECONDS);
+    oscillator.stop(startAt + durationSeconds + this.#chimeNoteSeconds);
   }
 }

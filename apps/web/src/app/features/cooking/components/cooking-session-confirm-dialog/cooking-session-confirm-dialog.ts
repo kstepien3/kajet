@@ -11,57 +11,8 @@ export interface CookingSessionConfirmData {
 @Component({
   selector: 'app-cooking-session-confirm-dialog',
   imports: [TranslocoPipe, ZenButton],
-  template: `
-    <div class="confirm-dialog-content">
-      <p class="confirm-dialog-message">{{ data.body }}</p>
-      <div class="confirm-dialog-actions">
-        <button
-          data-testid="cooking-session-confirm-cancel-button"
-          type="button"
-          variant="outline"
-          zen-button
-          (click)="cancel()"
-        >
-          {{ 'COMMON.CANCEL' | transloco }}
-        </button>
-        @if (data.confirmLabel) {
-          <button
-            color="danger"
-            data-testid="cooking-session-confirm-accept-button"
-            type="button"
-            variant="solid"
-            zen-button
-            (click)="confirm()"
-          >
-            {{ data.confirmLabel }}
-          </button>
-        }
-      </div>
-    </div>
-  `,
-  styles: [
-    `
-      .confirm-dialog-content {
-        display: flex;
-        flex-direction: column;
-        gap: var(--space-5);
-      }
-
-      .confirm-dialog-message {
-        margin: 0;
-        color: var(--foreground);
-        font-size: var(--text-sm);
-        line-height: 1.5;
-      }
-
-      .confirm-dialog-actions {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: flex-end;
-        gap: var(--space-3);
-      }
-    `,
-  ],
+  templateUrl: './cooking-session-confirm-dialog.html',
+  styleUrl: './cooking-session-confirm-dialog.scss',
 })
 export class CookingSessionConfirmDialog {
   readonly data: CookingSessionConfirmData = this.#readDialogData();
