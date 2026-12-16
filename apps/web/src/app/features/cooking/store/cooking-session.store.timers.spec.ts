@@ -179,7 +179,7 @@ describe('CookingSessionStore step timers', () => {
       expect(chimeSpy).toHaveBeenCalledTimes(1);
       expect(toastSpy).toHaveBeenCalledTimes(1);
       expect(toastSpy).toHaveBeenCalledWith(
-        expect.objectContaining({ message: 'Timers finished: Simmer sauce, Set eggs', variant: 'success' })
+        expect.objectContaining({ message: 'Timers finished: Simmer sauce and Set eggs', variant: 'success' })
       );
       httpTesting.verify();
     });

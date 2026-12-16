@@ -30,6 +30,7 @@ import {
   mergeIds,
   resolveCookingErrorKey,
   resolveLaunchCommit,
+  unmarkExpiryCompletion,
   validateRestoredSession,
 } from './cooking-session.store.state';
 
@@ -152,7 +153,9 @@ export const CookingSessionStore = signalStore(
       const message =
         labels.length === 1
           ? transloco.translate('COOKING.TIMER_FINISHED', { label: labels[0] })
-          : transloco.translate('COOKING.TIMERS_FINISHED', { labels: labels.join(', ') });
+          : transloco.translate('COOKING.TIMERS_FINISHED', {
+              labels: new Intl.ListFormat(transloco.getActiveLang()).format(labels),
+            });
       toast.show({ message, variant: 'success' });
 
       persist();
@@ -301,16 +304,10 @@ export const CookingSessionStore = signalStore(
         audioCue.unlock();
         const now = Date.now();
         // A restart of an expired timer is a fresh round: un-mark its expiry completion (as Reset does).
-        let completedStepIds = store.completedStepIds();
-        let autoCompletedStepIds = store.autoCompletedStepIds();
-        if (existing?.isFinished && autoCompletedStepIds.includes(stepId)) {
-          completedStepIds = completedStepIds.filter(id => id !== stepId);
-          autoCompletedStepIds = autoCompletedStepIds.filter(id => id !== stepId);
-        }
+        const unmarked = unmarkExpiryCompletion(stepId, store.completedStepIds(), store.autoCompletedStepIds());
         patchState(store, {
           nowMs: now,
-          completedStepIds,
-          autoCompletedStepIds,
+          ...unmarked,
           timers: { ...store.timers(), [stepId]: runningTimerState(stepId, step.timerSeconds, existing, now) },
         });
         persist();
@@ -348,14 +345,9 @@ export const CookingSessionStore = signalStore(
         const timers = { ...store.timers() };
         delete timers[stepId];
 
-        let completedStepIds = store.completedStepIds();
-        let autoCompletedStepIds = store.autoCompletedStepIds();
-        if (autoCompletedStepIds.includes(stepId)) {
-          completedStepIds = completedStepIds.filter(id => id !== stepId);
-          autoCompletedStepIds = autoCompletedStepIds.filter(id => id !== stepId);
-        }
-
-        patchState(store, { timers, completedStepIds, autoCompletedStepIds, nowMs: Date.now() });
+        // Un-mark the expiry completion only for timer-expiry completions (Reset semantics).
+        const unmarked = unmarkExpiryCompletion(stepId, store.completedStepIds(), store.autoCompletedStepIds());
+        patchState(store, { timers, ...unmarked, nowMs: Date.now() });
         persist();
         ensureTicking();
       },

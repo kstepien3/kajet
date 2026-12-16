@@ -130,12 +130,13 @@ export function resolveLaunchCommit(
 
 /**
  * Drops restored timers/completions whose steps vanished from the recipe and clamps the step
- * indexes to it. A no-op for fresh sessions; sanitizes restored ones. `session` is the store
- * itself (signal accessors), so the restored values are read exactly once at validation time.
+ * indexes to it. A no-op for fresh sessions; sanitizes restored ones. `store` is the
+ * CookingSessionStore itself (signal accessors), so the restored values are read exactly once
+ * at validation time.
  */
 export function validateRestoredSession(
   recipe: RecipeResponse,
-  session: {
+  store: {
     timers: () => Readonly<Record<string, StepTimerState>>;
     completedStepIds: () => readonly string[];
     autoCompletedStepIds: () => readonly string[];
@@ -146,16 +147,33 @@ export function validateRestoredSession(
   const steps = [...recipe.steps].sort((a, b) => a.order - b.order);
   const validStepIds = new Set(steps.map(step => step.id));
   const timers: Record<string, StepTimerState> = {};
-  for (const [stepId, timer] of Object.entries(session.timers())) {
+  for (const [stepId, timer] of Object.entries(store.timers())) {
     if (validStepIds.has(stepId)) timers[stepId] = timer;
   }
   const lastIndex = Math.max(0, steps.length - 1);
-  const returnIndex = session.returnStepIndex();
+  const returnIndex = store.returnStepIndex();
   return {
     timers,
-    completedStepIds: session.completedStepIds().filter(stepId => validStepIds.has(stepId)),
-    autoCompletedStepIds: session.autoCompletedStepIds().filter(stepId => validStepIds.has(stepId)),
-    currentStepIndex: Math.min(session.currentStepIndex(), lastIndex),
+    completedStepIds: store.completedStepIds().filter(stepId => validStepIds.has(stepId)),
+    autoCompletedStepIds: store.autoCompletedStepIds().filter(stepId => validStepIds.has(stepId)),
+    currentStepIndex: Math.min(store.currentStepIndex(), lastIndex),
     returnStepIndex: returnIndex === null ? null : Math.min(returnIndex, lastIndex),
+  };
+}
+
+/**
+ * Drops a step's timer-expiry completion from both completion lists — shared by `Reset` and by
+ * restarting an expired timer, so a fresh round never shows the step checked while it runs.
+ * A step completed via `Next` (not in `autoCompletedStepIds`) is left untouched.
+ */
+export function unmarkExpiryCompletion(
+  stepId: string,
+  completedStepIds: readonly string[],
+  autoCompletedStepIds: readonly string[]
+): { completedStepIds: readonly string[]; autoCompletedStepIds: readonly string[] } {
+  if (!autoCompletedStepIds.includes(stepId)) return { completedStepIds, autoCompletedStepIds };
+  return {
+    completedStepIds: completedStepIds.filter(id => id !== stepId),
+    autoCompletedStepIds: autoCompletedStepIds.filter(id => id !== stepId),
   };
 }
