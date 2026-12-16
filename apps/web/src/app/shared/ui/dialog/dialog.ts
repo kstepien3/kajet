@@ -7,33 +7,7 @@ type DialogSize = 'sm' | 'md' | 'lg' | 'xl' | 'full';
 @Component({
   // eslint-disable-next-line @angular-eslint/component-selector
   selector: 'dialog[zen-dialog]',
-  template: `
-    @if (header()) {
-      <header class="zen-dialog-header">
-        <div class="zen-dialog-header-text">
-          <div class="zen-dialog-title-row">
-            @if (icon(); as iconName) {
-              <span class="zen-dialog-icon-badge">
-                <zen-icon [icon]="iconName" [size]="18" />
-              </span>
-            }
-            <h2>{{ header() }}</h2>
-          </div>
-          @if (description()) {
-            <p class="zen-dialog-description">{{ description() }}</p>
-          }
-        </div>
-        @if (closable()) {
-          <button class="zen-dialog-close" type="button" [attr.aria-label]="closeLabel()" (click)="onClose()">
-            <zen-icon [icon]="closeIcon" [size]="20" />
-          </button>
-        }
-      </header>
-    }
-    <div class="zen-dialog-content">
-      <ng-content />
-    </div>
-  `,
+  templateUrl: './dialog.html',
   styleUrl: './dialog.scss',
   imports: [ZenIcon],
   host: {

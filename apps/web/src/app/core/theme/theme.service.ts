@@ -16,10 +16,6 @@ import {
 export const LIGHT_THEME_COLOR = '#FAF8F4';
 export const DARK_THEME_COLOR = '#1C1B18';
 
-function supportsViewTransition(doc: Document): doc is ViewTransitionDocument {
-  return 'startViewTransition' in doc && typeof doc.startViewTransition === 'function';
-}
-
 @Service()
 export class ThemeService {
   readonly theme: WritableSignal<Theme>;
@@ -69,7 +65,7 @@ export class ThemeService {
       typeof window.matchMedia === 'function' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    if (!supportsViewTransition(doc) || prefersReducedMotion) {
+    if (!this.#supportsViewTransition(doc) || prefersReducedMotion) {
       this.setTheme(theme);
       return;
     }
@@ -97,6 +93,10 @@ export class ThemeService {
         );
       })
       .catch(() => undefined);
+  }
+
+  #supportsViewTransition(doc: Document): doc is ViewTransitionDocument {
+    return 'startViewTransition' in doc && typeof doc.startViewTransition === 'function';
   }
 
   #resolveOrigin(origin?: MouseEvent | HTMLElement | { x: number; y: number }): { x: number; y: number } {

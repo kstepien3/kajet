@@ -1,0 +1,12 @@
+<zen-app-shell
+  [desktopNavItems]="desktopNavItems"
+  [displayName]="displayName()"
+  [householdName]="hasActiveHousehold() ? ('COMMON.HOUSEHOLD' | transloco) : null"
+  [isMacroMode]="isMacroMode()"
+  [isUpdatingMode]="isUpdatingMode()"
+  [mobileNavItems]="mobileNavItems"
+  [profilePath]="profilePath"
+  (addRecipe)="openAddRecipeDialog()"
+  (signOut)="logout()"
+  (toggleMode)="toggleAppMode()"
+/>

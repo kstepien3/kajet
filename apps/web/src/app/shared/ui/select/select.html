@@ -1,0 +1,28 @@
+@if (label()) {
+  <zen-label [disabled]="disabled()" [for]="id()" [required]="required()">{{ label() }}</zen-label>
+}
+<div class="zen-select-wrapper" [class.is-disabled]="disabled()" [class.is-invalid]="shouldShowError()">
+  <select
+    #selectRef
+    [attr.aria-describedby]="describedBy() || null"
+    [attr.aria-invalid]="shouldShowError() || null"
+    [attr.aria-label]="ariaLabel() || null"
+    [disabled]="disabled()"
+    [id]="id()"
+    [required]="required()"
+    [value]="selectValue()"
+    (change)="onSelectChange(selectRef.value)"
+  >
+    <ng-content />
+  </select>
+  <span aria-hidden="true" class="zen-select-arrow">
+    <zen-icon [icon]="chevronDownIcon" [size]="16" />
+  </span>
+</div>
+@if (shouldShowError()) {
+  @for (error of errors(); track $index) {
+    <zen-hint severity="error">{{ error.message }}</zen-hint>
+  }
+} @else if (hint()) {
+  <zen-hint>{{ hint() }}</zen-hint>
+}

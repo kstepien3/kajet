@@ -9,20 +9,7 @@ import { MEAL_SLOT_ALL_META, MEAL_SLOT_META } from '../meal-slot.meta';
 @Component({
   selector: 'app-meal-slot-badge',
   imports: [TranslocoPipe, ZenBadge, ZenIcon],
-  template: `
-    @if (meta(); as info) {
-      <zen-badge
-        class="meal-slot-badge"
-        data-testid="meal-slot-badge"
-        variant="subtle"
-        [attr.data-slot]="info.id"
-        [size]="size()"
-      >
-        <zen-icon class="meal-slot-icon" [icon]="info.icon" [size]="size() === 'md' ? 14 : 11" />
-        <span>{{ info.labelKey | transloco }}</span>
-      </zen-badge>
-    }
-  `,
+  templateUrl: './meal-slot-badge.html',
   styleUrl: './meal-slot-badge.scss',
 })
 export class MealSlotBadge {

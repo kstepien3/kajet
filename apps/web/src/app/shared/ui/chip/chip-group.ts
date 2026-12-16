@@ -20,37 +20,7 @@ import {
  */
 @Component({
   selector: 'zen-chip-group',
-  template: `
-    @if (label()) {
-      <zen-label [attr.id]="labelId()" [disabled]="disabled()" [required]="required()">{{ label() }}</zen-label>
-    }
-    <div
-      class="zen-chip-group"
-      [attr.aria-label]="ariaLabel()"
-      [attr.aria-labelledby]="label() ? labelId() : null"
-      [attr.data-color]="color()"
-      [attr.data-size]="size()"
-      [attr.data-variant]="variant()"
-      [attr.role]="selectionMode() === 'single' ? 'radiogroup' : 'group'"
-      [id]="id()"
-    >
-      @if (options().length > 0) {
-        @for (opt of options(); track opt.value) {
-          <button type="button" zen-chip [disabled]="disabled() || !!opt.disabled" [value]="opt.value">
-            {{ opt.label }}
-          </button>
-        }
-      }
-      <ng-content />
-    </div>
-    @if (shouldShowError()) {
-      @for (error of errors(); track $index) {
-        <zen-hint severity="error">{{ error.message }}</zen-hint>
-      }
-    } @else if (hint()) {
-      <zen-hint>{{ hint() }}</zen-hint>
-    }
-  `,
+  templateUrl: './chip-group.html',
   styleUrl: './chip-group.scss',
   imports: [ZenHint, ZenLabel, ZenChip],
   providers: [

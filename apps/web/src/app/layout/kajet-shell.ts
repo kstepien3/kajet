@@ -12,20 +12,7 @@ import { DESKTOP_NAV_ITEMS, MOBILE_BOTTOM_NAV_ITEMS } from './kajet-shell.consta
 @Component({
   selector: 'app-kajet-shell',
   imports: [AppShell, TranslocoPipe],
-  template: `
-    <zen-app-shell
-      [desktopNavItems]="desktopNavItems"
-      [displayName]="displayName()"
-      [householdName]="hasActiveHousehold() ? ('COMMON.HOUSEHOLD' | transloco) : null"
-      [isMacroMode]="isMacroMode()"
-      [isUpdatingMode]="isUpdatingMode()"
-      [mobileNavItems]="mobileNavItems"
-      [profilePath]="profilePath"
-      (addRecipe)="openAddRecipeDialog()"
-      (signOut)="logout()"
-      (toggleMode)="toggleAppMode()"
-    />
-  `,
+  templateUrl: './kajet-shell.html',
 })
 export default class KajetShell {
   readonly desktopNavItems = DESKTOP_NAV_ITEMS;
