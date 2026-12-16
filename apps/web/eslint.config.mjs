@@ -192,6 +192,19 @@ export default defineConfig([
     },
   },
   {
+    files: ['**/*.ts'],
+    ignores: ['**/*.spec.ts'],
+    rules: {
+      '@angular-eslint/component-max-inline-declarations': [
+        'error',
+        {
+          template: 10,
+          styles: 10,
+        },
+      ],
+    },
+  },
+  {
     files: ['**/*.html'],
     extends: [prettierRecommended],
     plugins: {

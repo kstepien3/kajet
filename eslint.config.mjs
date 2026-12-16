@@ -211,6 +211,20 @@ export default defineConfig([
     },
   },
   {
+    files: ['**/*.ts'],
+    ignores: ['**/*.spec.ts', '**/*.test.ts', '**/*.e2e-spec.ts', 'apps/*-e2e/**'],
+    plugins: { kajetShared: kajetRulesPlugin },
+    rules: {
+      'kajetShared/no-top-level-class-helpers': [
+        'error',
+        {
+          allowInDecorators: true,
+          onlyDecoratedClasses: true,
+        },
+      ],
+    },
+  },
+  {
     files: ['**/src/**/*.ts'],
     ignores: [
       '**/*.spec.ts',
