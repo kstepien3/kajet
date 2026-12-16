@@ -102,32 +102,22 @@
   margin-inline: auto;
 }
 
-.cooking-timer-pill {
-  // Parents Test: ~40px touch target overrides the prototype's compact pill.
-  min-block-size: 2.5rem;
-  border-color: var(--timer-bar-border);
-  background: var(--card);
-  color: var(--foreground);
-  font-variant-numeric: tabular-nums;
-}
-
+// The pill's visuals come from the `.timer-pill` theme tier on .cooking-timer-bar-inner
+// (styling.md rule 3): feature styles own layout only, never the @ui/* host paint, and the
+// 40px Parents Test target is the default --zen-button-height contract.
 .cooking-timer-pill-bell {
   color: var(--timer-bar-icon);
 }
 
 .cooking-timer-pill-label {
   font-weight: var(--font-bold);
+  font-variant-numeric: tabular-nums;
 }
 
-// Finished, unacknowledged pills flip to terracotta until tapped.
-.cooking-timer-pill-finished {
-  border-color: var(--primary);
-  background: var(--primary);
+// Finished, unacknowledged pills flip to the solid/primary button inputs until tapped; the
+// bell follows the primary fill's foreground.
+.cooking-timer-pill-finished .cooking-timer-pill-bell {
   color: var(--primary-foreground);
-
-  .cooking-timer-pill-bell {
-    color: var(--primary-foreground);
-  }
 }
 
 @media (prefers-reduced-motion: no-preference) {

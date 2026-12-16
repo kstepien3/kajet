@@ -167,6 +167,7 @@ export default class CookingModeView {
           isRunning: timer.isRunning,
           isFinished: timer.isFinished,
           isAcknowledged: timer.isAcknowledged,
+          isFinishedUnacknowledged: timer.isFinished && !timer.isAcknowledged,
         };
       });
   });

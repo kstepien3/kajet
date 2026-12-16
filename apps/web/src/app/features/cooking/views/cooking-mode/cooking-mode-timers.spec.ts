@@ -79,6 +79,9 @@ describe('CookingModeView timers & guards', () => {
 
       const pill = el.querySelector<HTMLButtonElement>('[data-testid="cooking-timer-pill"]');
       expect(pill?.classList.contains('cooking-timer-pill-finished')).toBe(true);
+      // Finished-unacknowledged: the solid/primary inputs paint the terracotta fill.
+      expect(pill?.getAttribute('data-variant')).toBe('solid');
+      expect(pill?.getAttribute('data-color')).toBe('primary');
 
       pill?.click();
       await vi.advanceTimersByTimeAsync(0);
@@ -86,6 +89,12 @@ describe('CookingModeView timers & guards', () => {
       expect(
         el.querySelector('[data-testid="cooking-timer-pill"]')?.classList.contains('cooking-timer-pill-finished')
       ).toBe(false);
+
+      // Acknowledged: back to the calm outline tier, still showing the frozen 00:00.
+      const acknowledged = el.querySelector<HTMLButtonElement>('[data-testid="cooking-timer-pill"]');
+      expect(acknowledged?.getAttribute('data-variant')).toBe('outline');
+      expect(acknowledged?.getAttribute('data-color')).toBe('neutral');
+      expect(text(el, 'cooking-timer-pill-label')).toBe('Simmer sauce: 00:00');
 
       httpTesting.verify();
     });
@@ -104,6 +113,10 @@ describe('CookingModeView timers & guards', () => {
       const bar = el.querySelector('[data-testid="cooking-timer-bar"]');
       expect(bar).not.toBeNull();
       expect(text(el, 'cooking-timer-pill-label')).toBe('Simmer sauce: 05:00');
+      // Running pills stay on the calm outline tier (the .timer-pill theme tier paints them).
+      const pill = el.querySelector<HTMLButtonElement>('[data-testid="cooking-timer-pill"]');
+      expect(pill?.getAttribute('data-variant')).toBe('outline');
+      expect(pill?.getAttribute('data-color')).toBe('neutral');
 
       // Jump away to another step, then use the pill to come back.
       click(el, 'cooking-next-button');

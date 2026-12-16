@@ -60,16 +60,17 @@
       data-testid="cooking-timer-bar"
       [attr.aria-label]="'COOKING.TIMER_BAR_ARIA' | transloco"
     >
-      <div class="cooking-timer-bar-inner">
+      <div class="cooking-timer-bar-inner timer-pill">
         @for (pill of timerPills(); track pill.stepId) {
           <button
             class="cooking-timer-pill"
             data-testid="cooking-timer-pill"
             type="button"
-            variant="outline"
             zen-button
-            [attr.data-finished]="pill.isFinished && !pill.isAcknowledged ? 'true' : null"
-            [class.cooking-timer-pill-finished]="pill.isFinished && !pill.isAcknowledged"
+            [attr.data-finished]="pill.isFinishedUnacknowledged ? 'true' : null"
+            [class.cooking-timer-pill-finished]="pill.isFinishedUnacknowledged"
+            [color]="pill.isFinishedUnacknowledged ? 'primary' : 'neutral'"
+            [variant]="pill.isFinishedUnacknowledged ? 'solid' : 'outline'"
             (click)="onTimerPillClick(pill)"
           >
             <zen-icon class="cooking-timer-pill-bell" [icon]="bellRingIcon" [size]="16" />

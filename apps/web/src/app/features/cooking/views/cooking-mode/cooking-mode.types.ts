@@ -25,6 +25,8 @@ export interface TimerPillView {
   readonly isRunning: boolean;
   readonly isFinished: boolean;
   readonly isAcknowledged: boolean;
+  /** Finished and still waiting for a tap: the terracotta state that carries the bell bounce. */
+  readonly isFinishedUnacknowledged: boolean;
 }
 
 export interface StepTimerCardView {
