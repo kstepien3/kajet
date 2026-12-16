@@ -47,6 +47,8 @@
     "SAVE": "Zapisz"
   },
   "COOKING": {
+    "ADD_MINUTE": "+1 min",
+    "ADD_MINUTE_ARIA": "Dodaj minutę",
     "ALL_STEPS": "Wszystkie kroki",
     "BACK": "Wróć",
     "BACK_TO_LATEST_STEP": "Wróć do aktualnego kroku",
@@ -74,6 +76,8 @@
     "SCREEN_AWAKE": "Ekran aktywny",
     "START_TIMER": "Start minutnika",
     "STEP_COUNTER": "Krok {{ current }} z {{ total }}",
+    "SUBTRACT_MINUTE": "-1 min",
+    "SUBTRACT_MINUTE_ARIA": "Odejmij minutę",
     "TIMER_BAR_ARIA": "Minutniki w tle",
     "TIMER_FINISHED": "Minutnik zakończony: {{ label }}",
     "TIMERS_FINISHED": "Minutniki zakończone: {{ labels }}",

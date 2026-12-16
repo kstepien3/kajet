@@ -34,6 +34,10 @@ export interface StepTimerCardView {
   readonly countdown: string;
   readonly isRunning: boolean;
   readonly hasStarted: boolean;
+  readonly isFinished: boolean;
+  /** ±1 min gating off the live remaining; both buttons render only while the timer is live. */
+  readonly canSubtractMinute: boolean;
+  readonly canAddMinute: boolean;
 }
 
 export interface SessionConfirmKeys {

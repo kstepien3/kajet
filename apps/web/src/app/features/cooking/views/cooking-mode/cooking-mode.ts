@@ -17,8 +17,10 @@ import {
   ChevronRightIcon,
   ClockIcon,
   ListPlusIcon,
+  MinusIcon,
   PauseIcon,
   PlayIcon,
+  PlusIcon,
   RotateCcwIcon,
   Volume2Icon,
   VolumeXIcon,
@@ -34,7 +36,6 @@ import { AllStepsDrawer } from '../../components/all-steps-drawer/all-steps-draw
 import { CookingSessionConfirmDialog } from '../../components/cooking-session-confirm-dialog/cooking-session-confirm-dialog';
 import { resolveCookingLaunchInputs, resolveSessionLaunchAction } from '../../cooking-launch';
 import { stepLabelOrFallback } from '../../cooking-step-label';
-import { formatTimerCountdown } from '../../cooking-timer';
 import { AudioCueService } from '../../services/audio-cue.service';
 import { CookingSessionStorageService } from '../../services/cooking-session-storage.service';
 import { WakeLockService } from '../../services/wake-lock.service';
@@ -46,7 +47,12 @@ import type {
   StepTimerCardView,
   TimerPillView,
 } from './cooking-mode.types';
-import { buildSheetStepViews, buildStepIngredientRows } from './cooking-mode.view-model';
+import {
+  buildSheetStepViews,
+  buildStepTimerCardView,
+  buildStepIngredientRows,
+  buildTimerPillViews,
+} from './cooking-mode.view-model';
 
 /**
  * Distraction-free Cooking Mode rendered outside the app shell (`/cook/:id`).
@@ -133,43 +139,22 @@ export default class CookingModeView {
     if (!step?.timerSeconds) return null;
     const timer = this.store.timers()[step.id] ?? null;
     const remaining = timer ? this.store.timerRemainingSeconds(timer) : step.timerSeconds;
-    return {
-      stepId: step.id,
-      countdown: formatTimerCountdown(remaining),
-      isRunning: timer?.isRunning ?? false,
-      hasStarted: timer !== null,
-    };
+    return buildStepTimerCardView(step, timer, remaining);
   });
 
   /** Sage Background Timer bar pills, ordered by step, with live countdowns. */
   protected readonly timerPills = computed<readonly TimerPillView[]>(() => {
-    const entries = Object.values(this.store.timers());
-    if (entries.length === 0) return [];
     void this.#activeLang();
     const steps = this.store.steps();
-    const orderOf = (stepId: string): number => {
-      const index = steps.findIndex(step => step.id === stepId);
-      return index < 0 ? Number.MAX_SAFE_INTEGER : index;
-    };
-    return entries
-      .slice()
-      .sort((a, b) => orderOf(a.stepId) - orderOf(b.stepId))
-      .map(timer => {
-        const index = steps.findIndex(step => step.id === timer.stepId);
-        const label = stepLabelOrFallback(steps, timer.stepId, number =>
+    return buildTimerPillViews({
+      timers: this.store.timers(),
+      steps,
+      remainingFor: timer => this.store.timerRemainingSeconds(timer),
+      labelFor: stepId =>
+        stepLabelOrFallback(steps, stepId, number =>
           this.#transloco.translate<string>('RECIPES.STEP_DEFAULT_LABEL', { number })
-        );
-        return {
-          stepId: timer.stepId,
-          stepNumber: index + 1,
-          label,
-          countdown: formatTimerCountdown(this.store.timerRemainingSeconds(timer)),
-          isRunning: timer.isRunning,
-          isFinished: timer.isFinished,
-          isAcknowledged: timer.isAcknowledged,
-          isFinishedUnacknowledged: timer.isFinished && !timer.isAcknowledged,
-        };
-      });
+        ),
+    });
   });
 
   protected readonly unitLabelKeys = UNIT_LABEL_KEYS;
@@ -179,8 +164,10 @@ export default class CookingModeView {
   protected readonly chevronRightIcon = ChevronRightIcon;
   protected readonly clockIcon = ClockIcon;
   protected readonly listPlusIcon = ListPlusIcon;
+  protected readonly minusIcon = MinusIcon;
   protected readonly pauseIcon = PauseIcon;
   protected readonly playIcon = PlayIcon;
+  protected readonly plusIcon = PlusIcon;
   protected readonly rotateCcwIcon = RotateCcwIcon;
   protected readonly volume2Icon = Volume2Icon;
   protected readonly volumeXIcon = VolumeXIcon;

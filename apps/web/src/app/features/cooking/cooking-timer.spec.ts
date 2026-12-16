@@ -8,6 +8,7 @@ import {
   pausedTimerState,
   remainingSecondsFor,
   runningTimerState,
+  timerAdjustmentAvailability,
 } from './cooking-timer';
 
 function timer(overrides: Partial<StepTimerState> = {}): StepTimerState {
@@ -183,5 +184,23 @@ describe('timer state transitions', () => {
     expect(hasRunningTimers({})).toBe(false);
     expect(hasRunningTimers({ 'step-1': timer({ isRunning: true }) })).toBe(true);
     expect(hasRunningTimers({ 'step-1': timer() })).toBe(false);
+  });
+});
+
+describe('timerAdjustmentAvailability', () => {
+  it('should gate the -1 button at the 60-second floor', () => {
+    expect(timerAdjustmentAvailability(61, 360).canSubtract).toBe(true);
+    expect(timerAdjustmentAvailability(60, 360).canSubtract).toBe(false);
+    expect(timerAdjustmentAvailability(0, 360).canSubtract).toBe(false);
+  });
+
+  it('should gate the +1 button at the max(4h, step timerSeconds) cap', () => {
+    // A 6-minute step caps at 4h; +1 stays available up to the second before the cap.
+    expect(timerAdjustmentAvailability(360, 360).canAdd).toBe(true);
+    expect(timerAdjustmentAvailability(4 * 3600 - 60, 360).canAdd).toBe(true);
+    expect(timerAdjustmentAvailability(4 * 3600 - 59, 360).canAdd).toBe(false);
+    // A 5-hour step raises the cap to its own duration.
+    expect(timerAdjustmentAvailability(5 * 3600 - 60, 5 * 3600).canAdd).toBe(true);
+    expect(timerAdjustmentAvailability(5 * 3600 - 59, 5 * 3600).canAdd).toBe(false);
   });
 });

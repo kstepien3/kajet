@@ -3,7 +3,9 @@ import type { RecipeMicroStep, RecipeResponse } from '@kajet/shared-contracts';
 
 import { toScalableIngredients, toStepTimerMinutes } from '@/features/recipes';
 
-import type { SheetStepView, StepIngredientRow } from './cooking-mode.types';
+import { formatTimerCountdown, timerAdjustmentAvailability } from '../../cooking-timer';
+import type { StepTimerState } from '../../cooking-session.types';
+import type { SheetStepView, StepIngredientRow, StepTimerCardView, TimerPillView } from './cooking-mode.types';
 
 /** Step-scoped ingredient rows for one micro-step, scaled to the cook's portions (#37). */
 export function buildStepIngredientRows(
@@ -43,4 +45,57 @@ export function buildSheetStepViews(args: {
     isDone: doneIds.includes(step.id),
     segments: parseStepTextSegments(step.stepText, mentionInputs, scaleFactor, fallbackName),
   }));
+}
+
+/**
+ * The countdown card view for a step carrying `timerSeconds`: the live countdown plus the
+ * ±1 min gating. `remainingSeconds` is the store-derived live value (frozen while paused);
+ * the availability gates only matter once the timer has started.
+ */
+export function buildStepTimerCardView(
+  step: RecipeMicroStep,
+  timer: StepTimerState | null,
+  remainingSeconds: number
+): StepTimerCardView {
+  const availability = timer ? timerAdjustmentAvailability(remainingSeconds, step.timerSeconds ?? 0) : null;
+  return {
+    stepId: step.id,
+    countdown: formatTimerCountdown(remainingSeconds),
+    isRunning: timer?.isRunning ?? false,
+    hasStarted: timer !== null,
+    isFinished: timer?.isFinished ?? false,
+    canSubtractMinute: availability?.canSubtract ?? false,
+    canAddMinute: availability?.canAdd ?? false,
+  };
+}
+
+/** Background Timer bar pills ordered by step, with live countdowns and step labels. */
+export function buildTimerPillViews(args: {
+  timers: Readonly<Record<string, StepTimerState>>;
+  steps: readonly RecipeMicroStep[];
+  remainingFor: (timer: StepTimerState) => number;
+  labelFor: (stepId: string) => string;
+}): readonly TimerPillView[] {
+  const entries = Object.values(args.timers);
+  if (entries.length === 0) return [];
+  const orderOf = (stepId: string): number => {
+    const index = args.steps.findIndex(step => step.id === stepId);
+    return index < 0 ? Number.MAX_SAFE_INTEGER : index;
+  };
+  return entries
+    .slice()
+    .sort((a, b) => orderOf(a.stepId) - orderOf(b.stepId))
+    .map(timer => {
+      const index = args.steps.findIndex(step => step.id === timer.stepId);
+      return {
+        stepId: timer.stepId,
+        stepNumber: index + 1,
+        label: args.labelFor(timer.stepId),
+        countdown: formatTimerCountdown(args.remainingFor(timer)),
+        isRunning: timer.isRunning,
+        isFinished: timer.isFinished,
+        isAcknowledged: timer.isAcknowledged,
+        isFinishedUnacknowledged: timer.isFinished && !timer.isAcknowledged,
+      };
+    });
 }

@@ -1,5 +1,11 @@
 import type { StepTimerState } from './cooking-session.types';
 
+/** The ±1 min adjustment quantum: one minute in seconds. */
+export const TIMER_ADJUSTMENT_QUANTUM_SECONDS = 60;
+
+/** The base upper cap for positive adjustments; a longer step raises it to its own duration. */
+export const TIMER_ADJUSTMENT_CAP_SECONDS = 4 * 3600;
+
 /**
  * Formats a countdown: zero-padded `HH:MM:SS` for totals of one hour or more (`01:00:00`),
  * `MM:SS` below that with minutes counting past 59 as today (`59:59`).
@@ -110,15 +116,31 @@ export function adjustedTimerState(
   if (timer.isFinished) return null;
 
   const current = remainingSecondsFor(timer, nowMs);
-  if (deltaSeconds < 0 && current <= 60) return null;
+  if (deltaSeconds < 0 && current <= TIMER_ADJUSTMENT_QUANTUM_SECONDS) return null;
 
   const adjusted = current + deltaSeconds;
   if (adjusted <= 0) return null;
 
-  const clamped = Math.min(adjusted, Math.max(4 * 3600, stepTimerSeconds));
+  const clamped = Math.min(adjusted, Math.max(TIMER_ADJUSTMENT_CAP_SECONDS, stepTimerSeconds));
   return {
     ...timer,
     remainingSeconds: clamped,
     targetEndTimestampMs: timer.isRunning ? nowMs + clamped * 1000 : null,
+  };
+}
+
+/**
+ * The timer card's ±1 min button gating, mirroring `adjustedTimerState`'s clamps off the
+ * live remaining: `-1` stays disabled at ≤ 60s (it may never push the timer to zero) and
+ * `+1` at the `max(4h, step.timerSeconds)` cap.
+ */
+export function timerAdjustmentAvailability(
+  remainingSeconds: number,
+  stepTimerSeconds: number
+): { readonly canSubtract: boolean; readonly canAdd: boolean } {
+  return {
+    canSubtract: remainingSeconds > TIMER_ADJUSTMENT_QUANTUM_SECONDS,
+    canAdd:
+      remainingSeconds + TIMER_ADJUSTMENT_QUANTUM_SECONDS <= Math.max(TIMER_ADJUSTMENT_CAP_SECONDS, stepTimerSeconds),
   };
 }

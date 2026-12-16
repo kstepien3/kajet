@@ -184,6 +184,36 @@
                 }
               </button>
 
+              @if (timerCard.hasStarted && !timerCard.isFinished && !store.isPreviewingNext()) {
+                <button
+                  data-testid="cooking-timer-minus-button"
+                  size="sm"
+                  type="button"
+                  variant="outline"
+                  zen-button
+                  [attr.aria-label]="'COOKING.SUBTRACT_MINUTE_ARIA' | transloco"
+                  [disabled]="!timerCard.canSubtractMinute"
+                  (click)="store.adjustTimer(timerCard.stepId, -60)"
+                >
+                  <zen-icon [icon]="minusIcon" [size]="16" />
+                  <span>{{ 'COOKING.SUBTRACT_MINUTE' | transloco }}</span>
+                </button>
+
+                <button
+                  data-testid="cooking-timer-plus-button"
+                  size="sm"
+                  type="button"
+                  variant="outline"
+                  zen-button
+                  [attr.aria-label]="'COOKING.ADD_MINUTE_ARIA' | transloco"
+                  [disabled]="!timerCard.canAddMinute"
+                  (click)="store.adjustTimer(timerCard.stepId, 60)"
+                >
+                  <zen-icon [icon]="plusIcon" [size]="16" />
+                  <span>{{ 'COOKING.ADD_MINUTE' | transloco }}</span>
+                </button>
+              }
+
               @if (timerCard.hasStarted && !store.isPreviewingNext()) {
                 <button
                   class="cooking-timer-reset"

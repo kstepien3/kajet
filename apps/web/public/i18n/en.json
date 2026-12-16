@@ -47,6 +47,8 @@
     "SAVE": "Save"
   },
   "COOKING": {
+    "ADD_MINUTE": "+1 min",
+    "ADD_MINUTE_ARIA": "Add one minute",
     "ALL_STEPS": "All steps",
     "BACK": "Back",
     "BACK_TO_LATEST_STEP": "Go back to latest step",
@@ -74,6 +76,8 @@
     "SCREEN_AWAKE": "Screen awake",
     "START_TIMER": "Start timer",
     "STEP_COUNTER": "Step {{ current }} of {{ total }}",
+    "SUBTRACT_MINUTE": "-1 min",
+    "SUBTRACT_MINUTE_ARIA": "Subtract one minute",
     "TIMER_BAR_ARIA": "Background timers",
     "TIMER_FINISHED": "Timer finished: {{ label }}",
     "TIMERS_FINISHED": "Timers finished: {{ labels }}",
