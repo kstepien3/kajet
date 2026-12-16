@@ -25,7 +25,6 @@ export interface PersistedCookingSession {
   readonly activeRecipeId: string;
   readonly cookPortions: number;
   readonly currentStepIndex: number;
-  readonly returnStepIndex: number | null;
   readonly completedStepIds: readonly string[];
   /** Steps completed solely by timer expiry; `Reset` un-marks completion only for these. */
   readonly autoCompletedStepIds: readonly string[];

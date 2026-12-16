@@ -54,7 +54,6 @@ describe('CookingSessionStore session persistence & recovery', () => {
       storedSession({
         cookPortions: 3,
         currentStepIndex: 1,
-        returnStepIndex: 0,
         isMuted: true,
         timers: {
           'step-1': {
@@ -75,7 +74,6 @@ describe('CookingSessionStore session persistence & recovery', () => {
 
     expect(store.cookPortions()).toBe(3);
     expect(store.currentStepIndex()).toBe(1);
-    expect(store.returnStepIndex()).toBe(0);
     expect(store.isMuted()).toBe(true);
     expect(store.timers()['step-1'].isRunning).toBe(true);
 
@@ -143,7 +141,6 @@ describe('CookingSessionStore session persistence & recovery', () => {
     storage.write(
       storedSession({
         currentStepIndex: 5,
-        returnStepIndex: 4,
         completedStepIds: ['step-1', 'ghost-step'],
         timers: {
           'ghost-step': {
@@ -165,7 +162,6 @@ describe('CookingSessionStore session persistence & recovery', () => {
     expect(store.timers()).toEqual({});
     expect(store.completedStepIds()).toEqual(['step-1']);
     expect(store.currentStepIndex()).toBe(2);
-    expect(store.returnStepIndex()).toBe(2);
     httpTesting.verify();
   });
 

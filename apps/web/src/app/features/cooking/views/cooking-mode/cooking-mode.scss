@@ -180,10 +180,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-.cooking-back-to-step {
-  align-self: center;
-}
-
 // Preview state (#39): a calm waiting badge above the read-only step card. The live-region
 // wrapper stays mounted so the badge is announced; `:empty` keeps it out of the flex gap.
 .cooking-preview-live {

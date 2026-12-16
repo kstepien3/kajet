@@ -11,7 +11,6 @@ export interface CookingSessionState {
   error: string | null;
   cookPortions: number | null;
   currentStepIndex: number;
-  returnStepIndex: number | null;
   completedStepIds: readonly string[];
   /** Steps completed solely by timer expiry; `Reset` un-marks completion only for these. */
   autoCompletedStepIds: readonly string[];
@@ -44,7 +43,6 @@ export const initialCookingSessionState: CookingSessionState = {
   error: null,
   cookPortions: null,
   currentStepIndex: 0,
-  returnStepIndex: null,
   completedStepIds: [],
   autoCompletedStepIds: [],
   isAllStepsOpen: false,
@@ -81,7 +79,6 @@ function baseLaunchPatch(cookPortions: number | null): Partial<CookingSessionSta
     error: null,
     cookPortions,
     currentStepIndex: 0,
-    returnStepIndex: null,
     completedStepIds: [],
     autoCompletedStepIds: [],
     isAllStepsOpen: false,
@@ -104,7 +101,6 @@ export function resumeLaunchPatch(
   return {
     ...baseLaunchPatch(launchCookPortions ?? stored.cookPortions),
     currentStepIndex: stored.currentStepIndex,
-    returnStepIndex: stored.returnStepIndex,
     completedStepIds: [...stored.completedStepIds],
     autoCompletedStepIds: [...stored.autoCompletedStepIds],
     timers: { ...stored.timers },
@@ -147,7 +143,6 @@ export function resolveLaunchCommit(
 export interface PersistedSessionSources {
   cookPortions: () => number | null;
   currentStepIndex: () => number;
-  returnStepIndex: () => number | null;
   completedStepIds: () => readonly string[];
   autoCompletedStepIds: () => readonly string[];
   timers: () => Readonly<Record<string, StepTimerState>>;
@@ -157,7 +152,6 @@ export interface PersistedSessionSources {
 /** Signal-accessor view of the state `validateRestoredSession` sanitizes (the store satisfies it). */
 export interface RestoredSessionSources {
   currentStepIndex: () => number;
-  returnStepIndex: () => number | null;
   completedStepIds: () => readonly string[];
   autoCompletedStepIds: () => readonly string[];
   timers: () => Readonly<Record<string, StepTimerState>>;
@@ -170,7 +164,6 @@ export function toPersistedSession(recipe: RecipeResponse, state: PersistedSessi
     activeRecipeId: recipe.id,
     cookPortions: state.cookPortions() ?? recipe.baseServings,
     currentStepIndex: state.currentStepIndex(),
-    returnStepIndex: state.returnStepIndex(),
     completedStepIds: [...state.completedStepIds()],
     autoCompletedStepIds: [...state.autoCompletedStepIds()],
     timers: { ...state.timers() },
@@ -195,13 +188,11 @@ export function validateRestoredSession(
     if (validStepIds.has(stepId)) timers[stepId] = timer;
   }
   const lastIndex = Math.max(0, steps.length - 1);
-  const returnIndex = store.returnStepIndex();
   return {
     timers,
     completedStepIds: store.completedStepIds().filter(stepId => validStepIds.has(stepId)),
     autoCompletedStepIds: store.autoCompletedStepIds().filter(stepId => validStepIds.has(stepId)),
     currentStepIndex: Math.min(store.currentStepIndex(), lastIndex),
-    returnStepIndex: returnIndex === null ? null : Math.min(returnIndex, lastIndex),
   };
 }
 

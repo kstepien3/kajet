@@ -139,11 +139,6 @@ export default class CookingModeView {
     });
   });
 
-  protected readonly backToStepNumber = computed(() => {
-    const index = this.store.returnStepIndex();
-    return index === null ? null : index + 1;
-  });
-
   /** Countdown card for the displayed step when it carries `timerSeconds` (prototype timer card). */
   protected readonly stepTimerCard = computed<StepTimerCardView | null>(() => {
     const step = this.displayedStep();

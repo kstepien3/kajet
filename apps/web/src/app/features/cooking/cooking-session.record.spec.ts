@@ -21,7 +21,7 @@ function runningTimer(stepId: string, targetEndTimestampMs: number): StepTimerSt
 
 /** Record-spec baseline: a mid-progress session with one completed step. */
 function session(overrides: Partial<PersistedCookingSession> = {}): PersistedCookingSession {
-  return storedSession({ currentStepIndex: 1, returnStepIndex: 0, completedStepIds: ['step-1'], ...overrides });
+  return storedSession({ currentStepIndex: 1, completedStepIds: ['step-1'], ...overrides });
 }
 
 describe('cooking-session.record', () => {
@@ -53,7 +53,7 @@ describe('cooking-session.record', () => {
     expect(parseCookingSession(JSON.stringify({ ...session(), activeRecipeId: '' }))).toBeNull();
     expect(parseCookingSession(JSON.stringify({ ...session(), cookPortions: -1 }))).toBeNull();
     expect(parseCookingSession(JSON.stringify({ ...session(), currentStepIndex: -1 }))).toBeNull();
-    expect(parseCookingSession(JSON.stringify({ ...session(), returnStepIndex: 'x' }))).toBeNull();
+    expect(parseCookingSession(JSON.stringify({ ...session(), completedStepIds: 'step-1' }))).toBeNull();
   });
 
   it('should reject timer records with mismatched or inconsistent state', () => {

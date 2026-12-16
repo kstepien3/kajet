@@ -50,7 +50,6 @@
     "ALL_STEPS": "All steps",
     "BACK": "Back",
     "BACK_TO_LATEST_STEP": "Go back to latest step",
-    "BACK_TO_STEP": "Back to Step {{ number }}",
     "DISCARD_ACTION": "Close & discard",
     "DISCARD_BODY": "A timer is still running or waiting to be acknowledged. Closing now will discard the session and its timers.",
     "DISCARD_TITLE": "Close Cooking Mode?",

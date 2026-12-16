@@ -200,43 +200,16 @@ describe('CookingModeView', () => {
     httpTesting.verify();
   });
 
-  it('should jump via the step-progress strip and return with Back to Step X, keeping the first jump', async () => {
+  it('should jump between steps via the step-progress strip', async () => {
     const { el, fixture, httpTesting } = await setup();
 
     clickNth(el, 'cooking-strip-step', 2);
     await fixture.whenStable();
     expect(text(el, 'cooking-step-counter')).toBe('Step 3 of 3');
-    expect(text(el, 'cooking-back-to-step-button')).toBe('Back to Step 1');
 
     clickNth(el, 'cooking-strip-step', 1);
     await fixture.whenStable();
-    expect(text(el, 'cooking-back-to-step-button')).toBe('Back to Step 1');
-
-    click(el, 'cooking-back-to-step-button');
-    await fixture.whenStable();
-    expect(text(el, 'cooking-step-counter')).toBe('Step 1 of 3: Simmer sauce');
-    expect(el.querySelector('[data-testid="cooking-back-to-step-button"]')).toBeNull();
-
-    httpTesting.verify();
-  });
-
-  it('should keep the Back to Step button when advancing sequentially after a strip jump', async () => {
-    const { el, fixture, httpTesting, store } = await setup({ recipe: dependencyFreeRecipe });
-
-    clickNth(el, 'cooking-strip-step', 1);
-    await fixture.whenStable();
-    expect(el.querySelector('[data-testid="cooking-back-to-step-button"]')).not.toBeNull();
-
-    // Sequential navigation keeps the return affordance (prototype parity)...
-    click(el, 'cooking-next-button');
-    await fixture.whenStable();
-    expect(el.querySelector('[data-testid="cooking-back-to-step-button"]')).not.toBeNull();
-    expect(text(el, 'cooking-step-counter')).toBe('Step 3 of 3');
-
-    // ...and landing on the recorded return step clears it.
-    store.goToStep(0);
-    await fixture.whenStable();
-    expect(el.querySelector('[data-testid="cooking-back-to-step-button"]')).toBeNull();
+    expect(text(el, 'cooking-step-counter')).toBe('Step 2 of 3: Set eggs');
 
     httpTesting.verify();
   });

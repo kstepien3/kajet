@@ -12,7 +12,6 @@ export function storedSession(overrides: Partial<PersistedCookingSession> = {}):
     activeRecipeId: MOCK_COOKING_RECIPE_ID,
     cookPortions: 2,
     currentStepIndex: 0,
-    returnStepIndex: null,
     completedStepIds: [],
     autoCompletedStepIds: [],
     timers: {},

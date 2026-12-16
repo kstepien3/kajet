@@ -212,32 +212,16 @@ export const CookingSessionStore = signalStore(
         return remainingSecondsFor(timer, store.nowMs());
       },
 
-      /** Jump to a step via the progress strip or a Background Timer pill, recording the origin step. */
+      /** Jump to a step via the progress strip or a Background Timer pill. */
       goToStep(index: number): void {
         const total = store.recipe()?.steps.length ?? 0;
-        const current = store.currentStepIndex();
         if (total === 0 || index < 0 || index >= total) return;
-
-        if (index === current) {
+        if (index === store.currentStepIndex()) {
           patchState(store, { isPreviewingNext: false });
           return;
         }
 
-        const returnIndex = store.returnStepIndex();
-        // Landing on the recorded return step clears the affordance.
-        patchState(store, {
-          currentStepIndex: index,
-          returnStepIndex: returnIndex === index ? null : (returnIndex ?? current),
-          isPreviewingNext: false,
-        });
-        persist();
-      },
-
-      /** Return to the step recorded before a non-sequential jump. */
-      returnToStep(): void {
-        const returnIndex = store.returnStepIndex();
-        if (returnIndex === null) return;
-        patchState(store, { currentStepIndex: returnIndex, returnStepIndex: null, isPreviewingNext: false });
+        patchState(store, { currentStepIndex: index, isPreviewingNext: false });
         persist();
       },
 
@@ -266,7 +250,6 @@ export const CookingSessionStore = signalStore(
         const completesOnLeave = leaving !== null && leaving.timerSeconds === undefined;
         patchState(store, {
           currentStepIndex: current + 1,
-          // Sequential navigation keeps the return affordance until the cook lands on it.
           isPreviewingNext: false,
           completedStepIds:
             leavingId !== null && completesOnLeave && !done.includes(leavingId) ? [...done, leavingId] : done,
@@ -283,14 +266,7 @@ export const CookingSessionStore = signalStore(
       previous(): void {
         const current = store.currentStepIndex();
         if (current <= 0) return;
-        const target = current - 1;
-        const returnIndex = store.returnStepIndex();
-        // Clearing only when stepping onto the return target preserves the pill-jump affordance.
-        patchState(store, {
-          currentStepIndex: target,
-          returnStepIndex: returnIndex !== null && target === returnIndex ? null : returnIndex,
-          isPreviewingNext: false,
-        });
+        patchState(store, { currentStepIndex: current - 1, isPreviewingNext: false });
         persist();
       },
 

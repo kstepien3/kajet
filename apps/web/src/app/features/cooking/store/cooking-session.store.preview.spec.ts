@@ -115,21 +115,6 @@ describe('CookingSessionStore step dependency preview gating', () => {
     store.previous();
     expect(store.isPreviewingNext()).toBe(false);
     expect(store.currentStepIndex()).toBe(0);
-
-    // R3 keeps a return affordance across sequential navigation: land on the recorded step to
-    // clear it and step back, so the block below records a fresh origin.
-    store.goToStep(1);
-    store.previous();
-
-    // returnToStep closes the preview as well: jump to step-2 (recording step-1), preview, return.
-    store.goToStep(1);
-    expect(store.returnStepIndex()).toBe(0);
-    store.next();
-    expect(store.isPreviewingNext()).toBe(true);
-    store.returnToStep();
-    expect(store.isPreviewingNext()).toBe(false);
-    expect(store.currentStepIndex()).toBe(0);
-    expect(store.returnStepIndex()).toBeNull();
     httpTesting.verify();
   });
 

@@ -178,7 +178,7 @@ describe('CookingSessionStore', () => {
     httpTesting.verify();
   });
 
-  it('should record the origin step on the first strip jump and return there via returnToStep', () => {
+  it('should jump between arbitrary steps via goToStep and ignore invalid indices', () => {
     const { store, httpTesting } = setup();
     const recipe = createMockCookingRecipe();
 
@@ -186,72 +186,13 @@ describe('CookingSessionStore', () => {
 
     store.goToStep(2);
     expect(store.currentStepIndex()).toBe(2);
-    expect(store.returnStepIndex()).toBe(0);
-
-    store.returnToStep();
-    expect(store.currentStepIndex()).toBe(0);
-    expect(store.returnStepIndex()).toBeNull();
-    httpTesting.verify();
-  });
-
-  it('should let the first jump win when jumping to several steps before returning', () => {
-    const { store, httpTesting } = setup();
-    const recipe = createMockCookingRecipe();
-
-    loadRecipe(store, httpTesting, recipe.id).flush(recipe);
-
-    store.goToStep(1);
-    store.goToStep(2);
-    expect(store.returnStepIndex()).toBe(0);
-
-    store.returnToStep();
-    expect(store.currentStepIndex()).toBe(0);
-    httpTesting.verify();
-  });
-
-  it('should clear the return step when jumping back to it and ignore invalid indices', () => {
-    const { store, httpTesting } = setup();
-    const recipe = createMockCookingRecipe();
-
-    loadRecipe(store, httpTesting, recipe.id).flush(recipe);
-
-    store.goToStep(2);
-    expect(store.returnStepIndex()).toBe(0);
 
     store.goToStep(0);
     expect(store.currentStepIndex()).toBe(0);
-    expect(store.returnStepIndex()).toBeNull();
 
     store.goToStep(-1);
     store.goToStep(99);
     expect(store.currentStepIndex()).toBe(0);
-    httpTesting.verify();
-  });
-
-  it('should keep the return step across sequential navigation until the cook lands on it', () => {
-    const { store, httpTesting } = setup();
-    // Dependency-free fixture: this test isolates the return-step affordance, not the 3C preview gate.
-    const recipe = createDependencyFreeCookingRecipe();
-
-    loadRecipe(store, httpTesting, recipe.id).flush(recipe);
-
-    store.goToStep(2);
-    expect(store.returnStepIndex()).toBe(0);
-
-    // The "Back to Step 1" affordance survives steps that are not the return target.
-    store.previous();
-    expect(store.currentStepIndex()).toBe(1);
-    expect(store.returnStepIndex()).toBe(0);
-
-    store.next();
-    expect(store.currentStepIndex()).toBe(2);
-    expect(store.returnStepIndex()).toBe(0);
-
-    // Landing on the return target clears it.
-    store.previous();
-    store.previous();
-    expect(store.currentStepIndex()).toBe(0);
-    expect(store.returnStepIndex()).toBeNull();
     httpTesting.verify();
   });
 
@@ -308,7 +249,6 @@ describe('CookingSessionStore', () => {
     expect(store.isLoading()).toBe(true);
     expect(store.recipe()).toBeNull();
     expect(store.currentStepIndex()).toBe(0);
-    expect(store.returnStepIndex()).toBeNull();
     expect(store.completedStepIds()).toEqual([]);
     expect(store.isAllStepsOpen()).toBe(false);
     expect(store.isPreviewingNext()).toBe(false);
@@ -385,7 +325,6 @@ describe('CookingSessionStore', () => {
     expect(stored?.activeRecipeId).toBe(recipe.id);
     expect(stored?.cookPortions).toBe(recipe.baseServings);
     expect(stored?.currentStepIndex).toBe(2);
-    expect(stored?.returnStepIndex).toBe(0);
     expect(stored?.isMuted).toBe(true);
     expect(stored?.timers).toEqual({});
     expect(JSON.stringify(stored)).not.toContain('returnTo');

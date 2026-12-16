@@ -102,21 +102,6 @@
       </button>
     </zen-alert>
   } @else if (displayedStep()) {
-    @if (backToStepNumber(); as backToStep) {
-      <button
-        class="cooking-back-to-step"
-        data-testid="cooking-back-to-step-button"
-        size="sm"
-        type="button"
-        variant="outline"
-        zen-button
-        (click)="store.returnToStep()"
-      >
-        <zen-icon [icon]="chevronLeftIcon" [size]="16" />
-        <span>{{ 'COOKING.BACK_TO_STEP' | transloco: { number: backToStep } }}</span>
-      </button>
-    }
-
     <main class="cooking-main">
       <div aria-live="polite" class="cooking-preview-live" data-testid="cooking-preview-live">
         @if (store.isPreviewingNext()) {
