@@ -41,6 +41,8 @@ describe('CookingSessionStore session persistence & recovery', () => {
 
   afterEach(() => {
     vi.useRealTimers();
+    // Specs share one jsdom environment: never leak a persisted session into the next file.
+    window.localStorage.removeItem(COOKING_SESSION_STORAGE_KEY);
   });
 
   it('should restore a persisted session for the same recipe on resume', () => {

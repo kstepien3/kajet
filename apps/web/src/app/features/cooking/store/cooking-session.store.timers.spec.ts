@@ -51,6 +51,8 @@ describe('CookingSessionStore step timers', () => {
 
   afterEach(() => {
     vi.useRealTimers();
+    // Specs share one jsdom environment: never leak a persisted session into the next file.
+    window.localStorage.removeItem(COOKING_SESSION_STORAGE_KEY);
   });
 
   describe('step timers', () => {
