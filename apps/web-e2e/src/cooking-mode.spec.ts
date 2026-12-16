@@ -242,12 +242,12 @@ test.describe('Kajet Slice 3C - Cooking Mode full kitchen journey (page.clock)',
     await expect(cooking.timerPills.first()).toHaveAttribute('data-finished', 'true');
     await expect(cooking.stripStep(0)).toHaveAttribute('aria-label', 'Step 1, completed');
 
-    // --- Browser Back keeps the session alive: "Resume cooking" pill on Kartka -------------
+    // --- Browser Back keeps the session alive: the Kartka CTA flips to "Resume cooking" -----
     await page.goBack();
     await expect(page).toHaveURL(new RegExp(`/recipes/${recipe.id}$`));
-    await expect(recipes.resumeCookingButton).toBeVisible();
+    await expect(recipes.startCookingButton).toContainText('Resume cooking');
 
-    await recipes.resumeCookingButton.click();
+    await recipes.startCookingButton.click();
     await expect(page).toHaveURL(new RegExp(`/cook/${recipe.id}$`));
     await expect(cooking.stepCounter).toHaveText('Step 4 of 4: Serve');
 
@@ -270,7 +270,7 @@ test.describe('Kajet Slice 3C - Cooking Mode full kitchen journey (page.clock)',
     // --- Finish! clears the session and returns to Kartka ----------------------------------
     await cooking.finishButton.click();
     await expect(page).toHaveURL(new RegExp(`/recipes/${recipe.id}$`));
-    await expect(recipes.resumeCookingButton).toHaveCount(0);
-    await expect(recipes.startCookingButton).toBeVisible();
+    // The CTA label flips back to the fresh-launch copy: the session is gone.
+    await expect(recipes.startCookingButton).toContainText('Start Cooking');
   });
 });
