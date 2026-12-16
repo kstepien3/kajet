@@ -2,6 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { marker } from '@jsverse/transloco-keys-manager/marker';
 import type { RecipeResponse } from '@kajet/shared-contracts';
 
+import { hasActiveTimerStates } from '../cooking-session.record';
 import type { PersistedCookingSession, StepTimerState } from '../cooking-session.types';
 
 export interface CookingSessionState {
@@ -58,33 +59,8 @@ export function mergeIds(existing: readonly string[], additions: readonly string
   return merged;
 }
 
-/**
- * State patch that restores the persisted session for a matching-recipe launch (F5 reload, direct
- * visit, or `"Resume cooking"`). A launch that brings Cook Portions (Kartka z Kajetu stepper)
- * updates them in place, keeping progress; `null` keeps the stored portions.
- */
-export function resumeLaunchPatch(
-  stored: PersistedCookingSession,
-  launchCookPortions: number | null
-): Partial<CookingSessionState> {
-  return {
-    recipe: null,
-    isLoading: true,
-    error: null,
-    cookPortions: launchCookPortions ?? stored.cookPortions,
-    currentStepIndex: stored.currentStepIndex,
-    returnStepIndex: stored.returnStepIndex,
-    completedStepIds: [...stored.completedStepIds],
-    autoCompletedStepIds: [...stored.autoCompletedStepIds],
-    isAllStepsOpen: false,
-    timers: { ...stored.timers },
-    isMuted: stored.isMuted,
-    nowMs: Date.now(),
-  };
-}
-
-/** State patch for a fresh launch: everything resets, timers and completions start empty. */
-export function freshLaunchPatch(cookPortions: number | null): Partial<CookingSessionState> {
+/** Shared base of both launch patches: recipe pending, nothing completed, no timers. */
+function baseLaunchPatch(cookPortions: number | null): Partial<CookingSessionState> {
   return {
     recipe: null,
     isLoading: true,
@@ -98,5 +74,88 @@ export function freshLaunchPatch(cookPortions: number | null): Partial<CookingSe
     timers: {},
     isMuted: false,
     nowMs: Date.now(),
+  };
+}
+
+/**
+ * State patch that restores the persisted session for a matching-recipe launch (F5 reload, direct
+ * visit, or `"Resume cooking"`). A launch that brings Cook Portions (Kartka z Kajetu stepper)
+ * updates them in place, keeping progress; `null` keeps the stored portions.
+ */
+export function resumeLaunchPatch(
+  stored: PersistedCookingSession,
+  launchCookPortions: number | null
+): Partial<CookingSessionState> {
+  return {
+    ...baseLaunchPatch(launchCookPortions ?? stored.cookPortions),
+    currentStepIndex: stored.currentStepIndex,
+    returnStepIndex: stored.returnStepIndex,
+    completedStepIds: [...stored.completedStepIds],
+    autoCompletedStepIds: [...stored.autoCompletedStepIds],
+    timers: { ...stored.timers },
+    isMuted: stored.isMuted,
+  };
+}
+
+/** State patch for a fresh launch: everything resets, timers and completions start empty. */
+export function freshLaunchPatch(cookPortions: number | null): Partial<CookingSessionState> {
+  return baseLaunchPatch(cookPortions);
+}
+
+/** The launch commit: what to persist away, and the state patch to apply. */
+export interface LaunchCommit {
+  readonly clearStoredSession: boolean;
+  readonly patch: Partial<CookingSessionState>;
+}
+
+/**
+ * Turns the view-resolved launch decision into the store commit. The recipe-id check is an
+ * invariant guard (never restore another recipe's session into this launch), not a second
+ * decision point. A fresh launch whose stored session still holds active timers (a confirmed
+ * Replace/Restart) drops it right away, so a failed recipe fetch cannot resurrect timers the
+ * cook already agreed to discard; an idle stored session survives a failed load.
+ */
+export function resolveLaunchCommit(
+  stored: PersistedCookingSession | null,
+  mode: CookingSessionLaunchMode,
+  recipeId: string,
+  cookPortions: number | null
+): LaunchCommit {
+  const resuming = mode === 'resume' && stored !== null && stored.activeRecipeId === recipeId;
+  return {
+    clearStoredSession: mode === 'fresh' && stored !== null && hasActiveTimerStates(stored.timers),
+    patch: resuming && stored ? resumeLaunchPatch(stored, cookPortions) : freshLaunchPatch(cookPortions),
+  };
+}
+
+/**
+ * Drops restored timers/completions whose steps vanished from the recipe and clamps the step
+ * indexes to it. A no-op for fresh sessions; sanitizes restored ones. `session` is the store
+ * itself (signal accessors), so the restored values are read exactly once at validation time.
+ */
+export function validateRestoredSession(
+  recipe: RecipeResponse,
+  session: {
+    timers: () => Readonly<Record<string, StepTimerState>>;
+    completedStepIds: () => readonly string[];
+    autoCompletedStepIds: () => readonly string[];
+    currentStepIndex: () => number;
+    returnStepIndex: () => number | null;
+  }
+): Partial<CookingSessionState> {
+  const steps = [...recipe.steps].sort((a, b) => a.order - b.order);
+  const validStepIds = new Set(steps.map(step => step.id));
+  const timers: Record<string, StepTimerState> = {};
+  for (const [stepId, timer] of Object.entries(session.timers())) {
+    if (validStepIds.has(stepId)) timers[stepId] = timer;
+  }
+  const lastIndex = Math.max(0, steps.length - 1);
+  const returnIndex = session.returnStepIndex();
+  return {
+    timers,
+    completedStepIds: session.completedStepIds().filter(stepId => validStepIds.has(stepId)),
+    autoCompletedStepIds: session.autoCompletedStepIds().filter(stepId => validStepIds.has(stepId)),
+    currentStepIndex: Math.min(session.currentStepIndex(), lastIndex),
+    returnStepIndex: returnIndex === null ? null : Math.min(returnIndex, lastIndex),
   };
 }

@@ -1,20 +1,5 @@
 import { resolveCookingLaunchInputs, resolveSessionLaunchAction } from './cooking-launch';
-import type { PersistedCookingSession } from './cooking-session.types';
-
-function storedSession(overrides: Partial<PersistedCookingSession> = {}): PersistedCookingSession {
-  return {
-    version: 1,
-    activeRecipeId: '33333333-3333-4333-8333-333333333333',
-    cookPortions: 2,
-    currentStepIndex: 0,
-    returnStepIndex: null,
-    completedStepIds: [],
-    autoCompletedStepIds: [],
-    timers: {},
-    isMuted: false,
-    ...overrides,
-  };
-}
+import { storedSession } from './testing/cooking-session.fixture';
 
 const RECIPE_ID = '33333333-3333-4333-8333-333333333333';
 const OTHER_RECIPE_ID = '44444444-4444-4444-8444-444444444444';

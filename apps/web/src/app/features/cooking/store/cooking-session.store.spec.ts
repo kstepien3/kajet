@@ -16,13 +16,17 @@ describe('CookingSessionStore', () => {
 
     const unlockSpy = vi.fn();
     const chimeSpy = vi.fn();
+    const cancelChimeSpy = vi.fn();
 
     TestBed.configureTestingModule({
       providers: [
         provideZonelessChangeDetection(),
         provideHttpClient(),
         provideHttpClientTesting(),
-        { provide: AudioCueService, useValue: { unlock: unlockSpy, playChime: chimeSpy } },
+        {
+          provide: AudioCueService,
+          useValue: { unlock: unlockSpy, playChime: chimeSpy, cancelChime: cancelChimeSpy },
+        },
       ],
     });
 
@@ -31,7 +35,7 @@ describe('CookingSessionStore', () => {
     const storage = TestBed.inject(CookingSessionStorageService);
     const toastSpy = vi.spyOn(TestBed.inject(ZenToastService), 'show');
 
-    return { store, httpTesting, storage, toastSpy, unlockSpy, chimeSpy };
+    return { store, httpTesting, storage, toastSpy, unlockSpy, chimeSpy, cancelChimeSpy };
   }
 
   function loadRecipe(
@@ -39,7 +43,7 @@ describe('CookingSessionStore', () => {
     httpTesting: HttpTestingController,
     recipeId: string
   ) {
-    store.startSession({ recipeId, cookPortions: null });
+    store.startSession({ recipeId, cookPortions: null, mode: 'fresh' });
     const req = httpTesting.expectOne(`/api/recipes/${recipeId}`);
     expect(req.request.method).toBe('GET');
     return req;
@@ -73,7 +77,7 @@ describe('CookingSessionStore', () => {
       ],
     });
 
-    store.startSession({ recipeId: scrambled.id, cookPortions: null });
+    store.startSession({ recipeId: scrambled.id, cookPortions: null, mode: 'fresh' });
     expect(store.isLoading()).toBe(true);
     httpTesting.expectOne(`/api/recipes/${scrambled.id}`).flush(scrambled);
 
@@ -103,7 +107,7 @@ describe('CookingSessionStore', () => {
     const { store, httpTesting } = setup();
     const recipe = createMockCookingRecipe();
 
-    store.startSession({ recipeId: recipe.id, cookPortions: 3 });
+    store.startSession({ recipeId: recipe.id, cookPortions: 3, mode: 'fresh' });
     httpTesting.expectOne(`/api/recipes/${recipe.id}`).flush(recipe);
 
     expect(store.cookPortions()).toBe(3);
@@ -221,7 +225,7 @@ describe('CookingSessionStore', () => {
     httpTesting.verify();
   });
 
-  it('should clear the return step when navigating with next or previous', () => {
+  it('should keep the return step across sequential navigation until the cook lands on it', () => {
     const { store, httpTesting } = setup();
     const recipe = createMockCookingRecipe();
 
@@ -230,8 +234,19 @@ describe('CookingSessionStore', () => {
     store.goToStep(2);
     expect(store.returnStepIndex()).toBe(0);
 
+    // The "Back to Step 1" affordance survives steps that are not the return target.
     store.previous();
     expect(store.currentStepIndex()).toBe(1);
+    expect(store.returnStepIndex()).toBe(0);
+
+    store.next();
+    expect(store.currentStepIndex()).toBe(2);
+    expect(store.returnStepIndex()).toBe(0);
+
+    // Landing on the return target clears it.
+    store.previous();
+    store.previous();
+    expect(store.currentStepIndex()).toBe(0);
     expect(store.returnStepIndex()).toBeNull();
     httpTesting.verify();
   });
@@ -302,14 +317,14 @@ describe('CookingSessionStore', () => {
     expect(store.scaleFactor()).toBe(1);
 
     const recipe = createMockCookingRecipe({ baseServings: 2 });
-    store.startSession({ recipeId: recipe.id, cookPortions: 3 });
+    store.startSession({ recipeId: recipe.id, cookPortions: 3, mode: 'fresh' });
     httpTesting.expectOne(`/api/recipes/${recipe.id}`).flush(recipe);
 
     expect(store.scaleFactor()).toBe(1.5);
     expect(store.effectivePortions()).toBe(3);
 
     const zeroServings = createMockCookingRecipe({ baseServings: 0 });
-    store.startSession({ recipeId: zeroServings.id, cookPortions: 3 });
+    store.startSession({ recipeId: zeroServings.id, cookPortions: 3, mode: 'fresh' });
     httpTesting.expectOne(`/api/recipes/${zeroServings.id}`).flush(zeroServings);
 
     expect(store.scaleFactor()).toBe(1);
@@ -330,6 +345,24 @@ describe('CookingSessionStore', () => {
     expect(store.recipe()).toBeNull();
     expect(store.timers()).toEqual({});
     expect(store.isMuted()).toBe(false);
+    httpTesting.verify();
+  });
+
+  it('should reset only on a remote session clear, ignoring other keys and writes', () => {
+    const { store, httpTesting } = setup();
+    const recipe = createMockCookingRecipe();
+
+    loadRecipe(store, httpTesting, recipe.id).flush(recipe);
+
+    window.dispatchEvent(new StorageEvent('storage', { key: 'some-other-key', newValue: '{}' }));
+    // Remote writes stay last-write-wins: only a remote *clear* resets this tab.
+    window.dispatchEvent(new StorageEvent('storage', { key: COOKING_SESSION_STORAGE_KEY, newValue: '{"version":1}' }));
+    expect(store.recipe()).not.toBeNull();
+
+    window.dispatchEvent(new StorageEvent('storage', { key: COOKING_SESSION_STORAGE_KEY, newValue: null }));
+    expect(store.recipe()).toBeNull();
+    expect(store.currentStepIndex()).toBe(0);
+    expect(store.timers()).toEqual({});
     httpTesting.verify();
   });
 

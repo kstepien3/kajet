@@ -5,25 +5,28 @@ import { TestBed } from '@angular/core/testing';
 import { ZenToastService } from '@ui/toast';
 
 import { COOKING_SESSION_STORAGE_KEY } from '../cooking-session.record';
-import type { PersistedCookingSession } from '../cooking-session.types';
 import { AudioCueService } from '../services/audio-cue.service';
 import { CookingSessionStorageService } from '../services/cooking-session-storage.service';
 import { createMockCookingRecipe } from '../testing/mock-cooking-recipe';
 import { CookingSessionStore } from './cooking-session.store';
 
-describe('CookingSessionStore step timers & session recovery', () => {
+describe('CookingSessionStore step timers', () => {
   function setup() {
     window.localStorage.removeItem(COOKING_SESSION_STORAGE_KEY);
 
     const unlockSpy = vi.fn();
     const chimeSpy = vi.fn();
+    const cancelChimeSpy = vi.fn();
 
     TestBed.configureTestingModule({
       providers: [
         provideZonelessChangeDetection(),
         provideHttpClient(),
         provideHttpClientTesting(),
-        { provide: AudioCueService, useValue: { unlock: unlockSpy, playChime: chimeSpy } },
+        {
+          provide: AudioCueService,
+          useValue: { unlock: unlockSpy, playChime: chimeSpy, cancelChime: cancelChimeSpy },
+        },
       ],
     });
 
@@ -32,7 +35,7 @@ describe('CookingSessionStore step timers & session recovery', () => {
     const storage = TestBed.inject(CookingSessionStorageService);
     const toastSpy = vi.spyOn(TestBed.inject(ZenToastService), 'show');
 
-    return { store, httpTesting, storage, toastSpy, unlockSpy, chimeSpy };
+    return { store, httpTesting, storage, toastSpy, unlockSpy, chimeSpy, cancelChimeSpy };
   }
 
   function loadRecipe(
@@ -40,25 +43,10 @@ describe('CookingSessionStore step timers & session recovery', () => {
     httpTesting: HttpTestingController,
     recipeId: string
   ) {
-    store.startSession({ recipeId, cookPortions: null });
+    store.startSession({ recipeId, cookPortions: null, mode: 'fresh' });
     const req = httpTesting.expectOne(`/api/recipes/${recipeId}`);
     expect(req.request.method).toBe('GET');
     return req;
-  }
-
-  function storedSession(overrides: Partial<PersistedCookingSession> = {}): PersistedCookingSession {
-    return {
-      version: 1,
-      activeRecipeId: '33333333-3333-4333-8333-333333333333',
-      cookPortions: 2,
-      currentStepIndex: 0,
-      returnStepIndex: null,
-      completedStepIds: [],
-      autoCompletedStepIds: [],
-      timers: {},
-      isMuted: false,
-      ...overrides,
-    };
   }
 
   afterEach(() => {
@@ -153,6 +141,47 @@ describe('CookingSessionStore step timers & session recovery', () => {
       httpTesting.verify();
     });
 
+    it('should batch simultaneous expiries into one toast and one chime', () => {
+      vi.useFakeTimers();
+      const { store, httpTesting, chimeSpy, toastSpy } = setup();
+      const recipe = createMockCookingRecipe({
+        steps: [
+          {
+            id: 'step-1',
+            order: 0,
+            label: 'Simmer sauce',
+            stepText: 'Simmer the sauce.',
+            timerSeconds: 60,
+            isBackground: true,
+            ingredientIds: [],
+          },
+          {
+            id: 'step-2',
+            order: 1,
+            label: 'Set eggs',
+            stepText: 'Crack the eggs.',
+            timerSeconds: 60,
+            isBackground: false,
+            ingredientIds: [],
+          },
+        ],
+      });
+      loadRecipe(store, httpTesting, recipe.id).flush(recipe);
+
+      store.startTimer('step-1');
+      store.startTimer('step-2');
+      vi.advanceTimersByTime(60_000);
+
+      expect(store.timers()['step-1'].isFinished).toBe(true);
+      expect(store.timers()['step-2'].isFinished).toBe(true);
+      expect(chimeSpy).toHaveBeenCalledTimes(1);
+      expect(toastSpy).toHaveBeenCalledTimes(1);
+      expect(toastSpy).toHaveBeenCalledWith(
+        expect.objectContaining({ message: 'Timers finished: Simmer sauce, Set eggs', variant: 'success' })
+      );
+      httpTesting.verify();
+    });
+
     it('should skip the chime on expiry while muted but still toast', () => {
       vi.useFakeTimers();
       const { store, httpTesting, chimeSpy, toastSpy } = setup();
@@ -167,6 +196,19 @@ describe('CookingSessionStore step timers & session recovery', () => {
       expect(store.timers()['step-1'].isFinished).toBe(true);
       expect(chimeSpy).not.toHaveBeenCalled();
       expect(toastSpy).toHaveBeenCalledTimes(1);
+      httpTesting.verify();
+    });
+
+    it('should cancel a sounding chime the moment the cook mutes', () => {
+      const { store, httpTesting, cancelChimeSpy } = setup();
+      loadWithTimer(store, httpTesting);
+
+      store.toggleMute();
+      expect(cancelChimeSpy).toHaveBeenCalledTimes(1);
+
+      // Unmuting must not cancel anything.
+      store.toggleMute();
+      expect(cancelChimeSpy).toHaveBeenCalledTimes(1);
       httpTesting.verify();
     });
 
@@ -191,6 +233,24 @@ describe('CookingSessionStore step timers & session recovery', () => {
       expect(store.completedStepIds()).toEqual(['step-2']);
       store.resetTimer('step-2');
       expect(store.completedStepIds()).toEqual(['step-2']);
+      httpTesting.verify();
+    });
+
+    it('should un-mark the expiry completion when restarting a finished timer', () => {
+      vi.useFakeTimers();
+      const { store, httpTesting } = setup();
+      loadWithTimer(store, httpTesting);
+
+      store.startTimer('step-1');
+      vi.advanceTimersByTime(360_000);
+      expect(store.completedStepIds()).toEqual(['step-1']);
+      expect(store.autoCompletedStepIds()).toEqual(['step-1']);
+
+      // A fresh round must not leave the step checked while its timer runs again.
+      store.startTimer('step-1');
+      expect(store.timers()['step-1'].isRunning).toBe(true);
+      expect(store.completedStepIds()).toEqual([]);
+      expect(store.autoCompletedStepIds()).toEqual([]);
       httpTesting.verify();
     });
 
@@ -221,161 +281,25 @@ describe('CookingSessionStore step timers & session recovery', () => {
       expect(store.hasActiveTimers()).toBe(false);
       httpTesting.verify();
     });
-  });
 
-  describe('session persistence & recovery', () => {
-    it('should restore a persisted session for the same recipe on resume', () => {
+    it('should process expiries as soon as the tab becomes visible again', () => {
       vi.useFakeTimers();
-      const { store, httpTesting, storage } = setup();
-      const recipe = createMockCookingRecipe();
+      const { store, httpTesting, chimeSpy } = setup();
+      loadWithTimer(store, httpTesting);
 
-      storage.write(
-        storedSession({
-          cookPortions: 3,
-          currentStepIndex: 1,
-          returnStepIndex: 0,
-          isMuted: true,
-          timers: {
-            'step-1': {
-              stepId: 'step-1',
-              totalSeconds: 360,
-              remainingSeconds: 300,
-              targetEndTimestampMs: Date.now() + 300_000,
-              isRunning: true,
-              isFinished: false,
-              isAcknowledged: false,
-            },
-          },
-        })
-      );
+      store.startTimer('step-1');
+      // A hidden tab throttles the interval: the clock passes the expiry without a tick firing.
+      Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true });
+      vi.setSystemTime(Date.now() + 400_000);
+      document.dispatchEvent(new Event('visibilitychange'));
+      expect(chimeSpy).not.toHaveBeenCalled();
 
-      store.startSession({ recipeId: recipe.id, cookPortions: null, mode: 'resume' });
-      httpTesting.expectOne(`/api/recipes/${recipe.id}`).flush(recipe);
+      Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true });
+      document.dispatchEvent(new Event('visibilitychange'));
 
-      expect(store.cookPortions()).toBe(3);
-      expect(store.currentStepIndex()).toBe(1);
-      expect(store.returnStepIndex()).toBe(0);
-      expect(store.isMuted()).toBe(true);
-      expect(store.timers()['step-1'].isRunning).toBe(true);
-
-      // The restored timer keeps ticking toward its original target.
-      vi.advanceTimersByTime(300_000);
+      expect(chimeSpy).toHaveBeenCalledTimes(1);
       expect(store.timers()['step-1'].isFinished).toBe(true);
       expect(store.completedStepIds()).toEqual(['step-1']);
-      httpTesting.verify();
-    });
-
-    it('should update cookPortions in place when a resume launch brings different portions', () => {
-      const { store, httpTesting, storage } = setup();
-      const recipe = createMockCookingRecipe();
-
-      storage.write(storedSession({ cookPortions: 3, currentStepIndex: 1 }));
-
-      store.startSession({ recipeId: recipe.id, cookPortions: 4, mode: 'resume' });
-      httpTesting.expectOne(`/api/recipes/${recipe.id}`).flush(recipe);
-
-      // The launch portions replace the stored ones; progress is kept.
-      expect(store.cookPortions()).toBe(4);
-      expect(store.currentStepIndex()).toBe(1);
-      httpTesting.verify();
-    });
-
-    it('should silently finish overdue timers on reload recovery without replaying a chime', () => {
-      vi.useFakeTimers();
-      const { store, httpTesting, storage, chimeSpy, toastSpy } = setup();
-      const recipe = createMockCookingRecipe();
-
-      storage.write(
-        storedSession({
-          timers: {
-            'step-1': {
-              stepId: 'step-1',
-              totalSeconds: 360,
-              remainingSeconds: 0,
-              targetEndTimestampMs: Date.now() - 30_000,
-              isRunning: true,
-              isFinished: false,
-              isAcknowledged: false,
-            },
-          },
-        })
-      );
-
-      store.startSession({ recipeId: recipe.id, cookPortions: null, mode: 'resume' });
-      httpTesting.expectOne(`/api/recipes/${recipe.id}`).flush(recipe);
-
-      const timer = store.timers()['step-1'];
-      expect(timer.isFinished).toBe(true);
-      expect(timer.isRunning).toBe(false);
-      expect(store.completedStepIds()).toEqual(['step-1']);
-      expect(store.autoCompletedStepIds()).toEqual(['step-1']);
-      expect(chimeSpy).not.toHaveBeenCalled();
-      expect(toastSpy).toHaveBeenCalledTimes(1);
-      httpTesting.verify();
-    });
-
-    it('should drop restored timers whose steps vanished from the recipe', () => {
-      vi.useFakeTimers();
-      const { store, httpTesting, storage } = setup();
-      const recipe = createMockCookingRecipe();
-
-      storage.write(
-        storedSession({
-          currentStepIndex: 5,
-          returnStepIndex: 4,
-          completedStepIds: ['step-1', 'ghost-step'],
-          timers: {
-            'ghost-step': {
-              stepId: 'ghost-step',
-              totalSeconds: 60,
-              remainingSeconds: 60,
-              targetEndTimestampMs: null,
-              isRunning: false,
-              isFinished: false,
-              isAcknowledged: false,
-            },
-          },
-        })
-      );
-
-      store.startSession({ recipeId: recipe.id, cookPortions: null, mode: 'resume' });
-      httpTesting.expectOne(`/api/recipes/${recipe.id}`).flush(recipe);
-
-      expect(store.timers()).toEqual({});
-      expect(store.completedStepIds()).toEqual(['step-1']);
-      expect(store.currentStepIndex()).toBe(2);
-      expect(store.returnStepIndex()).toBe(2);
-      httpTesting.verify();
-    });
-
-    it('should clear the stale persisted session when the recipe 404s', () => {
-      const { store, httpTesting, storage } = setup();
-      const recipe = createMockCookingRecipe();
-
-      storage.write(storedSession({ activeRecipeId: recipe.id }));
-
-      store.startSession({ recipeId: recipe.id, cookPortions: null, mode: 'resume' });
-      httpTesting
-        .expectOne(`/api/recipes/${recipe.id}`)
-        .flush({ message: 'Recipe not found' }, { status: 404, statusText: 'Not Found' });
-
-      expect(storage.read()).toBeNull();
-      expect(store.isRecipeMissing()).toBe(true);
-      httpTesting.verify();
-    });
-
-    it('should keep another recipe session when this recipe 404s', () => {
-      const { store, httpTesting, storage } = setup();
-      const other = createMockCookingRecipe({ id: '44444444-4444-4444-8444-444444444444' });
-
-      storage.write(storedSession({ activeRecipeId: other.id }));
-
-      store.startSession({ recipeId: '33333333-3333-4333-8333-333333333333', cookPortions: null });
-      httpTesting
-        .expectOne('/api/recipes/33333333-3333-4333-8333-333333333333')
-        .flush({ message: 'Recipe not found' }, { status: 404, statusText: 'Not Found' });
-
-      expect(storage.read()?.activeRecipeId).toBe(other.id);
       httpTesting.verify();
     });
   });

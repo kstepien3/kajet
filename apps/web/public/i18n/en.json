@@ -54,6 +54,7 @@
     "DISCARD_BODY": "A timer is still running or waiting to be acknowledged. Closing now will discard the session and its timers.",
     "DISCARD_TITLE": "Close Cooking Mode?",
     "FINISH": "Finish!",
+    "FINISH_TOAST": "Enjoy! Cooking finished.",
     "INGREDIENTS_IN_STEP": "Ingredients in this step",
     "LOADING": "Loading recipe...",
     "MUTE_TIMER": "Mute timer chime",
@@ -75,6 +76,7 @@
     "STEP_COUNTER": "Step {{ current }} of {{ total }}",
     "TIMER_BAR_ARIA": "Background timers",
     "TIMER_FINISHED": "Timer finished: {{ label }}",
+    "TIMERS_FINISHED": "Timers finished: {{ labels }}",
     "UNMUTE_TIMER": "Unmute timer chime"
   },
   "EQUIPMENT": {

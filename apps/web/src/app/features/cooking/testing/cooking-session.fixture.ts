@@ -1,0 +1,22 @@
+import type { PersistedCookingSession } from '../cooking-session.types';
+import { MOCK_COOKING_RECIPE_ID } from './mock-cooking-recipe';
+
+/**
+ * Persisted single-session fixture for the shared cooking recipe; `overrides` replace any field.
+ * Shared by the cooking unit/component specs and the cooking-mode view harness so one session
+ * shape lives in exactly one place.
+ */
+export function storedSession(overrides: Partial<PersistedCookingSession> = {}): PersistedCookingSession {
+  return {
+    version: 1,
+    activeRecipeId: MOCK_COOKING_RECIPE_ID,
+    cookPortions: 2,
+    currentStepIndex: 0,
+    returnStepIndex: null,
+    completedStepIds: [],
+    autoCompletedStepIds: [],
+    timers: {},
+    isMuted: false,
+    ...overrides,
+  };
+}

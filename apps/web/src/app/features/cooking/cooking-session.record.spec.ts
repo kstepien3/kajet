@@ -5,6 +5,7 @@ import {
   serializeCookingSession,
 } from './cooking-session.record';
 import type { PersistedCookingSession, StepTimerState } from './cooking-session.types';
+import { storedSession } from './testing/cooking-session.fixture';
 
 function runningTimer(stepId: string, targetEndTimestampMs: number): StepTimerState {
   return {
@@ -18,19 +19,9 @@ function runningTimer(stepId: string, targetEndTimestampMs: number): StepTimerSt
   };
 }
 
+/** Record-spec baseline: a mid-progress session with one completed step. */
 function session(overrides: Partial<PersistedCookingSession> = {}): PersistedCookingSession {
-  return {
-    version: 1,
-    activeRecipeId: '33333333-3333-4333-8333-333333333333',
-    cookPortions: 2,
-    currentStepIndex: 1,
-    returnStepIndex: 0,
-    completedStepIds: ['step-1'],
-    autoCompletedStepIds: [],
-    timers: {},
-    isMuted: false,
-    ...overrides,
-  };
+  return storedSession({ currentStepIndex: 1, returnStepIndex: 0, completedStepIds: ['step-1'], ...overrides });
 }
 
 describe('cooking-session.record', () => {

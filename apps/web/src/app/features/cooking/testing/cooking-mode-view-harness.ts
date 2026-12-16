@@ -11,7 +11,9 @@ import { COOKING_SESSION_STORAGE_KEY, serializeCookingSession } from '../cooking
 import type { PersistedCookingSession, StepTimerState } from '../cooking-session.types';
 import { CookingSessionStore } from '../store/cooking-session.store';
 import CookingModeView from '../views/cooking-mode/cooking-mode';
-import { createMockCookingRecipe, MOCK_COOKING_RECIPE_ID } from './mock-cooking-recipe';
+import { createMockCookingRecipe } from './mock-cooking-recipe';
+
+export { storedSession } from './cooking-session.fixture';
 
 export interface CookingModeViewSetupOptions {
   /** Recipe served by the mocked GET; defaults to the shared cooking fixture. */
@@ -94,22 +96,6 @@ function rootElementOf(fixture: { nativeElement: unknown }): HTMLElement {
     throw new TypeError('Cooking Mode fixture root is not an HTMLElement');
   }
   return node;
-}
-
-/** Persisted session fixture for the shared cooking recipe; `overrides` replace any field. */
-export function storedSession(overrides: Partial<PersistedCookingSession> = {}): PersistedCookingSession {
-  return {
-    version: 1,
-    activeRecipeId: MOCK_COOKING_RECIPE_ID,
-    cookPortions: 2,
-    currentStepIndex: 0,
-    returnStepIndex: null,
-    completedStepIds: [],
-    autoCompletedStepIds: [],
-    timers: {},
-    isMuted: false,
-    ...overrides,
-  };
 }
 
 /** Running timer fixture anchored at `targetEndTimestampMs`. */

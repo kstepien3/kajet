@@ -3,23 +3,8 @@ import { TestBed } from '@angular/core/testing';
 import { LocalStorageService } from '@/core/storage';
 
 import { COOKING_SESSION_STORAGE_KEY } from '../cooking-session.record';
-import type { PersistedCookingSession } from '../cooking-session.types';
+import { storedSession } from '../testing/cooking-session.fixture';
 import { CookingSessionStorageService } from './cooking-session-storage.service';
-
-function session(overrides: Partial<PersistedCookingSession> = {}): PersistedCookingSession {
-  return {
-    version: 1,
-    activeRecipeId: '33333333-3333-4333-8333-333333333333',
-    cookPortions: 2,
-    currentStepIndex: 0,
-    returnStepIndex: null,
-    completedStepIds: [],
-    autoCompletedStepIds: [],
-    timers: {},
-    isMuted: false,
-    ...overrides,
-  };
-}
 
 describe('CookingSessionStorageService', () => {
   function setup() {
@@ -39,7 +24,7 @@ describe('CookingSessionStorageService', () => {
 
   it('should write and read back the single active session', () => {
     const { service } = setup();
-    const stored = session({ currentStepIndex: 2, isMuted: true });
+    const stored = storedSession({ currentStepIndex: 2, isMuted: true });
 
     service.write(stored);
 
@@ -49,7 +34,7 @@ describe('CookingSessionStorageService', () => {
 
   it('should clear the stored session', () => {
     const { service } = setup();
-    service.write(session());
+    service.write(storedSession());
 
     service.clear();
 

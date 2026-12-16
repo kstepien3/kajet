@@ -54,6 +54,7 @@
     "DISCARD_BODY": "Minutnik nadal działa albo czeka na potwierdzenie. Zamknięcie odrzuci sesję i jej minutniki.",
     "DISCARD_TITLE": "Zamknąć tryb gotowania?",
     "FINISH": "Zakończ!",
+    "FINISH_TOAST": "Smacznego! Gotowanie zakończone.",
     "INGREDIENTS_IN_STEP": "Składniki w tym kroku",
     "LOADING": "Wczytywanie przepisu...",
     "MUTE_TIMER": "Wycisz sygnał minutnika",
@@ -61,10 +62,10 @@
     "PAUSE_TIMER": "Pauza",
     "PREVIOUS": "Poprzedni",
     "RESET_TIMER": "Zresetuj",
-    "RESTART_ACTION": "Restartuj sesję",
+    "RESTART_ACTION": "Zrestartuj sesję",
     "RESTART_BODY": "Ten przepis ma aktywną sesję z działającymi lub niepotwierdzonymi minutnikami. Restart rozpocznie nową sesję z nową liczbą porcji i odrzuci stare minutniki.",
     "RESTART_TITLE": "Restartować z nowymi porcjami?",
-    "REPLACE_ACTION": "Startuj i odrzuć",
+    "REPLACE_ACTION": "Zacznij i odrzuć",
     "REPLACE_BODY": "Inny przepis ma aktywną sesję gotowania z działającymi lub niepotwierdzonymi minutnikami. Start tego przepisu odrzuci te minutniki.",
     "REPLACE_TITLE": "Zastąpić aktywną sesję?",
     "SCREEN_AWAKE": "Ekran aktywny",
@@ -75,6 +76,7 @@
     "STEP_COUNTER": "Krok {{ current }} z {{ total }}",
     "TIMER_BAR_ARIA": "Minutniki w tle",
     "TIMER_FINISHED": "Minutnik zakończony: {{ label }}",
+    "TIMERS_FINISHED": "Minutniki zakończone: {{ labels }}",
     "UNMUTE_TIMER": "Włącz sygnał minutnika"
   },
   "EQUIPMENT": {

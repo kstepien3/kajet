@@ -1,7 +1,7 @@
+import { DOCUMENT } from '@angular/common';
 import { computed, DestroyRef, inject } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import { marker } from '@jsverse/transloco-keys-manager/marker';
-import type { RecipeResponse } from '@kajet/shared-contracts';
 import { tapResponse } from '@ngrx/operators';
 import { patchState, signalStore, withComputed, withHooks, withMethods, withState } from '@ngrx/signals';
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
@@ -11,8 +11,9 @@ import { pipe, switchMap, tap } from 'rxjs';
 import { signalStoreDevtools } from '@/core/devtools';
 import { RecipesApiService } from '@/features/recipes';
 
-import { hasActiveTimerStates } from '../cooking-session.record';
+import { COOKING_SESSION_STORAGE_KEY, hasActiveTimerStates } from '../cooking-session.record';
 import type { PersistedCookingSession, StepTimerState } from '../cooking-session.types';
+import { stepLabelOrFallback } from '../cooking-step-label';
 import {
   expireInTimers,
   hasRunningTimers,
@@ -25,12 +26,11 @@ import { AudioCueService } from '../services/audio-cue.service';
 import { CookingSessionStorageService } from '../services/cooking-session-storage.service';
 import {
   type CookingSessionLaunchMode,
-  type CookingSessionState,
-  freshLaunchPatch,
   initialCookingSessionState,
   mergeIds,
   resolveCookingErrorKey,
-  resumeLaunchPatch,
+  resolveLaunchCommit,
+  validateRestoredSession,
 } from './cooking-session.store.state';
 
 export const CookingSessionStore = signalStore(
@@ -69,11 +69,13 @@ export const CookingSessionStore = signalStore(
       hasActiveTimers: computed(() => hasActiveTimerStates(timers())),
     };
   }),
-  withMethods((store, recipesApi = inject(RecipesApiService), sessionStore = inject(CookingSessionStorageService)) => {
+  withMethods((store, recipesApi = inject(RecipesApiService), storage = inject(CookingSessionStorageService)) => {
     const audioCue = inject(AudioCueService);
     const transloco = inject(TranslocoService);
     const toast = inject(ZenToastService);
     const destroyRef = inject(DestroyRef);
+    const document = inject(DOCUMENT);
+    const win = document.defaultView;
 
     let tickHandle: ReturnType<typeof setInterval> | null = null;
 
@@ -83,22 +85,38 @@ export const CookingSessionStore = signalStore(
         tickHandle = null;
       }
     };
-    destroyRef.onDestroy(stopTicking);
 
     const ensureTicking = (): void => {
-      if (hasRunningTimers(store.timers()) && tickHandle === null) {
-        tickHandle = setInterval(onTick, 1000);
-      } else if (!hasRunningTimers(store.timers()) && tickHandle !== null) {
-        stopTicking();
-      }
+      const running = hasRunningTimers(store.timers());
+      if (running && tickHandle === null) tickHandle = setInterval(onTick, 1000);
+      else if (!running && tickHandle !== null) stopTicking();
     };
 
-    const stepLabelFor = (stepId: string): string => {
-      const steps = store.steps();
-      const index = steps.findIndex(step => step.id === stepId);
-      const step = index >= 0 ? steps[index] : undefined;
-      return step?.label ?? transloco.translate('RECIPES.STEP_DEFAULT_LABEL', { number: index + 1 });
+    // Hidden tabs throttle the interval (Chrome: up to once per minute), so expiries are
+    // re-checked on return; remote clears propagate so a stale tab cannot keep cooking.
+    const handleVisibilityChange = (): void => {
+      if (document.visibilityState === 'visible' && hasRunningTimers(store.timers())) onTick();
     };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    const handleStorage = (event: StorageEvent): void => {
+      if (event.key === COOKING_SESSION_STORAGE_KEY && event.newValue === null) {
+        stopTicking();
+        patchState(store, { ...initialCookingSessionState, nowMs: Date.now() });
+      }
+    };
+    win?.addEventListener('storage', handleStorage);
+
+    destroyRef.onDestroy(() => {
+      stopTicking();
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      win?.removeEventListener('storage', handleStorage);
+    });
+
+    const stepLabelFor = (stepId: string): string =>
+      stepLabelOrFallback(store.steps(), stepId, number =>
+        transloco.translate('RECIPES.STEP_DEFAULT_LABEL', { number })
+      );
 
     const persist = (): void => {
       const recipe = store.recipe();
@@ -114,13 +132,12 @@ export const CookingSessionStore = signalStore(
         timers: { ...store.timers() },
         isMuted: store.isMuted(),
       };
-      sessionStore.write(session);
+      storage.write(session);
     };
 
     /**
      * Transitions expired timers to `finished`, auto-completes their steps, and alerts once per
-     * expiry. `playChime: false` serves reload recovery: overdue timers surface the terracotta
-     * pill + toast without replaying a stale chime.
+     * expiry batch. `playChime: false` serves reload recovery (pill + toast, never a stale chime).
      */
     const expireTimers = (stepIds: readonly string[], options: { playChime: boolean }): void => {
       patchState(store, {
@@ -130,12 +147,13 @@ export const CookingSessionStore = signalStore(
       });
 
       if (options.playChime && !store.isMuted()) audioCue.playChime();
-      for (const stepId of stepIds) {
-        toast.show({
-          message: transloco.translate('COOKING.TIMER_FINISHED', { label: stepLabelFor(stepId) }),
-          variant: 'success',
-        });
-      }
+      // One toast per expiry batch (prototype parity); the chime above also plays once.
+      const labels = stepIds.map(stepId => stepLabelFor(stepId));
+      const message =
+        labels.length === 1
+          ? transloco.translate('COOKING.TIMER_FINISHED', { label: labels[0] })
+          : transloco.translate('COOKING.TIMERS_FINISHED', { labels: labels.join(', ') });
+      toast.show({ message, variant: 'success' });
 
       persist();
       ensureTicking();
@@ -148,51 +166,29 @@ export const CookingSessionStore = signalStore(
       ensureTicking();
     };
 
-    /** Drops restored timers/completions whose steps vanished and clamps indexes to the recipe. */
-    const validateRestoredSession = (recipe: RecipeResponse): Partial<CookingSessionState> => {
-      const steps = [...recipe.steps].sort((a, b) => a.order - b.order);
-      const validStepIds = new Set(steps.map(step => step.id));
-      const timers: Record<string, StepTimerState> = {};
-      for (const [stepId, timer] of Object.entries(store.timers())) {
-        if (validStepIds.has(stepId)) timers[stepId] = timer;
-      }
-      const lastIndex = Math.max(0, steps.length - 1);
-      const returnIndex = store.returnStepIndex();
-      return {
-        timers,
-        completedStepIds: store.completedStepIds().filter(stepId => validStepIds.has(stepId)),
-        autoCompletedStepIds: store.autoCompletedStepIds().filter(stepId => validStepIds.has(stepId)),
-        currentStepIndex: Math.min(store.currentStepIndex(), lastIndex),
-        returnStepIndex: returnIndex === null ? null : Math.min(returnIndex, lastIndex),
-      };
-    };
-
     const startSession = rxMethod<{
       recipeId: string;
       cookPortions: number | null;
-      mode?: CookingSessionLaunchMode;
+      // Resolved by the view through `resolveSessionLaunchAction` (cooking-launch.ts).
+      mode: CookingSessionLaunchMode;
     }>(
       pipe(
         tap(({ recipeId, cookPortions, mode }) => {
           stopTicking();
-          const stored = mode === 'fresh' ? null : sessionStore.read();
-          const resuming = stored !== null && stored.activeRecipeId === recipeId;
-          patchState(
-            store,
-            resuming && stored ? resumeLaunchPatch(stored, cookPortions) : freshLaunchPatch(cookPortions)
-          );
+          const commit = resolveLaunchCommit(storage.read(), mode, recipeId, cookPortions);
+          if (commit.clearStoredSession) storage.clear();
+          patchState(store, commit.patch);
         }),
         switchMap(({ recipeId }) =>
           recipesApi.getById(recipeId).pipe(
             tapResponse({
               next: recipe => {
-                // Validation is a no-op for fresh sessions and sanitizes restored ones.
                 patchState(store, {
                   recipe,
                   isLoading: false,
                   error: null,
                   cookPortions: store.cookPortions() ?? recipe.baseServings,
-                  ...validateRestoredSession(recipe),
+                  ...validateRestoredSession(recipe, store),
                 });
 
                 const expired = overdueStepIds(store.timers(), Date.now());
@@ -209,8 +205,8 @@ export const CookingSessionStore = signalStore(
                 patchState(store, { recipe: null, isLoading: false, error: errorKey });
                 // A missing/deleted recipe clears its stale persisted session.
                 if (errorKey === marker('ERRORS.RECIPE_NOT_FOUND')) {
-                  const stored = sessionStore.read();
-                  if (stored?.activeRecipeId === recipeId) sessionStore.clear();
+                  const stored = storage.read();
+                  if (stored?.activeRecipeId === recipeId) storage.clear();
                 }
               },
             })
@@ -230,19 +226,15 @@ export const CookingSessionStore = signalStore(
       /** Jump to a step via the progress strip or a Background Timer pill, recording the origin step. */
       goToStep(index: number): void {
         const total = store.recipe()?.steps.length ?? 0;
-        if (total === 0 || index < 0 || index >= total) return;
-
         const current = store.currentStepIndex();
-        if (index === current) return;
+        if (total === 0 || index < 0 || index >= total || index === current) return;
 
         const returnIndex = store.returnStepIndex();
-        if (returnIndex !== null && index === returnIndex) {
-          patchState(store, { currentStepIndex: index, returnStepIndex: null });
-          persist();
-          return;
-        }
-
-        patchState(store, { currentStepIndex: index, returnStepIndex: returnIndex ?? current });
+        // Landing on the recorded return step clears the affordance.
+        patchState(store, {
+          currentStepIndex: index,
+          returnStepIndex: returnIndex === index ? null : (returnIndex ?? current),
+        });
         persist();
       },
 
@@ -267,7 +259,7 @@ export const CookingSessionStore = signalStore(
         const completesOnLeave = leaving !== null && leaving.timerSeconds === undefined;
         patchState(store, {
           currentStepIndex: current + 1,
-          returnStepIndex: null,
+          // Sequential navigation keeps the return affordance until the cook lands on it.
           completedStepIds:
             leavingId !== null && completesOnLeave && !done.includes(leavingId) ? [...done, leavingId] : done,
         });
@@ -277,7 +269,13 @@ export const CookingSessionStore = signalStore(
       previous(): void {
         const current = store.currentStepIndex();
         if (current <= 0) return;
-        patchState(store, { currentStepIndex: current - 1, returnStepIndex: null });
+        const target = current - 1;
+        const returnIndex = store.returnStepIndex();
+        // Clearing only when stepping onto the return target preserves the pill-jump affordance.
+        patchState(store, {
+          currentStepIndex: target,
+          returnStepIndex: returnIndex !== null && target === returnIndex ? null : returnIndex,
+        });
         persist();
       },
 
@@ -302,8 +300,17 @@ export const CookingSessionStore = signalStore(
 
         audioCue.unlock();
         const now = Date.now();
+        // A restart of an expired timer is a fresh round: un-mark its expiry completion (as Reset does).
+        let completedStepIds = store.completedStepIds();
+        let autoCompletedStepIds = store.autoCompletedStepIds();
+        if (existing?.isFinished && autoCompletedStepIds.includes(stepId)) {
+          completedStepIds = completedStepIds.filter(id => id !== stepId);
+          autoCompletedStepIds = autoCompletedStepIds.filter(id => id !== stepId);
+        }
         patchState(store, {
           nowMs: now,
+          completedStepIds,
+          autoCompletedStepIds,
           timers: { ...store.timers(), [stepId]: runningTimerState(stepId, step.timerSeconds, existing, now) },
         });
         persist();
@@ -364,14 +371,16 @@ export const CookingSessionStore = signalStore(
       },
 
       toggleMute(): void {
-        patchState(store, { isMuted: !store.isMuted() });
+        const isMuted = !store.isMuted();
+        if (isMuted) audioCue.cancelChime(); // Muting fades out a chime that is already sounding.
+        patchState(store, { isMuted });
         persist();
       },
 
       /** Drops the persisted session and resets state (explicit Close, Finish!, or recipe switch). */
       clearSession(): void {
         stopTicking();
-        sessionStore.clear();
+        storage.clear();
         patchState(store, { ...initialCookingSessionState, nowMs: Date.now() });
       },
     };
