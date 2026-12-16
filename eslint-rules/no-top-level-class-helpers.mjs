@@ -27,8 +27,7 @@ const DEFAULT_DECORATORS = [
 function unwrapClassDeclaration(statement) {
   if (statement.type === 'ClassDeclaration') return statement;
   if (
-    (statement.type === 'ExportNamedDeclaration' ||
-      statement.type === 'ExportDefaultDeclaration') &&
+    (statement.type === 'ExportNamedDeclaration' || statement.type === 'ExportDefaultDeclaration') &&
     statement.declaration?.type === 'ClassDeclaration'
   ) {
     return statement.declaration;
@@ -47,7 +46,7 @@ function isInsideDecorator(node) {
 
 function hasMatchingDecorator(classNode, allowedDecorators) {
   if (!classNode.decorators?.length) return false;
-  return classNode.decorators.some((decorator) => {
+  return classNode.decorators.some(decorator => {
     const expr = decorator.expression;
     const name =
       expr.type === 'CallExpression' && expr.callee.type === 'Identifier'
@@ -63,17 +62,14 @@ function getNodeNames(node) {
   if (node.type === 'FunctionDeclaration') {
     return node.id ? [node.id.name] : [];
   }
-  return node.declarations
-    .map((decl) => (decl.id.type === 'Identifier' ? decl.id.name : null))
-    .filter(Boolean);
+  return node.declarations.map(decl => (decl.id.type === 'Identifier' ? decl.id.name : null)).filter(Boolean);
 }
 
 export const noTopLevelClassHelpers = {
   meta: {
     type: 'suggestion',
     docs: {
-      description:
-        'Disallow non-exported top-level variables and functions in files containing a class.',
+      description: 'Disallow non-exported top-level variables and functions in files containing a class.',
     },
     schema: [
       {
@@ -108,9 +104,7 @@ export const noTopLevelClassHelpers = {
     function isUsedInDecorator(node) {
       return sourceCode
         .getDeclaredVariables(node)
-        .some((variable) =>
-          variable.references.some((ref) => isInsideDecorator(ref.identifier))
-        );
+        .some(variable => variable.references.some(ref => isInsideDecorator(ref.identifier)));
     }
 
     return {
@@ -128,8 +122,7 @@ export const noTopLevelClassHelpers = {
           }
 
           if (
-            (statement.type === 'VariableDeclaration' ||
-              statement.type === 'FunctionDeclaration') &&
+            (statement.type === 'VariableDeclaration' || statement.type === 'FunctionDeclaration') &&
             !statement.declare
           ) {
             topLevelHelpers.push(statement);
@@ -142,16 +135,13 @@ export const noTopLevelClassHelpers = {
           if (allowInDecorators && isUsedInDecorator(node)) continue;
 
           const names = getNodeNames(node);
-          if (ignoreRegex && names.length > 0 && names.every((n) => ignoreRegex.test(n))) {
+          if (ignoreRegex && names.length > 0 && names.every(n => ignoreRegex.test(n))) {
             continue;
           }
 
           context.report({
             node,
-            messageId:
-              node.type === 'FunctionDeclaration'
-                ? 'noTopLevelFunction'
-                : 'noTopLevelVariable',
+            messageId: node.type === 'FunctionDeclaration' ? 'noTopLevelFunction' : 'noTopLevelVariable',
             data: { name: names.join(', ') || 'declaration' },
           });
         }
