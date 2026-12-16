@@ -424,5 +424,83 @@ describe('CookingSessionStore step timers', () => {
       expect(store.timerRemainingSeconds(store.timers()['step-1'])).toBe(5 * 3600);
       httpTesting.verify();
     });
+
+    it('should remove a finished timer on dismiss while keeping both completion marks', () => {
+      vi.useFakeTimers();
+      const { store, httpTesting } = setup();
+      loadWithTimer(store, httpTesting);
+
+      store.startTimer('step-1');
+      vi.advanceTimersByTime(360_000);
+      expect(store.completedStepIds()).toEqual(['step-1']);
+      expect(store.autoCompletedStepIds()).toEqual(['step-1']);
+
+      store.dismissTimer('step-1');
+
+      expect(store.timers()['step-1']).toBeUndefined();
+      expect(store.completedStepIds()).toEqual(['step-1']);
+      expect(store.autoCompletedStepIds()).toEqual(['step-1']);
+      expect(store.hasActiveTimers()).toBe(false);
+      httpTesting.verify();
+    });
+
+    it('should no-op dismiss on running, paused, and unknown timers', () => {
+      vi.useFakeTimers();
+      const { store, httpTesting } = setup();
+      loadWithTimer(store, httpTesting);
+
+      store.startTimer('step-1');
+      store.dismissTimer('step-1');
+      expect(store.timers()['step-1']?.isRunning).toBe(true);
+
+      store.pauseTimer('step-1');
+      store.dismissTimer('step-1');
+      expect(store.timers()['step-1']?.isRunning).toBe(false);
+
+      store.dismissTimer('ghost-step');
+      expect(store.timers()['ghost-step']).toBeUndefined();
+      httpTesting.verify();
+    });
+
+    it('should let a dismissed step start a fresh timer afterwards', () => {
+      vi.useFakeTimers();
+      const { store, httpTesting } = setup();
+      loadWithTimer(store, httpTesting);
+
+      store.startTimer('step-1');
+      vi.advanceTimersByTime(360_000);
+      store.dismissTimer('step-1');
+
+      store.startTimer('step-1');
+      const fresh = store.timers()['step-1'];
+      expect(fresh.isRunning).toBe(true);
+      expect(fresh.targetEndTimestampMs).toBe(Date.now() + 360_000);
+
+      vi.advanceTimersByTime(360_000);
+      expect(store.timers()['step-1'].isFinished).toBe(true);
+      httpTesting.verify();
+    });
+
+    it('should keep the dependency gate per the completion state after dismissing a finished timer', () => {
+      vi.useFakeTimers();
+      const { store, httpTesting } = setup();
+      // step-2 depends on step-1, which completes by timer expiry.
+      const recipe = createMockCookingRecipe();
+      loadRecipe(store, httpTesting, recipe.id).flush(recipe);
+
+      store.startTimer('step-1');
+      vi.advanceTimersByTime(360_000);
+      store.next();
+      expect(store.currentStepIndex()).toBe(1);
+
+      // Dismiss is UI cleanup: the expiry completion survives, so the gate stays released.
+      store.dismissTimer('step-1');
+      expect(store.completedStepIds()).toEqual(['step-1']);
+
+      store.next();
+      expect(store.currentStepIndex()).toBe(2);
+      expect(store.isPreviewingNext()).toBe(false);
+      httpTesting.verify();
+    });
   });
 });

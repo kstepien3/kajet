@@ -376,6 +376,21 @@ export const CookingSessionStore = signalStore(
         ensureTicking();
       },
 
+      /**
+       * The finished-pill ✕: removes a finished timer's entry as pure UI cleanup. Completion
+       * marks stay untouched — unlike `Reset`, dismiss never un-marks a step.
+       */
+      dismissTimer(stepId: string): void {
+        const timer = store.timers()[stepId];
+        if (!timer?.isFinished) return;
+
+        const timers = { ...store.timers() };
+        delete timers[stepId];
+        patchState(store, { timers, nowMs: Date.now() });
+        persist();
+        ensureTicking();
+      },
+
       /** Tapping a finished pill acknowledges it, clearing the terracotta highlight. */
       acknowledgeTimer(stepId: string): void {
         const timer = store.timers()[stepId];
