@@ -44,7 +44,6 @@ import type {
   SheetStepView,
   StepIngredientRow,
   StepTimerCardView,
-  StripStepView,
   TimerPillView,
 } from './cooking-mode.types';
 import { buildSheetStepViews, buildStepIngredientRows } from './cooking-mode.view-model';
@@ -113,17 +112,6 @@ export default class CookingModeView {
       this.store.scaleFactor(),
       this.#transloco.translate('RECIPES.INGREDIENT_FALLBACK')
     );
-  });
-
-  protected readonly stripSteps = computed<readonly StripStepView[]>(() => {
-    const currentIndex = this.store.currentStepIndex();
-    const doneIds = this.store.completedStepIds();
-    return this.store.steps().map((step, index) => ({
-      id: step.id,
-      number: index + 1,
-      isDone: doneIds.includes(step.id),
-      isCurrent: index === currentIndex,
-    }));
   });
 
   protected readonly sheetSteps = computed<readonly SheetStepView[]>(() => {

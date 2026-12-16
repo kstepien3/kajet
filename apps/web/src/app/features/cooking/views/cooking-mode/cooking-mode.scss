@@ -168,18 +168,6 @@
   font-weight: var(--font-extrabold);
 }
 
-// Lives inside .cooking-footer-inner, which owns the 48rem column and row gap.
-.cooking-strip {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--space-2);
-}
-
-.strip-dot {
-  font-variant-numeric: tabular-nums;
-}
-
 // Preview state (#39): a calm waiting badge above the read-only step card. The live-region
 // wrapper stays mounted so the badge is announced; `:empty` keeps it out of the flex gap.
 .cooking-preview-live {

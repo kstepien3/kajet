@@ -8,13 +8,6 @@ export interface StepIngredientRow {
   readonly unit: RecipeIngredient['unit'];
 }
 
-export interface StripStepView {
-  readonly id: string;
-  readonly number: number;
-  readonly isDone: boolean;
-  readonly isCurrent: boolean;
-}
-
 export interface SheetStepView {
   readonly id: string;
   readonly number: number;

@@ -115,10 +115,6 @@ export function click(el: HTMLElement, testId: string): void {
   el.querySelector<HTMLButtonElement>(`[data-testid="${testId}"]`)?.click();
 }
 
-export function clickNth(el: HTMLElement, testId: string, index: number): void {
-  el.querySelectorAll<HTMLButtonElement>(`[data-testid="${testId}"]`)[index]?.click();
-}
-
 export function text(el: HTMLElement, testId: string): string {
   return el.querySelector(`[data-testid="${testId}"]`)?.textContent?.trim() ?? '';
 }

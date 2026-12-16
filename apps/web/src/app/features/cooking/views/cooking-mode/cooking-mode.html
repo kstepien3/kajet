@@ -188,35 +188,6 @@
 
     <footer class="cooking-footer">
       <div class="cooking-footer-inner">
-        <nav
-          class="cooking-strip"
-          data-testid="cooking-strip"
-          [attr.aria-label]="'COOKING.STEP_STRIP_ARIA' | transloco"
-        >
-          @for (item of stripSteps(); track item.id) {
-            <button
-              class="strip-dot"
-              data-testid="cooking-strip-step"
-              shape="circle"
-              type="button"
-              zen-button
-              [attr.aria-current]="item.isCurrent ? 'step' : null"
-              [attr.aria-label]="
-                (item.isDone ? 'COOKING.STEP_ARIA_COMPLETED' : 'COOKING.STEP_ARIA') | transloco: { number: item.number }
-              "
-              [color]="item.isCurrent ? 'primary' : item.isDone ? 'success' : 'neutral'"
-              [variant]="item.isCurrent || item.isDone ? 'filled' : 'outline'"
-              (click)="store.goToStep(item.number - 1)"
-            >
-              @if (item.isDone) {
-                <zen-icon [icon]="checkIcon" [size]="14" />
-              } @else {
-                <span>{{ item.number }}</span>
-              }
-            </button>
-          }
-        </nav>
-
         <div class="cooking-footer-nav action-bar">
           @if (store.isPreviewingNext()) {
             <button

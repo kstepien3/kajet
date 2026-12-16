@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { ZenToastService } from '@ui/toast';
 import { vi } from 'vitest';
 
-import { click, clickNth, setupCookingModeView as setup, text } from '../../testing/cooking-mode-view-harness';
+import { click, setupCookingModeView as setup, text } from '../../testing/cooking-mode-view-harness';
 import { createDependencyFreeCookingRecipe, createMockCookingRecipe } from '../../testing/mock-cooking-recipe';
 
 describe('CookingModeView', () => {
@@ -106,35 +106,35 @@ describe('CookingModeView', () => {
     httpTesting.verify();
   });
 
-  it('should reflect completion in the strip and sheet after advancing with Next', async () => {
+  it('should reflect completion in the all-steps sheet after advancing with Next', async () => {
     const { el, fixture, httpTesting } = await setup({ recipe: dependencyFreeRecipe });
 
     // step-1 carries timerSeconds: Next skips its completion mark (#37 close-out guard) —
     // it completes on timer expiry instead.
     click(el, 'cooking-next-button');
     await fixture.whenStable();
-    expect(el.querySelectorAll('[data-testid="cooking-strip-step"][data-color="success"]').length).toBe(0);
 
     // step-2 has no timer: leaving it behind completes it.
     click(el, 'cooking-next-button');
     await fixture.whenStable();
-    expect(el.querySelectorAll('[data-testid="cooking-strip-step"][data-color="success"]').length).toBe(1);
-    expect(el.querySelectorAll('[data-testid="cooking-strip-step"]')[1]?.getAttribute('aria-label')).toBe(
-      'Step 2, completed'
-    );
 
     click(el, 'cooking-all-steps-button');
     await fixture.whenStable();
-    expect(el.querySelector('[data-testid="cooking-sheet-step"].cooking-sheet-step-done')).not.toBeNull();
+    const doneSteps = el.querySelectorAll('[data-testid="cooking-sheet-step"].cooking-sheet-step-done');
+    expect(doneSteps.length).toBe(1);
+    expect(doneSteps[0]?.textContent).toContain('Set eggs');
 
     httpTesting.verify();
   });
 
-  it('should render the step-progress strip inside the footer bar and no Mark done control', async () => {
+  it('should not render a step-progress strip in the footer or the header', async () => {
     const { el, httpTesting } = await setup();
 
+    // The "All steps" drawer is the only step sheet; the footer keeps Previous / Next / Finish.
     const footer = el.querySelector('.cooking-footer');
-    expect(footer?.querySelector('[data-testid="cooking-strip"]')).not.toBeNull();
+    expect(footer).not.toBeNull();
+    expect(footer?.querySelector('[data-testid="cooking-strip"]')).toBeNull();
+    expect(footer?.querySelector('.cooking-strip')).toBeNull();
     expect(el.querySelector('.cooking-header')?.querySelector('[data-testid="cooking-strip"]')).toBeNull();
     expect(el.querySelector('[data-testid="cooking-mark-done-button"]')).toBeNull();
 
@@ -196,20 +196,6 @@ describe('CookingModeView', () => {
     await fixture.whenStable();
     expect(store.isAllStepsOpen()).toBe(false);
     expect(drawerDialog?.getAttribute('data-closing')).toBe('true');
-
-    httpTesting.verify();
-  });
-
-  it('should jump between steps via the step-progress strip', async () => {
-    const { el, fixture, httpTesting } = await setup();
-
-    clickNth(el, 'cooking-strip-step', 2);
-    await fixture.whenStable();
-    expect(text(el, 'cooking-step-counter')).toBe('Step 3 of 3');
-
-    clickNth(el, 'cooking-strip-step', 1);
-    await fixture.whenStable();
-    expect(text(el, 'cooking-step-counter')).toBe('Step 2 of 3: Set eggs');
 
     httpTesting.verify();
   });
