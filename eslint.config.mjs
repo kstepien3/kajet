@@ -204,10 +204,10 @@ export default defineConfig([
     // app-specific rules; ESLint rejects redefining the same plugin name with a
     // different object for files that match more than one config block.
     files: ['**/*.ts'],
-    ignores: ['**/*.spec.ts', '**/*.types.ts', '**/test-providers.ts'],
+    ignores: ['**/*.spec.ts', '**/*.test.ts', '**/*.types.ts', '**/test-providers.ts'],
     plugins: { kajetShared: kajetRulesPlugin },
     rules: {
-      'kajetShared/max-local-types': 'error',
+      'kajetShared/max-local-types': ['error', { max: 1 }],
     },
   },
   {
