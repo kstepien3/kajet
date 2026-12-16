@@ -27,37 +27,31 @@ import { AudioCueService } from '../services/audio-cue.service';
 import { CookingSessionStorageService } from '../services/cooking-session-storage.service';
 import {
   type CookingSessionLaunchInput,
+  dependencyStepNumber,
+  effectivePortionCount,
   expiryToastParams,
   initialCookingSessionState,
+  loadedSessionPatch,
   mergeIds,
   resolveCookingErrorKey,
   resolveLaunchCommit,
+  scaleFactorFor,
+  sortedSteps,
   toPersistedSession,
   unmarkExpiryCompletion,
-  validateRestoredSession,
 } from './cooking-session.store.state';
 
 export const CookingSessionStore = signalStore(
   { providedIn: 'root' },
   withState(initialCookingSessionState),
   withComputed(({ recipe, cookPortions, currentStepIndex, error, timers, isPreviewingNext }) => {
-    const steps = computed(() => {
-      const current = recipe();
-      return current ? [...current.steps].sort((a, b) => a.order - b.order) : [];
-    });
-    const effectivePortions = computed(() => {
-      const current = recipe();
-      return cookPortions() ?? current?.baseServings ?? 1;
-    });
+    const steps = computed(() => sortedSteps(recipe()));
+    const effectivePortions = computed(() => effectivePortionCount(cookPortions(), recipe()));
 
     return {
       steps,
       effectivePortions,
-      scaleFactor: computed(() => {
-        const current = recipe();
-        if (!current || current.baseServings <= 0) return 1;
-        return effectivePortions() / current.baseServings;
-      }),
+      scaleFactor: computed(() => scaleFactorFor(effectivePortions(), recipe()?.baseServings ?? 0)),
       totalSteps: computed(() => steps().length),
       currentStep: computed(() => steps()[currentStepIndex()] ?? null),
       currentStepId: computed(() => steps()[currentStepIndex()]?.id ?? null),
@@ -66,16 +60,13 @@ export const CookingSessionStore = signalStore(
       /** The read-only preview target: the next step, exposed only while a gated `Next` holds the preview open. */
       previewStep: computed(() => (isPreviewingNext() ? (steps()[currentStepIndex() + 1] ?? null) : null)),
       /** 1-based number of the current step's incomplete `dependsOnStepId` dependency, for the preview header. */
-      previewWaitStepNumber: computed(() => {
-        const dependencyId = steps()[currentStepIndex()]?.dependsOnStepId;
-        if (!dependencyId) return null;
-        const index = steps().findIndex(step => step.id === dependencyId);
-        return index < 0 ? null : index + 1;
-      }),
+      previewWaitStepNumber: computed(() => dependencyStepNumber(steps(), currentStepIndex())),
       // A 404 means the default returnTo (/recipes/:id) points at the missing recipe too.
       isRecipeMissing: computed(() => error() === marker('ERRORS.RECIPE_NOT_FOUND')),
       /** True while any timer runs or sits finished-but-unacknowledged (Close/switch guards). */
       hasActiveTimers: computed(() => hasActiveTimerStates(timers())),
+      /** The Active Cooking Banner's visibility signal: a cooking session is loaded and not in an error state. */
+      hasActiveSession: computed(() => recipe() !== null && error() === null),
     };
   }),
   withMethods((store, recipesApi = inject(RecipesApiService), storage = inject(CookingSessionStorageService)) => {
@@ -87,6 +78,7 @@ export const CookingSessionStore = signalStore(
     const win = document.defaultView;
 
     let tickHandle: ReturnType<typeof setInterval> | null = null;
+    let hydrationAttempted = false;
 
     const stopTicking = (): void => {
       if (tickHandle !== null) {
@@ -173,13 +165,7 @@ export const CookingSessionStore = signalStore(
           recipesApi.getById(recipeId).pipe(
             tapResponse({
               next: recipe => {
-                patchState(store, {
-                  recipe,
-                  isLoading: false,
-                  error: null,
-                  cookPortions: store.cookPortions() ?? recipe.baseServings,
-                  ...validateRestoredSession(recipe, store),
-                });
+                patchState(store, loadedSessionPatch(recipe, store.cookPortions(), store));
 
                 const expired = overdueStepIds(store.timers(), Date.now());
                 if (expired.length > 0) {
@@ -207,6 +193,19 @@ export const CookingSessionStore = signalStore(
 
     return {
       startSession,
+
+      /**
+       * Shell-bootstrap hydration: restores the persisted session through the resume path as-is
+       * when the app shell initializes. One attempt per store lifetime; a remotely cleared session
+       * (read() → null) is never resurrected and a non-404 failure keeps storage untouched.
+       */
+      hydratePersistedSession(): void {
+        if (hydrationAttempted || store.recipe() !== null || store.isLoading()) return;
+        const stored = storage.read();
+        if (!stored) return;
+        hydrationAttempted = true;
+        startSession({ recipeId: stored.activeRecipeId, cookPortions: null, mode: 'resume' });
+      },
 
       /** Live remaining seconds for a timer: derived from its target while running, frozen otherwise. */
       timerRemainingSeconds(timer: StepTimerState): number {

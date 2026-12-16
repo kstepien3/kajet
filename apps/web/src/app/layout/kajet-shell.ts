@@ -4,6 +4,7 @@ import { AppShell } from '@shared/layouts/app-shell';
 import { ZenToastService } from '@ui/toast';
 
 import { AuthStore } from '@/core/auth';
+import { CookingSessionStore } from '@/features/cooking';
 import { ProfilePaths } from '@/features/profile';
 import { AddRecipeDialogService } from '@/features/recipes';
 
@@ -26,8 +27,15 @@ export default class KajetShell {
 
   readonly #authStore = inject(AuthStore);
   readonly #addRecipeDialog = inject(AddRecipeDialogService);
+  readonly #cookingSession = inject(CookingSessionStore);
   readonly #toast = inject(ZenToastService);
   readonly #transloco = inject(TranslocoService);
+
+  constructor() {
+    // Shell-bootstrap hydration: the persisted cooking session (and its ticking timers) must
+    // survive a reload on any app-shell route; a no-op when nothing is stored.
+    this.#cookingSession.hydratePersistedSession();
+  }
 
   openAddRecipeDialog(): void {
     this.#addRecipeDialog.open();

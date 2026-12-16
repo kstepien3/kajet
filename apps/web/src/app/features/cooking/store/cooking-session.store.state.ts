@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { marker } from '@jsverse/transloco-keys-manager/marker';
-import type { RecipeResponse } from '@kajet/shared-contracts';
+import type { RecipeMicroStep, RecipeResponse } from '@kajet/shared-contracts';
 
 import { hasActiveTimerStates } from '../cooking-session.record';
 import type { PersistedCookingSession, StepTimerState } from '../cooking-session.types';
@@ -51,6 +51,32 @@ export const initialCookingSessionState: CookingSessionState = {
   isMuted: false,
   nowMs: Date.now(),
 };
+
+/** The recipe's steps in canonical `order` sequence, or empty when no recipe is loaded. */
+export function sortedSteps(recipe: RecipeResponse | null): RecipeMicroStep[] {
+  return recipe ? [...recipe.steps].sort((a, b) => a.order - b.order) : [];
+}
+
+/** Cook Portions for scaling: the current portions, else the recipe's base servings. */
+export function effectivePortionCount(cookPortions: number | null, recipe: RecipeResponse | null): number {
+  return cookPortions ?? recipe?.baseServings ?? 1;
+}
+
+/** Portions divided by base servings; 1 when the base is unknown or non-positive. */
+export function scaleFactorFor(effectivePortions: number, baseServings: number): number {
+  return baseServings <= 0 ? 1 : effectivePortions / baseServings;
+}
+
+/**
+ * 1-based position of the current step's `dependsOnStepId` dependency within the ordered steps,
+ * for the preview header; `null` when the step has no dependency or it is not among the steps.
+ */
+export function dependencyStepNumber(steps: readonly RecipeMicroStep[], currentStepIndex: number): number | null {
+  const dependencyId = steps[currentStepIndex]?.dependsOnStepId;
+  if (!dependencyId) return null;
+  const index = steps.findIndex(step => step.id === dependencyId);
+  return index < 0 ? null : index + 1;
+}
 
 /** Maps a recipe fetch rejection to an i18n key; raw server text is never surfaced to the user. */
 export function resolveCookingErrorKey(err: unknown): string {
@@ -193,6 +219,24 @@ export function validateRestoredSession(
     completedStepIds: store.completedStepIds().filter(stepId => validStepIds.has(stepId)),
     autoCompletedStepIds: store.autoCompletedStepIds().filter(stepId => validStepIds.has(stepId)),
     currentStepIndex: Math.min(store.currentStepIndex(), lastIndex),
+  };
+}
+
+/**
+ * State patch for a successfully loaded recipe: the load state clears, Cook Portions keep their
+ * launch value or fall back to base servings, and the restored session is validated against it.
+ */
+export function loadedSessionPatch(
+  recipe: RecipeResponse,
+  currentCookPortions: number | null,
+  store: RestoredSessionSources
+): Partial<CookingSessionState> {
+  return {
+    recipe,
+    isLoading: false,
+    error: null,
+    cookPortions: currentCookPortions ?? recipe.baseServings,
+    ...validateRestoredSession(recipe, store),
   };
 }
 

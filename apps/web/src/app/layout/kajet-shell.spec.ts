@@ -6,6 +6,10 @@ import { ZenToastService } from '@ui/toast';
 import { firstValueFrom } from 'rxjs';
 
 import { AuthStore, createMockUserProfile } from '@/core';
+import { CookingSessionStore } from '@/features/cooking';
+import { COOKING_SESSION_STORAGE_KEY, serializeCookingSession } from '@/features/cooking/cooking-session.record';
+import { storedSession } from '@/features/cooking/testing/cooking-session.fixture';
+import { createMockCookingRecipe } from '@/features/cooking/testing/mock-cooking-recipe';
 
 import KajetShell from './kajet-shell';
 
@@ -37,6 +41,27 @@ describe('KajetShell', () => {
 
     return { fixture, el: fixture.nativeElement as HTMLElement, authStore, httpTesting, toastService };
   }
+
+  afterEach(() => {
+    window.localStorage.removeItem(COOKING_SESSION_STORAGE_KEY);
+  });
+
+  it('should hydrate the persisted cooking session when the shell boots', async () => {
+    const recipe = createMockCookingRecipe();
+    window.localStorage.setItem(COOKING_SESSION_STORAGE_KEY, serializeCookingSession(storedSession()));
+
+    const { fixture, httpTesting } = await setup();
+    const store = TestBed.inject(CookingSessionStore);
+
+    const req = httpTesting.expectOne(`/api/recipes/${recipe.id}`);
+    expect(req.request.method).toBe('GET');
+    req.flush(recipe);
+    await fixture.whenStable();
+
+    expect(store.recipe()).toEqual(recipe);
+    expect(store.hasActiveSession()).toBe(true);
+    httpTesting.verify();
+  });
 
   it('should toggle Macro Mode via PATCH /api/users/me when shell switch is toggled', async () => {
     const { fixture, el, authStore, httpTesting } = await setup();
