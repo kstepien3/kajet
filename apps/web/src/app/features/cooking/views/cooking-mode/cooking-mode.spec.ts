@@ -1,3 +1,7 @@
+import { TestBed } from '@angular/core/testing';
+import { ZenToastService } from '@ui/toast';
+import { vi } from 'vitest';
+
 import { click, clickNth, setupCookingModeView as setup, text } from '../../testing/cooking-mode-view-harness';
 import { createMockCookingRecipe } from '../../testing/mock-cooking-recipe';
 
@@ -211,17 +215,23 @@ describe('CookingModeView', () => {
     httpTesting.verify();
   });
 
-  it('should clear the Back to Step button when advancing sequentially after a strip jump', async () => {
-    const { el, fixture, httpTesting } = await setup();
+  it('should keep the Back to Step button when advancing sequentially after a strip jump', async () => {
+    const { el, fixture, httpTesting, store } = await setup();
 
     clickNth(el, 'cooking-strip-step', 1);
     await fixture.whenStable();
     expect(el.querySelector('[data-testid="cooking-back-to-step-button"]')).not.toBeNull();
 
+    // Sequential navigation keeps the return affordance (prototype parity)...
     click(el, 'cooking-next-button');
     await fixture.whenStable();
-    expect(el.querySelector('[data-testid="cooking-back-to-step-button"]')).toBeNull();
+    expect(el.querySelector('[data-testid="cooking-back-to-step-button"]')).not.toBeNull();
     expect(text(el, 'cooking-step-counter')).toBe('Step 3 of 3');
+
+    // ...and landing on the recorded return step clears it.
+    store.goToStep(0);
+    await fixture.whenStable();
+    expect(el.querySelector('[data-testid="cooking-back-to-step-button"]')).toBeNull();
 
     httpTesting.verify();
   });
@@ -266,6 +276,24 @@ describe('CookingModeView', () => {
     await fixture.whenStable();
 
     expect(navigateByUrlSpy).toHaveBeenCalledWith('/meal-plan');
+    httpTesting.verify();
+  });
+
+  it('should show a farewell toast and leave cooking mode on Finish!', async () => {
+    const { el, fixture, httpTesting, store, navigateByUrlSpy } = await setup({ state: { returnTo: '/recipes' } });
+    const toastSpy = vi.spyOn(TestBed.inject(ZenToastService), 'show');
+
+    // Finish! only renders on the last step.
+    store.goToStep(2);
+    await fixture.whenStable();
+
+    click(el, 'cooking-finish-button');
+    await fixture.whenStable();
+
+    expect(toastSpy).toHaveBeenCalledWith(
+      expect.objectContaining({ message: 'Enjoy! Cooking finished.', variant: 'success' })
+    );
+    expect(navigateByUrlSpy).toHaveBeenCalledWith('/recipes');
     httpTesting.verify();
   });
 

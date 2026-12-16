@@ -7,20 +7,18 @@
       </h1>
 
       <div class="cooking-header-actions">
-        @if (hasTimerEntries()) {
-          <button
-            data-testid="cooking-mute-button"
-            size="sm"
-            type="button"
-            variant="outline"
-            zen-button
-            [attr.aria-label]="(store.isMuted() ? 'COOKING.UNMUTE_TIMER' : 'COOKING.MUTE_TIMER') | transloco"
-            [attr.aria-pressed]="store.isMuted()"
-            (click)="store.toggleMute()"
-          >
-            <zen-icon [icon]="store.isMuted() ? volumeXIcon : volume2Icon" [size]="16" />
-          </button>
-        }
+        <button
+          data-testid="cooking-mute-button"
+          size="sm"
+          type="button"
+          variant="outline"
+          zen-button
+          [attr.aria-label]="(store.isMuted() ? 'COOKING.UNMUTE_TIMER' : 'COOKING.MUTE_TIMER') | transloco"
+          [attr.aria-pressed]="store.isMuted()"
+          (click)="store.toggleMute()"
+        >
+          <zen-icon [icon]="store.isMuted() ? volumeXIcon : volume2Icon" [size]="16" />
+        </button>
 
         @if (wakeLock.isActive()) {
           <span class="cooking-screen-awake" data-testid="cooking-screen-awake">
@@ -83,7 +81,7 @@
     </div>
   }
 
-  @if (store.isLoading() && !store.recipe()) {
+  @if (!store.recipe() && !store.error()) {
     <div class="cooking-state-panel" data-testid="cooking-loading">
       {{ 'COOKING.LOADING' | transloco }}
     </div>

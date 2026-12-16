@@ -111,6 +111,24 @@ describe('CookingModeView session launch resolution', () => {
     httpTesting.verify();
   });
 
+  it('should keep the loading panel visible behind the confirmation dialog', async () => {
+    const { el, httpTesting } = await setup({
+      state: { cookPortions: 2 },
+      noRequest: true,
+      stored: storedSession({
+        activeRecipeId: OTHER_RECIPE_ID,
+        timers: { 'step-1': runningTimer('step-1', Date.now() + 300_000) },
+      }),
+    });
+
+    // Until the launch is confirmed the store holds no recipe: the loading panel keeps a
+    // blank page from showing behind the dialog.
+    expect(el.querySelector('[data-testid="cooking-loading"]')).not.toBeNull();
+    expect(bodyDialogButton('cooking-session-confirm-accept-button')).not.toBeNull();
+
+    httpTesting.verify();
+  });
+
   it('should step aside to returnTo when the replace confirmation is cancelled', async () => {
     const { fixture, httpTesting, navigateByUrlSpy } = await setup({
       state: { cookPortions: 2, returnTo: '/meal-plan' },

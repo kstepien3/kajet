@@ -24,16 +24,18 @@ export interface CookingSessionConfirmData {
         >
           {{ 'COMMON.CANCEL' | transloco }}
         </button>
-        <button
-          color="danger"
-          data-testid="cooking-session-confirm-accept-button"
-          type="button"
-          variant="solid"
-          zen-button
-          (click)="confirm()"
-        >
-          {{ data.confirmLabel }}
-        </button>
+        @if (data.confirmLabel) {
+          <button
+            color="danger"
+            data-testid="cooking-session-confirm-accept-button"
+            type="button"
+            variant="solid"
+            zen-button
+            (click)="confirm()"
+          >
+            {{ data.confirmLabel }}
+          </button>
+        }
       </div>
     </div>
   `,

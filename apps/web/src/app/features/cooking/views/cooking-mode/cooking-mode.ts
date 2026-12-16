@@ -28,6 +28,7 @@ import {
   XIcon,
   ZapIcon,
 } from '@ui/icon/icons';
+import { ZenToastService } from '@ui/toast';
 import { map } from 'rxjs';
 
 import {
@@ -40,6 +41,7 @@ import {
 import { AllStepsDrawer } from '../../components/all-steps-drawer/all-steps-drawer';
 import { CookingSessionConfirmDialog } from '../../components/cooking-session-confirm-dialog/cooking-session-confirm-dialog';
 import { resolveCookingLaunchInputs, resolveSessionLaunchAction } from '../../cooking-launch';
+import { stepLabelOrFallback } from '../../cooking-step-label';
 import { formatTimerCountdown } from '../../cooking-timer';
 import { AudioCueService } from '../../services/audio-cue.service';
 import { CookingSessionStorageService } from '../../services/cooking-session-storage.service';
@@ -54,8 +56,7 @@ import type {
   TimerPillView,
 } from './cooking-mode.types';
 
-// Dialog copy is referenced through variables, so each key is wrapped in `marker()`
-// for transloco-keys-manager extraction (identity at runtime).
+// Dialog copy is referenced through variables; `marker()` wraps each key for transloco extraction.
 const DISCARD_DIALOG_KEYS: SessionConfirmKeys = {
   title: marker('COOKING.DISCARD_TITLE'),
   body: marker('COOKING.DISCARD_BODY'),
@@ -171,9 +172,9 @@ export default class CookingModeView {
       .sort((a, b) => orderOf(a.stepId) - orderOf(b.stepId))
       .map(timer => {
         const index = steps.findIndex(step => step.id === timer.stepId);
-        const step = index >= 0 ? steps[index] : undefined;
-        const fallback = this.#transloco.translate<string>('RECIPES.STEP_DEFAULT_LABEL', { number: index + 1 });
-        const label = step?.label ?? fallback;
+        const label = stepLabelOrFallback(steps, timer.stepId, number =>
+          this.#transloco.translate<string>('RECIPES.STEP_DEFAULT_LABEL', { number })
+        );
         return {
           stepId: timer.stepId,
           stepNumber: index + 1,
@@ -185,8 +186,6 @@ export default class CookingModeView {
         };
       });
   });
-
-  protected readonly hasTimerEntries = computed(() => Object.keys(this.store.timers()).length > 0);
 
   protected readonly unitLabelKeys = UNIT_LABEL_KEYS;
   protected readonly bellRingIcon = BellRingIcon;
@@ -208,6 +207,7 @@ export default class CookingModeView {
   readonly #transloco = inject(TranslocoService);
   readonly #destroyRef = inject(DestroyRef);
   readonly #dialog = inject(ZenDialogService);
+  readonly #toast = inject(ZenToastService);
   readonly #audioCue = inject(AudioCueService);
   readonly #sessionStorage = inject(CookingSessionStorageService);
   // Tracked by the computeds that translate strings so they re-run on language change.
@@ -269,8 +269,9 @@ export default class CookingModeView {
     this.#leaveCooking();
   }
 
-  /** Finish!: the session is done — clear it and leave without asking. */
+  /** Finish!: the session is done — a farewell toast, then clear it and leave without asking. */
   protected finishCooking(): void {
+    this.#toast.show({ message: this.#transloco.translate('COOKING.FINISH_TOAST'), variant: 'success' });
     this.#leaveCooking();
   }
 

@@ -120,13 +120,11 @@ describe('CookingModeView timers & guards', () => {
   });
 
   describe('header mute toggle & Screen awake indicator', () => {
-    it('should show the mute toggle only once a timer exists and flip aria-pressed', async () => {
+    it('should keep the mute toggle visible from the start and flip aria-pressed', async () => {
       const { el, fixture, httpTesting, store } = await setup();
-      expect(el.querySelector('[data-testid="cooking-mute-button"]')).toBeNull();
 
-      click(el, 'cooking-timer-toggle-button');
-      await fixture.whenStable();
-
+      // The toggle is always visible (prototype parity): the cook can silence the chime
+      // preemptively, before any timer exists.
       const mute = el.querySelector<HTMLButtonElement>('[data-testid="cooking-mute-button"]');
       expect(mute).not.toBeNull();
       expect(mute?.getAttribute('aria-pressed')).toBe('false');
