@@ -1,4 +1,5 @@
 import { maxLocalTypes } from './max-local-types.mjs';
+import { noTopLevelClassHelpers } from './no-top-level-class-helpers.mjs';
 
 /**
  * The root config is spread into the per-app configs (`apps/web`, `apps/api`,
@@ -18,7 +19,10 @@ const globalScope = globalThis;
 if (!globalScope[PLUGIN_KEY]) {
   globalScope[PLUGIN_KEY] = {
     meta: { name: 'eslint-plugin-kajet-shared', version: '0.1.0' },
-    rules: { 'max-local-types': maxLocalTypes },
+    rules: {
+      'max-local-types': maxLocalTypes,
+      'no-top-level-class-helpers': noTopLevelClassHelpers,
+    },
   };
 }
 

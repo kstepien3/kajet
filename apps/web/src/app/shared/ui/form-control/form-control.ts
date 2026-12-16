@@ -2,8 +2,6 @@ import { booleanAttribute, computed, Directive, input, ModelSignal, output } fro
 import type { ValidationError } from '@angular/forms/signals';
 import { FormValueControl } from '@angular/forms/signals';
 
-let nextUniqueId = 0;
-
 @Directive({
   host: {
     '[attr.id]': 'null',
@@ -11,7 +9,9 @@ let nextUniqueId = 0;
   },
 })
 export abstract class ZenFormControl<Value> implements FormValueControl<Value> {
-  readonly id = input<string>(`zen-control-${nextUniqueId++}`);
+  private static nextUniqueId = 0;
+
+  readonly id = input<string>(`zen-control-${ZenFormControl.nextUniqueId++}`);
   readonly label = input<string>('');
   readonly hint = input<string>('');
   readonly describedBy = input<string | null>(null);

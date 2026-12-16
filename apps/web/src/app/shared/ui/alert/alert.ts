@@ -5,22 +5,7 @@ export type AlertSize = 'sm' | 'md';
 
 @Component({
   selector: 'zen-alert',
-  template: `
-    <div class="zen-alert-icon-slot">
-      <ng-content select="[alert-icon]" />
-    </div>
-    <div class="zen-alert-content">
-      <div class="zen-alert-title-slot">
-        <ng-content select="[alert-title]" />
-      </div>
-      <div class="zen-alert-body">
-        <ng-content />
-      </div>
-    </div>
-    <div class="zen-alert-action-slot">
-      <ng-content select="[alert-action]" />
-    </div>
-  `,
+  templateUrl: './alert.html',
   styleUrl: './alert.scss',
   host: {
     '[attr.role]': 'role()',

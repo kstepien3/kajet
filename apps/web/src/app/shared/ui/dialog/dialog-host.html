@@ -1,0 +1,15 @@
+<dialog
+  zen-dialog
+  [backdrop]="options().backdrop ?? true"
+  [closable]="options().closable ?? true"
+  [closeLabel]="options().closeLabel ?? 'Close dialog'"
+  [closeOnEscape]="options().closeOnEscape ?? true"
+  [description]="options().description ?? ''"
+  [header]="options().header ?? ''"
+  [icon]="options().icon"
+  [open]="isOpen()"
+  [size]="options().size ?? 'md'"
+  (openChange)="handleOpenChange($event)"
+>
+  <ng-container *ngComponentOutlet="contentComponent(); injector: contentInjector()" />
+</dialog>
