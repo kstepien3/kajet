@@ -57,3 +57,4 @@ Test observable behavior, public contracts, and HTTP boundaries over internal im
   - Ban CSS class/structure selectors (`.btn > span`) and XPath.
 - **Zero Arbitrary Waits:** `page.waitForTimeout()` is banned; rely on web-first assertions (`await expect(locator).toBeVisible()`, `toHaveURL()`, `toHaveText()`).
 - **POMs:** Keep locators and user actions in Page Object Models (`*.page.ts`) and keep `expect()` assertions in `*.spec.ts`.
+- **Prove Real Runs Over Cache Replays:** An nx tail like `N tasks: N succeeded` can mask a **cached replay** of an earlier run — nx hides task stdout on success. When an E2E/verification result is load-bearing, prove the real run (`pnpm e2e:web --skip-nx-cache`, or `npx playwright test --reporter=list` directly) and cite the recorded nx terminal output (tests run, count, duration).
