@@ -307,5 +307,122 @@ describe('CookingSessionStore step timers', () => {
       expect(store.completedStepIds()).toEqual(['step-1']);
       httpTesting.verify();
     });
+
+    it('should shift a running timer target by the delta', () => {
+      vi.useFakeTimers();
+      const { store, httpTesting } = setup();
+      loadWithTimer(store, httpTesting);
+
+      store.startTimer('step-1');
+      vi.advanceTimersByTime(100_000);
+      store.adjustTimer('step-1', 60);
+
+      const shifted = store.timers()['step-1'];
+      expect(shifted.targetEndTimestampMs).toBe(Date.now() + 320_000);
+      expect(store.timerRemainingSeconds(shifted)).toBe(320);
+
+      store.adjustTimer('step-1', -30);
+      expect(store.timers()['step-1'].targetEndTimestampMs).toBe(Date.now() + 290_000);
+      httpTesting.verify();
+    });
+
+    it('should shift the frozen remaining of a paused timer', () => {
+      vi.useFakeTimers();
+      const { store, httpTesting } = setup();
+      loadWithTimer(store, httpTesting);
+
+      store.startTimer('step-1');
+      vi.advanceTimersByTime(100_000);
+      store.pauseTimer('step-1');
+      store.adjustTimer('step-1', -60);
+
+      const shifted = store.timers()['step-1'];
+      expect(shifted.isRunning).toBe(false);
+      expect(shifted.targetEndTimestampMs).toBeNull();
+      expect(shifted.remainingSeconds).toBe(200);
+      httpTesting.verify();
+    });
+
+    it('should no-op adjustments on finished and unknown timers', () => {
+      vi.useFakeTimers();
+      const { store, httpTesting } = setup();
+      loadWithTimer(store, httpTesting);
+
+      store.startTimer('step-1');
+      vi.advanceTimersByTime(360_000);
+      expect(store.timers()['step-1'].isFinished).toBe(true);
+
+      store.adjustTimer('step-1', 60);
+      expect(store.timers()['step-1'].remainingSeconds).toBe(0);
+      expect(store.timers()['step-1'].isFinished).toBe(true);
+
+      store.adjustTimer('ghost-step', 60);
+      expect(store.timers()['ghost-step']).toBeUndefined();
+      httpTesting.verify();
+    });
+
+    it('should apply a negative delta above 60s remaining but reject it at 60s or below', () => {
+      vi.useFakeTimers();
+      const { store, httpTesting } = setup();
+      loadWithTimer(store, httpTesting);
+
+      store.startTimer('step-1');
+      vi.advanceTimersByTime(270_000);
+      expect(store.timerRemainingSeconds(store.timers()['step-1'])).toBe(90);
+
+      store.adjustTimer('step-1', -60);
+      expect(store.timerRemainingSeconds(store.timers()['step-1'])).toBe(30);
+
+      // At exactly 60s remaining the -1 min adjustment is rejected outright.
+      vi.advanceTimersByTime(30_000);
+      expect(store.timerRemainingSeconds(store.timers()['step-1'])).toBe(0);
+
+      // Re-anchor with a fresh round to exercise the ≤60s rejection on a live countdown.
+      store.resetTimer('step-1');
+      store.startTimer('step-1');
+      vi.advanceTimersByTime(300_000);
+      expect(store.timerRemainingSeconds(store.timers()['step-1'])).toBe(60);
+      const frozenTarget = store.timers()['step-1'].targetEndTimestampMs;
+      store.adjustTimer('step-1', -60);
+      expect(store.timers()['step-1'].targetEndTimestampMs).toBe(frozenTarget);
+      httpTesting.verify();
+    });
+
+    it('should cap the adjusted remaining at four hours for a short step', () => {
+      vi.useFakeTimers();
+      const { store, httpTesting } = setup();
+      loadWithTimer(store, httpTesting);
+
+      store.startTimer('step-1');
+      store.adjustTimer('step-1', 10 * 3600);
+
+      expect(store.timerRemainingSeconds(store.timers()['step-1'])).toBe(4 * 3600);
+      httpTesting.verify();
+    });
+
+    it('should cap the adjusted remaining at a step timer longer than four hours', () => {
+      vi.useFakeTimers();
+      const { store, httpTesting } = setup();
+      const recipe = createMockCookingRecipe({
+        steps: [
+          {
+            id: 'step-1',
+            order: 0,
+            label: 'Braise',
+            stepText: 'Braise until tender.',
+            timerSeconds: 5 * 3600,
+            isBackground: true,
+            ingredientIds: [],
+          },
+        ],
+      });
+      loadRecipe(store, httpTesting, recipe.id).flush(recipe);
+
+      store.startTimer('step-1');
+      store.adjustTimer('step-1', 10 * 3600);
+
+      expect(store.timerRemainingSeconds(store.timers()['step-1'])).toBe(5 * 3600);
+      httpTesting.verify();
+    });
   });
 });

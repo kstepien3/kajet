@@ -322,6 +322,42 @@ export const CookingSessionStore = signalStore(
       },
 
       /**
+       * Shifts a running or paused timer by `deltaSeconds` (the future ±1 min buttons).
+       * Running timers re-anchor their target from the derived remaining; paused ones shift
+       * the frozen value. Defensive clamps (the UI also disables the buttons): remaining never
+       * exceeds `max(4h, step.timerSeconds)`, a negative adjustment is rejected outright while
+       * remaining ≤ 60s, and an adjustment landing at ≤ 0 is rejected.
+       */
+      adjustTimer(stepId: string, deltaSeconds: number): void {
+        const timer = store.timers()[stepId];
+        if (!timer || timer.isFinished) return;
+
+        const stepTimerSeconds = store.steps().find(step => step.id === stepId)?.timerSeconds ?? 0;
+        const cap = Math.max(4 * 3600, stepTimerSeconds);
+        const now = Date.now();
+        const current = remainingSecondsFor(timer, now);
+        if (deltaSeconds < 0 && current <= 60) return;
+
+        const adjusted = current + deltaSeconds;
+        if (adjusted <= 0) return;
+
+        const clamped = Math.min(adjusted, cap);
+        patchState(store, {
+          nowMs: now,
+          timers: {
+            ...store.timers(),
+            [stepId]: {
+              ...timer,
+              remainingSeconds: clamped,
+              targetEndTimestampMs: timer.isRunning ? now + clamped * 1000 : null,
+            },
+          },
+        });
+        persist();
+        ensureTicking();
+      },
+
+      /**
        * Reset restores the step's initial state: the timer entry (and its Background Timer pill)
        * goes away, and completion is un-marked only when the step was completed solely by timer
        * expiry (`autoCompletedStepIds`).
