@@ -130,6 +130,7 @@ export default class RecipeEditorView {
     () => this.isEditMode() && this.store.isLoadingDetail() && !this.store.selectedRecipe()
   );
 
+  // ES-private is not an option here: Angular's viewChildren rejects `#` fields (NG1053).
   private readonly stepsSection = viewChildren(EditorStepsSection);
 
   readonly #authStore = inject(AuthStore);
@@ -141,6 +142,7 @@ export default class RecipeEditorView {
   });
   readonly #toast = inject(ZenToastService);
   readonly #destroyRef = inject(DestroyRef);
+
   #loadedRecipeId: string | null = null;
   #lastMentionedByStepId = new Map<string, readonly string[]>();
 

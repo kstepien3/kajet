@@ -91,6 +91,7 @@ export class EditorStepsSection {
     }));
   });
 
+  // ES-private is not an option here: Angular's viewChildren rejects `#` fields (NG1053).
   private readonly zenInputs = viewChildren(ZenInput);
 
   readonly #transloco = inject(TranslocoService);
