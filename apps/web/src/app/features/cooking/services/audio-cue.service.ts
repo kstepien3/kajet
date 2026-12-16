@@ -48,20 +48,22 @@ export class AudioCueService {
   /**
    * Plays one short two-tone chime for a timer expiry. Silently no-ops without a context; a
    * suspended one (e.g. right after returning from a hidden tab, or an iOS interruption) is
-   * resumed first, so reload recovery never replays a stale chime while a live expiry still
-   * gets its sound.
+   * resumed first — but the tones are scheduled only once the resume is accepted, so a rejected
+   * resume can never leave a stale chime queued to sound on some later unlock().
    */
   playChime(): void {
     const context = this.#context;
-    if (!context) return;
+    if (!context || context.state === 'closed') return;
 
-    const state: string = context.state;
-    if (state === 'closed') return;
-    if (state !== 'running') void context.resume().catch(() => undefined);
+    if (context.state !== 'running') {
+      context.resume().then(
+        () => this.#scheduleChime(context),
+        () => undefined
+      );
+      return;
+    }
 
-    const startAt = context.currentTime;
-    this.#playTone(context, 659.25, startAt, 0.32);
-    this.#playTone(context, 880.0, startAt + CHIME_SECOND_NOTE_OFFSET_SECONDS, 0.45);
+    this.#scheduleChime(context);
   }
 
   /** Fades out and stops any sounding chime so muting takes effect immediately. */
@@ -84,10 +86,18 @@ export class AudioCueService {
     const context = this.#context;
     if (!context || this.#document.visibilityState !== 'visible') return;
 
-    const state: string = context.state;
+    const state = context.state;
     if (state === 'running' || state === 'closed') return;
     void context.resume().catch(() => undefined);
   };
+
+  #scheduleChime(context: AudioContext): void {
+    if (context.state === 'closed') return;
+
+    const startAt = context.currentTime;
+    this.#playTone(context, 659.25, startAt, 0.32);
+    this.#playTone(context, 880.0, startAt + CHIME_SECOND_NOTE_OFFSET_SECONDS, 0.45);
+  }
 
   #playTone(context: AudioContext, frequency: number, startAt: number, durationSeconds: number): void {
     const oscillator = context.createOscillator();

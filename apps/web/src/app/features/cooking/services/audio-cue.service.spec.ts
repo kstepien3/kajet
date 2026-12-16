@@ -151,7 +151,7 @@ describe('AudioCueService', () => {
     expect(context.oscillators).toHaveLength(0);
   });
 
-  it('should resume a suspended context and still schedule the expiry chime', () => {
+  it('should resume a suspended context and schedule the expiry chime once it runs', async () => {
     context = installAudioContext();
     setup();
     service.unlock();
@@ -159,11 +159,30 @@ describe('AudioCueService', () => {
     const resumesBefore = context.resume.mock.calls.length;
 
     // A live expiry reaching a suspended context (OS suspension, iOS interruption) resumes it
-    // instead of dying silently; the scheduled tones sound as soon as the context runs.
+    // instead of dying silently; the tones are scheduled only after the resume is accepted.
     service.playChime();
 
     expect(context.resume).toHaveBeenCalledTimes(resumesBefore + 1);
-    expect(context.oscillators).toHaveLength(2);
+    await vi.waitFor(() => {
+      expect(context.oscillators).toHaveLength(2);
+    });
+  });
+
+  it('should not schedule the expiry chime when the context refuses to resume', async () => {
+    context = installAudioContext();
+    setup();
+    service.unlock();
+    context.state = 'suspended';
+    context.resume.mockImplementation(() => Promise.reject(new Error('no user gesture')));
+
+    // A rejected resume must not leave tones queued at stale timestamps — they would sound as a
+    // late chime on the next unlock(), against the "never a stale chime" rule.
+    service.playChime();
+    await vi.waitFor(() => {
+      expect(context.resume).toHaveBeenCalledTimes(2);
+    });
+
+    expect(context.oscillators).toHaveLength(0);
   });
 
   it('should resume a context suspended by the OS when the tab becomes visible again', () => {
