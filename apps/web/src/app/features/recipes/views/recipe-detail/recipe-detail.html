@@ -28,7 +28,7 @@
           data-testid="recipe-edit-button"
           size="lg"
           type="button"
-          variant="filled"
+          variant="soft"
           zen-button
           (click)="editRecipe()"
         >
@@ -113,7 +113,7 @@
         <div class="scaling-controls">
           <span class="scaling-label">{{ 'RECIPES.SCALE_LABEL' | transloco }}</span>
 
-          <div class="stepper-group">
+          <div class="stepper-group compact-controls">
             <button
               data-testid="recipe-scale-decrease"
               shape="square"
@@ -235,7 +235,7 @@
         class="start-cooking-btn"
         color="primary"
         data-testid="recipe-start-cooking-button"
-        size="lg"
+        size="xl"
         type="button"
         zen-button
         (click)="startCooking()"

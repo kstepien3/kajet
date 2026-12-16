@@ -131,16 +131,33 @@ test.describe('Kajet Slice 3C - Cooking Mode full kitchen journey (page.clock)',
     // (the member is in Macro Mode here).
     await expect(page.getByText(/kcal/i)).toHaveCount(0);
 
-    // Touch targets: >=48px for primary kitchen actions, >=40px baseline for the rest.
+    // Touch targets: the footer nav is the 54px prototype tier (min-h-[54px]), the timer
+    // toggle keeps the 48px primary-action floor, and secondary controls stay >=40px.
     // (The mute toggle only mounts once a timer exists; it's checked after the start below.)
-    for (const control of [cooking.nextButton, cooking.previousButton, cooking.timerToggleButton]) {
+    for (const control of [cooking.nextButton, cooking.previousButton]) {
       const box = await control.boundingBox();
-      expect(box?.height ?? 0).toBeGreaterThanOrEqual(48);
+      expect(box?.height ?? 0).toBeGreaterThanOrEqual(54);
     }
+    const timerBox = await cooking.timerToggleButton.boundingBox();
+    expect(timerBox?.height ?? 0).toBeGreaterThanOrEqual(48);
     for (const control of [cooking.closeButton, cooking.allStepsButton, cooking.stripStep(0)]) {
       const box = await control.boundingBox();
       expect(box?.height ?? 0).toBeGreaterThanOrEqual(40);
     }
+
+    // G4 fill: Previous carries a solid --background wash against the white footer bar
+    // (prototype bg-[#FAF8F4]) and softens to 0.4 opacity while disabled (disabled:opacity-40).
+    const previousStyle = await cooking.previousButton.evaluate(el => {
+      const probe = document.createElement('span');
+      probe.style.backgroundColor = 'var(--background)';
+      document.body.append(probe);
+      const expected = getComputedStyle(probe).backgroundColor;
+      probe.remove();
+      const styles = getComputedStyle(el);
+      return { backgroundColor: styles.backgroundColor, expected, opacity: styles.opacity };
+    });
+    expect(previousStyle.opacity).toBe('0.4');
+    expect(previousStyle.backgroundColor).toBe(previousStyle.expected);
 
     // --- Background Timer: start on Step 1, advance with ArrowRight, pill keeps ticking ----
     await cooking.timerToggleButton.click();
@@ -271,6 +288,6 @@ test.describe('Kajet Slice 3C - Cooking Mode full kitchen journey (page.clock)',
     await cooking.finishButton.click();
     await expect(page).toHaveURL(new RegExp(`/recipes/${recipe.id}$`));
     // The CTA label flips back to the fresh-launch copy: the session is gone.
-    await expect(recipes.startCookingButton).toContainText('Start Cooking');
+    await expect(recipes.startCookingButton).toContainText('Start cooking');
   });
 });

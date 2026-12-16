@@ -3,6 +3,7 @@ import type { Locator, Page } from '@playwright/test';
 
 export class RecipesPage {
   readonly searchInput: Locator;
+  readonly addRecipeButton: Locator;
   readonly cards: Locator;
   readonly emptyFiltered: Locator;
   readonly clearFiltersButton: Locator;
@@ -31,6 +32,7 @@ export class RecipesPage {
   constructor(page: Page) {
     this.#page = page;
     this.searchInput = this.#page.getByPlaceholder(/Search by title|Szukaj po nazwie/);
+    this.addRecipeButton = this.#page.getByTestId('recipes-add-recipe-button');
     this.cards = this.#page.getByTestId('recipe-card');
     this.emptyFiltered = this.#page.getByTestId('recipes-empty-filtered');
     this.clearFiltersButton = this.#page.getByRole('button', { name: /Clear filters|Wyczyść filtry/ });
