@@ -2,7 +2,9 @@ import { TestBed } from '@angular/core/testing';
 import { ZenToastService } from '@ui/toast';
 import { vi } from 'vitest';
 
-import { click, setupCookingModeView as setup, text } from '../../testing/cooking-mode-view-harness';
+import { NavigationHistoryService } from '@/core';
+
+import { bodyDialogButton, click, setupCookingModeView as setup, text } from '../../testing/cooking-mode-view-harness';
 import { createDependencyFreeCookingRecipe, createMockCookingRecipe } from '../../testing/mock-cooking-recipe';
 
 describe('CookingModeView', () => {
@@ -83,6 +85,38 @@ describe('CookingModeView', () => {
     await fixture.whenStable();
     expect(navigateByUrlSpy).toHaveBeenCalledWith('/meal-plan');
 
+    httpTesting.verify();
+  });
+
+  it('should minimize to the resolved returnTo without clearing the session when no in-app history exists', async () => {
+    const { el, fixture, httpTesting, navigateByUrlSpy, store } = await setup();
+
+    click(el, 'cooking-minimize-button');
+    await fixture.whenStable();
+
+    // A direct visit has no in-app history to go back to: fall back to the recipe Kartka.
+    expect(navigateByUrlSpy).toHaveBeenCalledWith(`/recipes/${recipe.id}`);
+    // Minimize keeps the session alive: no confirmation dialog, no clearSession.
+    expect(store.recipe()).not.toBeNull();
+    expect(bodyDialogButton('cooking-session-confirm-accept-button')).toBeNull();
+
+    httpTesting.verify();
+  });
+
+  it('should navigate back without clearing the session when in-app navigation history exists', async () => {
+    const backSpy = vi.spyOn(history, 'back').mockImplementation(() => {});
+    const { el, fixture, httpTesting, navigateByUrlSpy, store } = await setup({
+      providers: [{ provide: NavigationHistoryService, useValue: { hasInAppHistory: true } }],
+    });
+
+    click(el, 'cooking-minimize-button');
+    await fixture.whenStable();
+
+    expect(backSpy).toHaveBeenCalledTimes(1);
+    expect(navigateByUrlSpy).not.toHaveBeenCalled();
+    expect(store.recipe()).not.toBeNull();
+
+    backSpy.mockRestore();
     httpTesting.verify();
   });
 

@@ -13,6 +13,7 @@ import { ZenIcon } from '@ui/icon';
 import {
   BellRingIcon,
   CheckIcon,
+  ChevronDownIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
   ClockIcon,
@@ -30,6 +31,7 @@ import {
 import { ZenToastService } from '@ui/toast';
 import { map } from 'rxjs';
 
+import { NavigationHistoryService } from '@/core';
 import { toStepMentionIngredients, UNIT_LABEL_KEYS } from '@/features/recipes';
 
 import { AllStepsDrawer } from '../../components/all-steps-drawer/all-steps-drawer';
@@ -160,6 +162,7 @@ export default class CookingModeView {
   protected readonly unitLabelKeys = UNIT_LABEL_KEYS;
   protected readonly bellRingIcon = BellRingIcon;
   protected readonly checkIcon = CheckIcon;
+  protected readonly chevronDownIcon = ChevronDownIcon;
   protected readonly chevronLeftIcon = ChevronLeftIcon;
   protected readonly chevronRightIcon = ChevronRightIcon;
   protected readonly clockIcon = ClockIcon;
@@ -177,6 +180,7 @@ export default class CookingModeView {
 
   readonly #route = inject(ActivatedRoute);
   readonly #router = inject(Router);
+  readonly #navHistory = inject(NavigationHistoryService);
   readonly #transloco = inject(TranslocoService);
   readonly #destroyRef = inject(DestroyRef);
   readonly #dialog = inject(ZenDialogService);
@@ -269,6 +273,20 @@ export default class CookingModeView {
     this.#leaveCooking();
   }
 
+  /**
+   * Minimize: leave the view with the session alive — no confirmation, no `clearSession`.
+   * `history.back()` is only safe when an in-app navigation completed since page load (the
+   * tracker skips the initial navigation), so an F5 or direct visit on `/cook/:id` lands on
+   * the resolved return target instead of backing out of the app.
+   */
+  protected minimizeCooking(): void {
+    if (this.#navHistory.hasInAppHistory) {
+      history.back();
+      return;
+    }
+    void this.#router.navigateByUrl(this.#exitTarget());
+  }
+
   /** Finish!: the session is done — a farewell toast, then clear it and leave without asking. */
   protected finishCooking(): void {
     this.#toast.show({ message: this.#transloco.translate('COOKING.FINISH_TOAST'), variant: 'success' });
@@ -282,11 +300,17 @@ export default class CookingModeView {
   }
 
   #leaveCooking(): void {
-    // On 404 the default returnTo (/recipes/:id) is the missing recipe's own Kartka,
-    // so Back falls back to the cookbook instead of landing on another 404.
-    const target = this.store.isRecipeMissing() ? '/recipes' : this.returnTo();
+    // Resolve before clearSession(): the 404 check reads the error state it resets.
+    const target = this.#exitTarget();
     this.store.clearSession();
     void this.#router.navigateByUrl(target);
+  }
+
+  /** Where exits land: the validated launch source, or the cookbook when the recipe 404s. */
+  #exitTarget(): string {
+    // On 404 the default returnTo (/recipes/:id) is the missing recipe's own Kartka,
+    // so Back falls back to the cookbook instead of landing on another 404.
+    return this.store.isRecipeMissing() ? '/recipes' : this.returnTo();
   }
 
   async #confirmDiscardAndExit(): Promise<void> {

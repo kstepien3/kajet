@@ -1,6 +1,6 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting, TestRequest } from '@angular/common/http/testing';
-import { provideZonelessChangeDetection } from '@angular/core';
+import { type Provider, provideZonelessChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
 import type { RecipeResponse } from '@kajet/shared-contracts';
@@ -30,6 +30,8 @@ export interface CookingModeViewSetupOptions {
   stored?: PersistedCookingSession;
   /** Flush the recipe request as an HTTP error instead of success. */
   error?: { status: number; statusText: string };
+  /** Extra providers layered over the defaults (e.g. a stubbed NavigationHistoryService). */
+  providers?: Provider[];
 }
 
 /** Everything a Cooking Mode view spec needs from a mounted fixture. */
@@ -63,6 +65,7 @@ export async function setupCookingModeView(options: CookingModeViewSetupOptions 
       provideHttpClient(),
       provideHttpClientTesting(),
       provideRouter([]),
+      ...(options.providers ?? []),
       { provide: ActivatedRoute, useValue: { paramMap: paramMap$.asObservable() } },
     ],
   }).compileComponents();

@@ -40,6 +40,18 @@
         </button>
 
         <button
+          data-testid="cooking-minimize-button"
+          size="sm"
+          type="button"
+          variant="outline"
+          zen-button
+          (click)="minimizeCooking()"
+        >
+          <zen-icon [icon]="chevronDownIcon" [size]="16" />
+          <span>{{ 'COOKING.MINIMIZE' | transloco }}</span>
+        </button>
+
+        <button
           data-testid="cooking-close-button"
           size="sm"
           type="button"
