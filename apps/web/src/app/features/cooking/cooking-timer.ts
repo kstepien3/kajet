@@ -93,3 +93,32 @@ export function pausedTimerState(timer: StepTimerState, nowMs: number): StepTime
     targetEndTimestampMs: null,
   };
 }
+
+/**
+ * Applies a `deltaSeconds` shift to a running or paused timer (the ±1 min controls): running
+ * timers re-anchor their target from the derived remaining, paused ones shift the frozen value.
+ * Defensive clamps (the UI also disables the buttons): remaining never exceeds the
+ * `max(4h, step.timerSeconds)` cap, a negative shift is rejected outright while remaining ≤ 60s,
+ * and a shift landing at ≤ 0 is rejected. `null` rejects the adjustment or a finished timer.
+ */
+export function adjustedTimerState(
+  timer: StepTimerState,
+  deltaSeconds: number,
+  stepTimerSeconds: number,
+  nowMs: number
+): StepTimerState | null {
+  if (timer.isFinished) return null;
+
+  const current = remainingSecondsFor(timer, nowMs);
+  if (deltaSeconds < 0 && current <= 60) return null;
+
+  const adjusted = current + deltaSeconds;
+  if (adjusted <= 0) return null;
+
+  const clamped = Math.min(adjusted, Math.max(4 * 3600, stepTimerSeconds));
+  return {
+    ...timer,
+    remainingSeconds: clamped,
+    targetEndTimestampMs: timer.isRunning ? nowMs + clamped * 1000 : null,
+  };
+}

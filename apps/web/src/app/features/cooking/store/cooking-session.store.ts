@@ -15,6 +15,7 @@ import { COOKING_SESSION_STORAGE_KEY, hasActiveTimerStates } from '../cooking-se
 import type { StepTimerState } from '../cooking-session.types';
 import { stepLabelOrFallback } from '../cooking-step-label';
 import {
+  adjustedTimerState,
   expireInTimers,
   hasRunningTimers,
   overdueStepIds,
@@ -232,10 +233,9 @@ export const CookingSessionStore = signalStore(
         // While a dependency preview is open, Next never advances further (ArrowRight is a no-op).
         if (store.isPreviewingNext()) return;
 
-        // Preview-gated Step Dependency (#39): while the current step's `dependsOnStepId`
-        // dependency is not completed, Next opens a read-only preview of the next step in
-        // place instead of advancing. Completion comes only from auto-complete-on-Next (3A)
-        // and timer expiry (3B) — there is no manual override.
+        // Preview-gated Step Dependency (#39): an incomplete `dependsOnStepId` dependency holds
+        // Next on a read-only preview of the next step; completion comes only from auto-complete-
+        // on-Next (3A) and timer expiry (3B) — there is no manual override.
         const leaving = store.currentStep();
         const dependencyId = leaving?.dependsOnStepId;
         if (dependencyId && !store.completedStepIds().includes(dependencyId)) {
@@ -321,38 +321,17 @@ export const CookingSessionStore = signalStore(
         ensureTicking();
       },
 
-      /**
-       * Shifts a running or paused timer by `deltaSeconds` (the future ±1 min buttons).
-       * Running timers re-anchor their target from the derived remaining; paused ones shift
-       * the frozen value. Defensive clamps (the UI also disables the buttons): remaining never
-       * exceeds `max(4h, step.timerSeconds)`, a negative adjustment is rejected outright while
-       * remaining ≤ 60s, and an adjustment landing at ≤ 0 is rejected.
-       */
+      /** ±1 min style adjustment of a running or paused timer; `adjustedTimerState` owns the clamps. */
       adjustTimer(stepId: string, deltaSeconds: number): void {
         const timer = store.timers()[stepId];
-        if (!timer || timer.isFinished) return;
+        if (!timer) return;
 
-        const stepTimerSeconds = store.steps().find(step => step.id === stepId)?.timerSeconds ?? 0;
-        const cap = Math.max(4 * 3600, stepTimerSeconds);
         const now = Date.now();
-        const current = remainingSecondsFor(timer, now);
-        if (deltaSeconds < 0 && current <= 60) return;
+        const stepTimerSeconds = store.steps().find(step => step.id === stepId)?.timerSeconds ?? 0;
+        const adjusted = adjustedTimerState(timer, deltaSeconds, stepTimerSeconds, now);
+        if (!adjusted) return;
 
-        const adjusted = current + deltaSeconds;
-        if (adjusted <= 0) return;
-
-        const clamped = Math.min(adjusted, cap);
-        patchState(store, {
-          nowMs: now,
-          timers: {
-            ...store.timers(),
-            [stepId]: {
-              ...timer,
-              remainingSeconds: clamped,
-              targetEndTimestampMs: timer.isRunning ? now + clamped * 1000 : null,
-            },
-          },
-        });
+        patchState(store, { nowMs: now, timers: { ...store.timers(), [stepId]: adjusted } });
         persist();
         ensureTicking();
       },
@@ -376,10 +355,7 @@ export const CookingSessionStore = signalStore(
         ensureTicking();
       },
 
-      /**
-       * The finished-pill ✕: removes a finished timer's entry as pure UI cleanup. Completion
-       * marks stay untouched — unlike `Reset`, dismiss never un-marks a step.
-       */
+      /** The finished-pill ✕: removes the entry as UI cleanup; completion marks stay untouched. */
       dismissTimer(stepId: string): void {
         const timer = store.timers()[stepId];
         if (!timer?.isFinished) return;

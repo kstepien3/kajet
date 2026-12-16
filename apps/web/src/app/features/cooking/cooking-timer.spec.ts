@@ -1,5 +1,6 @@
 import type { StepTimerState } from './cooking-session.types';
 import {
+  adjustedTimerState,
   expireInTimers,
   formatTimerCountdown,
   hasRunningTimers,
@@ -114,6 +115,45 @@ describe('timer state transitions', () => {
     expect(paused.isRunning).toBe(false);
     expect(paused.remainingSeconds).toBe(2);
     expect(paused.targetEndTimestampMs).toBeNull();
+  });
+
+  it('should re-anchor a running timer target from its derived remaining', () => {
+    const running = timer({ remainingSeconds: 360, targetEndTimestampMs: 10_000, isRunning: true });
+    const adjusted = adjustedTimerState(running, 60, 360, 5_000);
+
+    // Derived remaining at nowMs 5_000: ceil((10_000 - 5_000) / 1000) = 5, plus the +60 delta.
+    expect(adjusted).toMatchObject({ remainingSeconds: 65, targetEndTimestampMs: 70_000, isRunning: true });
+  });
+
+  it('should shift the frozen remaining of a paused timer', () => {
+    const paused = timer({ remainingSeconds: 300 });
+    const adjusted = adjustedTimerState(paused, -60, 360, 5_000);
+
+    expect(adjusted).toMatchObject({ remainingSeconds: 240, targetEndTimestampMs: null, isRunning: false });
+  });
+
+  it('should reject finished timers and shifts landing at or below zero', () => {
+    const finished = timer({ remainingSeconds: 0, isFinished: true });
+    expect(adjustedTimerState(finished, 60, 360, 5_000)).toBeNull();
+
+    const running = timer({ remainingSeconds: 90, targetEndTimestampMs: 95_000, isRunning: true });
+    // Derived remaining 90 at nowMs 5_000; the -120 shift lands at -30 and is rejected.
+    expect(adjustedTimerState(running, -120, 360, 5_000)).toBeNull();
+  });
+
+  it('should reject a negative shift while remaining is 60 seconds or less', () => {
+    const paused = timer({ remainingSeconds: 60 });
+    expect(adjustedTimerState(paused, -60, 360, 5_000)).toBeNull();
+    expect(adjustedTimerState(paused, -30, 360, 5_000)).toBeNull();
+    // Positive shifts stay allowed at any remaining.
+    expect(adjustedTimerState(paused, 60, 360, 5_000)).toMatchObject({ remainingSeconds: 120 });
+  });
+
+  it('should cap the adjusted remaining at max(4h, step timerSeconds)', () => {
+    const running = timer({ remainingSeconds: 360, targetEndTimestampMs: 365_000, isRunning: true });
+
+    expect(adjustedTimerState(running, 10 * 3600, 360, 5_000)).toMatchObject({ remainingSeconds: 4 * 3600 });
+    expect(adjustedTimerState(running, 10 * 3600, 5 * 3600, 5_000)).toMatchObject({ remainingSeconds: 5 * 3600 });
   });
 
   it('should transition only the given step ids to finished in a new record', () => {
