@@ -19,7 +19,9 @@ export class WakeLockService {
   #visibilityListenerAttached = false;
 
   constructor() {
-    this.#destroyRef.onDestroy(() => this.release());
+    // Releasing the sentinel is the view's job (it owns the Cooking Mode lifecycle), but the
+    // visibility listener must not outlive the service or stale instances keep re-acquiring.
+    this.#destroyRef.onDestroy(() => this.#detachVisibilityListener());
   }
 
   /** Starts holding the lock; repeated calls while held are cheap no-ops. */
@@ -43,6 +45,12 @@ export class WakeLockService {
     if (!this.#wanted || this.#sentinel || !this.#isSupported()) return;
     try {
       const sentinel = await navigator.wakeLock.request('screen');
+      // `release()` may have landed while the request was in flight: never adopt a lock nobody
+      // wants anymore, or the screen stays held with no owner left to release it.
+      if (!this.#wanted) {
+        void sentinel.release().catch(() => undefined);
+        return;
+      }
       this.#sentinel = sentinel;
       sentinel.addEventListener('release', this.#handleSentinelRelease);
       this.#isActive.set(!sentinel.released);

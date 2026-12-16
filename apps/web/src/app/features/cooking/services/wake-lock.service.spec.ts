@@ -75,6 +75,30 @@ describe('WakeLockService', () => {
     expect(service.isActive()).toBe(false);
   });
 
+  it('should release a sentinel that arrives after release() already landed', async () => {
+    let resolveRequest: ((sentinel: SentinelStub) => void) | undefined;
+    const request = vi.fn(
+      () =>
+        new Promise<SentinelStub>(resolve => {
+          resolveRequest = resolve;
+        })
+    );
+    installWakeLock(request);
+    setup();
+
+    const pending = service.request();
+    // The user leaves Cooking Mode while the browser is still granting the lock.
+    service.release();
+
+    const lateSentinel = createSentinelStub();
+    resolveRequest?.(lateSentinel);
+    await pending;
+
+    // The late-arriving lock must not leak: it is released instead of adopted.
+    expect(lateSentinel.release).toHaveBeenCalledTimes(1);
+    expect(service.isActive()).toBe(false);
+  });
+
   it('should stay inactive when the browser rejects the request (battery saver, denial)', async () => {
     installWakeLock(vi.fn(() => Promise.reject(new Error('NotAllowedError'))));
     setup();

@@ -6,6 +6,8 @@ interface FakeAudioParamStub {
   setValueAtTime: ReturnType<typeof vi.fn>;
   linearRampToValueAtTime: ReturnType<typeof vi.fn>;
   exponentialRampToValueAtTime: ReturnType<typeof vi.fn>;
+  cancelScheduledValues: ReturnType<typeof vi.fn>;
+  setTargetAtTime: ReturnType<typeof vi.fn>;
 }
 
 interface FakeOscillatorStub {
@@ -39,6 +41,8 @@ class FakeAudioContextStub {
         setValueAtTime: vi.fn(),
         linearRampToValueAtTime: vi.fn(),
         exponentialRampToValueAtTime: vi.fn(),
+        cancelScheduledValues: vi.fn(),
+        setTargetAtTime: vi.fn(),
       },
       connect: vi.fn(),
       start: vi.fn(),
@@ -54,6 +58,8 @@ class FakeAudioContextStub {
         setValueAtTime: vi.fn(),
         linearRampToValueAtTime: vi.fn(),
         exponentialRampToValueAtTime: vi.fn(),
+        cancelScheduledValues: vi.fn(),
+        setTargetAtTime: vi.fn(),
       },
       connect: vi.fn(),
     };
@@ -137,16 +143,59 @@ describe('AudioCueService', () => {
     }
   });
 
-  it('should stay silent while the AudioContext is still suspended', () => {
+  it('should be silent when no AudioContext exists yet', () => {
     context = installAudioContext();
     setup();
     // Never unlocked: the context does not exist yet, so expiry chimes must not throw or play.
     service.playChime();
     expect(context.oscillators).toHaveLength(0);
+  });
 
+  it('should resume a suspended context and still schedule the expiry chime', () => {
+    context = installAudioContext();
+    setup();
     service.unlock();
     context.state = 'suspended';
+    const resumesBefore = context.resume.mock.calls.length;
+
+    // A live expiry reaching a suspended context (OS suspension, iOS interruption) resumes it
+    // instead of dying silently; the scheduled tones sound as soon as the context runs.
     service.playChime();
-    expect(context.oscillators).toHaveLength(0);
+
+    expect(context.resume).toHaveBeenCalledTimes(resumesBefore + 1);
+    expect(context.oscillators).toHaveLength(2);
+  });
+
+  it('should resume a context suspended by the OS when the tab becomes visible again', () => {
+    context = installAudioContext();
+    setup();
+    service.unlock();
+    context.state = 'suspended';
+    const resumesBefore = context.resume.mock.calls.length;
+
+    Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(context.resume).toHaveBeenCalledTimes(resumesBefore);
+
+    Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(context.resume).toHaveBeenCalledTimes(resumesBefore + 1);
+  });
+
+  it('should fade out and stop a sounding chime when cancelChime runs', () => {
+    context = installAudioContext();
+    setup();
+    service.unlock();
+    service.playChime();
+
+    service.cancelChime();
+
+    for (const gain of context.gains) {
+      expect(gain.gain.cancelScheduledValues).toHaveBeenCalledWith(context.currentTime);
+      expect(gain.gain.setTargetAtTime).toHaveBeenCalledWith(0, context.currentTime, expect.any(Number));
+    }
+    for (const oscillator of context.oscillators) {
+      expect(oscillator.stop).toHaveBeenCalledWith(context.currentTime + 0.05);
+    }
   });
 });
