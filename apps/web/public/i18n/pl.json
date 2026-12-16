@@ -53,6 +53,7 @@
     "DISCARD_ACTION": "Zamknij i odrzuć",
     "DISCARD_BODY": "Minutnik nadal działa albo czeka na potwierdzenie. Zamknięcie odrzuci sesję i jej minutniki.",
     "DISCARD_TITLE": "Zamknąć tryb gotowania?",
+    "DISMISS_TIMER_PILL": "Odrzuć zakończony minutnik",
     "FINISH": "Zakończ!",
     "FINISH_TOAST": "Smacznego! Gotowanie zakończone.",
     "INGREDIENTS_IN_STEP": "Składniki w tym kroku",

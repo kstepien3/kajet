@@ -62,22 +62,39 @@
     >
       <div class="cooking-timer-bar-inner timer-pill">
         @for (pill of timerPills(); track pill.stepId) {
-          <button
-            class="cooking-timer-pill"
-            data-testid="cooking-timer-pill"
-            type="button"
-            zen-button
-            [attr.data-finished]="pill.isFinishedUnacknowledged ? 'true' : null"
-            [class.cooking-timer-pill-finished]="pill.isFinishedUnacknowledged"
-            [color]="pill.isFinishedUnacknowledged ? 'primary' : 'neutral'"
-            [variant]="pill.isFinishedUnacknowledged ? 'solid' : 'outline'"
-            (click)="onTimerPillClick(pill)"
-          >
-            <zen-icon class="cooking-timer-pill-bell" [icon]="bellRingIcon" [size]="16" />
-            <span class="cooking-timer-pill-label" data-testid="cooking-timer-pill-label">
-              {{ pill.label }}: {{ pill.countdown }}
-            </span>
-          </button>
+          <div class="cooking-timer-pill-group">
+            <button
+              class="cooking-timer-pill"
+              data-testid="cooking-timer-pill"
+              type="button"
+              zen-button
+              [attr.data-finished]="pill.isFinishedUnacknowledged ? 'true' : null"
+              [class.cooking-timer-pill-finished]="pill.isFinishedUnacknowledged"
+              [color]="pill.isFinishedUnacknowledged ? 'primary' : 'neutral'"
+              [variant]="pill.isFinishedUnacknowledged ? 'solid' : 'outline'"
+              (click)="onTimerPillClick(pill)"
+            >
+              <zen-icon class="cooking-timer-pill-bell" [icon]="bellRingIcon" [size]="16" />
+              <span class="cooking-timer-pill-label" data-testid="cooking-timer-pill-label">
+                {{ pill.label }}: {{ pill.countdown }}
+              </span>
+            </button>
+
+            @if (pill.isFinished) {
+              <button
+                data-testid="cooking-timer-pill-dismiss"
+                shape="square"
+                size="sm"
+                type="button"
+                variant="ghost"
+                zen-button
+                [attr.aria-label]="'COOKING.DISMISS_TIMER_PILL' | transloco"
+                (click)="store.dismissTimer(pill.stepId)"
+              >
+                <zen-icon [icon]="xIcon" [size]="16" />
+              </button>
+            }
+          </div>
         }
       </div>
     </div>

@@ -102,6 +102,16 @@
   margin-inline: auto;
 }
 
+// One pill (+ its finished-state ✕) per started timer; the `.timer-pill` contract tier
+// lives on .cooking-timer-bar-inner, so this rule stays layout-only (styling.md rule 3).
+// The ✕ is a sibling of the pill button — a nested <button> inside <button> is invalid —
+// so dismissing never triggers the pill's jump/acknowledge tap.
+.cooking-timer-pill-group {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
 // The pill's visuals come from the `.timer-pill` theme tier on .cooking-timer-bar-inner
 // (styling.md rule 3): feature styles own layout only, never the @ui/* host paint, and the
 // 40px Parents Test target is the default --zen-button-height contract.

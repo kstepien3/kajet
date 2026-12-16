@@ -130,6 +130,53 @@ describe('CookingModeView timers & guards', () => {
 
       httpTesting.verify();
     });
+
+    it('should show the ✕ only on finished pills and dismiss without navigating', async () => {
+      vi.useFakeTimers();
+      const { el, fixture, httpTesting, store } = await setup({ skipStable: true });
+      await vi.advanceTimersByTimeAsync(0);
+
+      click(el, 'cooking-timer-toggle-button');
+      await vi.advanceTimersByTimeAsync(0);
+      fixture.detectChanges();
+      expect(el.querySelector('[data-testid="cooking-timer-pill-dismiss"]')).toBeNull();
+
+      // A paused pill stays calm and never carries a ✕.
+      click(el, 'cooking-timer-toggle-button');
+      await vi.advanceTimersByTimeAsync(0);
+      fixture.detectChanges();
+      expect(el.querySelector('[data-testid="cooking-timer-pill-dismiss"]')).toBeNull();
+
+      // Resume and run to expiry: the finished pill gains the ✕.
+      click(el, 'cooking-timer-toggle-button');
+      await vi.advanceTimersByTimeAsync(360_000);
+      fixture.detectChanges();
+      const dismiss = el.querySelector<HTMLButtonElement>('[data-testid="cooking-timer-pill-dismiss"]');
+      expect(dismiss).not.toBeNull();
+      expect(dismiss?.getAttribute('aria-label')).toBe('Dismiss finished timer');
+
+      // Acknowledging keeps the ✕ (finished pills only) on the now-calm pill.
+      click(el, 'cooking-timer-pill');
+      await vi.advanceTimersByTimeAsync(0);
+      fixture.detectChanges();
+      expect(store.timers()['step-1'].isAcknowledged).toBe(true);
+      expect(el.querySelector('[data-testid="cooking-timer-pill-dismiss"]')).not.toBeNull();
+
+      // The ✕ removes the timer entry without moving the cook off the current step.
+      click(el, 'cooking-next-button');
+      await vi.advanceTimersByTimeAsync(0);
+      fixture.detectChanges();
+      expect(text(el, 'cooking-step-counter')).toBe('Step 2 of 3: Set eggs');
+
+      el.querySelector<HTMLButtonElement>('[data-testid="cooking-timer-pill-dismiss"]')?.click();
+      await vi.advanceTimersByTimeAsync(0);
+      fixture.detectChanges();
+      expect(store.timers()['step-1']).toBeUndefined();
+      expect(text(el, 'cooking-step-counter')).toBe('Step 2 of 3: Set eggs');
+      expect(el.querySelector('[data-testid="cooking-timer-bar"]')).toBeNull();
+
+      httpTesting.verify();
+    });
   });
 
   describe('header mute toggle & Screen awake indicator', () => {

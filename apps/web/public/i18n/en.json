@@ -53,6 +53,7 @@
     "DISCARD_ACTION": "Close & discard",
     "DISCARD_BODY": "A timer is still running or waiting to be acknowledged. Closing now will discard the session and its timers.",
     "DISCARD_TITLE": "Close Cooking Mode?",
+    "DISMISS_TIMER_PILL": "Dismiss finished timer",
     "FINISH": "Finish!",
     "FINISH_TOAST": "Enjoy! Cooking finished.",
     "INGREDIENTS_IN_STEP": "Ingredients in this step",
