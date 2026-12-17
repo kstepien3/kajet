@@ -1,3 +1,5 @@
+import { marker } from '@jsverse/transloco-keys-manager/marker';
+
 import type { StepTimerState } from './cooking-session.types';
 
 /** The edit floor: a saved duration is never shorter than one second. */
@@ -137,4 +139,18 @@ export function timerEditTotalSeconds(hours: string, minutes: string, seconds: s
 function editFieldSeconds(value: string, cap: number): number {
   const parsed = Number.parseInt(value.replace(/\D/g, ''), 10);
   return Number.isFinite(parsed) ? Math.min(parsed, cap) : 0;
+}
+
+/**
+ * The All-steps timer badge for a step's rounded minutes: raw minutes below one hour
+ * (`RECIPES.TIMER_BADGE`), and human-readable hours from one hour up — a 1380-minute step
+ * reads "23 h", not "1380 min". Whole hours use the short key; the remainder joins it.
+ */
+export function sheetTimerBadge(minutes: number): { key: string; params: Record<string, number> } {
+  if (minutes < 60) return { key: marker('RECIPES.TIMER_BADGE'), params: { min: minutes } };
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  return rest === 0
+    ? { key: marker('COOKING.TIMER_HOURS_SHORT'), params: { hours } }
+    : { key: marker('COOKING.TIMER_HOURS_MINUTES_SHORT'), params: { hours, minutes: rest } };
 }

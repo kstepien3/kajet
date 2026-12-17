@@ -4,8 +4,8 @@ import { ZEN_DIALOG_DATA } from '@ui/dialog';
 import { ZenIcon } from '@ui/icon';
 import { CheckIcon, ClockIcon } from '@ui/icon/icons';
 
+import { sheetTimerBadge } from '../../cooking-timer';
 import type { SheetStepView } from '../../views/cooking-mode/cooking-mode.types';
-import { sheetTimerBadge } from '../../views/cooking-mode/cooking-mode.view-model';
 
 /** The modal's open-time snapshot: every step row plus the step to highlight as current. */
 export interface AllStepsDialogData {

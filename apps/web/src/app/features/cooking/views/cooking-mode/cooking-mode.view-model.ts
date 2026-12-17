@@ -97,20 +97,6 @@ export function buildSheetStepViews(args: {
 }
 
 /**
- * The All-steps timer badge for a step's rounded minutes: raw minutes below one hour
- * (`RECIPES.TIMER_BADGE`), and human-readable hours from one hour up — a 1380-minute step
- * reads "23 h", not "1380 min". Whole hours use the short key; the remainder joins it.
- */
-export function sheetTimerBadge(minutes: number): { key: string; params: Record<string, number> } {
-  if (minutes < 60) return { key: marker('RECIPES.TIMER_BADGE'), params: { min: minutes } };
-  const hours = Math.floor(minutes / 60);
-  const rest = minutes % 60;
-  return rest === 0
-    ? { key: marker('COOKING.TIMER_HOURS_SHORT'), params: { hours } }
-    : { key: marker('COOKING.TIMER_HOURS_MINUTES_SHORT'), params: { hours, minutes: rest } };
-}
-
-/**
  * The countdown card view for a step carrying `timerSeconds`: the live countdown plus the
  * finished/started flags the two action rows gate on. `remainingSeconds` is the store-derived
  * live value (frozen while paused).

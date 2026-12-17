@@ -33,7 +33,7 @@ import { map } from 'rxjs';
 import { NavigationHistoryService } from '@/core';
 import { toStepMentionIngredients, UNIT_LABEL_KEYS } from '@/features/recipes';
 
-import { AllStepsDialog } from '../../components/all-steps-dialog/all-steps-dialog';
+import { AllStepsDialog, type AllStepsDialogData } from '../../components/all-steps-dialog/all-steps-dialog';
 import { CookingNotesDialog } from '../../components/cooking-notes-dialog/cooking-notes-dialog';
 import { resolveCookingLaunchInputs } from '../../cooking-launch';
 import type { StepDependencyGate } from '../../cooking-session.types';
@@ -240,15 +240,12 @@ export default class CookingModeView {
 
   /** Opens the centered All-steps modal: a read-only snapshot of every step, current highlighted. */
   protected openAllStepsDialog(): void {
-    void this.#dialog.open<AllStepsDialog, { steps: readonly SheetStepView[]; currentStepId: string | null }, void>(
-      AllStepsDialog,
-      {
-        header: this.#transloco.translate('COOKING.ALL_STEPS'),
-        closeLabel: this.#transloco.translate('COMMON.CLOSE'),
-        size: 'md',
-        data: { steps: this.sheetSteps(), currentStepId: this.store.currentStepId() },
-      }
-    );
+    void this.#dialog.open<AllStepsDialog, AllStepsDialogData, void>(AllStepsDialog, {
+      header: this.#transloco.translate('COOKING.ALL_STEPS'),
+      closeLabel: this.#transloco.translate('COMMON.CLOSE'),
+      size: 'md',
+      data: { steps: this.sheetSteps(), currentStepId: this.store.currentStepId() },
+    });
   }
 
   protected onToggleTimer(stepId: string): void {
