@@ -1,0 +1,461 @@
+:host {
+  display: block;
+}
+
+.cooking-page {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 100dvh;
+  background: var(--background);
+}
+
+// Full-bleed bars: white surface spans the viewport (prototype `bg-white border-b`),
+// content stays in the 48rem column via the inner wrappers.
+.cooking-header {
+  position: sticky;
+  top: 0;
+  box-sizing: border-box;
+  padding: var(--space-4);
+  border-bottom: 1px solid var(--border);
+  background: var(--card);
+
+  @media (width >= 48rem) {
+    padding: var(--space-4) var(--space-8);
+  }
+}
+
+.cooking-header-inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2-5);
+  width: 100%;
+  max-width: 48rem;
+  margin-inline: auto;
+}
+
+// Two-row header (prototype "HEADER DWUPOZIOMOWY"): row 1 = minimize + recipe title |
+// session tools; row 2 = step title | kitchen tools.
+.cooking-header-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.cooking-header-session {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.cooking-title {
+  overflow: hidden;
+  color: var(--muted-foreground);
+  font-size: var(--text-xs);
+  font-weight: var(--font-bold);
+  letter-spacing: 0.05em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.cooking-step-title {
+  min-width: 0;
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: var(--font-extrabold);
+  line-height: 1.375;
+
+  @media (width >= 48rem) {
+    font-size: var(--text-xl);
+  }
+}
+
+.cooking-header-tools {
+  display: flex;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+// The family-note presence dot inside the Notes button (prototype `w-2 h-2` terracotta dot).
+.cooking-notes-indicator {
+  flex-shrink: 0;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: var(--radius-full);
+  background: var(--primary);
+}
+
+// Subtle "Screen awake" hint, shown only while the Wake Lock is actually held.
+.cooking-screen-awake {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--muted);
+  color: var(--muted-foreground);
+  font-size: var(--text-xs);
+  font-weight: var(--font-semibold);
+}
+
+// Background Timer bar: the calm sage strip pinning every started timer (prototype
+// `bg-[#EBF2EE] border-b border-[#3D6B52]/20`), tokenized via --timer-bar-*.
+.cooking-timer-bar {
+  box-sizing: border-box;
+  padding: var(--space-2-5) var(--space-4);
+  border-bottom: 1px solid var(--timer-bar-border);
+  background: var(--timer-bar-bg);
+
+  @media (width >= 48rem) {
+    padding: var(--space-2-5) var(--space-8);
+  }
+}
+
+.cooking-timer-bar-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  max-width: 48rem;
+  margin-inline: auto;
+}
+
+// One pill per started timer: the `.timer-pill` contract tier (on the pill container) owns
+// the paint — rounded-full surface, transparent inner zen-buttons — so the jump zone and the
+// finished ✕ live INSIDE the pill as siblings (no nested buttons), and dismissing never
+// triggers the jump/acknowledge tap. The ✕ zone keeps the 40px Parents Test floor via the
+// default --zen-button-height.
+.cooking-timer-pill-divider {
+  width: 1px;
+  height: 1rem;
+  align-self: center;
+  flex-shrink: 0;
+  background: color-mix(in srgb, var(--primary-foreground) 30%, transparent);
+}
+
+// The pill's visuals come from the `.timer-pill` theme tier on the pill container
+// (styling.md rule 3): feature styles own layout only, never the @ui/* host paint.
+.cooking-timer-pill-bell {
+  color: var(--timer-bar-icon);
+}
+
+.cooking-timer-pill-label {
+  font-variant-numeric: tabular-nums;
+}
+
+// Finished-unacknowledged pills flip to the primary fill (the tier's finished block) until
+// tapped; the bell follows the fill's foreground.
+.cooking-timer-pill-finished .cooking-timer-pill-bell {
+  color: var(--primary-foreground);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cooking-timer-pill-finished .cooking-timer-pill-bell {
+    animation: cooking-bell-bounce 1s ease-in-out infinite;
+  }
+}
+
+@keyframes cooking-bell-bounce {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+.cooking-state-panel {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 48rem;
+  margin-inline: auto;
+  padding: var(--space-8);
+  color: var(--muted-foreground);
+  text-align: center;
+  font-weight: var(--font-semibold);
+}
+
+.cooking-error {
+  box-sizing: border-box;
+  width: min(calc(100% - 2 * var(--space-4)), 48rem);
+  margin: var(--space-4) auto 0;
+}
+
+.cooking-error-back {
+  font-weight: var(--font-extrabold);
+}
+
+.cooking-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-6) var(--space-4);
+}
+
+.cooking-card {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 48rem;
+  margin-inline: auto;
+  padding: var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-3xl);
+  background: var(--card);
+  box-shadow: var(--shadow-sm);
+
+  @media (width >= 40rem) {
+    padding: var(--space-6);
+  }
+}
+
+// Step Dependency banner (Slice 3E): the subtle warm-amber hint at the top of the step card,
+// naming the unfinished prerequisite with an optional live countdown and a quick jump
+// (prototype `bg-[#FFF6E8] border-[#E5B869] text-[#7A4F0B]`, tokenized via --dependency-banner-*).
+// Non-blocking by design: it never dims or disables the footer controls.
+.cooking-dependency-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--dependency-banner-border);
+  border-radius: var(--radius-2xl);
+  background: var(--dependency-banner-bg);
+  color: var(--dependency-banner-fg);
+  font-size: var(--text-sm);
+  font-weight: var(--font-bold);
+}
+
+.cooking-dependency-message {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.cooking-dependency-icon {
+  flex-shrink: 0;
+  color: var(--dependency-banner-icon);
+}
+
+.cooking-card-heading {
+  margin: 0 0 var(--space-2-5);
+  color: var(--muted-foreground);
+  font-size: var(--text-xs);
+  font-weight: var(--font-extrabold);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.cooking-step-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  padding: var(--space-6);
+
+  @media (width >= 48rem) {
+    padding: var(--space-10);
+  }
+}
+
+.cooking-ingredients-panel {
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-2xl);
+  background: var(--background);
+}
+
+.cooking-ingredient-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @media (width >= 40rem) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.cooking-ingredient-chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background: var(--card);
+  font-size: var(--text-sm);
+}
+
+.cooking-ingredient-name {
+  font-weight: var(--font-bold);
+}
+
+.cooking-ingredient-quantity {
+  flex-shrink: 0;
+  color: var(--primary);
+  font-weight: var(--font-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+.cooking-step-text {
+  margin: 0;
+  color: var(--foreground);
+  font-size: var(--text-2xl);
+  font-weight: var(--font-extrabold);
+  line-height: 1.375;
+
+  @media (width >= 48rem) {
+    font-size: var(--text-3xl);
+  }
+}
+
+.cooking-step-mention {
+  color: var(--primary);
+  font-weight: var(--font-extrabold);
+}
+
+// Timer card: quiet panel under the step text, two centered rows (prototype): the editable
+// countdown on top and one clean action row below (48px Start/Pause tier via size="lg").
+.cooking-timer-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-2xl);
+  background: var(--background);
+}
+
+.cooking-timer-countdown {
+  color: var(--foreground);
+  font-size: var(--text-3xl);
+  font-weight: var(--font-extrabold);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+// The pencil badge invites the tap; the host class is a hover hook only (the ghost button's
+// own visuals stay on the zen-button contract).
+.cooking-timer-edit-hint {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  border-radius: var(--radius-full);
+  background: var(--muted);
+  color: var(--muted-foreground);
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.cooking-timer-countdown-button:hover .cooking-timer-edit-hint {
+  background: color-mix(in srgb, var(--primary) 14%, var(--background));
+  color: var(--primary);
+}
+
+// The editor's single-row alignment: the ✎/✓ buttons and the `:` separators center on the
+// INPUT box row, not the input+caption block. The input-box height rides the card-declared
+// `--cooking-timer-input-height` (theme/_zen-contracts.scss) — one value, one owner.
+.cooking-timer-editor {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.cooking-timer-field {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.cooking-timer-field-caption {
+  color: var(--muted-foreground);
+  font-size: var(--text-xs);
+  font-weight: var(--font-bold);
+  text-transform: uppercase;
+}
+
+.cooking-timer-separator {
+  display: flex;
+  align-items: center;
+  min-height: var(--cooking-timer-input-height);
+  color: var(--muted-foreground);
+  font-size: var(--text-2xl);
+  font-weight: var(--font-extrabold);
+}
+
+.cooking-timer-editor-actions {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--cooking-timer-input-height);
+  gap: var(--space-1-5);
+}
+
+.cooking-timer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  inline-size: 100%;
+  max-inline-size: 24rem;
+}
+
+.cooking-timer-toggle {
+  // The prototype's timer Start/Pause button is a 48px solid-primary action
+  // (prototype `min-h-[48px] px-6 rounded-2xl bg-[#C85A32]`), which zen-button
+  // size="lg" already provides. The 10rem floor is an app-level guard so the
+  // Start/Pause label swap does not reflow the timer card.
+  flex: 1 1 0;
+  min-inline-size: 10rem;
+}
+
+// Prototype footer bar is `px-4 py-4` at every width (no md bump, unlike the header).
+.cooking-footer {
+  position: sticky;
+  bottom: 0;
+  box-sizing: border-box;
+  padding: var(--space-4);
+  border-top: 1px solid var(--border);
+  background: var(--card);
+}
+
+.cooking-footer-inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: 100%;
+  max-width: 48rem;
+  margin-inline: auto;
+}
+
+.cooking-footer-nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+
+// The footer nav's 54px tier, paper Previous fill, and 0.4 disabled opacity are the
+// `.action-bar` theme contract on the nav itself (theme/_zen-contracts.scss) — feature
+// styles must not paint @ui/* hosts (styling.md rule 3).

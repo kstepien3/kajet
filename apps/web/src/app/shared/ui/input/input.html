@@ -1,16 +1,17 @@
 @if (label()) {
   <zen-label [disabled]="disabled()" [for]="id()" [required]="required()">{{ label() }}</zen-label>
 }
-<div class="zen-input-container" [class.zen-input-disabled]="disabled()" [class.zen-input-invalid]="shouldShowError()">
+<div class="zen-input-container" [class.zen-input-disabled]="disabled()" [class.zen-input-invalid]="showFieldError()">
   <ng-content select="[prefix]" />
   @if (prefixIcon()) {
     <zen-icon class="zen-input-icon zen-input-icon-prefix" [icon]="prefixIcon()!" [size]="18" />
   }
   <input
     #inputRef
-    [aria-invalid]="shouldShowError() || null"
+    [aria-invalid]="showFieldError() || null"
     [attr.aria-describedby]="describedBy() || null"
     [attr.aria-label]="ariaLabel() || null"
+    [attr.inputmode]="inputmode() ?? null"
     [attr.max]="max() ?? null"
     [attr.maxlength]="maxLength() ?? null"
     [attr.min]="min() ?? null"
@@ -22,6 +23,7 @@
     [required]="required()"
     [type]="type()"
     [value]="inputValue()"
+    (blur)="syncNativeValidity()"
     (input)="onNativeInput(inputRef.value)"
   />
   @if (clearable() && value()) {
@@ -40,7 +42,9 @@
   }
   <ng-content select="[suffix]" />
 </div>
-@if (shouldShowError()) {
+@if (showBadInputError()) {
+  <zen-hint data-testid="zen-input-bad-input" severity="error">{{ badInputMessage() }}</zen-hint>
+} @else if (shouldShowError()) {
   @for (error of errors(); track $index) {
     <zen-hint severity="error">{{ error.message }}</zen-hint>
   }

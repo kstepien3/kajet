@@ -1,0 +1,114 @@
+// The banner docks inside the shell's `.shell-dock-slot`; `display: contents` keeps the
+// slot the single layout owner and leaves no empty host box when the session is hidden.
+:host {
+  display: contents;
+}
+
+// Card surface distinct from the page background: the calm but visible dock card. The tap
+// target is the whole link (all but the ✕), so the card itself carries no click handling.
+.cooking-banner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-bottom: var(--space-4);
+
+  // Symmetric breathing room for the ✕: the link's left inset is `--space-4`, so the dismiss
+  // button's hover surface stops a `--space-4` short of the banner's right border.
+  padding-inline-end: var(--space-4);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-2xl, 1rem);
+  box-shadow: var(--shadow-sm);
+}
+
+@media (width <= 48rem) {
+  // The mobile dock offset (bottom-nav clearance) already provides the breathing room.
+  .cooking-banner {
+    margin-bottom: 0;
+  }
+}
+
+// Parents Test: the whole-banner tap target (the link) stays >= 40px tall.
+.cooking-banner-link {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  min-height: var(--kajet-touch-target, 2.5rem);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  color: var(--foreground);
+  text-decoration: none;
+  border-radius: var(--radius-xl, 0.75rem);
+
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+.cooking-banner-text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.cooking-banner-title {
+  overflow: hidden;
+  font-size: var(--text-sm);
+  font-weight: var(--font-bold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cooking-banner-step {
+  overflow: hidden;
+  color: var(--muted-foreground);
+  font-size: var(--text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// The most-urgent timer chip: the sage Background Timer language for the calm state,
+// flipped to the terracotta finished-unacknowledged fill the pills use.
+.cooking-banner-chip {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--space-1-5);
+  padding: var(--space-1) var(--space-2-5);
+  background: var(--timer-bar-bg);
+  border: 1px solid var(--timer-bar-border);
+  border-radius: var(--radius-full, 9999px);
+  color: var(--foreground);
+  font-size: var(--text-xs);
+  font-weight: var(--font-semibold);
+
+  &.is-finished-unacknowledged {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: var(--primary-foreground);
+  }
+}
+
+.cooking-banner-chip-bell {
+  color: var(--timer-bar-icon);
+}
+
+.is-finished-unacknowledged .cooking-banner-chip-bell {
+  color: var(--primary-foreground);
+}
+
+.cooking-banner-chip-countdown {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+// Subtle separator before the ✕ (prototype `w-px h-7`), on the core --border token.
+.cooking-banner-divider {
+  width: 1px;
+  height: 1.5rem;
+  flex-shrink: 0;
+  background: var(--border);
+}

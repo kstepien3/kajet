@@ -292,6 +292,18 @@ describe('RecipeDetailView', () => {
     httpTesting.verify();
   });
 
+  it('should navigate to /cook/:id with cookPortions and returnTo in navigation state on Start cooking', async () => {
+    const { fixture, el, httpTesting, navigateSpy } = await setup({ recipe: importedRecipe });
+
+    el.querySelector<HTMLButtonElement>('[data-testid="recipe-start-cooking-button"]')?.click();
+    await fixture.whenStable();
+
+    expect(navigateSpy).toHaveBeenCalledWith(['/cook', importedRecipe.id], {
+      state: { cookPortions: 2, returnTo: `/recipes/${importedRecipe.id}` },
+    });
+    httpTesting.verify();
+  });
+
   it('should render inline bold scaled ingredient mentions inside preparation steps without @ prefix', async () => {
     const mentionRecipe: RecipeResponse = {
       ...importedRecipe,

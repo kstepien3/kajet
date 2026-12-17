@@ -17,22 +17,15 @@ import {
 import type { StandardSchemaV1 } from '@standard-schema/spec';
 import { z } from 'zod';
 
+import type {
+  ArrayChildTree,
+  ChildTree,
+  FieldConstraints,
+  JsonSchemaNode,
+  NumericChildTree,
+  ObjectChildTree,
+} from './apply-zod-schema.types';
 import { withTranslatedSchema } from './with-translated-schema';
-
-/** Structural view of the JSON Schema nodes produced by `z.toJSONSchema`. */
-interface JsonSchemaNode {
-  type?: string | readonly string[];
-  anyOf?: readonly JsonSchemaNode[];
-  properties?: Readonly<Record<string, unknown>>;
-  required?: readonly string[];
-  items?: unknown;
-  minLength?: number;
-  maxLength?: number;
-  minimum?: number;
-  exclusiveMinimum?: number;
-  maximum?: number;
-  exclusiveMaximum?: number;
-}
 
 function isJsonSchemaNode(value: unknown): value is JsonSchemaNode {
   return typeof value === 'object' && value !== null;
@@ -47,14 +40,6 @@ function unwrapBranch(node: JsonSchemaNode): { nullable: boolean; branch: JsonSc
   const nullable = includesNull(node.type) || branches.some(branch => includesNull(branch.type));
   const branch = branches.find(entry => !includesNull(entry.type)) ?? node;
   return { nullable, branch };
-}
-
-interface FieldConstraints {
-  required: boolean;
-  minLength?: number;
-  maxLength?: number;
-  minimum?: number;
-  maximum?: number;
 }
 
 /**
@@ -100,22 +85,6 @@ function registerMetadata<TPathKind extends PathKind>(
     metadata(numericPath, MAX_NUMBER, () => maximum);
   }
 }
-
-type ChildTree<TPathKind extends PathKind> = Readonly<
-  Record<string, SchemaPath<unknown, SchemaPathRules.Supported, TPathKind>>
->;
-
-type NumericChildTree<TPathKind extends PathKind> = Readonly<
-  Record<string, SchemaPath<number, SchemaPathRules.Supported, TPathKind>>
->;
-
-type ObjectChildTree<TPathKind extends PathKind> = Readonly<
-  Record<string, SchemaPathTree<Record<string, unknown>, TPathKind>>
->;
-
-type ArrayChildTree<TPathKind extends PathKind> = Readonly<
-  Record<string, SchemaPath<readonly Record<string, unknown>[], SchemaPathRules.Supported, TPathKind>>
->;
 
 function applyNodeMetadata<TPathKind extends PathKind>(
   tree: ChildTree<TPathKind>,

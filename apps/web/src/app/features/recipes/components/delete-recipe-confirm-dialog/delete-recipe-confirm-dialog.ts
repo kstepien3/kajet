@@ -10,51 +10,8 @@ export interface DeleteRecipeConfirmData {
 @Component({
   selector: 'app-delete-recipe-confirm-dialog',
   imports: [TranslocoPipe, ZenButton],
-  template: `
-    <div class="confirm-dialog-content">
-      <p class="confirm-dialog-message">
-        {{ 'RECIPES.DELETE_CONFIRM_BODY' | transloco: { title: data.title } }}
-      </p>
-      <div class="confirm-dialog-actions">
-        <button data-testid="delete-recipe-cancel-button" type="button" variant="outline" zen-button (click)="cancel()">
-          {{ 'COMMON.CANCEL' | transloco }}
-        </button>
-        <button
-          color="danger"
-          data-testid="delete-recipe-confirm-button"
-          type="button"
-          variant="solid"
-          zen-button
-          (click)="confirm()"
-        >
-          {{ 'RECIPES.DELETE_RECIPE' | transloco }}
-        </button>
-      </div>
-    </div>
-  `,
-  styles: [
-    `
-      .confirm-dialog-content {
-        display: flex;
-        flex-direction: column;
-        gap: var(--space-5);
-      }
-
-      .confirm-dialog-message {
-        margin: 0;
-        color: var(--foreground);
-        font-size: var(--text-sm);
-        line-height: 1.5;
-      }
-
-      .confirm-dialog-actions {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: flex-end;
-        gap: var(--space-3);
-      }
-    `,
-  ],
+  templateUrl: './delete-recipe-confirm-dialog.html',
+  styleUrl: './delete-recipe-confirm-dialog.scss',
 })
 export class DeleteRecipeConfirmDialog {
   readonly data: DeleteRecipeConfirmData = this.#readDialogData();

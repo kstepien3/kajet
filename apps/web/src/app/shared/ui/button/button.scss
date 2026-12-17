@@ -27,14 +27,15 @@ $disabled-opacity: var(--zen-disabled-opacity, 0.5);
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  width: var(--zen-button-width, auto);
   min-height: var(--zen-button-height, var(--kajet-touch-target, 3rem));
-  padding: 0 var(--space-5);
+  padding: 0 var(--zen-button-padding-inline, var(--space-5));
   font-size: var(--zen-button-font-size);
   gap: var(--space-2);
   box-sizing: border-box;
   line-height: 1.2;
   font-family: inherit;
-  font-weight: 500;
+  font-weight: var(--zen-button-font-weight, 500);
   text-align: center;
   text-decoration: none;
   white-space: nowrap;
@@ -73,16 +74,38 @@ $disabled-opacity: var(--zen-disabled-opacity, 0.5);
 :host([data-size='sm']) {
   --zen-button-font-size: var(--text-sm);
 
-  padding: 0 var(--space-4);
+  padding: 0 var(--zen-button-padding-inline, var(--space-4));
   gap: var(--space-1-5);
-  border-radius: var(--radius-md, 0.5rem);
+  border-radius: var(--radius-xl);
 }
 
 :host([data-size='lg']) {
   --zen-button-font-size: var(--text-base);
 
-  min-height: 3.25rem;
+  min-height: max(var(--zen-button-height, 3rem), 3rem);
   padding: 0 var(--space-6);
+}
+
+:host([data-size='xl']) {
+  --zen-button-font-size: var(--text-base);
+
+  // Prototype CTA tier: 56px floor (Kartka `min-h-[56px]`) over the lg 48px tier.
+  min-height: max(var(--zen-button-height, 3.5rem), 3.5rem);
+  padding: 0 var(--space-6);
+}
+
+:host([data-shape='square']) {
+  width: var(--zen-button-height, var(--kajet-touch-target, 2.5rem));
+  min-width: var(--zen-button-height, var(--kajet-touch-target, 2.5rem));
+  padding-inline: 0;
+  border-radius: var(--radius-xl);
+}
+
+:host([data-shape='circle']) {
+  width: var(--zen-button-height, var(--kajet-touch-target, 2.5rem));
+  min-width: var(--zen-button-height, var(--kajet-touch-target, 2.5rem));
+  padding-inline: 0;
+  border-radius: var(--radius-full);
 }
 
 $colors: (
@@ -139,10 +162,12 @@ $colors: (
   }
 }
 
-:host([data-variant='filled']) {
+// Shared tinted-wash base for the filled and soft variants: a 12% wash of the button color
+// with the color as foreground, a 20% hover wash, and the neutral override. The two variants
+// differ only in their border treatment (below).
+@mixin zen-tinted-wash {
   background-color: color-mix(in srgb, var(--zen-button-bg-color) 12%, transparent);
   color: var(--zen-button-bg-color);
-  border: 1px solid var(--zen-button-border-color, transparent);
   box-shadow: var(--zen-button-variant-shadow, none);
 
   &[data-color='neutral'] {
@@ -152,6 +177,29 @@ $colors: (
 
   &:hover {
     background-color: color-mix(in srgb, var(--zen-button-bg-color) 20%, transparent);
+  }
+}
+
+:host([data-variant='filled']) {
+  @include zen-tinted-wash;
+
+  border: 1px solid var(--zen-button-border-color, transparent);
+}
+
+// Soft: the tinted wash plus a matching 25% tinted border — the prototype's Kartka Edit
+// button (bg #FBECE7, border #C25934/25, text #C25934). For color="primary" the wash is the
+// same 12% mix as the --zen-primary-subtle contract (_zen-contracts.scss), computed
+// generically from --zen-button-bg-color so every color works; srgb for consistency with
+// this file's other mixes — oklch mixes are allowed outside theme/ (the stylelint policy
+// bans oklch() calls, not color-space keywords inside color-mix(); see segmented.scss).
+// Every value derives from light-dark() tokens, so dark mode follows automatically.
+:host([data-variant='soft']) {
+  @include zen-tinted-wash;
+
+  border: 1px solid var(--zen-button-border-color, color-mix(in srgb, var(--zen-button-bg-color) 25%, transparent));
+
+  &[data-color='neutral'] {
+    border-color: var(--border);
   }
 }
 

@@ -1,0 +1,37 @@
+<ol class="cooking-sheet-list" data-testid="cooking-sheet">
+  @for (item of rows(); track item.id) {
+    <li
+      class="cooking-sheet-step"
+      data-testid="cooking-sheet-step"
+      [attr.aria-current]="item.id === currentStepId() ? 'step' : null"
+      [attr.data-state]="item.isDone ? 'done' : null"
+      [class.cooking-sheet-step-current]="item.id === currentStepId()"
+      [class.cooking-sheet-step-done]="item.isDone"
+    >
+      <span class="sheet-step-number">
+        @if (item.isDone) {
+          <zen-icon [icon]="checkIcon" [size]="14" />
+        } @else {
+          <span>{{ item.number }}</span>
+        }
+      </span>
+
+      <div class="sheet-step-content">
+        <div class="sheet-step-title-row">
+          <span class="sheet-step-label">{{ item.title }}</span>
+          @if (item.timerBadgeText; as badgeText) {
+            <span class="sheet-step-timer">
+              <zen-icon [icon]="clockIcon" [size]="12" />
+              <span>{{ badgeText }}</span>
+            </span>
+          }
+        </div>
+        <p class="sheet-step-text">
+          @for (segment of item.segments; track $index) {
+            <span>{{ segment.text }}</span>
+          }
+        </p>
+      </div>
+    </li>
+  }
+</ol>

@@ -184,4 +184,33 @@ test.describe('Kajet Slice 2C - Full Recipe Editor (Create / Edit & Private Impo
     await expect(card).toBeVisible();
     await expect(card).toContainText('Private');
   });
+
+  test('should block saving when a step timer is only partially typed instead of silently dropping it', async ({
+    page,
+    signedInMember,
+  }) => {
+    void signedInMember;
+    const editor = new RecipeEditorPage(page);
+
+    await editor.gotoNew();
+    await editor.titleInput.fill('Partial Timer Dish');
+    await editor.ingredientNameInput(0).fill('Water');
+    await editor.ingredientQtyInput(0).fill('500');
+    await editor.stepDescriptionInput(0).fill('Boil the water.');
+
+    // Minutes-only entry leaves the native time input in its bad-input state:
+    // the value sanitises to '' and Chromium emits no input events, so the
+    // editor must flag and block instead of dropping the timer on save.
+    const timer = editor.stepTimerInput(0);
+    await timer.click();
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('0');
+    await page.keyboard.press('5');
+
+    await editor.submitButton.click();
+
+    await expect(editor.stepTimerBadInputHint(0)).toBeVisible();
+    await expect(page.getByTestId('editor-steps-error')).toContainText('Complete or clear the timer of step 1');
+    await expect(page).toHaveURL(/\/recipes\/new$/);
+  });
 });

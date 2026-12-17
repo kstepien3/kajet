@@ -6,23 +6,7 @@ export type ZenIconInput = IconSvgObject | string;
 
 @Component({
   selector: 'zen-icon',
-  template: `
-    <svg
-      aria-hidden="true"
-      focusable="false"
-      xmlns="http://www.w3.org/2000/svg"
-      [attr.fill]="fill()"
-      [attr.height]="size()"
-      [attr.stroke]="stroke()"
-      [attr.stroke-linecap]="strokeLinecap()"
-      [attr.stroke-linejoin]="strokeLinejoin()"
-      [attr.stroke-width]="strokeWidthAttr()"
-      [attr.viewBox]="viewBox()"
-      [attr.width]="size()"
-      [innerHTML]="safeSvgContent()"
-      [style.color]="color()"
-    ></svg>
-  `,
+  templateUrl: './icon.html',
   styles: [':host { display: inline-flex; line-height: 0; }'],
 })
 export class ZenIcon {

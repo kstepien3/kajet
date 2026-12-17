@@ -10,7 +10,6 @@ import {
   viewChild,
   ViewEncapsulation,
 } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import {
   formatStepMentionQuantity,
@@ -85,9 +84,6 @@ export class StepMentionInput extends ZenFormControl<string> {
   protected readonly trashIcon = Trash2Icon;
 
   readonly #transloco = inject(TranslocoService);
-  readonly #activeLang = toSignal(this.#transloco.langChanges$, {
-    initialValue: this.#transloco.getActiveLang(),
-  });
   readonly #hostEl = inject<ElementRef<HTMLElement>>(ElementRef);
 
   #lastRenderedValue = '';
@@ -98,7 +94,7 @@ export class StepMentionInput extends ZenFormControl<string> {
     super();
 
     afterRenderEffect(() => {
-      void this.#activeLang();
+      void this.#transloco.activeLang();
       this.#syncMentionSurface();
     });
   }

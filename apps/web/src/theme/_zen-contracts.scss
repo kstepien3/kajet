@@ -72,12 +72,23 @@
   --zen-button-warning: var(--warning);
   --zen-button-info: var(--info);
   --zen-button-height: var(--kajet-touch-target, 2.5rem);
-  --zen-button-border-radius: var(--radius-lg);
+  --zen-button-border-radius: var(--radius-2xl);
+  --zen-button-font-weight: var(--font-bold);
   --zen-button-shadow: var(--shadow-xs);
+
+  // Focus layout
+  --zen-focus-min-height: 100dvh;
+  --zen-focus-padding: var(--space-6);
+
+  // Page header
+  --zen-page-header-title-font-size: var(--text-2xl);
+  --zen-page-header-title-font-weight: var(--font-extrabold);
+  --zen-page-header-subtitle-font-size: var(--text-sm);
+  --zen-page-header-subtitle-font-weight: var(--font-medium);
 
   // Inputs & Form Controls (>= 40px Parents Test touch target)
   --zen-input-border: 1px solid color-mix(in oklch, var(--border) 80%, transparent);
-  --zen-input-border-radius: var(--radius-xl, 0.875rem);
+  --zen-input-border-radius: var(--radius-xl, 0.75rem);
   --zen-input-height: var(--kajet-touch-target, 2.5rem);
   --zen-input-padding: 0 var(--space-3-5);
   --zen-input-focus-shadow: 0 0 0 2px color-mix(in oklch, var(--ring) 25%, transparent);
@@ -99,17 +110,20 @@
   --zen-search-input-placeholder-color: var(--muted-foreground);
   --zen-search-input-height: var(--kajet-touch-target, 2.5rem);
   --zen-search-input-width: 16rem;
-  --zen-search-input-radius: var(--radius-xl, 0.875rem);
+  --zen-search-input-radius: var(--radius-xl, 0.75rem);
   --zen-search-input-ring: 0 0 0 2px color-mix(in oklch, var(--ring) 20%, transparent);
 
   // Segmented controls & tabs
-  --zen-segmented-radius: var(--radius-lg);
-  --zen-segmented-item-radius: var(--radius-md);
+  --zen-segmented-bg: var(--muted);
+  --zen-segmented-border: 1px solid color-mix(in oklch, var(--border) 75%, transparent);
+  --zen-segmented-radius: var(--radius-2xl);
+  --zen-segmented-item-radius: var(--radius-xl);
+  --zen-segmented-item-active-bg: var(--card);
 
   // Dialogs & Drawers
   --zen-dialog-bg: var(--card);
   --zen-dialog-color: var(--card-foreground);
-  --zen-dialog-border-radius: var(--radius-xl, 0.875rem);
+  --zen-dialog-border-radius: var(--radius-xl, 0.75rem);
   --zen-dialog-border: 1px solid var(--border);
   --zen-dialog-header-border: 1px solid var(--border);
   --zen-dialog-shadow-color: light-dark(
@@ -126,7 +140,7 @@
   --zen-dialog-close-btn-hover-bg: var(--accent);
   --zen-drawer-bg: var(--card);
   --zen-drawer-color: var(--card-foreground);
-  --zen-drawer-leading-border-radius: var(--radius-xl, 0.875rem);
+  --zen-drawer-leading-border-radius: var(--radius-xl, 0.75rem);
   --zen-drawer-shadow: 0 8px 32px var(--zen-dialog-shadow-color);
   --zen-drawer-backdrop-bg: var(--zen-dialog-backdrop-bg);
   --zen-drawer-border: 1px solid var(--border);
@@ -152,6 +166,88 @@
   --zen-transition-normal: var(--transition-normal, 200ms ease);
   --zen-shadow-xs: var(--shadow-xs);
   --zen-shadow-sm: var(--shadow-sm);
+}
+
+// Opt-in control tiers: theme classes that re-declare a --zen-* contract on a container so
+// the @ui/* primitives inside read the tiered value from their own rules. The value is
+// inherited, never declared against the host, so no feature rule can tie with (or lose to)
+// a zen-button declaration regardless of stylesheet injection order. Tiers are documented
+// in docs/architecture/styling.md.
+.action-bar {
+  // Cooking Mode footer nav: the prototype's 54px tier (`min-h-[54px]`), paper-filled
+  // outline buttons (`bg-[#FAF8F4]` on the white `bg-white` bar), `disabled:opacity-40`.
+  --zen-button-height: 3.375rem;
+  --zen-button-bg: var(--background);
+  --zen-disabled-opacity: 0.4;
+}
+
+.compact-controls {
+  // Portion steppers: the prototype's 44px squares (`w-11 h-11`); the square shape derives
+  // both axes from --zen-button-height.
+  --zen-button-height: 2.75rem;
+}
+
+.timer-pill {
+  // Cooking Mode Background Timer pill: the container div owns the paint — one rounded-full
+  // surface with the inner zen-buttons kept transparent — so the jump zone and the finished
+  // ✕ sit INSIDE the pill (prototype: "X wewnątrz pigułki") as siblings, never nested. The
+  // finished-unacknowledged class flips the fill to the primary surface; the ✕ and the label
+  // follow through --zen-button-color. Declared in the theme layer because feature rules may
+  // neither declare custom properties nor paint @ui/* hosts.
+  display: inline-flex;
+  align-items: stretch;
+  border: 1px solid var(--timer-pill-border);
+  border-radius: var(--radius-full);
+  background: var(--timer-pill-bg);
+  color: var(--timer-pill-color);
+  box-shadow: var(--shadow-xs);
+
+  --timer-pill-bg: var(--card);
+  --timer-pill-border: var(--timer-bar-border);
+  --timer-pill-color: var(--foreground);
+  --zen-button-bg: transparent;
+  --zen-button-border-color: transparent;
+  --zen-button-color: var(--timer-pill-color);
+  --zen-button-hover-bg: color-mix(in srgb, var(--foreground) 10%, transparent);
+  --zen-button-active-bg: color-mix(in srgb, var(--foreground) 18%, transparent);
+  --zen-button-padding-inline: var(--space-3-5);
+  --zen-button-font-weight: var(--font-extrabold);
+}
+
+.timer-pill.cooking-timer-pill-finished {
+  --timer-pill-bg: var(--primary);
+  --timer-pill-border: var(--primary);
+  --timer-pill-color: var(--primary-foreground);
+}
+
+// The pill's compact type tier (prototype `text-xs font-extrabold`); the button re-declares
+// its font-size variable on itself, so the override needs the descendant selector.
+.timer-pill [zen-button] {
+  --zen-button-font-size: var(--text-xs);
+}
+
+// The cooking timer editor's single-row alignment: the card declares the input-box height so
+// the `:` separators and the ✓/✕ action pair can center on the input box row (the ✎ button and
+// the countdown give way to the editor while it is open). The `.timer-editor-input` override
+// below rides the same variable — one value, one owner.
+.cooking-timer-card {
+  --cooking-timer-input-height: 3rem;
+}
+
+.timer-editor-input {
+  // Cooking Mode timer editor: the prototype's compact numeric fields (`w-14 h-12` with
+  // centered extrabold digits and a terracotta border). Declared on the zen-input host —
+  // feature sheets may not declare custom properties — and consumed by the primitive's
+  // --zen-input-* hooks.
+  --zen-input-width: 3.5rem;
+  // The card (`.cooking-timer-card`, above) always declares the height; no fallback, so the
+  // editor's separators, actions, and the input share exactly one value.
+  --zen-input-height: var(--cooking-timer-input-height);
+  --zen-input-padding: 0 var(--space-2);
+  --zen-input-border: 2px solid var(--primary);
+  --zen-input-font-size: var(--text-2xl);
+  --zen-input-font-weight: var(--font-extrabold);
+  --zen-input-text-align: center;
 }
 
 [card-title] {

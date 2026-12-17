@@ -191,6 +191,16 @@ test.describe('Kajet Slice 2B - Cookbook Grid, Tag/Slot Filtering & Kartka z Kaj
       expect(box?.height ?? 0).toBeGreaterThanOrEqual(40);
     }
 
+    // Parity geometry: the Kartka CTA clears zen-button's 48px lg floor (prototype
+    // min-h-[56px]) and the portion steppers are 44px squares (prototype w-11 h-11).
+    const ctaBox = await recipes.startCookingButton.boundingBox();
+    expect(ctaBox?.height ?? 0).toBeGreaterThanOrEqual(56);
+    for (const stepper of [recipes.scaleDecreaseButton, recipes.scaleIncreaseButton]) {
+      const stepperBox = await stepper.boundingBox();
+      expect(Math.round(stepperBox?.width ?? 0)).toBe(44);
+      expect(Math.round(stepperBox?.height ?? 0)).toBe(44);
+    }
+
     await expect(recipes.yieldDisplay).toHaveText('2 por.');
     await expect(recipes.ingredientQuantities().first()).toHaveText('400 g');
 
@@ -235,5 +245,72 @@ test.describe('Kajet Slice 2B - Cookbook Grid, Tag/Slot Filtering & Kartka z Kaj
     await page.reload();
     await expect(recipes.cards).toHaveCount(1);
     await expect(pieCard).toBeVisible();
+  });
+
+  test('should keep the cookbook header and the card tag row within a 390px viewport', async ({
+    page,
+    signedInMember,
+  }) => {
+    void signedInMember;
+    const recipes = new RecipesPage(page);
+    await page.setViewportSize({ width: 390, height: 844 });
+
+    await recipes.createRecipeViaApi({
+      title: 'Mobile Tag Tray',
+      sourceType: 'original',
+      isPublic: false,
+      defaultSlots: ['snack_other'],
+      activeTimeMinutes: 5,
+      totalTimeMinutes: 10,
+      baseServings: 2,
+      tags: ['#vegetarian', '#quick', '#family', '#dessert'],
+      equipment: ['pan'],
+      unitConversions: {},
+      ingredients: [
+        {
+          id: 'ing-1',
+          customName: 'Sourdough',
+          quantity: 2,
+          unit: 'pcs',
+          aisle: 'bakery',
+          optional: false,
+          isStaple: false,
+        },
+      ],
+      steps: [
+        {
+          id: 'step-1',
+          order: 0,
+          label: 'Toast',
+          stepText: 'Toast the sourdough.',
+          isBackground: false,
+          ingredientIds: ['ing-1'],
+        },
+      ],
+    });
+
+    await recipes.goto();
+    const card = recipes.cardByTitle('Mobile Tag Tray');
+    await expect(card).toBeVisible();
+
+    // G6: the stacked header (<48rem) keeps the 48px lg Add-recipe button in-viewport.
+    const addBox = await recipes.addRecipeButton.boundingBox();
+    expect(addBox?.height ?? 0).toBeGreaterThanOrEqual(48);
+    expect((addBox?.x ?? 0) + (addBox?.width ?? 0)).toBeLessThanOrEqual(390);
+    const overflowPx = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+    );
+    expect(overflowPx).toBeLessThanOrEqual(0);
+
+    // G2: the card footer truncates to two tag chips (prototype slice(0, 2)), one row.
+    await expect(card).toContainText('#vegetarian');
+    await expect(card).toContainText('#quick');
+    await expect(card).not.toContainText('#family');
+    await expect(card).not.toContainText('#dessert');
+    const [firstChip, secondChip] = await Promise.all([
+      recipes.cardTag(card, '#vegetarian').boundingBox(),
+      recipes.cardTag(card, '#quick').boundingBox(),
+    ]);
+    expect(Math.abs((firstChip?.y ?? 0) - (secondChip?.y ?? 0))).toBeLessThanOrEqual(2);
   });
 });

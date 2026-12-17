@@ -1,0 +1,26 @@
+.notes-dialog-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+// The stored note (or the empty state) on the family-note surface — the same --family-note-*
+// tokens the recipe detail's note card uses, so the two surfaces read as one family.
+.notes-display {
+  padding: var(--space-4);
+  border: 1px solid var(--family-note-border);
+  border-radius: var(--radius-xl);
+  background: var(--family-note-bg);
+  color: var(--family-note-body);
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+.notes-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}

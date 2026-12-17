@@ -10,7 +10,7 @@
 
   &[data-labeled] {
     min-height: var(--kajet-touch-target);
-    padding: var(--space-2) var(--space-4) var(--space-2) var(--space-3);
+    padding: var(--space-2) var(--space-4) var(--space-2) var(--space-2-5);
     border: 1px solid var(--border);
     border-radius: var(--radius-2xl);
     background: var(--background);
@@ -60,6 +60,12 @@
   .equipment-item[data-labeled]:not([data-layout='tile']) & {
     background: color-mix(in srgb, var(--primary) 13%, transparent);
     color: var(--primary);
+  }
+
+  // Kartka prototype tone variants: terracotta (default above) vs sage.
+  .equipment-item[data-labeled][data-tone='sage']:not([data-layout='tile']) & {
+    background: color-mix(in srgb, var(--sage) 13%, transparent);
+    color: var(--sage);
   }
 
   .equipment-item[data-layout='tile'][data-selected] & {

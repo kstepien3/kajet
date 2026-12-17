@@ -122,6 +122,10 @@ export class RecipeEditorPage {
       .getByLabel(/Timer \(hh:mm:ss\)|Minutnik \(godz:min:sek\)/);
   }
 
+  stepTimerBadInputHint(index: number): Locator {
+    return this.#page.getByTestId(`editor-step-row-${index}`).getByTestId('zen-input-bad-input');
+  }
+
   stepDescriptionInput(index: number): Locator {
     return this.#page.getByTestId(`editor-step-row-${index}`).getByLabel(/Step description|Opis kroku/);
   }

@@ -41,24 +41,48 @@ $space-scale: (
   --secondary-foreground: var(--foreground);
   --muted: light-dark(var(--stone-100), var(--ink-muted));
   --muted-foreground: light-dark(var(--stone-600), var(--stone-400));
+  // Deeper secondary body copy (prototype #57534E, e.g. Kartka step text)
+  --muted-body: light-dark(var(--stone-650), var(--stone-400));
   --faint: var(--stone-500);
   --accent: var(--secondary);
   --accent-foreground: var(--foreground);
   --destructive: light-dark(var(--crimson-600), var(--crimson-400));
   --warning: light-dark(var(--amber-500), var(--amber-400));
   --info: light-dark(var(--sky-600), var(--sky-400));
-  --border: light-dark(var(--stone-200), var(--stone-800));
+  --border: light-dark(var(--paper-border), var(--stone-800));
   --input: var(--border);
   --ring: var(--primary);
 
-  // Radius scale
+  // Family note (Notatka rodzinna) — light values are the prototype hexes;
+  // dark values derived with the meal-slot methodology (accent mixed into surfaces)
+  --family-note-bg: light-dark(var(--note-100), color-mix(in oklch, var(--note-500) 18%, var(--card)));
+  --family-note-border: light-dark(var(--note-200), color-mix(in oklch, var(--note-500) 38%, var(--border)));
+  --family-note-icon: light-dark(var(--note-500), var(--note-400));
+  --family-note-heading: light-dark(var(--note-700), var(--note-200));
+  --family-note-body: light-dark(var(--note-900), var(--note-100));
+
+  // Step Dependency banner (Cooking Mode) — the subtle warm-amber hint that an earlier step is
+  // still unfinished (prototype: bg #FFF6E8, border #E5B869, text #7A4F0B); dark values follow
+  // the family-note methodology (accent mixed into surfaces)
+  --dependency-banner-bg: light-dark(var(--amber-100), color-mix(in oklch, var(--amber-500) 18%, var(--card)));
+  --dependency-banner-border: light-dark(var(--amber-200), color-mix(in oklch, var(--amber-500) 38%, var(--border)));
+  --dependency-banner-icon: light-dark(var(--amber-600), var(--amber-400));
+  --dependency-banner-fg: light-dark(var(--amber-800), var(--amber-200));
+
+  // Background Timer bar (Cooking Mode) — calm sage strip pinning every started timer;
+  // finished pills flip to terracotta (--primary) until acknowledged
+  --timer-bar-bg: light-dark(var(--sage-100), color-mix(in oklch, var(--sage-400) 18%, var(--card)));
+  --timer-bar-border: light-dark(var(--sage-200), color-mix(in oklch, var(--sage-400) 38%, var(--border)));
+  --timer-bar-icon: light-dark(var(--sage-600), var(--sage-400));
+
+  // Radius scale (xl/2xl/3xl anchored to Tailwind values for prototype parity)
   --radius: 0.625rem;
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-xl: 0.75rem;
+  --radius-2xl: 1rem;
+  --radius-3xl: 1.5rem;
   --radius-4xl: calc(var(--radius) * 2.6);
   --radius-full: 9999px;
 
@@ -121,6 +145,9 @@ $space-scale: (
   --shadow-xs: 0 1px 2px var(--shadow-xs-color);
   --shadow-sm-color: #{shadow-tint(5%, 24%)};
   --shadow-sm: 0 1px 2px var(--shadow-sm-color);
+  // Tailwind shadow-md geometry (used e.g. by the Kartka cooking CTA)
+  --shadow-md-color: #{shadow-tint(10%, 40%)};
+  --shadow-md: 0 4px 6px -1px var(--shadow-md-color), 0 2px 4px -2px var(--shadow-md-color);
 
   // Canonical Kajet token aliases
   --kajet-bg: var(--background);

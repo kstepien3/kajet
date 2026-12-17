@@ -1,16 +1,13 @@
 <section class="editor-card" data-testid="recipe-editor-attribution-section">
   <h2 class="section-heading">{{ 'RECIPE_EDITOR.ATTRIBUTION_HEADING' | transloco }}</h2>
 
-  <div class="origin-segmented" role="group" [attr.aria-label]="'RECIPE_EDITOR.ATTRIBUTION_HEADING' | transloco">
+  <zen-segmented role="group" [attr.aria-label]="'RECIPE_EDITOR.ATTRIBUTION_HEADING' | transloco" [columns]="2">
     <button
-      class="origin-segment-btn"
       data-testid="editor-origin-original"
       type="button"
-      variant="ghost"
-      zen-button
+      zen-segmented-item
+      [active]="sourceType() === 'original'"
       [attr.aria-pressed]="sourceType() === 'original'"
-      [class.is-active]="sourceType() === 'original'"
-      [class.is-original]="sourceType() === 'original'"
       (click)="sourceTypeChange.emit('original')"
     >
       <zen-icon [icon]="heartIcon" [size]="16" />
@@ -18,20 +15,17 @@
     </button>
 
     <button
-      class="origin-segment-btn"
       data-testid="editor-origin-imported"
       type="button"
-      variant="ghost"
-      zen-button
+      zen-segmented-item
+      [active]="sourceType() === 'imported'"
       [attr.aria-pressed]="sourceType() === 'imported'"
-      [class.is-active]="sourceType() === 'imported'"
-      [class.is-imported]="sourceType() === 'imported'"
       (click)="sourceTypeChange.emit('imported')"
     >
       <zen-icon [icon]="lockIcon" [size]="16" />
       <span>{{ 'RECIPE_EDITOR.ORIGIN_IMPORTED' | transloco }}</span>
     </button>
-  </div>
+  </zen-segmented>
 
   <div class="author-fields-grid">
     <zen-input

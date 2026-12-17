@@ -10,13 +10,15 @@ import { Component, ElementRef, inject, input } from '@angular/core';
     '[attr.data-size]': 'size()',
     '[attr.data-variant]': 'variant()',
     '[attr.data-color]': 'color()',
+    '[attr.data-shape]': 'shape()',
   },
 })
 export class ZenButton {
   readonly type = input<'button' | 'submit' | 'reset'>('button');
-  readonly size = input<'sm' | 'md' | 'lg'>('md');
+  readonly size = input<'sm' | 'md' | 'lg' | 'xl'>('md');
   readonly color = input<'neutral' | 'primary' | 'success' | 'warning' | 'danger' | 'info'>('neutral');
-  readonly variant = input<'solid' | 'outline' | 'filled' | 'ghost' | 'link'>('solid');
+  readonly variant = input<'solid' | 'outline' | 'filled' | 'soft' | 'ghost' | 'link'>('solid');
+  readonly shape = input<'default' | 'square' | 'circle'>('default');
 
   protected readonly isAnchor = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement.tagName.toLowerCase() === 'a';
 }

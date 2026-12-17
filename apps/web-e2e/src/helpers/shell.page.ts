@@ -20,6 +20,14 @@ export class ShellPage {
   readonly desktopMacroSwitch: Locator;
   readonly mobileMacroSwitch: Locator;
   readonly mainHeading: Locator;
+  readonly dockSlot: Locator;
+  readonly cookingBanner: Locator;
+  readonly cookingBannerLink: Locator;
+  readonly cookingBannerTitle: Locator;
+  readonly cookingBannerStep: Locator;
+  readonly cookingBannerTimer: Locator;
+  readonly cookingBannerDismiss: Locator;
+  readonly cookingBannerDivider: Locator;
   readonly #page: Page;
 
   constructor(page: Page) {
@@ -43,6 +51,14 @@ export class ShellPage {
     this.desktopMacroSwitch = this.#page.getByTestId('desktop-macro-mode-toggle').getByRole('switch');
     this.mobileMacroSwitch = this.#page.getByTestId('mobile-macro-mode-toggle').getByRole('switch');
     this.mainHeading = this.#page.getByRole('heading', { level: 1 });
+    this.dockSlot = this.#page.getByTestId('app-shell-dock-slot');
+    this.cookingBanner = this.#page.getByTestId('cooking-banner');
+    this.cookingBannerLink = this.#page.getByTestId('cooking-banner-link');
+    this.cookingBannerTitle = this.#page.getByTestId('cooking-banner-title');
+    this.cookingBannerStep = this.#page.getByTestId('cooking-banner-step');
+    this.cookingBannerTimer = this.#page.getByTestId('cooking-banner-timer');
+    this.cookingBannerDismiss = this.#page.getByTestId('cooking-banner-dismiss');
+    this.cookingBannerDivider = this.#page.getByTestId('cooking-banner-divider');
   }
 
   async navigateDesktopTo(key: 'meal-plan' | 'recipes' | 'shopping-list' | 'profile'): Promise<void> {

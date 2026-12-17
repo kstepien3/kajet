@@ -1,11 +1,4 @@
 :host {
-  --zen-select-height: var(--kajet-touch-target, 3rem);
-  --zen-select-border-radius: var(--zen-input-border-radius, var(--radius-xl, 0.875rem));
-  --zen-select-border: var(--zen-input-border, 1px solid color-mix(in srgb, var(--border) 80%, transparent));
-  --zen-select-bg: var(--zen-input-bg, var(--card));
-  --zen-select-color: var(--zen-text-main, var(--foreground));
-  --zen-select-font-size: var(--zen-input-font-size, var(--text-body));
-
   display: flex;
   flex-direction: column;
   gap: var(--space-1-5);
@@ -32,14 +25,17 @@ select {
   appearance: none;
   width: 100%;
   box-sizing: border-box;
-  min-height: var(--zen-select-height);
+  min-height: var(--zen-select-height, var(--kajet-touch-target, 2.5rem));
   padding: 0 var(--space-10) 0 var(--space-4);
-  border-radius: var(--zen-select-border-radius);
-  border: var(--zen-select-border);
-  background: var(--zen-select-bg);
-  color: var(--zen-select-color);
+  border-radius: var(--zen-select-border-radius, var(--zen-input-border-radius, var(--radius-xl, 0.75rem)));
+  border: var(
+    --zen-select-border,
+    var(--zen-input-border, 1px solid color-mix(in srgb, var(--border) 80%, transparent))
+  );
+  background: var(--zen-select-bg, var(--zen-input-bg, var(--card)));
+  color: var(--zen-select-color, var(--zen-text-main, var(--foreground)));
   font: inherit;
-  font-size: var(--zen-select-font-size);
+  font-size: var(--zen-select-font-size, var(--zen-input-font-size, var(--text-body)));
   outline: none;
   cursor: pointer;
   transition:

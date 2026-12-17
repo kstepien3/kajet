@@ -15,6 +15,7 @@ import { ZenCard } from '@ui/card';
 import { ZenIcon } from '@ui/icon';
 import { HomeIcon } from '@ui/icon/icons';
 import { ZenPageHeader } from '@ui/page-header';
+import { ZenSegmented, ZenSegmentedItem } from '@ui/segmented';
 import { ZenSwitch } from '@ui/switch';
 import { ZenToastService } from '@ui/toast';
 
@@ -39,6 +40,8 @@ import type { ProfileFormModel } from './profile.types';
     ZenBadge,
     ZenSwitch,
     ZenButton,
+    ZenSegmented,
+    ZenSegmentedItem,
     ZenIcon,
     InitialsPipe,
     TranslocoPipe,

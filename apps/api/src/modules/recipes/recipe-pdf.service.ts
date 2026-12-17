@@ -18,35 +18,20 @@ export interface GeneratedRecipePdf {
   filename: string;
 }
 
-const POLISH_TRANSLITERATION: Record<string, string> = {
-  ą: 'a',
-  ć: 'c',
-  ę: 'e',
-  ł: 'l',
-  ń: 'n',
-  ó: 'o',
-  ś: 's',
-  ź: 'z',
-  ż: 'z',
-};
-
-function buildPdfFilename(title: string, recipeId: string): string {
-  const ascii = title
-    .toLowerCase()
-    .replace(/[ąćęłńóśźż]/g, char => POLISH_TRANSLITERATION[char] ?? char)
-    .normalize('NFKD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 60);
-
-  const slug = ascii.length > 0 ? ascii : `recipe-${recipeId.slice(0, 8)}`;
-  return `${slug}.pdf`;
-}
-
 @Injectable()
 export class RecipePdfService {
   readonly #prisma: PrismaService;
+  readonly #polishTransliteration: Record<string, string> = {
+    ą: 'a',
+    ć: 'c',
+    ę: 'e',
+    ł: 'l',
+    ń: 'n',
+    ó: 'o',
+    ś: 's',
+    ź: 'z',
+    ż: 'z',
+  };
 
   constructor(prisma: PrismaService) {
     this.#prisma = prisma;
@@ -95,8 +80,22 @@ export class RecipePdfService {
 
     return {
       buffer,
-      filename: buildPdfFilename(recipe.title, recipe.id),
+      filename: this.#buildPdfFilename(recipe.title, recipe.id),
     };
+  }
+
+  #buildPdfFilename(title: string, recipeId: string): string {
+    const ascii = title
+      .toLowerCase()
+      .replace(/[ąćęłńóśźż]/g, char => this.#polishTransliteration[char] ?? char)
+      .normalize('NFKD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 60);
+
+    const slug = ascii.length > 0 ? ascii : `recipe-${recipeId.slice(0, 8)}`;
+    return `${slug}.pdf`;
   }
 
   async #resolveLanguage(userId: string, explicitLang?: Language): Promise<Language> {

@@ -20,6 +20,7 @@ export class MealSlotPicker extends ZenFormControl<MealSlot | null> {
   readonly selectedSlots = model<readonly MealSlot[]>([]);
   readonly multiple = input(false, { transform: booleanAttribute });
   readonly showAll = input(false, { transform: booleanAttribute });
+  readonly layout = input<'wrap' | 'grid'>('wrap');
   readonly ariaLabel = input<string | null>(null);
   readonly testIdPrefix = input('meal-slot-picker');
 

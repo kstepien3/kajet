@@ -18,7 +18,8 @@
 - **Forms:** Use Signal Forms (`@angular/forms/signals`: `form()`, `[formRoot]`, `[formField]`). For forms backed by `@kajet/shared-contracts` Zod schemas, call `applyZodSchema` to wire validation and control metadata in one place; use `required()` / `min()` / `max()` for bespoke, non-contract fields.
 - **State Management:** Use `@ngrx/signals` `signalStore` with `withState`, `withComputed`, `withMethods` (`rxMethod` + `tapResponse`), and call `signalStoreDevtools('<StoreName>', store)` inside `withHooks({ onInit })`.
 - **Templates:** Use native `@if`, `@for (...; track ...)`, `@switch`, `[class]`, `[style]`, `NgOptimizedImage`, and `AsyncPipe`. Never add `<!-- eslint-disable-next-line -->` in HTML templates.
-- **TypeScript:** Use `#field` ECMAScript private fields over `private` in frontend classes; use `unknown` instead of `any` and avoid `as` assertions in production code.
+- **TypeScript:** Use `#field` ECMAScript private fields over `private` in frontend classes; use `unknown` instead of `any` and avoid `as` assertions in production code. Exception: Angular view queries (`viewChildren`, `viewChild`, etc.) reject ES private fields (NG1053) — declare those `private`/`protected` with a short comment explaining why.
+- **Co-located Types:** Non-trivial local interfaces and type aliases live in a sibling `<name>.types.ts` next to the module that consumes them (enforced repo-wide by the `kajetShared/max-local-types` ESLint rule), keeping component and service files focused on logic.
 
 ---
 

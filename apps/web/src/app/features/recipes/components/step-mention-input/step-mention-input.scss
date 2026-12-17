@@ -14,7 +14,7 @@ app-step-mention-input {
     width: 100%;
     min-height: 4.5rem;
     border: var(--zen-textarea-border, 1px solid color-mix(in srgb, var(--border) 80%, transparent));
-    border-radius: var(--zen-textarea-border-radius, var(--radius-xl, 0.875rem));
+    border-radius: var(--zen-textarea-border-radius, var(--radius-xl, 0.75rem));
     padding: var(--zen-textarea-padding, var(--space-3) var(--space-3-5));
     box-sizing: border-box;
     background-color: var(--zen-textarea-bg, var(--card));
@@ -154,16 +154,7 @@ app-step-mention-input {
     gap: var(--space-1-5);
   }
 
-  .mention-stepper-btn,
-  .mention-remove-btn {
-    min-width: var(--kajet-touch-target, 3rem);
-    padding-inline: 0;
-  }
-
   .mention-qty-input {
-    --zen-input-width: 5.5rem;
-    --zen-input-padding: 0 var(--space-2);
-
     width: 5.5rem;
   }
 }

@@ -3,11 +3,10 @@ import type { HttpResponse } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import type { RecipeResponse } from '@kajet/shared-contracts';
 
-const CONTENT_DISPOSITION_FILENAME_RE = /filename="?([^";\n]+)"?/i;
-
 @Service()
 export class RecipeShareService {
   readonly #document = inject(DOCUMENT);
+  readonly #contentDispositionFilenameRe = /filename="?([^";\n]+)"?/i;
 
   async shareOrDownloadPdf(response: HttpResponse<Blob>, recipe: RecipeResponse): Promise<void> {
     const blob = response.body;
@@ -56,7 +55,7 @@ export class RecipeShareService {
 
   #extractPdfFilename(response: HttpResponse<Blob>, recipe: RecipeResponse): string {
     const header = response.headers.get('Content-Disposition');
-    const match = header ? CONTENT_DISPOSITION_FILENAME_RE.exec(header) : null;
+    const match = header ? this.#contentDispositionFilenameRe.exec(header) : null;
     if (match?.[1]) return match[1].trim();
 
     const slug = recipe.title

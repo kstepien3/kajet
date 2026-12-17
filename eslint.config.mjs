@@ -9,6 +9,8 @@ import unicorn from 'eslint-plugin-unicorn';
 import unusedImports from 'eslint-plugin-unused-imports';
 import tseslint from 'typescript-eslint';
 
+import { kajetRulesPlugin } from './eslint-rules/index.mjs';
+
 export default defineConfig([
   ...nx.configs['flat/base'],
   ...nx.configs['flat/typescript'],
@@ -194,6 +196,32 @@ export default defineConfig([
       'unicorn/prefer-string-trim-start-end': 'error',
       'unicorn/prefer-structured-clone': 'error',
       'unicorn/throw-new-error': 'error',
+    },
+  },
+  {
+    // Repo-wide custom rules live under the `kajetShared` namespace. The app
+    // configs (`apps/web`, ...) reserve the `kajet` name for their own
+    // app-specific rules; ESLint rejects redefining the same plugin name with a
+    // different object for files that match more than one config block.
+    files: ['**/*.ts'],
+    ignores: ['**/*.spec.ts', '**/*.test.ts', '**/*.types.ts', '**/test-providers.ts'],
+    plugins: { kajetShared: kajetRulesPlugin },
+    rules: {
+      'kajetShared/max-local-types': ['error', { max: 1 }],
+    },
+  },
+  {
+    files: ['**/*.ts'],
+    ignores: ['**/*.spec.ts', '**/*.test.ts', '**/*.e2e-spec.ts', 'apps/*-e2e/**'],
+    plugins: { kajetShared: kajetRulesPlugin },
+    rules: {
+      'kajetShared/no-top-level-class-helpers': [
+        'error',
+        {
+          allowInDecorators: true,
+          onlyDecoratedClasses: true,
+        },
+      ],
     },
   },
   {

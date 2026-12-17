@@ -1,10 +1,12 @@
 // Canonical icon module: the only place that imports icon artwork from lucide-static.
 
 export { default as AlertCircleIcon } from 'lucide-static/icons/alert-circle.svg';
+export { default as AlertTriangleIcon } from 'lucide-static/icons/alert-triangle.svg';
 export { default as AppleIcon } from 'lucide-static/icons/apple.svg';
 export { default as ArrowDownIcon } from 'lucide-static/icons/arrow-down.svg';
 export { default as ArrowLeftIcon } from 'lucide-static/icons/arrow-left.svg';
 export { default as ArrowUpIcon } from 'lucide-static/icons/arrow-up.svg';
+export { default as BellRingIcon } from 'lucide-static/icons/bell-ring.svg';
 export { default as BookOpenIcon } from 'lucide-static/icons/book-open.svg';
 export { default as CalendarDaysIcon } from 'lucide-static/icons/calendar-days.svg';
 export { default as CameraIcon } from 'lucide-static/icons/camera.svg';
@@ -39,9 +41,12 @@ export { default as MoonIcon } from 'lucide-static/icons/moon.svg';
 export { default as PackageIcon } from 'lucide-static/icons/package.svg';
 export { default as PanelLeftIcon } from 'lucide-static/icons/panel-left.svg';
 export { default as PanelLeftOpenIcon } from 'lucide-static/icons/panel-left-open.svg';
+export { default as PauseIcon } from 'lucide-static/icons/pause.svg';
 export { default as PenLineIcon } from 'lucide-static/icons/pen-line.svg';
 export { default as PencilIcon } from 'lucide-static/icons/pencil.svg';
+export { default as PlayIcon } from 'lucide-static/icons/play.svg';
 export { default as PlusIcon } from 'lucide-static/icons/plus.svg';
+export { default as RotateCcwIcon } from 'lucide-static/icons/rotate-ccw.svg';
 export { default as ScaleIcon } from 'lucide-static/icons/scale.svg';
 export { default as SearchIcon } from 'lucide-static/icons/search.svg';
 export { default as SettingsIcon } from 'lucide-static/icons/settings.svg';
@@ -55,4 +60,7 @@ export { default as UserRoundIcon } from 'lucide-static/icons/user-round.svg';
 export { default as UtensilsIcon } from 'lucide-static/icons/utensils.svg';
 export { default as UtensilsCrossedIcon } from 'lucide-static/icons/utensils-crossed.svg';
 export { default as VideoIcon } from 'lucide-static/icons/video.svg';
+export { default as Volume2Icon } from 'lucide-static/icons/volume-2.svg';
+export { default as VolumeXIcon } from 'lucide-static/icons/volume-x.svg';
 export { default as XIcon } from 'lucide-static/icons/x.svg';
+export { default as ZapIcon } from 'lucide-static/icons/zap.svg';

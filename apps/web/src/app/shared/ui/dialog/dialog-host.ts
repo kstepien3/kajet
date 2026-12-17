@@ -7,23 +7,7 @@ import type { ZenDialogOptions } from './dialog.types';
 @Component({
   selector: 'zen-dialog-host',
   imports: [ZenDialog, NgComponentOutlet],
-  template: `
-    <dialog
-      zen-dialog
-      [backdrop]="options().backdrop ?? true"
-      [closable]="options().closable ?? true"
-      [closeLabel]="options().closeLabel ?? 'Close dialog'"
-      [closeOnEscape]="options().closeOnEscape ?? true"
-      [description]="options().description ?? ''"
-      [header]="options().header ?? ''"
-      [icon]="options().icon"
-      [open]="isOpen()"
-      [size]="options().size ?? 'md'"
-      (openChange)="handleOpenChange($event)"
-    >
-      <ng-container *ngComponentOutlet="contentComponent(); injector: contentInjector()" />
-    </dialog>
-  `,
+  templateUrl: './dialog-host.html',
 })
 export class ZenDialogHost {
   readonly contentComponent = input.required<Type<unknown>>();

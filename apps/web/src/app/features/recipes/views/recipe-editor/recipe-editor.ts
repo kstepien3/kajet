@@ -1,6 +1,6 @@
-import { Component, computed, DestroyRef, effect, inject, signal, untracked } from '@angular/core';
-import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { form, FormField, FormRoot, hidden, submit } from '@angular/forms/signals';
+import { Component, computed, DestroyRef, effect, inject, signal, untracked, viewChildren } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { form, FormField, FormRoot, hidden, submit, validate } from '@angular/forms/signals';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { marker } from '@jsverse/transloco-keys-manager/marker';
@@ -79,10 +79,24 @@ export default class RecipeEditorView {
   readonly recipeForm = form(this.model, schemaPath => {
     applyZodSchema(schemaPath, createRecipeFormSchema());
     hidden(schemaPath.perPortionMacrosOverride, { when: () => !this.isMacroMode() });
+    // A partially typed step timer sanitises to '' in the browser and would be
+    // silently dropped on save; block submit and surface it instead. Read the
+    // section's computed directly — an effect would race the submit click.
+    validate(schemaPath.steps, () => {
+      const numbers = this.stepsSection()[0]?.incompleteTimerStepNumbers() ?? [];
+      return numbers.length > 0
+        ? {
+            kind: 'validation' as const,
+            message: this.#transloco.translate('RECIPE_EDITOR.STEP_TIMERS_INCOMPLETE', {
+              steps: numbers.join(', '),
+            }),
+          }
+        : undefined;
+    });
   });
 
   readonly stepIngredients = computed<readonly StepMentionIngredientInput[]>(() => {
-    void this.#activeLang();
+    void this.#transloco.activeLang();
     return this.model()
       .ingredients.filter(ing => ing.customName.trim().length > 0)
       .map(ing => ({
@@ -116,15 +130,16 @@ export default class RecipeEditorView {
     () => this.isEditMode() && this.store.isLoadingDetail() && !this.store.selectedRecipe()
   );
 
+  // ES-private is not an option here: Angular's viewChildren rejects `#` fields (NG1053).
+  private readonly stepsSection = viewChildren(EditorStepsSection);
+
   readonly #authStore = inject(AuthStore);
   readonly #route = inject(ActivatedRoute);
   readonly #router = inject(Router);
   readonly #transloco = inject(TranslocoService);
-  readonly #activeLang = toSignal(this.#transloco.langChanges$, {
-    initialValue: this.#transloco.getActiveLang(),
-  });
   readonly #toast = inject(ZenToastService);
   readonly #destroyRef = inject(DestroyRef);
+
   #loadedRecipeId: string | null = null;
   #lastMentionedByStepId = new Map<string, readonly string[]>();
 

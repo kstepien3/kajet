@@ -7,6 +7,7 @@
   --white: oklch(100% 0 0);
   --black: oklch(0% 0 0);
   --paper: oklch(98% 0.005 76);
+  --paper-border: oklch(91.7% 0.014 84.6); // prototype hairline #E8E3D9 (Kartka uses #E7E5E4 ≈ same step)
   --ink: oklch(22% 0.006 76);
   --ink-muted: oklch(28% 0.009 76);
   --ink-elevated: oklch(31% 0.012 76);
@@ -18,6 +19,7 @@
   --stone-400: oklch(69% 0.016 76);
   --stone-500: oklch(60% 0.018 76);
   --stone-600: oklch(51% 0.016 76);
+  --stone-650: oklch(44.4% 0.01 73.6); // Tailwind stone-600 anchor #57534E — prototype secondary body copy
   --stone-700: oklch(42% 0.013 76);
   --stone-800: oklch(34% 0.01 76);
   --stone-900: oklch(25% 0.008 76);
@@ -65,6 +67,14 @@
   --amber-700: oklch(42% 0.086 62);
   --amber-800: oklch(34% 0.067 62);
   --amber-900: oklch(25% 0.05 62);
+
+  // Family Note — warm amber-brown family (prototype: Tailwind-amber tints + burnt-orange text)
+  --note-100: oklch(98.2% 0.018 89.4); // #FEF9EC
+  --note-200: oklch(90.6% 0.081 92.1); // #F3DFA2
+  --note-400: oklch(73% 0.114 70.6); // derived mid step for dark-mode accents
+  --note-500: oklch(55.5% 0.146 49); // #B45309
+  --note-700: oklch(47.3% 0.125 46.2); // #92400E
+  --note-900: oklch(27.9% 0.074 45.6); // #451A03
 
   // Twilight Indigo — hue 285° (supper, night)
   --indigo-100: oklch(94% 0.022 285);

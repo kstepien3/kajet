@@ -1,0 +1,392 @@
+<div class="cooking-page">
+  <header class="cooking-header" data-testid="cooking-header">
+    <div class="cooking-header-inner">
+      <div class="cooking-header-row">
+        <div class="cooking-header-session">
+          <button
+            data-testid="cooking-minimize-button"
+            size="sm"
+            type="button"
+            variant="outline"
+            zen-button
+            (click)="minimizeCooking()"
+          >
+            <zen-icon [icon]="chevronDownIcon" [size]="16" />
+            <span>{{ 'COOKING.MINIMIZE' | transloco }}</span>
+          </button>
+          <span class="cooking-title" data-testid="cooking-title">{{ store.recipe()?.title }}</span>
+        </div>
+
+        <div class="cooking-header-tools">
+          <button
+            data-testid="cooking-mute-button"
+            size="sm"
+            type="button"
+            variant="outline"
+            zen-button
+            [attr.aria-label]="(store.isMuted() ? 'COOKING.UNMUTE_TIMER' : 'COOKING.MUTE_TIMER') | transloco"
+            [attr.aria-pressed]="store.isMuted()"
+            (click)="store.toggleMute()"
+          >
+            <zen-icon [icon]="store.isMuted() ? volumeXIcon : volume2Icon" [size]="16" />
+          </button>
+
+          @if (wakeLock.isActive()) {
+            <span class="cooking-screen-awake" data-testid="cooking-screen-awake">
+              <zen-icon [icon]="zapIcon" [size]="14" />
+              <span>{{ 'COOKING.SCREEN_AWAKE' | transloco }}</span>
+            </span>
+          }
+
+          <button
+            data-testid="cooking-close-button"
+            size="sm"
+            type="button"
+            variant="outline"
+            zen-button
+            (click)="exitCooking()"
+          >
+            <zen-icon [icon]="xIcon" [size]="16" />
+            <span>{{ 'COMMON.CLOSE' | transloco }}</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="cooking-header-row">
+        <h1 class="cooking-step-title" data-testid="cooking-step-counter">{{ headerTitle() }}</h1>
+
+        <div class="cooking-header-tools">
+          <button
+            data-testid="cooking-all-steps-button"
+            size="sm"
+            type="button"
+            variant="outline"
+            zen-button
+            (click)="openAllStepsDialog()"
+          >
+            <zen-icon [icon]="listPlusIcon" [size]="16" />
+            <span>{{ 'COOKING.ALL_STEPS' | transloco }}</span>
+          </button>
+
+          <button
+            data-testid="cooking-notes-button"
+            size="sm"
+            type="button"
+            zen-button
+            [color]="hasFamilyNote() ? 'warning' : 'neutral'"
+            [variant]="hasFamilyNote() ? 'soft' : 'outline'"
+            (click)="openNotesDialog()"
+          >
+            <zen-icon [icon]="stickyNoteIcon" [size]="16" />
+            <span>{{ 'COOKING.NOTES' | transloco }}</span>
+            @if (hasFamilyNote()) {
+              <span aria-hidden="true" class="cooking-notes-indicator" data-testid="cooking-notes-indicator"></span>
+            }
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  @if (timerPills().length > 0) {
+    <div
+      class="cooking-timer-bar"
+      data-testid="cooking-timer-bar"
+      [attr.aria-label]="'COOKING.TIMER_BAR_ARIA' | transloco"
+    >
+      <div class="cooking-timer-bar-inner">
+        @for (pill of timerPills(); track pill.stepId) {
+          <div
+            class="cooking-timer-pill timer-pill"
+            data-testid="cooking-timer-pill"
+            [attr.data-finished]="pill.isFinishedUnacknowledged ? 'true' : null"
+            [class.cooking-timer-pill-finished]="pill.isFinishedUnacknowledged"
+          >
+            <button
+              class="cooking-timer-pill-jump"
+              color="neutral"
+              data-testid="cooking-timer-pill-jump"
+              type="button"
+              variant="outline"
+              zen-button
+              (click)="onTimerPillClick(pill)"
+            >
+              <zen-icon class="cooking-timer-pill-bell" [icon]="bellRingIcon" [size]="16" />
+              <span class="cooking-timer-pill-label" data-testid="cooking-timer-pill-label">
+                {{ pill.label }}: {{ pill.countdown }}
+              </span>
+            </button>
+
+            @if (pill.isFinished) {
+              @if (pill.isFinishedUnacknowledged) {
+                <span aria-hidden="true" class="cooking-timer-pill-divider"></span>
+              }
+              <button
+                class="cooking-timer-pill-dismiss"
+                color="neutral"
+                data-testid="cooking-timer-pill-dismiss"
+                shape="circle"
+                type="button"
+                variant="outline"
+                zen-button
+                [attr.aria-label]="'COOKING.DISMISS_TIMER_PILL' | transloco"
+                (click)="store.dismissTimer(pill.stepId)"
+              >
+                <zen-icon [icon]="xIcon" [size]="16" />
+              </button>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  }
+
+  @if (!store.recipe() && !store.error()) {
+    <div class="cooking-state-panel" data-testid="cooking-loading">
+      {{ 'COOKING.LOADING' | transloco }}
+    </div>
+  } @else if (store.error(); as errorKey) {
+    <zen-alert class="cooking-error" data-testid="cooking-error" variant="danger">
+      {{ errorKey | transloco }}
+      <button
+        alert-action
+        class="cooking-error-back"
+        data-testid="cooking-error-back-button"
+        type="button"
+        variant="outline"
+        zen-button
+        (click)="exitCooking()"
+      >
+        <span>{{ 'COOKING.BACK' | transloco }}</span>
+      </button>
+    </zen-alert>
+  } @else if (store.currentStep()) {
+    <main class="cooking-main">
+      <section class="cooking-card cooking-step-card">
+        @if (dependencyBanner(); as banner) {
+          <div class="cooking-dependency-banner" data-testid="cooking-dependency-banner">
+            <span class="cooking-dependency-message">
+              <zen-icon class="cooking-dependency-icon" [icon]="alertTriangleIcon" [size]="16" />
+              <span data-testid="cooking-dependency-text">{{ banner.text }}</span>
+            </span>
+            <button
+              color="warning"
+              data-testid="cooking-dependency-jump-button"
+              type="button"
+              variant="outline"
+              zen-button
+              (click)="store.goToStep(banner.dependencyStepIndex)"
+            >
+              <span>{{ 'COOKING.DEPENDENCY_JUMP_TO_STEP' | transloco: { number: banner.dependencyStepNumber } }}</span>
+            </button>
+          </div>
+        }
+
+        @if (stepIngredientRows().length > 0) {
+          <div class="cooking-ingredients-panel" data-testid="cooking-step-ingredients">
+            <h2 class="cooking-card-heading">{{ 'COOKING.INGREDIENTS_IN_STEP' | transloco }}</h2>
+            <ul class="cooking-ingredient-grid">
+              @for (row of stepIngredientRows(); track row.id) {
+                <li class="cooking-ingredient-chip" data-testid="cooking-step-ingredient-row">
+                  <span class="cooking-ingredient-name">{{ row.name }}</span>
+                  <span class="cooking-ingredient-quantity" data-testid="cooking-step-ingredient-quantity">
+                    {{ row.quantity }} {{ unitLabelKeys[row.unit] | transloco }}
+                  </span>
+                </li>
+              }
+            </ul>
+          </div>
+        }
+
+        <p class="cooking-step-text" data-testid="cooking-step-text">
+          @for (segment of stepSegments(); track $index) {
+            <span
+              [attr.data-testid]="segment.kind === 'mention' ? 'cooking-step-mention' : null"
+              [class.cooking-step-mention]="segment.kind === 'mention'"
+            >
+              {{ segment.text }}
+            </span>
+          }
+        </p>
+
+        @if (stepTimerCard(); as timerCard) {
+          <div class="cooking-timer-card" data-testid="cooking-timer-card">
+            @if (timerEditorStepId() === timerCard.stepId) {
+              <form class="cooking-timer-editor" (submit)="saveTimerEdit(); $event.preventDefault()">
+                <span class="cooking-timer-field">
+                  <zen-input
+                    class="timer-editor-input"
+                    data-testid="cooking-timer-edit-input-hours"
+                    inputmode="numeric"
+                    [ariaLabel]="'COOKING.TIMER_INPUT_HOURS_ARIA' | transloco"
+                    [maxLength]="2"
+                    [value]="timerEditDraft().hours"
+                    (valueChange)="onTimerEditInput('hours', $event)"
+                  />
+                  <span class="cooking-timer-field-caption">{{ 'COOKING.TIMER_HOURS' | transloco }}</span>
+                </span>
+
+                <span class="cooking-timer-separator">:</span>
+
+                <span class="cooking-timer-field">
+                  <zen-input
+                    class="timer-editor-input"
+                    data-testid="cooking-timer-edit-input-minutes"
+                    inputmode="numeric"
+                    [ariaLabel]="'COOKING.TIMER_INPUT_MINUTES_ARIA' | transloco"
+                    [maxLength]="2"
+                    [value]="timerEditDraft().minutes"
+                    (valueChange)="onTimerEditInput('minutes', $event)"
+                  />
+                  <span class="cooking-timer-field-caption">{{ 'COOKING.TIMER_MINUTES' | transloco }}</span>
+                </span>
+
+                <span class="cooking-timer-separator">:</span>
+
+                <span class="cooking-timer-field">
+                  <zen-input
+                    class="timer-editor-input"
+                    data-testid="cooking-timer-edit-input-seconds"
+                    inputmode="numeric"
+                    [ariaLabel]="'COOKING.TIMER_INPUT_SECONDS_ARIA' | transloco"
+                    [maxLength]="2"
+                    [value]="timerEditDraft().seconds"
+                    (valueChange)="onTimerEditInput('seconds', $event)"
+                  />
+                  <span class="cooking-timer-field-caption">{{ 'COOKING.TIMER_SECONDS' | transloco }}</span>
+                </span>
+
+                <span class="cooking-timer-editor-actions">
+                  <button
+                    color="success"
+                    data-testid="cooking-timer-save-button"
+                    shape="square"
+                    type="submit"
+                    variant="solid"
+                    zen-button
+                    [attr.aria-label]="'COOKING.TIMER_SAVE_TIME_ARIA' | transloco"
+                  >
+                    <zen-icon [icon]="checkIcon" [size]="18" />
+                  </button>
+
+                  <button
+                    data-testid="cooking-timer-cancel-edit-button"
+                    shape="square"
+                    type="button"
+                    variant="outline"
+                    zen-button
+                    [attr.aria-label]="'COOKING.TIMER_CANCEL_EDIT_ARIA' | transloco"
+                    (click)="cancelTimerEdit()"
+                  >
+                    <zen-icon [icon]="xIcon" [size]="18" />
+                  </button>
+                </span>
+              </form>
+            } @else {
+              <button
+                class="cooking-timer-countdown-button"
+                data-testid="cooking-timer-edit-button"
+                type="button"
+                variant="ghost"
+                zen-button
+                [attr.aria-label]="'COOKING.TIMER_EDIT_ARIA' | transloco"
+                (click)="openTimerEditor()"
+              >
+                <span class="cooking-timer-countdown" data-testid="cooking-timer-countdown">
+                  {{ timerCard.countdown }}
+                </span>
+                <span class="cooking-timer-edit-hint">
+                  <zen-icon [icon]="pencilIcon" [size]="16" />
+                </span>
+              </button>
+            }
+
+            <div class="cooking-timer-actions">
+              <button
+                class="cooking-timer-toggle"
+                color="primary"
+                data-testid="cooking-timer-toggle-button"
+                size="lg"
+                type="button"
+                variant="solid"
+                zen-button
+                (click)="onToggleTimer(timerCard.stepId)"
+              >
+                @if (timerCard.isRunning) {
+                  <zen-icon [icon]="pauseIcon" [size]="16" />
+                  <span>{{ 'COOKING.PAUSE_TIMER' | transloco }}</span>
+                } @else if (timerCard.isFinished) {
+                  <zen-icon [icon]="rotateCcwIcon" [size]="16" />
+                  <span>{{ 'COOKING.RESTART_TIMER' | transloco }}</span>
+                } @else {
+                  <zen-icon [icon]="playIcon" [size]="16" />
+                  <span>{{ 'COOKING.START_TIMER' | transloco }}</span>
+                }
+              </button>
+
+              @if (timerCard.hasStarted) {
+                <button
+                  class="cooking-timer-reset"
+                  data-testid="cooking-timer-reset-button"
+                  size="lg"
+                  type="button"
+                  variant="outline"
+                  zen-button
+                  (click)="store.resetTimer(timerCard.stepId)"
+                >
+                  <zen-icon [icon]="rotateCcwIcon" [size]="16" />
+                  <span>{{ 'COOKING.RESET_TIMER' | transloco }}</span>
+                </button>
+              }
+            </div>
+          </div>
+        }
+      </section>
+    </main>
+
+    <footer class="cooking-footer">
+      <div class="cooking-footer-inner">
+        <div class="cooking-footer-nav action-bar">
+          <button
+            data-testid="cooking-previous-button"
+            size="lg"
+            type="button"
+            variant="outline"
+            zen-button
+            [disabled]="store.isFirstStep()"
+            (click)="store.previous()"
+          >
+            <zen-icon [icon]="chevronLeftIcon" [size]="20" />
+            <span>{{ 'COOKING.PREVIOUS' | transloco }}</span>
+          </button>
+
+          @if (store.isLastStep()) {
+            <button
+              color="success"
+              data-testid="cooking-finish-button"
+              size="lg"
+              type="button"
+              zen-button
+              (click)="finishCooking()"
+            >
+              <zen-icon [icon]="checkIcon" [size]="20" />
+              <span>{{ 'COOKING.FINISH' | transloco }}</span>
+            </button>
+          } @else {
+            <button
+              color="primary"
+              data-testid="cooking-next-button"
+              size="lg"
+              type="button"
+              zen-button
+              (click)="advance()"
+            >
+              <span>{{ 'COOKING.NEXT' | transloco }}</span>
+              <zen-icon [icon]="chevronRightIcon" [size]="20" />
+            </button>
+          }
+        </div>
+      </div>
+    </footer>
+  }
+</div>

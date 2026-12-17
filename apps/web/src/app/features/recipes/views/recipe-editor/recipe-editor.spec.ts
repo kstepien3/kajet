@@ -1,63 +1,11 @@
-import { provideHttpClient } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
-import type { RecipeResponse, UserProfile } from '@kajet/shared-contracts';
-import { BehaviorSubject, firstValueFrom } from 'rxjs';
-import { vi } from 'vitest';
-
-import { AuthStore, createMockUserProfile } from '@/core';
+import type { RecipeResponse } from '@kajet/shared-contracts';
 
 import { secondsToTimeInput, timeInputToSeconds } from '../../models/recipe-editor.form';
 import { normalizeRecipeTag } from '../../models/recipe-editor.meta';
-import { createMockOriginalRecipe, createMockRecipe } from '../../testing/mock-recipe';
-import RecipeEditorView from './recipe-editor';
+import { existingImported, existingOriginal, setupRecipeEditorView } from '../../testing/recipe-editor-view-harness';
 
 describe('RecipeEditorView', () => {
-  const existingImported = createMockRecipe();
-  const existingOriginal = createMockOriginalRecipe();
-
-  async function setup(options?: { recipeId?: string; recipe?: RecipeResponse; profile?: Partial<UserProfile> }) {
-    const paramMap$ = new BehaviorSubject(convertToParamMap(options?.recipeId ? { id: options.recipeId } : {}));
-
-    await TestBed.configureTestingModule({
-      imports: [RecipeEditorView],
-      providers: [
-        provideHttpClient(),
-        provideHttpClientTesting(),
-        provideRouter([]),
-        {
-          provide: ActivatedRoute,
-          useValue: { paramMap: paramMap$.asObservable() },
-        },
-      ],
-    }).compileComponents();
-
-    const authStore = TestBed.inject(AuthStore);
-    const httpTesting = TestBed.inject(HttpTestingController);
-    const router = TestBed.inject(Router);
-    const navigateSpy = vi.spyOn(router, 'navigate').mockResolvedValue(true);
-
-    const hydratePromise = firstValueFrom(authStore.hydrateSession());
-    httpTesting.expectOne('/api/auth/me').flush(createMockUserProfile(options?.profile));
-    await hydratePromise;
-
-    const fixture = TestBed.createComponent(RecipeEditorView);
-    if (options?.recipeId) {
-      const req = httpTesting.expectOne(`/api/recipes/${options.recipeId}`);
-      req.flush(options.recipe ?? existingImported);
-    }
-    await fixture.whenStable();
-
-    return {
-      fixture,
-      el: fixture.nativeElement as HTMLElement,
-      authStore,
-      httpTesting,
-      router,
-      navigateSpy,
-    };
-  }
+  const setup = setupRecipeEditorView;
 
   function setInputValue(el: HTMLElement, id: string, value: string): void {
     const input = el.querySelector<HTMLInputElement>(`#${id}`);
@@ -323,6 +271,68 @@ describe('RecipeEditorView', () => {
     expect(timeInputToSeconds('01:02:03')).toBe(3723);
     expect(timeInputToSeconds('00:05')).toBe(300);
     expect(timeInputToSeconds('invalid')).toBeUndefined();
+  });
+
+  it('should show a clock-icon timer summary next to the Preparation steps heading when steps carry timers', async () => {
+    const { fixture, el } = await setup();
+
+    expect(el.querySelector('[data-testid="editor-steps-timer-summary"]')).toBeNull();
+
+    setInputValue(el, 'step-timer-0', '00:06:00');
+    el.querySelector<HTMLButtonElement>('[data-testid="editor-add-step"]')?.click();
+    await fixture.whenStable();
+    setInputValue(el, 'step-timer-1', '00:03:30');
+    await fixture.whenStable();
+
+    const summary = el.querySelector('[data-testid="editor-steps-timer-summary"]');
+    expect(summary).not.toBeNull();
+    expect(summary?.querySelector('zen-icon svg')).not.toBeNull();
+    expect(summary?.textContent).toContain('Step timers: 2');
+    expect(summary?.textContent).toContain('00:09:30');
+  });
+
+  it('should block submit and flag partially typed step timers instead of silently dropping them', async () => {
+    const { fixture, el, httpTesting } = await setup();
+
+    setInputValue(el, 'recipe-title', 'Partial Timer');
+    setInputValue(el, 'ing-name-0', 'Water');
+    setTextareaValue(el, 'step-text-0', 'Boil.');
+    await fixture.whenStable();
+
+    const timer = el.querySelector<HTMLInputElement>('#step-timer-0');
+    if (!timer) throw new Error('Expected input #step-timer-0');
+    // A partially typed time input (e.g. minutes only) emits NO input events in
+    // Chromium and sanitises the value to '' with validity.badInput = true; jsdom
+    // cannot produce that, so stub the native validity flag the component reads
+    // on input/blur and drive the blur path the real gesture takes.
+    Object.defineProperty(timer, 'validity', { configurable: true, value: { badInput: true } });
+    timer.value = '';
+    timer.dispatchEvent(new Event('blur'));
+    await fixture.whenStable();
+
+    expect(el.querySelector('[data-testid="zen-input-bad-input"]')?.textContent).toContain(
+      'Complete or clear this timer'
+    );
+
+    el.querySelector<HTMLButtonElement>('[data-testid="recipe-editor-submit"]')?.click();
+    await fixture.whenStable();
+
+    httpTesting.expectNone('/api/recipes');
+    expect(el.querySelector('[data-testid="editor-steps-error"]')?.textContent).toContain('step 1');
+
+    Object.defineProperty(timer, 'validity', { configurable: true, value: { badInput: false } });
+    timer.value = '00:06:00';
+    timer.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+
+    el.querySelector<HTMLButtonElement>('[data-testid="recipe-editor-submit"]')?.click();
+    await fixture.whenStable();
+
+    const postReq = httpTesting.expectOne('/api/recipes');
+    expect(postReq.request.body.steps[0].timerSeconds).toBe(360);
+    postReq.flush({ ...existingOriginal, id: '55555555-5555-4555-8555-555555555555', title: 'Partial Timer' });
+    await fixture.whenStable();
+    httpTesting.verify();
   });
 
   it('should render zen-details disclosures, zen-chip controls, and normalize custom tags', async () => {

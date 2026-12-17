@@ -71,6 +71,21 @@ export function extractMentionedIngredientIds(stepText: string): string[] {
   return ids;
 }
 
+/** Sums all quantity-bearing `@{ing:id|qty}` token amounts per ingredient id within a step text. */
+export function sumMentionedQuantities(stepText: string): Map<string, number> {
+  const sums = new Map<string, number>();
+  if (!stepText) return sums;
+
+  for (const match of stepText.matchAll(STEP_MENTION_TOKEN_PATTERN)) {
+    const id = match[1]?.trim();
+    const quantity = parseMentionQuantity(match[2]);
+    if (!id || quantity === null) continue;
+    sums.set(id, (sums.get(id) ?? 0) + quantity);
+  }
+
+  return sums;
+}
+
 export function parseStepTextSegments(
   stepText: string,
   ingredients: readonly StepMentionIngredientInput[],

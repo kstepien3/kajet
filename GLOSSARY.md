@@ -40,17 +40,25 @@ _Avoid_: Visibility, License type, Privacy level
 The full-screen, distraction-free, one-step-per-screen kitchen view using Screen Wake Lock, step-scoped ingredients, and Background Timers.
 _Avoid_: Chef mode, Walkthrough, Player
 
+**Kartka z Kajetu**:
+The Cookbook's Recipe detail view — the single-Recipe card with hero, equipment, the portions scaling card, ingredients, Micro-Steps, family note, and the Cooking Mode launch CTA.
+_Avoid_: Recipe page, Detail modal, Recipe sheet
+
 **Micro-Step**:
 A single Cooking Mode screen displaying only the action, optional timer, and scaled ingredients needed for that step.
 _Avoid_: Instruction, Paragraph, Stage
 
 **Background Timer**:
-A Micro-Step timer that continues running in the top bar while the cook advances through subsequent prep steps.
+Any started **Micro-Step** timer that continues ticking in the **Cooking Mode** top bar while the cook moves across steps; a finished timer's pill stays pinned in the bar until the cook dismisses it in place, and dismissal never undoes the step's completion. A step's parallel-prep designation marks steps intended to run alongside subsequent prep.
 _Avoid_: Async step, Alarm, Countdown
 
+**Active Cooking Banner**:
+The compact docked reminder in the app shell that a **Cooking Mode** session is live while the cook is elsewhere in Kajet — Recipe, current **Micro-Step**, and most-urgent **Background Timer**; one tap returns to the session, and ✕ discards the session after confirmation.
+_Avoid_: Resume pill, Cooking toast, Notification banner
+
 **Step Dependency**:
-A prerequisite link from a Micro-Step to an earlier Background Timer step, warning the cook with remaining time if reached early.
-_Avoid_: Prerequisite, Blocker, Lock
+A link from a **Micro-Step** to an earlier **Micro-Step** that should finish first — non-blocking: navigation is always free, an open dependency shows a subtle warm-amber info banner atop the current step (dependency step number + label, live countdown while its timer runs, quick-jump to that step), and a soft confirmation appears only on forward entry (`Next`/`ArrowRight`) while the dependency step's timer is actively running and unacknowledged; "Continue anyway" acknowledges the dependency for the rest of the session. Completion comes only from auto-complete-on-`Next` or timer expiry — never a manual override.
+_Avoid_: Prerequisite, Blocker, Lock, warning banner, Step Preview, gated navigation
 
 ### Nutrition & Products
 

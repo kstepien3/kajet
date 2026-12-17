@@ -27,7 +27,7 @@
 :host([data-size='lg']) {
   --zen-card-padding: var(--space-6);
   --zen-card-gap: var(--space-5);
-  --zen-card-border-radius: var(--radius-2xl, 1.125rem);
+  --zen-card-border-radius: var(--radius-2xl, 1rem);
 }
 
 /* stylelint-disable-next-line no-duplicate-selectors -- separate variables and styles */

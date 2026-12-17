@@ -1,44 +1,17 @@
 @use 'theme/mixins';
 
 :host {
-  --kajet-meal-slot-badge-gap: var(--space-1);
-  --kajet-meal-slot-badge-sm-padding: var(--space-0-5) var(--space-2);
-  --kajet-meal-slot-badge-md-padding: var(--space-1) var(--space-3);
-  --kajet-meal-slot-badge-font-weight: var(--font-bold);
-
   display: inline-flex;
 }
 
 .meal-slot-badge {
-  --zen-badge-font-family: inherit;
-  --zen-badge-sm-padding: var(--kajet-meal-slot-badge-sm-padding);
-  --zen-badge-md-padding: var(--kajet-meal-slot-badge-md-padding);
-
-  gap: var(--kajet-meal-slot-badge-gap);
-  font-weight: var(--kajet-meal-slot-badge-font-weight);
-  line-height: 1.25;
-
-  &[data-size='md'] {
-    gap: var(--space-1-5);
-  }
-
-  &[data-slot='all'] {
-    --zen-badge-bg-color-subtle: var(--secondary);
-    --zen-badge-border-color: var(--border);
-    --zen-badge-color: var(--foreground);
-    --meal-slot-icon-color: var(--primary);
+  &[data-slot='all'] .meal-slot-icon {
+    color: var(--primary);
   }
 
   @each $slot in mixins.$meal-slots {
-    &[data-slot='#{$slot}'] {
-      --zen-badge-bg-color-subtle: var(--meal-slot-#{$slot}-bg);
-      --zen-badge-border-color: var(--meal-slot-#{$slot}-border);
-      --zen-badge-color: var(--meal-slot-#{$slot}-fg);
-      --meal-slot-icon-color: var(--meal-slot-#{$slot}-icon);
+    &[data-slot='#{$slot}'] .meal-slot-icon {
+      color: var(--meal-slot-#{$slot}-icon);
     }
   }
-}
-
-.meal-slot-icon {
-  color: var(--meal-slot-icon-color);
 }
