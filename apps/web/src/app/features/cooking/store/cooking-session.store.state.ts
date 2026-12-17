@@ -16,6 +16,12 @@ export interface CookingSessionState {
   /** Steps completed solely by timer expiry; `Reset` un-marks completion only for these. */
   autoCompletedStepIds: readonly string[];
   isAllStepsOpen: boolean;
+  /**
+   * True while `Next` on a step whose `dependsOnStepId` dependency is still incomplete shows a
+   * read-only preview of the next step instead of advancing (Slice 3C preview-gated navigation).
+   * Ephemeral UI state: never persisted, so a reload always returns to the active step.
+   */
+  isPreviewingNext: boolean;
   timers: Readonly<Record<string, StepTimerState>>;
   isMuted: boolean;
   /** Ticked once per second while any timer runs; drives live countdowns without state churn. */
@@ -24,6 +30,13 @@ export interface CookingSessionState {
 
 /** How a launch treats the persisted single session: restore it or start fresh. */
 export type CookingSessionLaunchMode = 'resume' | 'fresh';
+
+/** Input of `startSession`, resolved by the view through `resolveSessionLaunchAction` (cooking-launch.ts). */
+export interface CookingSessionLaunchInput {
+  recipeId: string;
+  cookPortions: number | null;
+  mode: CookingSessionLaunchMode;
+}
 
 export const initialCookingSessionState: CookingSessionState = {
   recipe: null,
@@ -35,6 +48,7 @@ export const initialCookingSessionState: CookingSessionState = {
   completedStepIds: [],
   autoCompletedStepIds: [],
   isAllStepsOpen: false,
+  isPreviewingNext: false,
   timers: {},
   isMuted: false,
   nowMs: Date.now(),
@@ -71,6 +85,7 @@ function baseLaunchPatch(cookPortions: number | null): Partial<CookingSessionSta
     completedStepIds: [],
     autoCompletedStepIds: [],
     isAllStepsOpen: false,
+    isPreviewingNext: false,
     timers: {},
     isMuted: false,
     nowMs: Date.now(),
@@ -128,6 +143,41 @@ export function resolveLaunchCommit(
   };
 }
 
+/** Signal-accessor view of the state `toPersistedSession` snapshots (the store satisfies it). */
+export interface PersistedSessionSources {
+  cookPortions: () => number | null;
+  currentStepIndex: () => number;
+  returnStepIndex: () => number | null;
+  completedStepIds: () => readonly string[];
+  autoCompletedStepIds: () => readonly string[];
+  timers: () => Readonly<Record<string, StepTimerState>>;
+  isMuted: () => boolean;
+}
+
+/** Signal-accessor view of the state `validateRestoredSession` sanitizes (the store satisfies it). */
+export interface RestoredSessionSources {
+  currentStepIndex: () => number;
+  returnStepIndex: () => number | null;
+  completedStepIds: () => readonly string[];
+  autoCompletedStepIds: () => readonly string[];
+  timers: () => Readonly<Record<string, StepTimerState>>;
+}
+
+/** Persistence snapshot of the live state for the loaded recipe (preview state is ephemeral). */
+export function toPersistedSession(recipe: RecipeResponse, state: PersistedSessionSources): PersistedCookingSession {
+  return {
+    version: 1,
+    activeRecipeId: recipe.id,
+    cookPortions: state.cookPortions() ?? recipe.baseServings,
+    currentStepIndex: state.currentStepIndex(),
+    returnStepIndex: state.returnStepIndex(),
+    completedStepIds: [...state.completedStepIds()],
+    autoCompletedStepIds: [...state.autoCompletedStepIds()],
+    timers: { ...state.timers() },
+    isMuted: state.isMuted(),
+  };
+}
+
 /**
  * Drops restored timers/completions whose steps vanished from the recipe and clamps the step
  * indexes to it. A no-op for fresh sessions; sanitizes restored ones. `store` is the
@@ -136,13 +186,7 @@ export function resolveLaunchCommit(
  */
 export function validateRestoredSession(
   recipe: RecipeResponse,
-  store: {
-    timers: () => Readonly<Record<string, StepTimerState>>;
-    completedStepIds: () => readonly string[];
-    autoCompletedStepIds: () => readonly string[];
-    currentStepIndex: () => number;
-    returnStepIndex: () => number | null;
-  }
+  store: RestoredSessionSources
 ): Partial<CookingSessionState> {
   const steps = [...recipe.steps].sort((a, b) => a.order - b.order);
   const validStepIds = new Set(steps.map(step => step.id));
@@ -176,4 +220,17 @@ export function unmarkExpiryCompletion(
     completedStepIds: completedStepIds.filter(id => id !== stepId),
     autoCompletedStepIds: autoCompletedStepIds.filter(id => id !== stepId),
   };
+}
+
+/**
+ * Picks the transloco key and params for the expiry-batch toast: a single finished step uses the
+ * singular `TIMER_FINISHED` key, multiple ones join their labels with `Intl.ListFormat` for `lang`.
+ */
+export function expiryToastParams(
+  labels: readonly string[],
+  lang: string
+): { key: string; params: Record<string, unknown> } {
+  return labels.length === 1
+    ? { key: marker('COOKING.TIMER_FINISHED'), params: { label: labels[0] } }
+    : { key: marker('COOKING.TIMERS_FINISHED'), params: { labels: new Intl.ListFormat(lang).format(labels) } };
 }

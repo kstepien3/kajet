@@ -168,6 +168,25 @@
   --zen-shadow-sm: var(--shadow-sm);
 }
 
+// Opt-in control tiers: theme classes that re-declare a --zen-* contract on a container so
+// the @ui/* primitives inside read the tiered value from their own rules. The value is
+// inherited, never declared against the host, so no feature rule can tie with (or lose to)
+// a zen-button declaration regardless of stylesheet injection order. Tiers are documented
+// in docs/architecture/styling.md.
+.action-bar {
+  // Cooking Mode footer nav: the prototype's 54px tier (`min-h-[54px]`), paper-filled
+  // outline buttons (`bg-[#FAF8F4]` on the white `bg-white` bar), `disabled:opacity-40`.
+  --zen-button-height: 3.375rem;
+  --zen-button-bg: var(--background);
+  --zen-disabled-opacity: 0.4;
+}
+
+.compact-controls {
+  // Portion steppers: the prototype's 44px squares (`w-11 h-11`); the square shape derives
+  // both axes from --zen-button-height.
+  --zen-button-height: 2.75rem;
+}
+
 [card-title] {
   margin: 0;
   font-weight: var(--zen-card-title-font-weight, 600);

@@ -7,7 +7,7 @@
       actions
       color="primary"
       data-testid="recipes-add-recipe-button"
-      size="sm"
+      size="lg"
       type="button"
       variant="solid"
       zen-button
@@ -143,7 +143,7 @@
                 }
               </div>
 
-              <app-recipe-tags class="recipe-card-tags" density="compact" [tags]="recipe.tags" />
+              <app-recipe-tags class="recipe-card-tags" density="compact" [maxTags]="2" [tags]="recipe.tags" />
             </div>
           }
         </a>

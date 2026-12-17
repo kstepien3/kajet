@@ -7,7 +7,7 @@ import { ZenToastService } from '@ui/toast';
 import { COOKING_SESSION_STORAGE_KEY } from '../cooking-session.record';
 import { AudioCueService } from '../services/audio-cue.service';
 import { CookingSessionStorageService } from '../services/cooking-session-storage.service';
-import { createMockCookingRecipe } from '../testing/mock-cooking-recipe';
+import { createDependencyFreeCookingRecipe, createMockCookingRecipe } from '../testing/mock-cooking-recipe';
 import { CookingSessionStore } from './cooking-session.store';
 
 describe('CookingSessionStore', () => {
@@ -156,7 +156,8 @@ describe('CookingSessionStore', () => {
 
   it('should move between steps with next and previous, clamping at both ends', () => {
     const { store, httpTesting } = setup();
-    const recipe = createMockCookingRecipe();
+    // Dependency-free fixture: this test isolates navigation clamping, not the 3C preview gate.
+    const recipe = createDependencyFreeCookingRecipe();
 
     loadRecipe(store, httpTesting, recipe.id).flush(recipe);
 
@@ -229,7 +230,8 @@ describe('CookingSessionStore', () => {
 
   it('should keep the return step across sequential navigation until the cook lands on it', () => {
     const { store, httpTesting } = setup();
-    const recipe = createMockCookingRecipe();
+    // Dependency-free fixture: this test isolates the return-step affordance, not the 3C preview gate.
+    const recipe = createDependencyFreeCookingRecipe();
 
     loadRecipe(store, httpTesting, recipe.id).flush(recipe);
 
@@ -255,7 +257,8 @@ describe('CookingSessionStore', () => {
 
   it('should not auto-complete timer steps on Next but should complete steps without timers', () => {
     const { store, httpTesting } = setup();
-    const recipe = createMockCookingRecipe();
+    // Dependency-free fixture: this test isolates auto-complete-on-Next, not the 3C preview gate.
+    const recipe = createDependencyFreeCookingRecipe();
 
     loadRecipe(store, httpTesting, recipe.id).flush(recipe);
 
@@ -308,6 +311,7 @@ describe('CookingSessionStore', () => {
     expect(store.returnStepIndex()).toBeNull();
     expect(store.completedStepIds()).toEqual([]);
     expect(store.isAllStepsOpen()).toBe(false);
+    expect(store.isPreviewingNext()).toBe(false);
 
     httpTesting.expectOne(`/api/recipes/${first.id}`).flush(first);
     expect(store.cookPortions()).toBe(4);

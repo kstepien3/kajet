@@ -184,6 +184,19 @@
   align-self: center;
 }
 
+// Preview state (#39): a calm waiting badge above the read-only step card. The live-region
+// wrapper stays mounted so the badge is announced; `:empty` keeps it out of the flex gap.
+.cooking-preview-live {
+  display: flex;
+  width: 100%;
+  max-width: 48rem;
+  margin-inline: auto;
+
+  &:empty {
+    display: none;
+  }
+}
+
 .cooking-main {
   display: flex;
   flex: 1;
@@ -318,7 +331,10 @@
 }
 
 .cooking-timer-toggle {
-  // Prototype guarantees a 48px primary kitchen action; zen-button size="lg" already does.
+  // The prototype's timer Start/Pause button is a 48px solid-primary action
+  // (prototype `min-h-[48px] px-6 rounded-2xl bg-[#C85A32]`), which zen-button
+  // size="lg" already provides. The 10rem floor is an app-level guard so the
+  // Start/Pause label swap does not reflow the timer card.
   min-inline-size: 10rem;
 }
 
@@ -346,6 +362,15 @@
   grid-template-columns: 1fr 1fr;
   gap: var(--space-3);
 }
+
+// While a dependency preview is open, the footer's single primary control spans both columns.
+.cooking-back-to-latest {
+  grid-column: 1 / -1;
+}
+
+// The footer nav's 54px tier, paper Previous fill, and 0.4 disabled opacity are the
+// `.action-bar` theme contract on the nav itself (theme/_zen-contracts.scss) — feature
+// styles must not paint @ui/* hosts (styling.md rule 3).
 
 .cooking-sheet-header {
   display: flex;

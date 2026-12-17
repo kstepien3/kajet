@@ -65,12 +65,11 @@ describe('RecipesListView', () => {
     expect(firstCard.querySelector('[data-testid="macro-pill"]')).toBeNull();
     expect(firstCard.textContent).not.toContain('kcal');
 
+    // Prototype parity: the card footer truncates to two tag chips ([maxTags]="2").
     const cardTagBadges = firstCard.querySelectorAll('.recipe-card-tags zen-badge');
-    expect(cardTagBadges.length).toBe(4);
+    expect(cardTagBadges.length).toBe(2);
     expect(cardTagBadges[0]?.textContent?.trim()).toBe('#vegetarian');
     expect(cardTagBadges[1]?.textContent?.trim()).toBe('#quick');
-    expect(cardTagBadges[2]?.textContent?.trim()).toBe('#test');
-    expect(cardTagBadges[3]?.textContent?.trim()).toBe('#custom');
 
     const secondCard = cards[1];
     expect(secondCard.querySelector('[data-testid="recipe-card-private-badge"]')).toBeNull();

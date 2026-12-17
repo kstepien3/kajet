@@ -292,7 +292,7 @@ describe('RecipeDetailView', () => {
     httpTesting.verify();
   });
 
-  it('should navigate to /cook/:id with cookPortions and returnTo in navigation state on Start Cooking', async () => {
+  it('should navigate to /cook/:id with cookPortions and returnTo in navigation state on Start cooking', async () => {
     const { fixture, el, httpTesting, navigateSpy } = await setup({ recipe: importedRecipe });
 
     el.querySelector<HTMLButtonElement>('[data-testid="recipe-start-cooking-button"]')?.click();

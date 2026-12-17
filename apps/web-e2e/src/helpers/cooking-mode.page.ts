@@ -1,0 +1,96 @@
+import type { Locator, Page } from '@playwright/test';
+
+/**
+ * Cooking Mode (`/cook/:id`) page object: header, step card, Background Timer bar,
+ * step-progress strip, footer navigation, dependency preview, and the all-steps sheet.
+ */
+export class CookingModePage {
+  readonly header: Locator;
+  readonly stepCounter: Locator;
+  readonly stepText: Locator;
+  readonly stepIngredientsPanel: Locator;
+  readonly stepIngredientRows: Locator;
+  readonly stepIngredientQuantities: Locator;
+  readonly stepMentions: Locator;
+  readonly timerCard: Locator;
+  readonly timerCountdown: Locator;
+  readonly timerToggleButton: Locator;
+  readonly timerResetButton: Locator;
+  readonly timerBar: Locator;
+  readonly timerPills: Locator;
+  readonly timerPillLabels: Locator;
+  readonly strip: Locator;
+  readonly stripSteps: Locator;
+  readonly previousButton: Locator;
+  readonly nextButton: Locator;
+  readonly finishButton: Locator;
+  readonly backToStepButton: Locator;
+  readonly backToLatestButton: Locator;
+  readonly previewLiveRegion: Locator;
+  readonly previewBadge: Locator;
+  readonly allStepsButton: Locator;
+  readonly sheet: Locator;
+  readonly sheetSteps: Locator;
+  readonly sheetCloseButton: Locator;
+  readonly closeButton: Locator;
+  readonly muteButton: Locator;
+  readonly kcalText: Locator;
+  readonly dependencyBanner: Locator;
+  readonly markDoneButton: Locator;
+  readonly toastItems: Locator;
+  readonly confirmAcceptButton: Locator;
+  readonly confirmCancelButton: Locator;
+  readonly #page: Page;
+
+  constructor(page: Page) {
+    this.#page = page;
+    this.header = this.#page.getByTestId('cooking-header');
+    this.stepCounter = this.#page.getByTestId('cooking-step-counter');
+    this.stepText = this.#page.getByTestId('cooking-step-text');
+    this.stepIngredientsPanel = this.#page.getByTestId('cooking-step-ingredients');
+    this.stepIngredientRows = this.#page.getByTestId('cooking-step-ingredient-row');
+    this.stepIngredientQuantities = this.#page.getByTestId('cooking-step-ingredient-quantity');
+    this.stepMentions = this.#page.getByTestId('cooking-step-mention');
+    this.timerCard = this.#page.getByTestId('cooking-timer-card');
+    this.timerCountdown = this.#page.getByTestId('cooking-timer-countdown');
+    this.timerToggleButton = this.#page.getByTestId('cooking-timer-toggle-button');
+    this.timerResetButton = this.#page.getByTestId('cooking-timer-reset-button');
+    this.timerBar = this.#page.getByTestId('cooking-timer-bar');
+    this.timerPills = this.#page.getByTestId('cooking-timer-pill');
+    this.timerPillLabels = this.#page.getByTestId('cooking-timer-pill-label');
+    this.strip = this.#page.getByTestId('cooking-strip');
+    this.stripSteps = this.#page.getByTestId('cooking-strip-step');
+    this.previousButton = this.#page.getByTestId('cooking-previous-button');
+    this.nextButton = this.#page.getByTestId('cooking-next-button');
+    this.finishButton = this.#page.getByTestId('cooking-finish-button');
+    this.backToStepButton = this.#page.getByTestId('cooking-back-to-step-button');
+    this.backToLatestButton = this.#page.getByTestId('cooking-back-to-latest-button');
+    this.previewLiveRegion = this.#page.getByTestId('cooking-preview-live');
+    this.previewBadge = this.#page.getByTestId('cooking-preview-badge');
+    this.allStepsButton = this.#page.getByTestId('cooking-all-steps-button');
+    this.sheet = this.#page.getByTestId('cooking-sheet');
+    this.sheetSteps = this.#page.getByTestId('cooking-sheet-step');
+    this.sheetCloseButton = this.#page.getByTestId('cooking-sheet-close-button');
+    this.closeButton = this.#page.getByTestId('cooking-close-button');
+    this.muteButton = this.#page.getByTestId('cooking-mute-button');
+    this.kcalText = this.#page.getByText(/kcal/i);
+    this.dependencyBanner = this.#page.getByTestId('cooking-dependency-banner');
+    this.markDoneButton = this.#page.getByTestId('cooking-mark-done-button');
+    this.toastItems = this.#page.getByTestId('zen-toast-item');
+    this.confirmAcceptButton = this.#page.getByTestId('cooking-session-confirm-accept-button');
+    this.confirmCancelButton = this.#page.getByTestId('cooking-session-confirm-cancel-button');
+  }
+
+  stripStep(index: number): Locator {
+    return this.stripSteps.nth(index);
+  }
+
+  sheetStep(index: number): Locator {
+    return this.sheetSteps.nth(index);
+  }
+
+  /** The polite live region that carries the timer-finished announcement (zen toast stack). */
+  politeAnnouncements(): Locator {
+    return this.#page.getByTestId('zen-toast-stack');
+  }
+}

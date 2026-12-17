@@ -3,10 +3,12 @@ import { ZenToastService } from '@ui/toast';
 import { vi } from 'vitest';
 
 import { click, clickNth, setupCookingModeView as setup, text } from '../../testing/cooking-mode-view-harness';
-import { createMockCookingRecipe } from '../../testing/mock-cooking-recipe';
+import { createDependencyFreeCookingRecipe, createMockCookingRecipe } from '../../testing/mock-cooking-recipe';
 
 describe('CookingModeView', () => {
   const recipe = createMockCookingRecipe();
+  // Navigation/rendering specs isolate their concern from the 3C preview gate (step-2 depends on step-1).
+  const dependencyFreeRecipe = createDependencyFreeCookingRecipe();
 
   it('should render the header, step counter with label, and step-scoped scaled ingredients from history.state', async () => {
     const { el, httpTesting } = await setup({ state: { cookPortions: 4, returnTo: '/meal-plan' } });
@@ -61,7 +63,7 @@ describe('CookingModeView', () => {
   });
 
   it('should omit the step label after the counter and the ingredient card for a step without ingredients', async () => {
-    const { el, fixture, httpTesting } = await setup();
+    const { el, fixture, httpTesting } = await setup({ recipe: dependencyFreeRecipe });
 
     click(el, 'cooking-next-button');
     click(el, 'cooking-next-button');
@@ -85,7 +87,10 @@ describe('CookingModeView', () => {
   });
 
   it('should clear the session and navigate to the validated returnTo on Finish! on the last step', async () => {
-    const { el, fixture, httpTesting, navigateByUrlSpy, store } = await setup({ state: { returnTo: '/meal-plan' } });
+    const { el, fixture, httpTesting, navigateByUrlSpy, store } = await setup({
+      recipe: dependencyFreeRecipe,
+      state: { returnTo: '/meal-plan' },
+    });
 
     click(el, 'cooking-next-button');
     click(el, 'cooking-next-button');
@@ -102,7 +107,7 @@ describe('CookingModeView', () => {
   });
 
   it('should reflect completion in the strip and sheet after advancing with Next', async () => {
-    const { el, fixture, httpTesting } = await setup();
+    const { el, fixture, httpTesting } = await setup({ recipe: dependencyFreeRecipe });
 
     // step-1 carries timerSeconds: Next skips its completion mark (#37 close-out guard) —
     // it completes on timer expiry instead.
@@ -216,7 +221,7 @@ describe('CookingModeView', () => {
   });
 
   it('should keep the Back to Step button when advancing sequentially after a strip jump', async () => {
-    const { el, fixture, httpTesting, store } = await setup();
+    const { el, fixture, httpTesting, store } = await setup({ recipe: dependencyFreeRecipe });
 
     clickNth(el, 'cooking-strip-step', 1);
     await fixture.whenStable();

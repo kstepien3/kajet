@@ -3,6 +3,7 @@ import type { Locator, Page } from '@playwright/test';
 
 export class RecipesPage {
   readonly searchInput: Locator;
+  readonly addRecipeButton: Locator;
   readonly cards: Locator;
   readonly emptyFiltered: Locator;
   readonly clearFiltersButton: Locator;
@@ -25,11 +26,13 @@ export class RecipesPage {
   readonly pantryBadge: Locator;
   readonly stepItems: Locator;
   readonly mealSlotBadges: Locator;
+  readonly startCookingButton: Locator;
   readonly #page: Page;
 
   constructor(page: Page) {
     this.#page = page;
     this.searchInput = this.#page.getByPlaceholder(/Search by title|Szukaj po nazwie/);
+    this.addRecipeButton = this.#page.getByTestId('recipes-add-recipe-button');
     this.cards = this.#page.getByTestId('recipe-card');
     this.emptyFiltered = this.#page.getByTestId('recipes-empty-filtered');
     this.clearFiltersButton = this.#page.getByRole('button', { name: /Clear filters|Wyczyść filtry/ });
@@ -52,6 +55,7 @@ export class RecipesPage {
     this.pantryBadge = this.#page.getByTestId('ingredient-pantry-badge');
     this.stepItems = this.#page.getByTestId('recipe-step-item');
     this.mealSlotBadges = this.#page.getByTestId('meal-slot-badge');
+    this.startCookingButton = this.#page.getByTestId('recipe-start-cooking-button');
   }
 
   async createRecipeViaApi(payload: CreateRecipeInput): Promise<RecipeResponse> {
@@ -69,6 +73,10 @@ export class RecipesPage {
 
   cardByTitle(title: string): Locator {
     return this.cards.filter({ hasText: title });
+  }
+
+  cardTag(card: Locator, tag: string): Locator {
+    return card.getByText(tag).first();
   }
 
   slotFilter(slot: 'all' | 'breakfast' | 'lunch_dinner' | 'supper' | 'snack_other'): Locator {
