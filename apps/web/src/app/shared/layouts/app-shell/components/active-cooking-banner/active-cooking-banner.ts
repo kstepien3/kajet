@@ -2,6 +2,7 @@ import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { ZenButton } from '@ui/button';
 import { ZenDialogService } from '@ui/dialog';
 import { ZenIcon } from '@ui/icon';
 import { BellRingIcon, XIcon } from '@ui/icon/icons';
@@ -24,7 +25,7 @@ import {
   selector: 'zen-active-cooking-banner',
   templateUrl: './active-cooking-banner.html',
   styleUrl: './active-cooking-banner.scss',
-  imports: [RouterLink, TranslocoPipe, ZenIcon],
+  imports: [RouterLink, TranslocoPipe, ZenButton, ZenIcon],
 })
 export class ActiveCookingBanner {
   readonly store = inject(CookingSessionStore);

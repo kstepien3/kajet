@@ -266,4 +266,17 @@ describe('ActiveCookingBanner', () => {
     expect(window.localStorage.getItem(COOKING_SESSION_STORAGE_KEY)).toBeNull();
     httpTesting.verify();
   });
+
+  it('should render the ✕ as a circular target separated from the tap link by a divider', async () => {
+    const { el, httpTesting } = await mountWithSession();
+
+    expect(el.querySelector('[data-testid="cooking-banner-dismiss"]')?.getAttribute('data-shape')).toBe('circle');
+
+    // The divider sits between the tap link and the ✕ (prototype `w-px h-7` separator).
+    const children = [...(el.querySelector('[data-testid="cooking-banner"]')?.children ?? [])];
+    expect(children.at(-2)?.classList.contains('cooking-banner-divider')).toBe(true);
+    expect(children.at(-1)?.getAttribute('data-testid')).toBe('cooking-banner-dismiss');
+
+    httpTesting.verify();
+  });
 });

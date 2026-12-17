@@ -279,6 +279,12 @@ test.describe('Kajet Slice 3D - Kitchen UX polish surfaces (page.clock)', () => 
     await expect(page).toHaveURL(new RegExp(`/recipes/${recipe.id}$`));
     await expect(shell.cookingBanner).toBeVisible();
 
+    // The ✕ is a clean circular 40px target, separated from the tap link by a subtle divider.
+    const dismissBox = await shell.cookingBannerDismiss.boundingBox();
+    expect(dismissBox?.height ?? 0).toBeGreaterThanOrEqual(40);
+    expect(dismissBox?.width ?? 0).toBeGreaterThanOrEqual(40);
+    await expect(shell.cookingBannerDivider).toBeVisible();
+
     // The ✕ opens the discard confirmation (and never triggers the banner's navigation);
     // cancel keeps the banner and the session.
     await shell.cookingBannerDismiss.click();

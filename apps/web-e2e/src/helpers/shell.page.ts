@@ -27,6 +27,7 @@ export class ShellPage {
   readonly cookingBannerStep: Locator;
   readonly cookingBannerTimer: Locator;
   readonly cookingBannerDismiss: Locator;
+  readonly cookingBannerDivider: Locator;
   readonly #page: Page;
 
   constructor(page: Page) {
@@ -57,6 +58,7 @@ export class ShellPage {
     this.cookingBannerStep = this.#page.getByTestId('cooking-banner-step');
     this.cookingBannerTimer = this.#page.getByTestId('cooking-banner-timer');
     this.cookingBannerDismiss = this.#page.getByTestId('cooking-banner-dismiss');
+    this.cookingBannerDivider = this.#page.locator('.cooking-banner-divider');
   }
 
   async navigateDesktopTo(key: 'meal-plan' | 'recipes' | 'shopping-list' | 'profile'): Promise<void> {
