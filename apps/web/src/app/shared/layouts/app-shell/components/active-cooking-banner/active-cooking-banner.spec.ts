@@ -22,6 +22,9 @@ describe('ActiveCookingBanner', () => {
 
   async function setup() {
     window.localStorage.removeItem(COOKING_SESSION_STORAGE_KEY);
+    // The unit-test runner shares workers across files (isolate defaults to false), so a spec
+    // that ran earlier can leave its launch state behind; start from a clean history.state.
+    history.replaceState(null, '');
     await TestBed.configureTestingModule({
       imports: [ActiveCookingBanner],
       providers: [
