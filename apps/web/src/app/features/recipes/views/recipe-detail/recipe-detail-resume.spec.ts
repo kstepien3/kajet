@@ -6,7 +6,7 @@ import { BehaviorSubject, firstValueFrom } from 'rxjs';
 import { vi } from 'vitest';
 
 import { AuthStore, createMockUserProfile } from '@/core';
-import { AudioCueService, CookingSessionStorageService } from '@/features/cooking';
+import { AudioCueService, CookingSessionStorageService, CookingSessionStore } from '@/features/cooking';
 import { COOKING_SESSION_STORAGE_KEY } from '@/features/cooking/cooking-session.record';
 import type { PersistedCookingSession } from '@/features/cooking/cooking-session.types';
 
@@ -15,6 +15,7 @@ import RecipeDetailView from './recipe-detail';
 
 describe('RecipeDetailView resume cooking', () => {
   const recipe = createMockOriginalRecipe();
+  const otherRecipeId = '44444444-4444-4444-8444-444444444444';
 
   function storedSession(overrides: Partial<PersistedCookingSession> = {}): PersistedCookingSession {
     return {
@@ -59,11 +60,31 @@ describe('RecipeDetailView resume cooking', () => {
     const storage = TestBed.inject(CookingSessionStorageService);
     if (options?.stored) storage.write(options.stored);
 
+    // Shell-bootstrap parity: the Resume pill derives live from the cooking session store,
+    // so hydrate the persisted session exactly like the app shell does.
+    const cookingStore = TestBed.inject(CookingSessionStore);
+    cookingStore.hydratePersistedSession();
+
     const fixture = TestBed.createComponent(RecipeDetailView);
-    httpTesting.expectOne(`/api/recipes/${recipe.id}`).flush(recipe);
+
+    // The view loads this recipe; hydration adds a second fetch for the stored session's
+    // recipe — the very same URL when the session belongs to this recipe.
+    const sessionRecipeId = options?.stored?.activeRecipeId;
+    if (sessionRecipeId === recipe.id) {
+      for (const request of httpTesting.match(`/api/recipes/${recipe.id}`)) {
+        request.flush(recipe);
+      }
+    } else {
+      httpTesting.expectOne(`/api/recipes/${recipe.id}`).flush(recipe);
+      if (sessionRecipeId) {
+        httpTesting
+          .expectOne(`/api/recipes/${sessionRecipeId}`)
+          .flush(createMockOriginalRecipe({ id: sessionRecipeId }));
+      }
+    }
     await fixture.whenStable();
 
-    return { fixture, el: fixture.nativeElement as HTMLElement, httpTesting, navigateSpy, unlockSpy };
+    return { fixture, el: fixture.nativeElement as HTMLElement, httpTesting, navigateSpy, unlockSpy, cookingStore };
   }
 
   afterEach(() => {
@@ -103,11 +124,24 @@ describe('RecipeDetailView resume cooking', () => {
   });
 
   it('should label the CTA Start cooking for a stored session of a different recipe', async () => {
-    const { el, httpTesting } = await setup({
-      stored: storedSession({ activeRecipeId: '44444444-4444-4444-8444-444444444444' }),
-    });
+    const { el, httpTesting } = await setup({ stored: storedSession({ activeRecipeId: otherRecipeId }) });
 
     expect(el.querySelector('[data-testid="recipe-start-cooking-button"]')?.textContent).toContain('Start cooking');
+    httpTesting.verify();
+  });
+
+  it('should flip the CTA back to Start cooking when the session store discards the session', async () => {
+    const { fixture, el, httpTesting, cookingStore } = await setup({ stored: storedSession() });
+
+    const cta = el.querySelector<HTMLButtonElement>('[data-testid="recipe-start-cooking-button"]');
+    expect(cta?.textContent).toContain('Resume cooking');
+
+    // The banner's ✕ confirmation (and Finish!) clear the session through the store; the CTA
+    // must flip live instead of keeping the stale one-shot storage read.
+    cookingStore.clearSession();
+    fixture.detectChanges();
+    expect(cta?.textContent).toContain('Start cooking');
+
     httpTesting.verify();
   });
 });
