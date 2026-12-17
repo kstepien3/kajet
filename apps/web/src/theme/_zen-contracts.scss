@@ -187,6 +187,69 @@
   --zen-button-height: 2.75rem;
 }
 
+.timer-pill {
+  // Cooking Mode Background Timer pill: the container div owns the paint — one rounded-full
+  // surface with the inner zen-buttons kept transparent — so the jump zone and the finished
+  // ✕ sit INSIDE the pill (prototype: "X wewnątrz pigułki") as siblings, never nested. The
+  // finished-unacknowledged class flips the fill to the primary surface; the ✕ and the label
+  // follow through --zen-button-color. Declared in the theme layer because feature rules may
+  // neither declare custom properties nor paint @ui/* hosts.
+  display: inline-flex;
+  align-items: stretch;
+  border: 1px solid var(--timer-pill-border);
+  border-radius: var(--radius-full);
+  background: var(--timer-pill-bg);
+  color: var(--timer-pill-color);
+  box-shadow: var(--shadow-xs);
+
+  --timer-pill-bg: var(--card);
+  --timer-pill-border: var(--timer-bar-border);
+  --timer-pill-color: var(--foreground);
+  --zen-button-bg: transparent;
+  --zen-button-border-color: transparent;
+  --zen-button-color: var(--timer-pill-color);
+  --zen-button-hover-bg: color-mix(in srgb, var(--foreground) 10%, transparent);
+  --zen-button-active-bg: color-mix(in srgb, var(--foreground) 18%, transparent);
+  --zen-button-padding-inline: var(--space-3-5);
+  --zen-button-font-weight: var(--font-extrabold);
+}
+
+.timer-pill.cooking-timer-pill-finished {
+  --timer-pill-bg: var(--primary);
+  --timer-pill-border: var(--primary);
+  --timer-pill-color: var(--primary-foreground);
+}
+
+// The pill's compact type tier (prototype `text-xs font-extrabold`); the button re-declares
+// its font-size variable on itself, so the override needs the descendant selector.
+.timer-pill [zen-button] {
+  --zen-button-font-size: var(--text-xs);
+}
+
+// The cooking timer editor's single-row alignment: the card declares the input-box height so
+// the `:` separators and the ✓/✕ action pair can center on the input box row (the ✎ button and
+// the countdown give way to the editor while it is open). The `.timer-editor-input` override
+// below rides the same variable — one value, one owner.
+.cooking-timer-card {
+  --cooking-timer-input-height: 3rem;
+}
+
+.timer-editor-input {
+  // Cooking Mode timer editor: the prototype's compact numeric fields (`w-14 h-12` with
+  // centered extrabold digits and a terracotta border). Declared on the zen-input host —
+  // feature sheets may not declare custom properties — and consumed by the primitive's
+  // --zen-input-* hooks.
+  --zen-input-width: 3.5rem;
+  // The card (`.cooking-timer-card`, above) always declares the height; no fallback, so the
+  // editor's separators, actions, and the input share exactly one value.
+  --zen-input-height: var(--cooking-timer-input-height);
+  --zen-input-padding: 0 var(--space-2);
+  --zen-input-border: 2px solid var(--primary);
+  --zen-input-font-size: var(--text-2xl);
+  --zen-input-font-weight: var(--font-extrabold);
+  --zen-input-text-align: center;
+}
+
 [card-title] {
   margin: 0;
   font-weight: var(--zen-card-title-font-weight, 600);

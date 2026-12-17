@@ -49,16 +49,16 @@ A single Cooking Mode screen displaying only the action, optional timer, and sca
 _Avoid_: Instruction, Paragraph, Stage
 
 **Background Timer**:
-Any started **Micro-Step** timer that continues ticking in the **Cooking Mode** top bar while the cook moves across steps; a step's parallel-prep designation marks steps intended to run alongside subsequent prep.
+Any started **Micro-Step** timer that continues ticking in the **Cooking Mode** top bar while the cook moves across steps; a finished timer's pill stays pinned in the bar until the cook dismisses it in place, and dismissal never undoes the step's completion. A step's parallel-prep designation marks steps intended to run alongside subsequent prep.
 _Avoid_: Async step, Alarm, Countdown
 
-**Step Dependency**:
-A link from a **Micro-Step** to an earlier **Micro-Step** that must finish first. While the dependency is open, `Next` shows a read-only **Step Preview** of the following step in place (with a waiting badge naming the unfinished step) instead of advancing; the cook returns with "Go back to latest step". Completion comes only from auto-complete-on-`Next` or timer expiry — never a manual override.
-_Avoid_: Prerequisite, Blocker, Lock, warning banner
+**Active Cooking Banner**:
+The compact docked reminder in the app shell that a **Cooking Mode** session is live while the cook is elsewhere in Kajet — Recipe, current **Micro-Step**, and most-urgent **Background Timer**; one tap returns to the session, and ✕ discards the session after confirmation.
+_Avoid_: Resume pill, Cooking toast, Notification banner
 
-**Step Preview**:
-The read-only display of the following step shown when a gated `Next` is held by an open **Step Dependency**. Carries a waiting badge naming the step to finish first, and swaps the footer to "Go back to latest step". Ephemeral UI state: never persisted, so a reload always returns to the active step.
-_Avoid_: Banner, Modal, dialog
+**Step Dependency**:
+A link from a **Micro-Step** to an earlier **Micro-Step** that should finish first — non-blocking: navigation is always free, an open dependency shows a subtle warm-amber info banner atop the current step (dependency step number + label, live countdown while its timer runs, quick-jump to that step), and a soft confirmation appears only on forward entry (`Next`/`ArrowRight`) while the dependency step's timer is actively running and unacknowledged; "Continue anyway" acknowledges the dependency for the rest of the session. Completion comes only from auto-complete-on-`Next` or timer expiry — never a manual override.
+_Avoid_: Prerequisite, Blocker, Lock, warning banner, Step Preview, gated navigation
 
 ### Nutrition & Products
 

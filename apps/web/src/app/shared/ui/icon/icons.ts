@@ -1,6 +1,7 @@
 // Canonical icon module: the only place that imports icon artwork from lucide-static.
 
 export { default as AlertCircleIcon } from 'lucide-static/icons/alert-circle.svg';
+export { default as AlertTriangleIcon } from 'lucide-static/icons/alert-triangle.svg';
 export { default as AppleIcon } from 'lucide-static/icons/apple.svg';
 export { default as ArrowDownIcon } from 'lucide-static/icons/arrow-down.svg';
 export { default as ArrowLeftIcon } from 'lucide-static/icons/arrow-left.svg';

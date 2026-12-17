@@ -23,6 +23,20 @@
   color: var(--success);
 }
 
+// The current step row: a subtle --primary wash + border, and the number badge flips to the
+// solid primary fill so the cook's position reads at a glance (token-legal, Parents Test calm).
+// Declared after the done tier: a done-and-current row keeps the check icon but wears "here".
+.cooking-sheet-step-current {
+  border-color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 7%, var(--background));
+}
+
+.cooking-sheet-step-current .sheet-step-number {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
 .sheet-step-number {
   display: flex;
   flex-shrink: 0;

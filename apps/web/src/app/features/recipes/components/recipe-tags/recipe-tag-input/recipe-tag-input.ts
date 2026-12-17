@@ -1,5 +1,4 @@
 import { Component, computed, inject, input, model, signal, viewChild } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { ZenButton } from '@ui/button';
 import { ZenChip } from '@ui/chip';
@@ -31,16 +30,13 @@ export class RecipeTagInput extends ZenFormControl<readonly string[]> {
   protected readonly isInteractiveDisabled = computed(() => this.disabled() || this.readonly());
 
   protected readonly unselectedSuggestedTags = computed<readonly string[]>(() => {
-    void this.#activeLang();
+    void this.#transloco.activeLang();
     return this.suggestedTagKeys()
       .map(key => this.#transloco.translate(key).trim())
       .filter(label => label.length > 0 && !this.#hasTag(label));
   });
 
   readonly #transloco = inject(TranslocoService);
-  readonly #activeLang = toSignal(this.#transloco.langChanges$, {
-    initialValue: this.#transloco.getActiveLang(),
-  });
 
   override focus(options?: FocusOptions): void {
     this.tagInput()?.inputElement()?.nativeElement.focus(options);

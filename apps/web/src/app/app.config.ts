@@ -13,6 +13,7 @@ import { provideTransloco } from '@jsverse/transloco';
 import {
   defaultTranslocoConfig,
   initializeAuth,
+  initializeNavigationHistory,
   initializeTheme,
   TranslocoHttpLoader,
   withCredentialsInterceptor,
@@ -31,6 +32,7 @@ export const appConfig: ApplicationConfig = {
       loader: TranslocoHttpLoader,
     }),
     provideAppInitializer(initializeAuth()),
+    provideAppInitializer(initializeNavigationHistory()),
     provideAppInitializer(initializeTheme()),
     provideServiceWorker('ngsw-worker.js', {
       enabled: !isDevMode(),

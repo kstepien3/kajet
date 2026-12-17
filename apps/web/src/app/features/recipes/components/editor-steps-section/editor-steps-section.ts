@@ -1,5 +1,4 @@
 import { Component, computed, inject, input, output, viewChildren } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { type FieldTree, FormField } from '@angular/forms/signals';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import type { StepMentionIngredientInput } from '@kajet/nutrition-engine';
@@ -67,7 +66,7 @@ export class EditorStepsSection {
 
   /** Timer data for the section header: count of steps with a timer plus their total (hh:mm:ss). */
   protected readonly timerSummary = computed<{ readonly count: number; readonly total: string } | null>(() => {
-    void this.#activeLang();
+    void this.#transloco.activeLang();
     const durations = this.steps()
       .map(step => timeInputToSeconds(step.timerDuration))
       .filter((seconds): seconds is number => seconds !== undefined);
@@ -83,7 +82,7 @@ export class EditorStepsSection {
   protected readonly trashIcon = Trash2Icon;
 
   protected readonly stepViewModels = computed<readonly StepViewModel[]>(() => {
-    void this.#activeLang();
+    void this.#transloco.activeLang();
     const allSteps = this.steps();
     return allSteps.map((step, idx) => ({
       earlierOptions: this.#earlierStepOptions(allSteps, idx),
@@ -95,9 +94,6 @@ export class EditorStepsSection {
   private readonly zenInputs = viewChildren(ZenInput);
 
   readonly #transloco = inject(TranslocoService);
-  readonly #activeLang = toSignal(this.#transloco.langChanges$, {
-    initialValue: this.#transloco.getActiveLang(),
-  });
 
   protected insertStepIngredient(stepIndex: number, ingredientId: string, chip?: ZenChip): void {
     const inputCmp = this.mentionInputs().at(stepIndex);

@@ -19,9 +19,10 @@ const PersistedCookingSessionSchema = z.object({
   activeRecipeId: z.string().trim().min(1),
   cookPortions: z.number().positive(),
   currentStepIndex: z.number().int().min(0),
-  returnStepIndex: z.number().int().min(0).nullable(),
   completedStepIds: z.array(z.string().trim().min(1)),
   autoCompletedStepIds: z.array(z.string().trim().min(1)),
+  // Defaulted so sessions persisted before dependency acknowledgments existed still parse.
+  acknowledgedDependencyStepIds: z.array(z.string().trim().min(1)).default([]),
   timers: z.record(z.string().trim().min(1), StepTimerStateSchema),
   isMuted: z.boolean(),
 });

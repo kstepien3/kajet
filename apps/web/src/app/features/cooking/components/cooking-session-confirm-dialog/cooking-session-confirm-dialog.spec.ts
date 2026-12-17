@@ -34,6 +34,43 @@ describe('CookingSessionConfirmDialog', () => {
     expect(closeSpy).toHaveBeenCalledWith(true);
   });
 
+  it('should use a custom cancel label and the given confirm color when provided', () => {
+    const { el, closeSpy } = setup({
+      body: 'Step 1 (Simmer sauce) still has 04:02 left.',
+      confirmLabel: 'Continue anyway',
+      cancelLabel: 'Wait / stay',
+      confirmColor: 'primary',
+    });
+
+    const cancel = el.querySelector('[data-testid="cooking-session-confirm-cancel-button"]');
+    expect(cancel?.textContent).toContain('Wait / stay');
+    const accept = el.querySelector<HTMLButtonElement>('[data-testid="cooking-session-confirm-accept-button"]');
+    expect(accept?.getAttribute('data-color')).toBe('primary');
+
+    accept?.click();
+    expect(closeSpy).toHaveBeenCalledWith(true);
+  });
+
+  it('should default to the COMMON.CANCEL label and the danger confirm color', () => {
+    const { el } = setup({ body: 'Replace the running session?', confirmLabel: 'Start and discard' });
+
+    expect(el.querySelector('[data-testid="cooking-session-confirm-cancel-button"]')?.textContent).toContain('Cancel');
+    expect(el.querySelector('[data-testid="cooking-session-confirm-accept-button"]')?.getAttribute('data-color')).toBe(
+      'danger'
+    );
+  });
+
+  it('should render both actions at the lg Parents Test size', () => {
+    const { el } = setup({ body: 'Replace the running session?', confirmLabel: 'Start and discard' });
+
+    expect(el.querySelector('[data-testid="cooking-session-confirm-cancel-button"]')?.getAttribute('data-size')).toBe(
+      'lg'
+    );
+    expect(el.querySelector('[data-testid="cooking-session-confirm-accept-button"]')?.getAttribute('data-size')).toBe(
+      'lg'
+    );
+  });
+
   it('should hide the accept button and keep Cancel working when the confirm label is empty', () => {
     const { el, closeSpy } = setup({ body: 'Replace the running session?', confirmLabel: '' });
 

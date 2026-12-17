@@ -3,20 +3,22 @@
   <div class="confirm-dialog-actions">
     <button
       data-testid="cooking-session-confirm-cancel-button"
+      size="lg"
       type="button"
       variant="outline"
       zen-button
       (click)="cancel()"
     >
-      {{ 'COMMON.CANCEL' | transloco }}
+      {{ data.cancelLabel || ('COMMON.CANCEL' | transloco) }}
     </button>
     @if (data.confirmLabel) {
       <button
-        color="danger"
         data-testid="cooking-session-confirm-accept-button"
+        size="lg"
         type="button"
         variant="solid"
         zen-button
+        [color]="data.confirmColor ?? 'danger'"
         (click)="confirm()"
       >
         {{ data.confirmLabel }}

@@ -8,17 +8,11 @@ export interface StepIngredientRow {
   readonly unit: RecipeIngredient['unit'];
 }
 
-export interface StripStepView {
-  readonly id: string;
-  readonly number: number;
-  readonly isDone: boolean;
-  readonly isCurrent: boolean;
-}
-
 export interface SheetStepView {
   readonly id: string;
   readonly number: number;
-  readonly label: string | undefined;
+  /** The distinct label ('' when redundant or missing — the modal renders the "Step N" fallback). */
+  readonly label: string;
   readonly timerMinutes: number | null;
   readonly isDone: boolean;
   readonly segments: readonly StepTextSegment[];
@@ -32,6 +26,8 @@ export interface TimerPillView {
   readonly isRunning: boolean;
   readonly isFinished: boolean;
   readonly isAcknowledged: boolean;
+  /** Finished and still waiting for a tap: the terracotta state that carries the bell bounce. */
+  readonly isFinishedUnacknowledged: boolean;
 }
 
 export interface StepTimerCardView {
@@ -39,10 +35,19 @@ export interface StepTimerCardView {
   readonly countdown: string;
   readonly isRunning: boolean;
   readonly hasStarted: boolean;
+  readonly isFinished: boolean;
 }
 
 export interface SessionConfirmKeys {
   readonly title: string;
   readonly body: string;
   readonly action: string;
+}
+
+/** The translated, render-ready Step Dependency banner for the current step. */
+export interface DependencyBannerView {
+  /** 0-based index of the dependency step, for the banner's quick-jump. */
+  readonly dependencyStepIndex: number;
+  readonly dependencyStepNumber: number;
+  readonly text: string;
 }

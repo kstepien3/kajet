@@ -11,5 +11,5 @@
   [size]="options().size ?? 'md'"
   (openChange)="handleOpenChange($event)"
 >
-  <ng-container *ngComponentOutlet="contentComponent(); injector: contentInjector()" />
+  <ng-container *ngComponentOutlet="contentComponent(); injector: contentInjector(); inputs: options().inputs" />
 </dialog>

@@ -1,5 +1,5 @@
 import { Component, computed, DestroyRef, effect, inject, signal, untracked } from '@angular/core';
-import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { marker } from '@jsverse/transloco-keys-manager/marker';
@@ -31,7 +31,7 @@ import { ZenToastService } from '@ui/toast';
 import { firstValueFrom, map } from 'rxjs';
 
 import { AuthStore } from '@/core/auth';
-import { AudioCueService, CookingPaths, CookingSessionStorageService } from '@/features/cooking';
+import { AudioCueService, CookingPaths, CookingSessionStorageService, CookingSessionStore } from '@/features/cooking';
 
 import { DeleteRecipeConfirmDialog } from '../../components/delete-recipe-confirm-dialog/delete-recipe-confirm-dialog';
 import { RecipeAttributionCard } from '../../components/recipe-attribution-card/recipe-attribution-card';
@@ -70,8 +70,14 @@ export default class RecipeDetailView {
   readonly portions = signal<number>(1);
   readonly selectedUnit = signal<EatUnit>('portion');
   readonly isExportingPdf = signal<boolean>(false);
-  /** True while a persisted cooking session exists for this recipe (drives the Resume pill). */
-  readonly hasActiveSession = signal<boolean>(false);
+  /**
+   * True while the cooking session store holds an active session for this recipe (drives the
+   * Resume pill). Derived live from the store — not a one-shot storage read — so the CTA flips
+   * back to Start cooking the moment the session is discarded (e.g. the banner's ✕ confirm).
+   */
+  readonly hasActiveSession = computed(
+    () => this.#cookingSession.hasActiveSession() && this.#cookingSession.recipe()?.id === this.recipe()?.id
+  );
 
   protected readonly availableUnits = computed<readonly UnitOption[]>(() => {
     const current = this.recipe();
@@ -98,7 +104,7 @@ export default class RecipeDetailView {
   protected readonly formattedYield = computed(() => {
     const current = this.recipe();
     if (!current) return '';
-    void this.#activeLang();
+    void this.#transloco.activeLang();
     return formatConvertedEatAmount(this.portions(), this.selectedUnit(), current.unitConversions, {
       portion: this.#transloco.translate('RECIPES.UNIT_PORTION'),
       piece: this.#transloco.translate('RECIPES.UNIT_PIECE'),
@@ -110,7 +116,7 @@ export default class RecipeDetailView {
   protected readonly scaledIngredients = computed<readonly ScaledIngredientView[]>(() => {
     const current = this.recipe();
     if (!current) return [];
-    void this.#activeLang();
+    void this.#transloco.activeLang();
     const fallbackName = this.#transloco.translate('RECIPES.INGREDIENT_FALLBACK');
     const scaled = scaleIngredientsForCookPortions(
       toScalableIngredients(current.ingredients, fallbackName),
@@ -136,7 +142,7 @@ export default class RecipeDetailView {
   protected readonly orderedSteps = computed<readonly OrderedStepView[]>(() => {
     const current = this.recipe();
     if (!current) return [];
-    void this.#activeLang();
+    void this.#transloco.activeLang();
     const fallbackName = this.#transloco.translate('RECIPES.INGREDIENT_FALLBACK');
     const scaleFactor = current.baseServings > 0 ? this.portions() / current.baseServings : 1;
     const mentionIngredients = toStepMentionIngredients(current.ingredients, key => this.#transloco.translate(key));
@@ -167,12 +173,12 @@ export default class RecipeDetailView {
   readonly #dialog = inject(ZenDialogService);
   readonly #toast = inject(ZenToastService);
   readonly #audioCue = inject(AudioCueService);
+  readonly #cookingSession = inject(CookingSessionStore);
   readonly #sessionStorage = inject(CookingSessionStorageService);
   readonly #transloco = inject(TranslocoService);
   readonly #route = inject(ActivatedRoute);
   readonly #router = inject(Router);
   readonly #destroyRef = inject(DestroyRef);
-  readonly #activeLang = toSignal(this.#transloco.langChanges$, { initialValue: this.#transloco.getActiveLang() });
   #initializedRecipeId: string | null = null;
 
   constructor() {
@@ -299,13 +305,12 @@ export default class RecipeDetailView {
           this.portions.set(roundToHalfStep(current.baseServings));
           this.selectedUnit.set('portion');
 
-          // A persisted session for this recipe pre-fills Cook Portions and surfaces the pill.
+          // A persisted session for this recipe pre-fills Cook Portions; the Resume pill itself
+          // derives live from the cooking session store (see `hasActiveSession`), so it also
+          // flips back when the session is discarded elsewhere.
           const stored = this.#sessionStorage.read();
           if (stored?.activeRecipeId === current.id) {
-            this.hasActiveSession.set(true);
             this.portions.set(roundToHalfStep(stored.cookPortions));
-          } else {
-            this.hasActiveSession.set(false);
           }
         });
       }

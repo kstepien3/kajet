@@ -63,13 +63,18 @@ describe('AppShell', () => {
         [mobileNavItems]="mobileItems"
         (addRecipe)="addCount = addCount + 1"
         (toggleMode)="toggleCount = toggleCount + 1"
-      />
+      >
+        @if (showDock()) {
+          <div data-testid="shell-dock-child" shell-dock>Docked</div>
+        }
+      </zen-app-shell>
     `,
   })
   class HostComponent {
     readonly desktopItems = desktopItems;
     readonly mobileItems = mobileItems;
     readonly isMacroMode = signal(false);
+    readonly showDock = signal(false);
     addCount = 0;
     toggleCount = 0;
   }
@@ -83,7 +88,11 @@ describe('AppShell', () => {
     const fixture = TestBed.createComponent(HostComponent);
     await fixture.whenStable();
 
-    return { fixture, component: fixture.componentInstance, el: fixture.nativeElement as HTMLElement };
+    return {
+      fixture,
+      component: fixture.componentInstance,
+      el: fixture.nativeElement as HTMLElement,
+    };
   }
 
   it('should render desktop sidebar and mobile 5-slot bottom navigation with explicit labels and icons', async () => {
@@ -139,5 +148,29 @@ describe('AppShell', () => {
     component.isMacroMode.set(true);
     await fixture.whenStable();
     expect(macroSwitch?.getAttribute('aria-checked')).toBe('true');
+  });
+
+  it('should project shell-dock content between the content and the bottom navigation', async () => {
+    const { fixture, component, el } = await setup();
+
+    component.showDock.set(true);
+    await fixture.whenStable();
+
+    const columnChildren = Array.from(el.querySelector('.shell-main-column')?.children ?? []);
+    const mainIndex = columnChildren.findIndex(node => node.tagName === 'MAIN');
+    const slotIndex = columnChildren.findIndex(node => node.classList.contains('shell-dock-slot'));
+    const bottomNavIndex = columnChildren.findIndex(node => node.tagName === 'ZEN-APP-SHELL-BOTTOM-NAV');
+    expect(mainIndex).toBeGreaterThanOrEqual(0);
+    expect(slotIndex).toBe(mainIndex + 1);
+    expect(bottomNavIndex).toBe(slotIndex + 1);
+    expect(columnChildren[slotIndex]?.querySelector('[data-testid="shell-dock-child"]')).not.toBeNull();
+  });
+
+  it('should keep the docking slot empty when no shell-dock child is projected', async () => {
+    const { el } = await setup();
+
+    const slot = el.querySelector('[data-testid="app-shell-dock-slot"]');
+    expect(slot).not.toBeNull();
+    expect(slot?.children.length).toBe(0);
   });
 });

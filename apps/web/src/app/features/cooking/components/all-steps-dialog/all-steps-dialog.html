@@ -1,6 +1,13 @@
 <ol class="cooking-sheet-list" data-testid="cooking-sheet">
-  @for (item of steps(); track item.id) {
-    <li class="cooking-sheet-step" data-testid="cooking-sheet-step" [class.cooking-sheet-step-done]="item.isDone">
+  @for (item of rows(); track item.id) {
+    <li
+      class="cooking-sheet-step"
+      data-testid="cooking-sheet-step"
+      [attr.aria-current]="item.id === currentStepId() ? 'step' : null"
+      [attr.data-state]="item.isDone ? 'done' : null"
+      [class.cooking-sheet-step-current]="item.id === currentStepId()"
+      [class.cooking-sheet-step-done]="item.isDone"
+    >
       <span class="sheet-step-number">
         @if (item.isDone) {
           <zen-icon [icon]="checkIcon" [size]="14" />
@@ -11,13 +18,11 @@
 
       <div class="sheet-step-content">
         <div class="sheet-step-title-row">
-          <span class="sheet-step-label">
-            {{ item.label || ('RECIPES.STEP_DEFAULT_LABEL' | transloco: { number: item.number }) }}
-          </span>
-          @if (item.timerMinutes; as timerMin) {
+          <span class="sheet-step-label">{{ item.title }}</span>
+          @if (item.timerBadgeText; as badgeText) {
             <span class="sheet-step-timer">
               <zen-icon [icon]="clockIcon" [size]="12" />
-              <span>{{ 'RECIPES.TIMER_BADGE' | transloco: { min: timerMin } }}</span>
+              <span>{{ badgeText }}</span>
             </span>
           }
         </div>

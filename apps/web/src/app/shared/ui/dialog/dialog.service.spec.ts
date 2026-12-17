@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { ZEN_DIALOG_DATA, ZEN_DIALOG_REF, ZenDialogRef, ZenDialogService } from './dialog.service';
@@ -17,6 +17,16 @@ class TestDialogContent {
   confirm(): void {
     this.#dialogRef.close('confirmed');
   }
+}
+
+@Component({
+  selector: 'zen-test-inputs-dialog-body',
+  template: `
+    <p class="dialog-title">{{ title() }}</p>
+  `,
+})
+class TestInputsDialogContent {
+  readonly title = input.required<string>();
 }
 
 describe('ZenDialogService', () => {
@@ -64,5 +74,18 @@ describe('ZenDialogService', () => {
     const result = await ref.closed;
     expect(result).toBeUndefined();
     expect(document.body.querySelector('dialog[zen-dialog]')).toBeNull();
+  });
+
+  it('should bind options.inputs directly to the content component inputs', () => {
+    const { service } = setup();
+
+    const ref = service.open(TestInputsDialogContent, {
+      header: 'Inputs dialog',
+      inputs: { title: 'Bound via inputs' },
+    });
+
+    const dialog = document.body.querySelector('dialog[zen-dialog]');
+    expect(dialog?.querySelector('.dialog-title')?.textContent).toBe('Bound via inputs');
+    ref.close();
   });
 });

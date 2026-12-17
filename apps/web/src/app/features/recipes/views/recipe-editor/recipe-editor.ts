@@ -1,5 +1,5 @@
 import { Component, computed, DestroyRef, effect, inject, signal, untracked, viewChildren } from '@angular/core';
-import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { form, FormField, FormRoot, hidden, submit, validate } from '@angular/forms/signals';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
@@ -96,7 +96,7 @@ export default class RecipeEditorView {
   });
 
   readonly stepIngredients = computed<readonly StepMentionIngredientInput[]>(() => {
-    void this.#activeLang();
+    void this.#transloco.activeLang();
     return this.model()
       .ingredients.filter(ing => ing.customName.trim().length > 0)
       .map(ing => ({
@@ -137,9 +137,6 @@ export default class RecipeEditorView {
   readonly #route = inject(ActivatedRoute);
   readonly #router = inject(Router);
   readonly #transloco = inject(TranslocoService);
-  readonly #activeLang = toSignal(this.#transloco.langChanges$, {
-    initialValue: this.#transloco.getActiveLang(),
-  });
   readonly #toast = inject(ZenToastService);
   readonly #destroyRef = inject(DestroyRef);
 

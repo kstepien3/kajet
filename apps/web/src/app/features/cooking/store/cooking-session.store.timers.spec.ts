@@ -217,8 +217,8 @@ describe('CookingSessionStore step timers', () => {
     it('should un-mark completion on Reset only for timer-expiry completion', () => {
       vi.useFakeTimers();
       const { store, httpTesting } = setup();
-      // Dependency-free fixture: the Reset scenario advances past step-2, which the 3C
-      // preview gate would otherwise hold while step-1's expiry completion is un-marked.
+      // Dependency-free fixture: the Reset scenario advances past step-2 so the dependency
+      // surfaces stay out of this completion-marking test.
       const recipe = createDependencyFreeCookingRecipe();
       loadRecipe(store, httpTesting, recipe.id).flush(recipe);
 

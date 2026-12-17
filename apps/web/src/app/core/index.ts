@@ -1,8 +1,10 @@
 export * from './auth';
 export * from './devtools';
 export * from './init/auth.init';
+export * from './init/navigation-history.init';
 export * from './init/theme.init';
 export * from './interceptors/with-credentials.interceptor';
+export * from './navigation-history.service';
 export * from './storage';
 export { createMockUserProfile } from './testing';
 export * from './theme';

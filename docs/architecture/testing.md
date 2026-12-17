@@ -29,7 +29,7 @@ Test observable behavior, public contracts, and HTTP boundaries over internal im
 - **Component Inputs & Rendering:** Set inputs via `fixture.componentRef.setInput('key', value)` followed by `await fixture.whenStable()`. Never use `NO_ERRORS_SCHEMA` or `CUSTOM_ELEMENTS_SCHEMA`.
 - **Test Helpers:** Use `createMockUserProfile()` from `@/core/testing`; global `en`/`pl` translations from `apps/web/public/i18n/` and `provideZonelessChangeDetection()` are wired via `apps/web/src/test-providers.ts`.
 - **HTTP Boundary:** Keep feature services/stores real in component tests; stub HTTP with `provideHttpClientTesting()` and `HttpTestingController`.
-- **Shared jsdom Environment:** Web specs share one jsdom environment, so anything a spec persists (`localStorage` session keys included) must be removed in `afterEach`, not only cleared at the top of `setup()` — otherwise the last test of one file leaks into the first test of the next.
+- **Shared jsdom Environment:** Web specs share one jsdom environment (the unit-test runner's `isolate` defaults to `false`), so anything a spec persists — `localStorage` session keys included — must be removed in `afterEach`, not only cleared at the top of `setup()`; likewise, a spec that reads a global another spec may have set (`history.state` launch inputs, for example) must reset it in `setup()`, or the last test of one file leaks into the first test of the next.
 
 ---
 
@@ -57,4 +57,4 @@ Test observable behavior, public contracts, and HTTP boundaries over internal im
   - Ban CSS class/structure selectors (`.btn > span`) and XPath.
 - **Zero Arbitrary Waits:** `page.waitForTimeout()` is banned; rely on web-first assertions (`await expect(locator).toBeVisible()`, `toHaveURL()`, `toHaveText()`).
 - **POMs:** Keep locators and user actions in Page Object Models (`*.page.ts`) and keep `expect()` assertions in `*.spec.ts`.
-- **Prove Real Runs Over Cache Replays:** An nx tail like `N tasks: N succeeded` can mask a **cached replay** of an earlier run — nx hides task stdout on success. When an E2E/verification result is load-bearing, prove the real run (`pnpm e2e:web --skip-nx-cache`, or `npx playwright test --reporter=list` directly) and cite the recorded nx terminal output (tests run, count, duration).
+- **Prove Real Runs Over Cache Replays:** An nx tail like `N tasks: N succeeded` can mask a **cached replay** of an earlier run — nx hides task stdout on success. When an E2E/verification result is load-bearing, prove the real run (`pnpm e2e:web --skip-nx-cache`, or `npx playwright test --reporter=list` directly) and cite the recorded nx terminal output (tests run, count, duration). Even with `--skip-nx-cache`, `nx run-many`/`nx run` print only the summary — add `--output-style=static` whenever the gate must cite verbatim per-test lines (e.g., Playwright's `Running N tests` / `N passed`).

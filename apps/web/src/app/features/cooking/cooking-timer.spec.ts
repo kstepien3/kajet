@@ -1,5 +1,6 @@
 import type { StepTimerState } from './cooking-session.types';
 import {
+  editedTimerState,
   expireInTimers,
   formatTimerCountdown,
   hasRunningTimers,
@@ -7,6 +8,8 @@ import {
   pausedTimerState,
   remainingSecondsFor,
   runningTimerState,
+  timerEditFields,
+  timerEditTotalSeconds,
 } from './cooking-timer';
 
 function timer(overrides: Partial<StepTimerState> = {}): StepTimerState {
@@ -23,17 +26,23 @@ function timer(overrides: Partial<StepTimerState> = {}): StepTimerState {
 }
 
 describe('formatTimerCountdown', () => {
-  it('should format seconds as zero-padded MM:SS', () => {
+  it('should format sub-hour seconds as zero-padded MM:SS', () => {
     expect(formatTimerCountdown(0)).toBe('00:00');
     expect(formatTimerCountdown(5)).toBe('00:05');
+    expect(formatTimerCountdown(59)).toBe('00:59');
+    expect(formatTimerCountdown(60)).toBe('01:00');
     expect(formatTimerCountdown(65)).toBe('01:05');
     expect(formatTimerCountdown(360)).toBe('06:00');
   });
 
-  it('should keep counting minutes past one hour instead of rolling over', () => {
+  it('should keep counting minutes past 59 up to the last second below one hour', () => {
     expect(formatTimerCountdown(3599)).toBe('59:59');
-    expect(formatTimerCountdown(3600)).toBe('60:00');
-    expect(formatTimerCountdown(4525)).toBe('75:25');
+  });
+
+  it('should switch to zero-padded HH:MM:SS at one hour and above', () => {
+    expect(formatTimerCountdown(3600)).toBe('01:00:00');
+    expect(formatTimerCountdown(3661)).toBe('01:01:01');
+    expect(formatTimerCountdown(14400)).toBe('04:00:00');
   });
 });
 
@@ -137,5 +146,70 @@ describe('timer state transitions', () => {
     expect(hasRunningTimers({})).toBe(false);
     expect(hasRunningTimers({ 'step-1': timer({ isRunning: true }) })).toBe(true);
     expect(hasRunningTimers({ 'step-1': timer() })).toBe(false);
+  });
+});
+
+describe('editedTimerState', () => {
+  it('should build a paused state with the edited duration as both remaining and total', () => {
+    const edited = editedTimerState('step-1', 754);
+
+    expect(edited).toEqual({
+      stepId: 'step-1',
+      totalSeconds: 754,
+      remainingSeconds: 754,
+      targetEndTimestampMs: null,
+      isRunning: false,
+      isFinished: false,
+      isAcknowledged: false,
+    });
+  });
+
+  it('should clamp the edited duration to the 1-second floor', () => {
+    expect(editedTimerState('step-1', 0).remainingSeconds).toBe(1);
+    expect(editedTimerState('step-1', -30).remainingSeconds).toBe(1);
+    expect(editedTimerState('step-1', 1).remainingSeconds).toBe(1);
+  });
+
+  it('should clamp the edited duration to the 86399-second (23:59:59) cap', () => {
+    expect(editedTimerState('step-1', 86_399).remainingSeconds).toBe(86_399);
+    expect(editedTimerState('step-1', 90_000).remainingSeconds).toBe(86_399);
+  });
+
+  it('should floor fractional seconds to whole ones', () => {
+    expect(editedTimerState('step-1', 61.9).remainingSeconds).toBe(61);
+  });
+});
+
+describe('timerEditFields', () => {
+  it("should split a duration into the editor's h/m/s fields", () => {
+    expect(timerEditFields(3570)).toEqual([0, 59, 30]);
+    expect(timerEditFields(360)).toEqual([0, 6, 0]);
+    expect(timerEditFields(3600)).toEqual([1, 0, 0]);
+    expect(timerEditFields(3661)).toEqual([1, 1, 1]);
+  });
+
+  it('should floor and clamp fractional or negative durations to whole non-negative fields', () => {
+    expect(timerEditFields(65.9)).toEqual([0, 1, 5]);
+    expect(timerEditFields(0)).toEqual([0, 0, 0]);
+    expect(timerEditFields(-30)).toEqual([0, 0, 0]);
+  });
+});
+
+describe('timerEditTotalSeconds', () => {
+  it('should combine the typed h/m/s fields into total seconds', () => {
+    expect(timerEditTotalSeconds('0', '6', '0')).toBe(360);
+    expect(timerEditTotalSeconds('1', '1', '1')).toBe(3661);
+  });
+
+  it('should clamp each field to its own cap (hours 23, minutes and seconds 59)', () => {
+    expect(timerEditTotalSeconds('0', '75', '30')).toBe(3570);
+    expect(timerEditTotalSeconds('24', '0', '0')).toBe(23 * 3600);
+    expect(timerEditTotalSeconds('99', '99', '99')).toBe(23 * 3600 + 59 * 60 + 59);
+  });
+
+  it('should read only digits from each field and treat anything else as zero', () => {
+    expect(timerEditTotalSeconds('', '1', '2')).toBe(62);
+    expect(timerEditTotalSeconds('a', '5', 'x')).toBe(300);
+    expect(timerEditTotalSeconds('5a', '0', '0')).toBe(5 * 3600);
   });
 });

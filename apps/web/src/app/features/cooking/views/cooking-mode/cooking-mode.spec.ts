@@ -2,24 +2,31 @@ import { TestBed } from '@angular/core/testing';
 import { ZenToastService } from '@ui/toast';
 import { vi } from 'vitest';
 
-import { click, clickNth, setupCookingModeView as setup, text } from '../../testing/cooking-mode-view-harness';
+import { NavigationHistoryService } from '@/core';
+
+import {
+  bodyDialog,
+  bodyDialogButton,
+  click,
+  closeBodyDialog,
+  setupCookingModeView as setup,
+  text,
+} from '../../testing/cooking-mode-view-harness';
 import { createDependencyFreeCookingRecipe, createMockCookingRecipe } from '../../testing/mock-cooking-recipe';
 
 describe('CookingModeView', () => {
   const recipe = createMockCookingRecipe();
-  // Navigation/rendering specs isolate their concern from the 3C preview gate (step-2 depends on step-1).
+  // Navigation/rendering specs isolate their concern from the step-dependency surfaces (step-2 depends on step-1).
   const dependencyFreeRecipe = createDependencyFreeCookingRecipe();
 
-  it('should render the header, step counter with label, and step-scoped scaled ingredients from history.state', async () => {
+  it('should render the two-row header, middle-dot step counter, and step-scoped scaled ingredients from history.state', async () => {
     const { el, httpTesting } = await setup({ state: { cookPortions: 4, returnTo: '/meal-plan' } });
 
-    // Prototype hierarchy: the recipe title is the small uppercase label above the
-    // dominant "Step X of N" counter, both inside a single h1 for screen readers.
-    expect(el.querySelector('.cooking-header-titles')?.querySelector('.cooking-title')?.textContent?.trim()).toBe(
-      'Shakshuka with Feta'
-    );
-    expect(el.querySelector('h1')?.textContent).toContain('Shakshuka with Feta');
-    expect(text(el, 'cooking-step-counter')).toBe('Step 1 of 3: Simmer sauce');
+    // Prototype hierarchy: row 1 = minimize + title; row 2 = the "Step X of N · label" h1 + tools.
+    expect(text(el, 'cooking-title')).toBe('Shakshuka with Feta');
+    expect(text(el, 'cooking-step-counter')).toBe('Step 1 of 3 · Simmer sauce');
+    expect(el.querySelector('h1')?.textContent).toContain('Step 1 of 3 · Simmer sauce');
+    expect(el.querySelector('h1')?.textContent).not.toContain('Shakshuka with Feta');
 
     const quantities = Array.from(el.querySelectorAll('[data-testid="cooking-step-ingredient-quantity"]')).map(node =>
       node.textContent?.trim()
@@ -44,6 +51,53 @@ describe('CookingModeView', () => {
     expect(el.textContent).not.toContain('kcal');
     expect(el.textContent).not.toContain('Macros');
 
+    httpTesting.verify();
+  });
+
+  it('should render the Notes button calm without a family note', async () => {
+    const { el, httpTesting } = await setup();
+
+    const notesButton = el.querySelector('[data-testid="cooking-notes-button"]');
+    expect(notesButton).not.toBeNull();
+    expect(notesButton?.getAttribute('data-color')).toBe('neutral');
+    expect(el.querySelector('[data-testid="cooking-notes-indicator"]')).toBeNull();
+
+    httpTesting.verify();
+  });
+
+  it('should amber-accent the Notes button and show the indicator when the recipe carries a family note', async () => {
+    const { el, httpTesting } = await setup({
+      recipe: { ...createMockCookingRecipe(), note: 'Grandma adds cinnamon at the end' },
+    });
+
+    const notesButton = el.querySelector('[data-testid="cooking-notes-button"]');
+    expect(notesButton?.getAttribute('data-color')).toBe('warning');
+    expect(el.querySelector('[data-testid="cooking-notes-indicator"]')).not.toBeNull();
+
+    httpTesting.verify();
+  });
+
+  it('should keep the Notes button calm for a whitespace-only family note', async () => {
+    const { el, httpTesting } = await setup({ recipe: { ...createMockCookingRecipe(), note: '   ' } });
+
+    const notesButton = el.querySelector('[data-testid="cooking-notes-button"]');
+    expect(notesButton?.getAttribute('data-color')).toBe('neutral');
+    expect(el.querySelector('[data-testid="cooking-notes-indicator"]')).toBeNull();
+    httpTesting.verify();
+  });
+
+  it('should open the family-note dialog from the header Notes button', async () => {
+    const { el, httpTesting } = await setup({
+      recipe: { ...createMockCookingRecipe(), note: 'Grandma adds cinnamon at the end' },
+    });
+
+    click(el, 'cooking-notes-button');
+
+    // The dialog mounts on document.body (outside the fixture); read mode presents the note.
+    const display = document.body.querySelector('[data-testid="cooking-notes-display"]');
+    expect(display?.textContent).toContain('Grandma adds cinnamon at the end');
+
+    bodyDialogButton('cooking-notes-close-button')?.click();
     httpTesting.verify();
   });
 
@@ -86,6 +140,38 @@ describe('CookingModeView', () => {
     httpTesting.verify();
   });
 
+  it('should minimize to the resolved returnTo without clearing the session when no in-app history exists', async () => {
+    const { el, fixture, httpTesting, navigateByUrlSpy, store } = await setup();
+
+    click(el, 'cooking-minimize-button');
+    await fixture.whenStable();
+
+    // A direct visit has no in-app history to go back to: fall back to the recipe Kartka.
+    expect(navigateByUrlSpy).toHaveBeenCalledWith(`/recipes/${recipe.id}`);
+    // Minimize keeps the session alive: no confirmation dialog, no clearSession.
+    expect(store.recipe()).not.toBeNull();
+    expect(bodyDialogButton('cooking-session-confirm-accept-button')).toBeNull();
+
+    httpTesting.verify();
+  });
+
+  it('should navigate back without clearing the session when in-app navigation history exists', async () => {
+    const backSpy = vi.spyOn(history, 'back').mockImplementation(() => {});
+    const { el, fixture, httpTesting, navigateByUrlSpy, store } = await setup({
+      providers: [{ provide: NavigationHistoryService, useValue: { hasInAppHistory: true } }],
+    });
+
+    click(el, 'cooking-minimize-button');
+    await fixture.whenStable();
+
+    expect(backSpy).toHaveBeenCalledTimes(1);
+    expect(navigateByUrlSpy).not.toHaveBeenCalled();
+    expect(store.recipe()).not.toBeNull();
+
+    backSpy.mockRestore();
+    httpTesting.verify();
+  });
+
   it('should clear the session and navigate to the validated returnTo on Finish! on the last step', async () => {
     const { el, fixture, httpTesting, navigateByUrlSpy, store } = await setup({
       recipe: dependencyFreeRecipe,
@@ -106,137 +192,99 @@ describe('CookingModeView', () => {
     httpTesting.verify();
   });
 
-  it('should reflect completion in the strip and sheet after advancing with Next', async () => {
+  it('should reflect completion in the all-steps modal after advancing with Next', async () => {
     const { el, fixture, httpTesting } = await setup({ recipe: dependencyFreeRecipe });
 
     // step-1 carries timerSeconds: Next skips its completion mark (#37 close-out guard) —
     // it completes on timer expiry instead.
     click(el, 'cooking-next-button');
     await fixture.whenStable();
-    expect(el.querySelectorAll('[data-testid="cooking-strip-step"][data-color="success"]').length).toBe(0);
 
     // step-2 has no timer: leaving it behind completes it.
     click(el, 'cooking-next-button');
     await fixture.whenStable();
-    expect(el.querySelectorAll('[data-testid="cooking-strip-step"][data-color="success"]').length).toBe(1);
-    expect(el.querySelectorAll('[data-testid="cooking-strip-step"]')[1]?.getAttribute('aria-label')).toBe(
-      'Step 2, completed'
-    );
 
     click(el, 'cooking-all-steps-button');
     await fixture.whenStable();
-    expect(el.querySelector('[data-testid="cooking-sheet-step"].cooking-sheet-step-done')).not.toBeNull();
+    const doneSteps = document.body.querySelectorAll('[data-testid="cooking-sheet-step"].cooking-sheet-step-done');
+    expect(doneSteps.length).toBe(1);
+    expect(doneSteps[0]?.textContent).toContain('Set eggs');
 
+    closeBodyDialog();
+    await fixture.whenStable();
     httpTesting.verify();
   });
 
-  it('should render the step-progress strip inside the footer bar and no Mark done control', async () => {
+  it('should not render a step-progress strip in the footer or the header', async () => {
     const { el, httpTesting } = await setup();
 
+    // The "All steps" modal is the only step sheet; the footer keeps Previous / Next / Finish.
     const footer = el.querySelector('.cooking-footer');
-    expect(footer?.querySelector('[data-testid="cooking-strip"]')).not.toBeNull();
+    expect(footer).not.toBeNull();
+    expect(footer?.querySelector('[data-testid="cooking-strip"]')).toBeNull();
+    expect(footer?.querySelector('.cooking-strip')).toBeNull();
     expect(el.querySelector('.cooking-header')?.querySelector('[data-testid="cooking-strip"]')).toBeNull();
     expect(el.querySelector('[data-testid="cooking-mark-done-button"]')).toBeNull();
 
     httpTesting.verify();
   });
 
-  it('should open the read-only all-steps sheet in zen-drawer with numbers, labels, timer badge, and text, and close it via Escape', async () => {
-    const { el, fixture, httpTesting, store } = await setup();
+  it('should open the read-only all-steps modal with numbers, labels, timer badge, and text, and highlight the current row', async () => {
+    const { el, fixture, httpTesting } = await setup();
 
     click(el, 'cooking-all-steps-button');
     await fixture.whenStable();
 
-    const sheet = el.querySelector<HTMLDialogElement>('zen-drawer dialog.zen-drawer');
-    expect(sheet).not.toBeNull();
-    expect(sheet?.hasAttribute('open')).toBe(true);
-    expect(sheet?.getAttribute('data-side')).toBe('right');
+    // The modal mounts as a native <dialog> on document.body (outside the fixture).
+    const dialog = bodyDialog();
+    expect(dialog).not.toBeNull();
+    expect(dialog?.hasAttribute('open')).toBe(true);
+    expect(dialog?.getAttribute('aria-label')).toBe('All steps');
 
-    const steps = el.querySelectorAll('[data-testid="cooking-sheet-step"]');
+    const steps = document.body.querySelectorAll('[data-testid="cooking-sheet-step"]');
     expect(steps.length).toBe(3);
     expect(steps[0]?.textContent).toContain('Simmer sauce');
     expect(steps[0]?.textContent).toContain('6 min timer');
     expect(steps[0]?.textContent).toContain('10 ml Olive oil');
-    expect(steps[2]?.textContent).toContain('Step 3');
+    // Step 3 carries no label: the fallback title keeps the row from starting bare.
+    expect(steps[2]?.querySelector('.sheet-step-label')?.textContent?.trim()).toBe('Step 3');
+    expect(steps[2]?.querySelector('.sheet-step-number')?.textContent?.trim()).toBe('3');
     expect(steps[2]?.textContent).toContain('Serve hot with crusty bread.');
+    // The opener's current step is the highlighted, aria-current row.
+    expect(steps[0]?.getAttribute('aria-current')).toBe('step');
+    expect(steps[0]?.classList.contains('cooking-sheet-step-current')).toBe(true);
+    expect(steps[1]?.hasAttribute('aria-current')).toBe(false);
 
-    expect(sheet?.querySelectorAll('button').length).toBe(1);
+    // Rows stay read-only: the only button is the header close, and no row carries one.
+    expect(dialog?.querySelectorAll('button').length).toBe(1);
+    expect(dialog?.querySelector('[data-testid="cooking-sheet"]')?.querySelectorAll('button, a').length).toBe(0);
 
-    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    closeBodyDialog();
     await fixture.whenStable();
-    expect(store.isAllStepsOpen()).toBe(false);
-    await new Promise(resolve => setTimeout(resolve, 400));
-    expect(sheet?.hasAttribute('open')).toBe(false);
-
     httpTesting.verify();
   });
 
-  it('should close the all-steps sheet via a backdrop click and the sheet close button', async () => {
-    const { el, fixture, httpTesting, store } = await setup();
-
-    click(el, 'cooking-all-steps-button');
-    await fixture.whenStable();
-    const drawerDialog = el.querySelector<HTMLDialogElement>('zen-drawer dialog.zen-drawer');
-    expect(drawerDialog).not.toBeNull();
-    // A pointerdown + click landing on the <dialog> backdrop itself dismisses ZenDrawer.
-    const pdEvent = new PointerEvent('pointerdown', { bubbles: true, cancelable: true, button: 0 });
-    Object.defineProperty(pdEvent, 'target', { value: drawerDialog });
-    drawerDialog?.dispatchEvent(pdEvent);
-    const clickEvent = new MouseEvent('click', { bubbles: true, cancelable: true });
-    Object.defineProperty(clickEvent, 'target', { value: drawerDialog });
-    drawerDialog?.dispatchEvent(clickEvent);
-    await fixture.whenStable();
-    expect(store.isAllStepsOpen()).toBe(false);
-    expect(drawerDialog?.getAttribute('data-closing')).toBe('true');
-
-    click(el, 'cooking-all-steps-button');
-    await fixture.whenStable();
-    expect(store.isAllStepsOpen()).toBe(true);
-    click(el, 'cooking-sheet-close-button');
-    await fixture.whenStable();
-    expect(store.isAllStepsOpen()).toBe(false);
-    expect(drawerDialog?.getAttribute('data-closing')).toBe('true');
-
-    httpTesting.verify();
-  });
-
-  it('should jump via the step-progress strip and return with Back to Step X, keeping the first jump', async () => {
+  it('should close the all-steps modal via a backdrop click and the modal close button', async () => {
     const { el, fixture, httpTesting } = await setup();
 
-    clickNth(el, 'cooking-strip-step', 2);
+    click(el, 'cooking-all-steps-button');
     await fixture.whenStable();
-    expect(text(el, 'cooking-step-counter')).toBe('Step 3 of 3');
-    expect(text(el, 'cooking-back-to-step-button')).toBe('Back to Step 1');
+    const dialog = bodyDialog();
+    expect(dialog).not.toBeNull();
 
-    clickNth(el, 'cooking-strip-step', 1);
+    // A click landing on the <dialog> backdrop itself dismisses it (ZenDialog contract).
+    const clickEvent = new MouseEvent('click', { bubbles: true, cancelable: true });
+    Object.defineProperty(clickEvent, 'target', { value: dialog });
+    dialog?.dispatchEvent(clickEvent);
     await fixture.whenStable();
-    expect(text(el, 'cooking-back-to-step-button')).toBe('Back to Step 1');
+    expect(bodyDialog()).toBeNull();
 
-    click(el, 'cooking-back-to-step-button');
+    click(el, 'cooking-all-steps-button');
     await fixture.whenStable();
-    expect(text(el, 'cooking-step-counter')).toBe('Step 1 of 3: Simmer sauce');
-    expect(el.querySelector('[data-testid="cooking-back-to-step-button"]')).toBeNull();
-
-    httpTesting.verify();
-  });
-
-  it('should keep the Back to Step button when advancing sequentially after a strip jump', async () => {
-    const { el, fixture, httpTesting, store } = await setup({ recipe: dependencyFreeRecipe });
-
-    clickNth(el, 'cooking-strip-step', 1);
+    expect(bodyDialog()).not.toBeNull();
+    closeBodyDialog();
     await fixture.whenStable();
-    expect(el.querySelector('[data-testid="cooking-back-to-step-button"]')).not.toBeNull();
-
-    // Sequential navigation keeps the return affordance (prototype parity)...
-    click(el, 'cooking-next-button');
-    await fixture.whenStable();
-    expect(el.querySelector('[data-testid="cooking-back-to-step-button"]')).not.toBeNull();
-    expect(text(el, 'cooking-step-counter')).toBe('Step 3 of 3');
-
-    // ...and landing on the recorded return step clears it.
-    store.goToStep(0);
-    await fixture.whenStable();
-    expect(el.querySelector('[data-testid="cooking-back-to-step-button"]')).toBeNull();
+    expect(bodyDialog()).toBeNull();
 
     httpTesting.verify();
   });
@@ -246,40 +294,47 @@ describe('CookingModeView', () => {
 
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
     await fixture.whenStable();
-    expect(text(el, 'cooking-step-counter')).toBe('Step 2 of 3: Set eggs');
+    expect(text(el, 'cooking-step-counter')).toBe('Step 2 of 3 · Set eggs');
 
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft' }));
     await fixture.whenStable();
-    expect(text(el, 'cooking-step-counter')).toBe('Step 1 of 3: Simmer sauce');
+    expect(text(el, 'cooking-step-counter')).toBe('Step 1 of 3 · Simmer sauce');
 
     httpTesting.verify();
   });
 
-  it('should ignore arrow navigation while the all-steps sheet is open and close it with Escape without exiting', async () => {
-    const { el, fixture, httpTesting, navigateByUrlSpy, store } = await setup({ state: { returnTo: '/meal-plan' } });
+  it('should ignore arrow navigation and Escape while the all-steps modal is open', async () => {
+    const { el, fixture, httpTesting, navigateByUrlSpy } = await setup({ state: { returnTo: '/meal-plan' } });
 
     click(el, 'cooking-all-steps-button');
     await fixture.whenStable();
+    expect(bodyDialog()).not.toBeNull();
 
+    // The view's `dialog[open]` guard keeps step navigation and exit inert while the modal is up.
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
     await fixture.whenStable();
-    expect(text(el, 'cooking-step-counter')).toBe('Step 1 of 3: Simmer sauce');
-    expect(el.querySelector('zen-drawer dialog.zen-drawer')?.hasAttribute('open')).toBe(true);
+    expect(text(el, 'cooking-step-counter')).toBe('Step 1 of 3 · Simmer sauce');
 
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     await fixture.whenStable();
-    expect(store.isAllStepsOpen()).toBe(false);
+    // The synthetic Escape reached neither the exit path nor the modal: dismissal belongs to the
+    // native dialog (Escape/backdrop/✕), not the view.
+    expect(bodyDialog()).not.toBeNull();
     expect(navigateByUrlSpy).not.toHaveBeenCalled();
 
+    closeBodyDialog();
+    await fixture.whenStable();
     httpTesting.verify();
   });
 
   it('should exit cooking mode on Escape when no dialog is open', async () => {
     const { fixture, httpTesting, navigateByUrlSpy } = await setup({ state: { returnTo: '/meal-plan' } });
 
-    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    const event = new KeyboardEvent('keydown', { key: 'Escape', cancelable: true });
+    window.dispatchEvent(event);
     await fixture.whenStable();
 
+    expect(event.defaultPrevented).toBe(true);
     expect(navigateByUrlSpy).toHaveBeenCalledWith('/meal-plan');
     httpTesting.verify();
   });
@@ -303,8 +358,7 @@ describe('CookingModeView', () => {
   });
 
   it('should show the loading state while the recipe request is pending', async () => {
-    // `expectOne` consumes the pending request, so the test reuses the
-    // `TestRequest` captured during setup instead of matching a second time.
+    // `expectOne` consumes the pending request: reuse the `TestRequest` captured during setup.
     const { el, fixture, httpTesting, request } = await setup({ skipFlush: true });
 
     expect(el.querySelector('[data-testid="cooking-loading"]')).not.toBeNull();

@@ -1,6 +1,6 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting, TestRequest } from '@angular/common/http/testing';
-import { provideZonelessChangeDetection } from '@angular/core';
+import { type Provider, provideZonelessChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
 import type { RecipeResponse } from '@kajet/shared-contracts';
@@ -30,6 +30,8 @@ export interface CookingModeViewSetupOptions {
   stored?: PersistedCookingSession;
   /** Flush the recipe request as an HTTP error instead of success. */
   error?: { status: number; statusText: string };
+  /** Extra providers layered over the defaults (e.g. a stubbed NavigationHistoryService). */
+  providers?: Provider[];
 }
 
 /** Everything a Cooking Mode view spec needs from a mounted fixture. */
@@ -63,6 +65,7 @@ export async function setupCookingModeView(options: CookingModeViewSetupOptions 
       provideHttpClient(),
       provideHttpClientTesting(),
       provideRouter([]),
+      ...(options.providers ?? []),
       { provide: ActivatedRoute, useValue: { paramMap: paramMap$.asObservable() } },
     ],
   }).compileComponents();
@@ -115,10 +118,6 @@ export function click(el: HTMLElement, testId: string): void {
   el.querySelector<HTMLButtonElement>(`[data-testid="${testId}"]`)?.click();
 }
 
-export function clickNth(el: HTMLElement, testId: string, index: number): void {
-  el.querySelectorAll<HTMLButtonElement>(`[data-testid="${testId}"]`)[index]?.click();
-}
-
 export function text(el: HTMLElement, testId: string): string {
   return el.querySelector(`[data-testid="${testId}"]`)?.textContent?.trim() ?? '';
 }
@@ -126,6 +125,16 @@ export function text(el: HTMLElement, testId: string): string {
 /** Dialogs attach to `document.body`, outside the component fixture. */
 export function bodyDialogButton(testId: string): HTMLButtonElement | null {
   return document.body.querySelector<HTMLButtonElement>(`[data-testid="${testId}"]`);
+}
+
+/** The open body-attached ZenDialog element (outside the component fixture), if any. */
+export function bodyDialog(): HTMLDialogElement | null {
+  return document.body.querySelector('dialog[zen-dialog]');
+}
+
+/** Closes the open body-attached dialog through its header close button; specs never leak one. */
+export function closeBodyDialog(): void {
+  document.body.querySelector<HTMLButtonElement>('.zen-dialog-close')?.click();
 }
 
 /** Per-test cleanup for Cooking Mode view specs: real timers, no wake-lock stub, empty storage. */

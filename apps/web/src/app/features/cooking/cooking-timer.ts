@@ -1,10 +1,25 @@
+import { marker } from '@jsverse/transloco-keys-manager/marker';
+
 import type { StepTimerState } from './cooking-session.types';
 
-/** Formats a countdown as zero-padded `MM:SS`, keeping minutes counting past 59 (prototype `formatTime`). */
+/** The edit floor: a saved duration is never shorter than one second. */
+const TIMER_EDIT_FLOOR_SECONDS = 1;
+
+/** The edit cap: 23:59:59, the longest duration the h/m/s editor can express. */
+const TIMER_EDIT_CAP_SECONDS = 24 * 3600 - 1;
+
+/**
+ * Formats a countdown: zero-padded `HH:MM:SS` for totals of one hour or more (`01:00:00`),
+ * `MM:SS` below that with minutes counting past 59 as today (`59:59`).
+ */
 export function formatTimerCountdown(totalSeconds: number): string {
   const safe = Math.max(0, Math.floor(totalSeconds));
-  const minutes = Math.floor(safe / 60);
+  const hours = Math.floor(safe / 3600);
+  const minutes = Math.floor((safe % 3600) / 60);
   const seconds = safe % 60;
+  if (hours > 0) {
+    return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+  }
   return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
 }
 
@@ -85,4 +100,57 @@ export function pausedTimerState(timer: StepTimerState, nowMs: number): StepTime
     remainingSeconds: remainingSecondsFor(timer, nowMs),
     targetEndTimestampMs: null,
   };
+}
+
+/**
+ * The timer state after an inline edit: the edited duration becomes both the remaining and the
+ * total, clamped to the 1s floor and the 23:59:59 cap, and the timer lands PAUSED (not finished,
+ * not acknowledged, no target) so the cook starts it deliberately. Works from any prior state —
+ * a running timer stops, a finished one resurrects (the completion marks stay; `startTimer`
+ * un-marks them on the next run), and a step with no entry gets a fresh one.
+ */
+export function editedTimerState(stepId: string, seconds: number): StepTimerState {
+  const clamped = Math.min(Math.max(Math.floor(seconds), TIMER_EDIT_FLOOR_SECONDS), TIMER_EDIT_CAP_SECONDS);
+  return {
+    stepId,
+    totalSeconds: clamped,
+    remainingSeconds: clamped,
+    targetEndTimestampMs: null,
+    isRunning: false,
+    isFinished: false,
+    isAcknowledged: false,
+  };
+}
+
+/** Splits a duration into the timer editor's three h/m/s fields, floored to whole seconds. */
+export function timerEditFields(totalSeconds: number): readonly [number, number, number] {
+  const safe = Math.max(0, Math.floor(totalSeconds));
+  return [Math.floor(safe / 3600), Math.floor((safe % 3600) / 60), safe % 60];
+}
+
+/**
+ * The timer editor's typed h/m/s strings as total seconds: each field keeps its digits only and
+ * clamps to its own cap (hours 23, minutes and seconds 59), so the longest entry is 23:59:59.
+ */
+export function timerEditTotalSeconds(hours: string, minutes: string, seconds: string): number {
+  return editFieldSeconds(hours, 23) * 3600 + editFieldSeconds(minutes, 59) * 60 + editFieldSeconds(seconds, 59);
+}
+
+function editFieldSeconds(value: string, cap: number): number {
+  const parsed = Number.parseInt(value.replace(/\D/g, ''), 10);
+  return Number.isFinite(parsed) ? Math.min(parsed, cap) : 0;
+}
+
+/**
+ * The All-steps timer badge for a step's rounded minutes: raw minutes below one hour
+ * (`RECIPES.TIMER_BADGE`), and human-readable hours from one hour up — a 1380-minute step
+ * reads "23 h", not "1380 min". Whole hours use the short key; the remainder joins it.
+ */
+export function sheetTimerBadge(minutes: number): { key: string; params: Record<string, number> } {
+  if (minutes < 60) return { key: marker('RECIPES.TIMER_BADGE'), params: { min: minutes } };
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  return rest === 0
+    ? { key: marker('COOKING.TIMER_HOURS_SHORT'), params: { hours } }
+    : { key: marker('COOKING.TIMER_HOURS_MINUTES_SHORT'), params: { hours, minutes: rest } };
 }
