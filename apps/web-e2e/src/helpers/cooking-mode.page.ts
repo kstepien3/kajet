@@ -1,8 +1,16 @@
 import type { Locator, Page } from '@playwright/test';
 
+/** Parses a `MM:SS` / `HH:MM:SS` countdown display into whole seconds. */
+export function parseCountdownSeconds(text: string): number {
+  return text
+    .split(':')
+    .map(Number)
+    .reduce((total, part) => total * 60 + part, 0);
+}
+
 /**
  * Cooking Mode (`/cook/:id`) page object: header, step card, Background Timer bar,
- * step-progress strip, footer navigation, dependency preview, and the all-steps sheet.
+ * footer navigation, dependency preview, and the all-steps sheet.
  */
 export class CookingModePage {
   readonly header: Locator;
@@ -16,19 +24,20 @@ export class CookingModePage {
   readonly timerCountdown: Locator;
   readonly timerToggleButton: Locator;
   readonly timerResetButton: Locator;
+  readonly timerMinusButton: Locator;
+  readonly timerPlusButton: Locator;
   readonly timerBar: Locator;
   readonly timerPills: Locator;
   readonly timerPillLabels: Locator;
-  readonly strip: Locator;
-  readonly stripSteps: Locator;
+  readonly timerPillDismissButton: Locator;
   readonly previousButton: Locator;
   readonly nextButton: Locator;
   readonly finishButton: Locator;
-  readonly backToStepButton: Locator;
   readonly backToLatestButton: Locator;
   readonly previewLiveRegion: Locator;
   readonly previewBadge: Locator;
   readonly allStepsButton: Locator;
+  readonly minimizeButton: Locator;
   readonly sheet: Locator;
   readonly sheetSteps: Locator;
   readonly sheetCloseButton: Locator;
@@ -55,19 +64,20 @@ export class CookingModePage {
     this.timerCountdown = this.#page.getByTestId('cooking-timer-countdown');
     this.timerToggleButton = this.#page.getByTestId('cooking-timer-toggle-button');
     this.timerResetButton = this.#page.getByTestId('cooking-timer-reset-button');
+    this.timerMinusButton = this.#page.getByTestId('cooking-timer-minus-button');
+    this.timerPlusButton = this.#page.getByTestId('cooking-timer-plus-button');
     this.timerBar = this.#page.getByTestId('cooking-timer-bar');
     this.timerPills = this.#page.getByTestId('cooking-timer-pill');
     this.timerPillLabels = this.#page.getByTestId('cooking-timer-pill-label');
-    this.strip = this.#page.getByTestId('cooking-strip');
-    this.stripSteps = this.#page.getByTestId('cooking-strip-step');
+    this.timerPillDismissButton = this.#page.getByTestId('cooking-timer-pill-dismiss');
     this.previousButton = this.#page.getByTestId('cooking-previous-button');
     this.nextButton = this.#page.getByTestId('cooking-next-button');
     this.finishButton = this.#page.getByTestId('cooking-finish-button');
-    this.backToStepButton = this.#page.getByTestId('cooking-back-to-step-button');
     this.backToLatestButton = this.#page.getByTestId('cooking-back-to-latest-button');
     this.previewLiveRegion = this.#page.getByTestId('cooking-preview-live');
     this.previewBadge = this.#page.getByTestId('cooking-preview-badge');
     this.allStepsButton = this.#page.getByTestId('cooking-all-steps-button');
+    this.minimizeButton = this.#page.getByTestId('cooking-minimize-button');
     this.sheet = this.#page.getByTestId('cooking-sheet');
     this.sheetSteps = this.#page.getByTestId('cooking-sheet-step');
     this.sheetCloseButton = this.#page.getByTestId('cooking-sheet-close-button');
@@ -81,12 +91,13 @@ export class CookingModePage {
     this.confirmCancelButton = this.#page.getByTestId('cooking-session-confirm-cancel-button');
   }
 
-  stripStep(index: number): Locator {
-    return this.stripSteps.nth(index);
-  }
-
   sheetStep(index: number): Locator {
     return this.sheetSteps.nth(index);
+  }
+
+  /** The timer card countdown parsed to whole seconds (`MM:SS` and `HH:MM:SS` alike). */
+  async countdownSeconds(): Promise<number> {
+    return parseCountdownSeconds((await this.timerCountdown.textContent()) ?? '');
   }
 
   /** The polite live region that carries the timer-finished announcement (zen toast stack). */
