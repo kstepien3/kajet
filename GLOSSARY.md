@@ -49,8 +49,12 @@ A single Cooking Mode screen displaying only the action, optional timer, and sca
 _Avoid_: Instruction, Paragraph, Stage
 
 **Background Timer**:
-Any started **Micro-Step** timer that continues ticking in the **Cooking Mode** top bar while the cook moves across steps; a step's parallel-prep designation marks steps intended to run alongside subsequent prep.
+Any started **Micro-Step** timer that continues ticking in the **Cooking Mode** top bar while the cook moves across steps; a finished timer's pill stays pinned in the bar until the cook dismisses it in place, and dismissal never undoes the step's completion. A step's parallel-prep designation marks steps intended to run alongside subsequent prep.
 _Avoid_: Async step, Alarm, Countdown
+
+**Active Cooking Banner**:
+The compact docked reminder in the app shell that a **Cooking Mode** session is live while the cook is elsewhere in Kajet — Recipe, current **Micro-Step**, and most-urgent **Background Timer**; one tap returns to the session, and ✕ discards the session after confirmation.
+_Avoid_: Resume pill, Cooking toast, Notification banner
 
 **Step Dependency**:
 A link from a **Micro-Step** to an earlier **Micro-Step** that must finish first. While the dependency is open, `Next` shows a read-only **Step Preview** of the following step in place (with a waiting badge naming the unfinished step) instead of advancing; the cook returns with "Go back to latest step". Completion comes only from auto-complete-on-`Next` or timer expiry — never a manual override.
