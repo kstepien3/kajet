@@ -89,7 +89,7 @@ The Member's personal consumption quantity and unit (`por.`, `pcs`, `g`, `ml`) t
 _Avoid_: Personal servings, Logged amount, Intake ratio
 
 **Compound Meal**:
-A Meal Plan Entry composed of multiple independent Recipe or Product components with individual gram amounts for personal macros and a shared Cook Portions multiplier.
+A Meal Plan Entry composed of multiple independent Recipe, Product, or ad-hoc food components with individual gram amounts for personal macros and a shared Cook Portions multiplier.
 _Avoid_: Combo, Multi-dish meal, Plate
 
 **Eating Out**:
