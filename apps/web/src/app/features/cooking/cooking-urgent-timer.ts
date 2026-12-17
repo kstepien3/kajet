@@ -1,5 +1,6 @@
 import type { StepTimerState } from './cooking-session.types';
 import { stepLabelOrFallback } from './cooking-step-label';
+import { stepOrderIndex } from './cooking-step-order';
 import { formatTimerCountdown } from './cooking-timer';
 
 /** The Active Cooking Banner's most-urgent Background Timer, ready to render as a chip. */
@@ -30,10 +31,7 @@ export function mostUrgentTimerChip(args: {
   if (candidates.length === 0) return null;
 
   const isUrgentlyFinished = (timer: StepTimerState): boolean => timer.isFinished && !timer.isAcknowledged;
-  const orderOf = (stepId: string): number => {
-    const index = args.steps.findIndex(step => step.id === stepId);
-    return index < 0 ? Number.MAX_SAFE_INTEGER : index;
-  };
+  const orderOf = (stepId: string): number => stepOrderIndex(args.steps, stepId);
 
   const finished = candidates.filter(isUrgentlyFinished);
   const pool = finished.length > 0 ? finished : candidates;

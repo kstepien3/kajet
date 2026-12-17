@@ -4,6 +4,7 @@ import type { RecipeMicroStep, RecipeResponse } from '@kajet/shared-contracts';
 import { toScalableIngredients, toStepTimerMinutes } from '@/features/recipes';
 
 import type { StepTimerState } from '../../cooking-session.types';
+import { stepOrderIndex } from '../../cooking-step-order';
 import { formatTimerCountdown, timerAdjustmentAvailability } from '../../cooking-timer';
 import type { SheetStepView, StepIngredientRow, StepTimerCardView, TimerPillView } from './cooking-mode.types';
 
@@ -78,10 +79,7 @@ export function buildTimerPillViews(args: {
 }): readonly TimerPillView[] {
   const entries = Object.values(args.timers);
   if (entries.length === 0) return [];
-  const orderOf = (stepId: string): number => {
-    const index = args.steps.findIndex(step => step.id === stepId);
-    return index < 0 ? Number.MAX_SAFE_INTEGER : index;
-  };
+  const orderOf = (stepId: string): number => stepOrderIndex(args.steps, stepId);
   return entries
     .slice()
     .sort((a, b) => orderOf(a.stepId) - orderOf(b.stepId))
