@@ -50,6 +50,7 @@ export class CookingModePage {
   readonly timerCancelEditButton: Locator;
   readonly timerBar: Locator;
   readonly timerPills: Locator;
+  readonly timerPillJump: Locator;
   readonly timerPillLabels: Locator;
   readonly timerPillDismissButton: Locator;
   readonly previousButton: Locator;
@@ -93,6 +94,7 @@ export class CookingModePage {
     this.timerCancelEditButton = this.#page.getByTestId('cooking-timer-cancel-edit-button');
     this.timerBar = this.#page.getByTestId('cooking-timer-bar');
     this.timerPills = this.#page.getByTestId('cooking-timer-pill');
+    this.timerPillJump = this.#page.getByTestId('cooking-timer-pill-jump');
     this.timerPillLabels = this.#page.getByTestId('cooking-timer-pill-label');
     this.timerPillDismissButton = this.#page.getByTestId('cooking-timer-pill-dismiss');
     this.previousButton = this.#page.getByTestId('cooking-previous-button');

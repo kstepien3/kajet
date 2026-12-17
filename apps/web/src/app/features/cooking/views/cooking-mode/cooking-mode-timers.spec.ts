@@ -99,23 +99,25 @@ describe('CookingModeView timers & guards', () => {
       // A finished timer offers Restart, not a fresh Start (the round replays from the step duration).
       expect(text(el, 'cooking-timer-toggle-button')).toContain('Restart');
 
-      const pill = el.querySelector<HTMLButtonElement>('[data-testid="cooking-timer-pill"]');
+      const pill = el.querySelector<HTMLElement>('[data-testid="cooking-timer-pill"]');
       expect(pill?.classList.contains('cooking-timer-pill-finished')).toBe(true);
-      // Finished-unacknowledged: the solid/primary inputs paint the terracotta fill.
-      expect(pill?.getAttribute('data-variant')).toBe('solid');
-      expect(pill?.getAttribute('data-color')).toBe('primary');
+      // The container carries the finished flag; the jump zone and the ✕ live INSIDE the pill.
+      expect(pill?.getAttribute('data-finished')).toBe('true');
+      expect(pill?.querySelector('[data-testid="cooking-timer-pill-jump"]')).not.toBeNull();
+      expect(pill?.querySelector('[data-testid="cooking-timer-pill-dismiss"]')).not.toBeNull();
 
-      pill?.click();
+      click(el, 'cooking-timer-pill-jump');
       await vi.advanceTimersByTimeAsync(0);
       expect(store.timers()['step-1'].isAcknowledged).toBe(true);
       expect(
         el.querySelector('[data-testid="cooking-timer-pill"]')?.classList.contains('cooking-timer-pill-finished')
       ).toBe(false);
 
-      // Acknowledged: back to the calm outline tier, still showing the frozen 00:00.
-      const acknowledged = el.querySelector<HTMLButtonElement>('[data-testid="cooking-timer-pill"]');
-      expect(acknowledged?.getAttribute('data-variant')).toBe('outline');
-      expect(acknowledged?.getAttribute('data-color')).toBe('neutral');
+      // Acknowledged: the calm pill loses the finished flag, the ✕ stays (dismissal is
+      // finished-only), and the frozen 00:00 remains.
+      const acknowledged = el.querySelector<HTMLElement>('[data-testid="cooking-timer-pill"]');
+      expect(acknowledged?.getAttribute('data-finished')).toBeNull();
+      expect(acknowledged?.querySelector('[data-testid="cooking-timer-pill-dismiss"]')).not.toBeNull();
       expect(text(el, 'cooking-timer-pill-label')).toBe('Simmer sauce: 00:00');
 
       httpTesting.verify();
@@ -135,10 +137,10 @@ describe('CookingModeView timers & guards', () => {
       const bar = el.querySelector('[data-testid="cooking-timer-bar"]');
       expect(bar).not.toBeNull();
       expect(text(el, 'cooking-timer-pill-label')).toBe('Simmer sauce: 05:00');
-      // Running pills stay on the calm outline tier (the .timer-pill theme tier paints them).
-      const pill = el.querySelector<HTMLButtonElement>('[data-testid="cooking-timer-pill"]');
-      expect(pill?.getAttribute('data-variant')).toBe('outline');
-      expect(pill?.getAttribute('data-color')).toBe('neutral');
+      // A running pill stays calm: no finished flag, and the jump zone is the pill's only tap.
+      const pill = el.querySelector<HTMLElement>('[data-testid="cooking-timer-pill"]');
+      expect(pill?.getAttribute('data-finished')).toBeNull();
+      expect(pill?.querySelector('[data-testid="cooking-timer-pill-jump"]')).not.toBeNull();
 
       // Jump away to another step (acknowledging the soft confirmation the running prereq earns),
       // then use the pill to come back.
@@ -149,7 +151,7 @@ describe('CookingModeView timers & guards', () => {
       expect(text(el, 'cooking-step-counter')).toBe('Step 2 of 3: Set eggs');
       expect(el.querySelector('[data-testid="cooking-timer-bar"]')).not.toBeNull();
 
-      click(el, 'cooking-timer-pill');
+      click(el, 'cooking-timer-pill-jump');
       await vi.advanceTimersByTimeAsync(0);
       expect(text(el, 'cooking-step-counter')).toBe('Step 1 of 3: Simmer sauce');
 
@@ -172,16 +174,18 @@ describe('CookingModeView timers & guards', () => {
       fixture.detectChanges();
       expect(el.querySelector('[data-testid="cooking-timer-pill-dismiss"]')).toBeNull();
 
-      // Resume and run to expiry: the finished pill gains the ✕.
+      // Resume and run to expiry: the finished pill gains the ✕ inside the pill.
       click(el, 'cooking-timer-toggle-button');
       await vi.advanceTimersByTimeAsync(360_000);
       fixture.detectChanges();
       const dismiss = el.querySelector<HTMLButtonElement>('[data-testid="cooking-timer-pill-dismiss"]');
       expect(dismiss).not.toBeNull();
       expect(dismiss?.getAttribute('aria-label')).toBe('Dismiss finished timer');
+      const finishedPill = el.querySelector<HTMLElement>('[data-testid="cooking-timer-pill"]');
+      expect(finishedPill?.contains(dismiss)).toBe(true);
 
       // Acknowledging keeps the ✕ (finished pills only) on the now-calm pill.
-      click(el, 'cooking-timer-pill');
+      click(el, 'cooking-timer-pill-jump');
       await vi.advanceTimersByTimeAsync(0);
       fixture.detectChanges();
       expect(store.timers()['step-1'].isAcknowledged).toBe(true);

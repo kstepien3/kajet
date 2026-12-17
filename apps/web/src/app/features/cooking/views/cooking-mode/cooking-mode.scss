@@ -102,30 +102,31 @@
   margin-inline: auto;
 }
 
-// One pill (+ its finished-state ✕) per started timer; the `.timer-pill` contract tier
-// lives on .cooking-timer-bar-inner, so this rule stays layout-only (styling.md rule 3).
-// The ✕ is a sibling of the pill button — a nested <button> inside <button> is invalid —
-// so dismissing never triggers the pill's jump/acknowledge tap.
-.cooking-timer-pill-group {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
+// One pill per started timer: the `.timer-pill` contract tier (on the pill container) owns
+// the paint — rounded-full surface, transparent inner zen-buttons — so the jump zone and the
+// finished ✕ live INSIDE the pill as siblings (no nested buttons), and dismissing never
+// triggers the jump/acknowledge tap. The ✕ zone keeps the 40px Parents Test floor via the
+// default --zen-button-height.
+.cooking-timer-pill-divider {
+  width: 1px;
+  height: 1rem;
+  align-self: center;
+  flex-shrink: 0;
+  background: color-mix(in srgb, var(--primary-foreground) 30%, transparent);
 }
 
-// The pill's visuals come from the `.timer-pill` theme tier on .cooking-timer-bar-inner
-// (styling.md rule 3): feature styles own layout only, never the @ui/* host paint, and the
-// 40px Parents Test target is the default --zen-button-height contract.
+// The pill's visuals come from the `.timer-pill` theme tier on the pill container
+// (styling.md rule 3): feature styles own layout only, never the @ui/* host paint.
 .cooking-timer-pill-bell {
   color: var(--timer-bar-icon);
 }
 
 .cooking-timer-pill-label {
-  font-weight: var(--font-bold);
   font-variant-numeric: tabular-nums;
 }
 
-// Finished, unacknowledged pills flip to the solid/primary button inputs until tapped; the
-// bell follows the primary fill's foreground.
+// Finished-unacknowledged pills flip to the primary fill (the tier's finished block) until
+// tapped; the bell follows the fill's foreground.
 .cooking-timer-pill-finished .cooking-timer-pill-bell {
   color: var(--primary-foreground);
 }

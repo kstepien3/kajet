@@ -188,16 +188,42 @@
 }
 
 .timer-pill {
-  // Cooking Mode Background Timer bar: the calm running/paused pill paints a solid --card
-  // fill with the sage timer-bar border and foreground text through the outline variant's
-  // contract variables; the finished-unacknowledged state flips to the solid/primary button
-  // inputs instead. Declared on the bar container, never against the host, so no feature
-  // rule can tie with (or lose to) a zen-button declaration regardless of injection order.
-  --zen-button-bg: var(--card);
-  --zen-button-border-color: var(--timer-bar-border);
-  --zen-button-color: var(--foreground);
-  --zen-button-hover-bg: var(--muted);
-  --zen-button-active-bg: var(--accent);
+  // Cooking Mode Background Timer pill: the container div owns the paint — one rounded-full
+  // surface with the inner zen-buttons kept transparent — so the jump zone and the finished
+  // ✕ sit INSIDE the pill (prototype: "X wewnątrz pigułki") as siblings, never nested. The
+  // finished-unacknowledged class flips the fill to the primary surface; the ✕ and the label
+  // follow through --zen-button-color. Declared in the theme layer because feature rules may
+  // neither declare custom properties nor paint @ui/* hosts.
+  display: inline-flex;
+  align-items: stretch;
+  border: 1px solid var(--timer-pill-border);
+  border-radius: var(--radius-full);
+  background: var(--timer-pill-bg);
+  color: var(--timer-pill-color);
+  box-shadow: var(--shadow-xs);
+
+  --timer-pill-bg: var(--card);
+  --timer-pill-border: var(--timer-bar-border);
+  --timer-pill-color: var(--foreground);
+  --zen-button-bg: transparent;
+  --zen-button-border-color: transparent;
+  --zen-button-color: var(--timer-pill-color);
+  --zen-button-hover-bg: color-mix(in srgb, var(--foreground) 10%, transparent);
+  --zen-button-active-bg: color-mix(in srgb, var(--foreground) 18%, transparent);
+  --zen-button-padding-inline: var(--space-3-5);
+  --zen-button-font-weight: var(--font-extrabold);
+}
+
+.timer-pill.cooking-timer-pill-finished {
+  --timer-pill-bg: var(--primary);
+  --timer-pill-border: var(--primary);
+  --timer-pill-color: var(--primary-foreground);
+}
+
+// The pill's compact type tier (prototype `text-xs font-extrabold`); the button re-declares
+// its font-size variable on itself, so the override needs the descendant selector.
+.timer-pill zen-button {
+  --zen-button-font-size: var(--text-xs);
 }
 
 .timer-editor-input {

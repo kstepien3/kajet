@@ -222,7 +222,7 @@ describe('CookingModeView step dependency confirmation', () => {
       expect(text(el, 'cooking-step-counter')).toBe('Step 2 of 3: Set eggs');
 
       // The Background Timer pill jump is silent as well.
-      click(el, 'cooking-timer-pill');
+      click(el, 'cooking-timer-pill-jump');
       await vi.advanceTimersByTimeAsync(0);
       expect(bodyDialogButton('cooking-session-confirm-accept-button')).toBeNull();
       expect(text(el, 'cooking-step-counter')).toBe('Step 1 of 3: Simmer sauce');

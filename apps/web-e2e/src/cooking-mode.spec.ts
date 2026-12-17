@@ -277,7 +277,7 @@ test.describe('Kajet Slice 3C - Cooking Mode full kitchen journey (page.clock)',
     // --- Pill tap jumps back to the timer step; the editor pauses the countdown near expiry ---
     // (A running pill has no ✕ — dismissal is finished-only.)
     await expect(cooking.timerPillDismissButton).toHaveCount(0);
-    await cooking.timerPills.first().click();
+    await cooking.timerPillJump.first().click();
     await expect(cooking.stepCounter).toHaveText('Step 1 of 4: Simmer sauce');
 
     // Fast-forward to ≤60s remaining: the editor opens over the live countdown (paused while
@@ -303,7 +303,7 @@ test.describe('Kajet Slice 3C - Cooking Mode full kitchen journey (page.clock)',
     await expect(cooking.timerPillLabels.first()).toHaveText('Simmer sauce: 00:00');
 
     // On a finished timer the card toggle offers Restart (the round replays from the step
-    // duration), and the finished pill's ✕ keeps the 40px secondary tier.
+    // duration), and the finished pill's in-zone ✕ keeps the 40px Parents Test floor.
     await expect(cooking.timerToggleButton).toContainText('Restart');
     const dismissBox = await cooking.timerPillDismissButton.boundingBox();
     expect(dismissBox?.height ?? 0).toBeGreaterThanOrEqual(40);
@@ -358,8 +358,9 @@ test.describe('Kajet Slice 3C - Cooking Mode full kitchen journey (page.clock)',
     await expect(page).toHaveURL(new RegExp(`/cook/${recipe.id}$`));
 
     // --- Pill tap acknowledges the terracotta highlight; jump-to-step is all it does ---------
-    // (The floating "Back to Step X" return affordance was removed in Slice 3D.)
-    await cooking.timerPills.first().click();
+    // (The floating "Back to Step X" return affordance was removed in Slice 3D. The tap
+    // targets the pill's inner jump zone — the finished pill also carries its ✕.)
+    await cooking.timerPillJump.first().click();
     await expect(cooking.stepCounter).toHaveText('Step 1 of 4: Simmer sauce');
     await expect(cooking.timerPills.first()).not.toHaveAttribute('data-finished', 'true');
 
