@@ -118,7 +118,11 @@ test.describe('Kajet Slice 3C - Cooking Mode full kitchen journey (page.clock)',
     await expect(shell.mobileBottomNav).toBeHidden();
 
     // --- Step-scoped ingredients, @-mention scaling, Parents Test sizing -------------------
-    await expect(cooking.stepCounter).toHaveText('Step 1 of 4: Simmer sauce');
+    await expect(cooking.stepCounter).toHaveText('Step 1 of 4 · Simmer sauce');
+    // Two-row header: the Notes button renders calm — this recipe carries no family note
+    // (the amber accent + indicator are covered by the Slice 3D family-note test).
+    await expect(cooking.notesButton).toBeVisible();
+    await expect(cooking.notesIndicator).toHaveCount(0);
     await expect(cooking.stepIngredientsPanel).toBeVisible();
     await expect(cooking.stepIngredientRows).toHaveCount(2);
     await expect(cooking.stepIngredientQuantities.first()).toHaveText('500 g');
@@ -145,6 +149,7 @@ test.describe('Kajet Slice 3C - Cooking Mode full kitchen journey (page.clock)',
       cooking.closeButton,
       cooking.allStepsButton,
       cooking.minimizeButton,
+      cooking.notesButton,
       cooking.timerEditButton,
     ]) {
       const box = await control.boundingBox();
@@ -193,7 +198,7 @@ test.describe('Kajet Slice 3C - Cooking Mode full kitchen journey (page.clock)',
     await expect(cooking.timerToggleButton).toContainText('Pause');
 
     await page.keyboard.press('ArrowRight');
-    await expect(cooking.stepCounter).toHaveText('Step 2 of 4: Prep toppings');
+    await expect(cooking.stepCounter).toHaveText('Step 2 of 4 · Prep toppings');
 
     // The pinned pill survives the step change and ticks against its target timestamp
     // (08:00 from the edit above, minus the 5s fast-forward below).
@@ -212,7 +217,7 @@ test.describe('Kajet Slice 3C - Cooking Mode full kitchen journey (page.clock)',
     await cooking.sheetCloseButton.click();
     await page.clock.runFor(400);
     await expect(cooking.sheet).toBeHidden();
-    await expect(cooking.stepCounter).toHaveText('Step 2 of 4: Prep toppings');
+    await expect(cooking.stepCounter).toHaveText('Step 2 of 4 · Prep toppings');
 
     // --- Advance to the dependent Step 3: the running prereq earns the soft confirmation -----
     // Step 3 depends on Step 1, whose timer is ACTIVELY RUNNING: forward Next opens the soft
@@ -224,7 +229,7 @@ test.describe('Kajet Slice 3C - Cooking Mode full kitchen journey (page.clock)',
     await expect(cooking.confirmDialog).toContainText('Simmer sauce');
     await expect(cooking.confirmDialog).toContainText(/07:5\d left/);
     await cooking.confirmAcceptButton.click();
-    await expect(cooking.stepCounter).toHaveText('Step 3 of 4: Combine');
+    await expect(cooking.stepCounter).toHaveText('Step 3 of 4 · Combine');
     // Step completion observability lives in the All-steps drawer now (the strip is gone):
     // leaving a plain step marks it done, while the timer step stays un-marked (Next never
     // auto-completes a step carrying `timerSeconds`).
@@ -251,19 +256,19 @@ test.describe('Kajet Slice 3C - Cooking Mode full kitchen journey (page.clock)',
     // Forward to Step 4: the target carries no dependency, so Next advances with no dialog.
     await cooking.nextButton.click();
     await expect(cooking.confirmAcceptButton).toHaveCount(0);
-    await expect(cooking.stepCounter).toHaveText('Step 4 of 4: Serve');
+    await expect(cooking.stepCounter).toHaveText('Step 4 of 4 · Serve');
     await expect(cooking.dependencyBanner).toHaveCount(0);
 
     // Previous, ArrowLeft and ArrowRight move freely back across the dependency; the
     // "Continue anyway" acknowledgment means re-entry never re-prompts.
     await cooking.previousButton.click();
-    await expect(cooking.stepCounter).toHaveText('Step 3 of 4: Combine');
+    await expect(cooking.stepCounter).toHaveText('Step 3 of 4 · Combine');
     await expect(cooking.dependencyBanner).toBeVisible();
     await page.keyboard.press('ArrowLeft');
-    await expect(cooking.stepCounter).toHaveText('Step 2 of 4: Prep toppings');
+    await expect(cooking.stepCounter).toHaveText('Step 2 of 4 · Prep toppings');
     await page.keyboard.press('ArrowRight');
     await expect(cooking.confirmAcceptButton).toHaveCount(0);
-    await expect(cooking.stepCounter).toHaveText('Step 3 of 4: Combine');
+    await expect(cooking.stepCounter).toHaveText('Step 3 of 4 · Combine');
     await expect(cooking.dependencyBanner).toBeVisible();
 
     // --- Close guard while the background timer still runs ----------------------------------
@@ -278,7 +283,7 @@ test.describe('Kajet Slice 3C - Cooking Mode full kitchen journey (page.clock)',
     // (A running pill has no ✕ — dismissal is finished-only.)
     await expect(cooking.timerPillDismissButton).toHaveCount(0);
     await cooking.timerPillJump.first().click();
-    await expect(cooking.stepCounter).toHaveText('Step 1 of 4: Simmer sauce');
+    await expect(cooking.stepCounter).toHaveText('Step 1 of 4 · Simmer sauce');
 
     // Fast-forward to ≤60s remaining: the editor opens over the live countdown (paused while
     // open), and cancelling keeps the timer paused at its frozen remaining.
@@ -318,19 +323,19 @@ test.describe('Kajet Slice 3C - Cooking Mode full kitchen journey (page.clock)',
     // The expiry completion releases the dependency: the banner is gone on Step 3 and forward
     // entry needs no confirmation anymore (the prereq timer can no longer gate anything).
     await page.keyboard.press('ArrowRight');
-    await expect(cooking.stepCounter).toHaveText('Step 2 of 4: Prep toppings');
+    await expect(cooking.stepCounter).toHaveText('Step 2 of 4 · Prep toppings');
     await page.keyboard.press('ArrowRight');
-    await expect(cooking.stepCounter).toHaveText('Step 3 of 4: Combine');
+    await expect(cooking.stepCounter).toHaveText('Step 3 of 4 · Combine');
     await expect(cooking.dependencyBanner).toHaveCount(0);
     await cooking.nextButton.click();
     await expect(cooking.confirmAcceptButton).toHaveCount(0);
-    await expect(cooking.stepCounter).toHaveText('Step 4 of 4: Serve');
+    await expect(cooking.stepCounter).toHaveText('Step 4 of 4 · Serve');
     await expect(cooking.finishButton).toBeVisible();
 
     // --- F5 reload recovery (localStorage + history.state) ---------------------------------
     await page.reload();
     await expect(page).toHaveURL(new RegExp(`/cook/${recipe.id}$`));
-    await expect(cooking.stepCounter).toHaveText('Step 4 of 4: Serve');
+    await expect(cooking.stepCounter).toHaveText('Step 4 of 4 · Serve');
     await expect(cooking.timerBar).toBeVisible();
     await expect(cooking.timerPills.first()).toHaveAttribute('data-finished', 'true');
     // The expiry completion survived the reload: the All-steps drawer still shows Step 1 done.
@@ -347,7 +352,7 @@ test.describe('Kajet Slice 3C - Cooking Mode full kitchen journey (page.clock)',
 
     await recipes.startCookingButton.click();
     await expect(page).toHaveURL(new RegExp(`/cook/${recipe.id}$`));
-    await expect(cooking.stepCounter).toHaveText('Step 4 of 4: Serve');
+    await expect(cooking.stepCounter).toHaveText('Step 4 of 4 · Serve');
 
     // --- Close guard while an unacknowledged finished timer is active ----------------------
     await cooking.closeButton.click();
@@ -361,16 +366,16 @@ test.describe('Kajet Slice 3C - Cooking Mode full kitchen journey (page.clock)',
     // (The floating "Back to Step X" return affordance was removed in Slice 3D. The tap
     // targets the pill's inner jump zone — the finished pill also carries its ✕.)
     await cooking.timerPillJump.first().click();
-    await expect(cooking.stepCounter).toHaveText('Step 1 of 4: Simmer sauce');
+    await expect(cooking.stepCounter).toHaveText('Step 1 of 4 · Simmer sauce');
     await expect(cooking.timerPills.first()).not.toHaveAttribute('data-finished', 'true');
 
     // Walk back to the final step for Finish! via the normal footer navigation.
     await cooking.nextButton.click();
-    await expect(cooking.stepCounter).toHaveText('Step 2 of 4: Prep toppings');
+    await expect(cooking.stepCounter).toHaveText('Step 2 of 4 · Prep toppings');
     await cooking.nextButton.click();
-    await expect(cooking.stepCounter).toHaveText('Step 3 of 4: Combine');
+    await expect(cooking.stepCounter).toHaveText('Step 3 of 4 · Combine');
     await cooking.nextButton.click();
-    await expect(cooking.stepCounter).toHaveText('Step 4 of 4: Serve');
+    await expect(cooking.stepCounter).toHaveText('Step 4 of 4 · Serve');
 
     // --- Finish! clears the session and returns to Kartka ----------------------------------
     await cooking.finishButton.click();

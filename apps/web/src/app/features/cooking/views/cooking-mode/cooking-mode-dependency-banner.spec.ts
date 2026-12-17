@@ -19,14 +19,14 @@ describe('CookingModeView step dependencies', () => {
     click(el, 'cooking-next-button');
     await fixture.whenStable();
 
-    expect(text(el, 'cooking-step-counter')).toBe('Step 2 of 3: Set eggs');
+    expect(text(el, 'cooking-step-counter')).toBe('Step 2 of 3 · Set eggs');
     expect(text(el, 'cooking-dependency-text')).toBe('This step waits on Step 1 (Simmer sauce)');
     expect(text(el, 'cooking-dependency-jump-button')).toBe('Go to Step 1');
 
     click(el, 'cooking-dependency-jump-button');
     await fixture.whenStable();
 
-    expect(text(el, 'cooking-step-counter')).toBe('Step 1 of 3: Simmer sauce');
+    expect(text(el, 'cooking-step-counter')).toBe('Step 1 of 3 · Simmer sauce');
     expect(el.querySelector('[data-testid="cooking-dependency-banner"]')).toBeNull();
 
     httpTesting.verify();
@@ -180,7 +180,7 @@ describe('CookingModeView step dependencies', () => {
     bodyDialogButton('cooking-session-confirm-accept-button')?.click();
     await fixture.whenStable();
 
-    expect(text(el, 'cooking-step-counter')).toBe('Step 2 of 3: Set eggs');
+    expect(text(el, 'cooking-step-counter')).toBe('Step 2 of 3 · Set eggs');
     expect(el.querySelector('[data-testid="cooking-dependency-banner"]')).not.toBeNull();
 
     // The timer card is live, not a read-only preview: the toggle starts this step's own timer.

@@ -25,7 +25,7 @@ describe('CookingModeView step dependency confirmation', () => {
       await vi.advanceTimersByTimeAsync(0);
       fixture.detectChanges();
 
-      expect(text(el, 'cooking-step-counter')).toBe('Step 1 of 3: Simmer sauce');
+      expect(text(el, 'cooking-step-counter')).toBe('Step 1 of 3 · Simmer sauce');
       expect(document.body.querySelector('.zen-dialog-header h2')?.textContent).toBe(
         'Continue before the timer finishes?'
       );
@@ -37,14 +37,14 @@ describe('CookingModeView step dependency confirmation', () => {
       // Wait / stay keeps the cook on the current step.
       bodyDialogButton('cooking-session-confirm-cancel-button')?.click();
       await vi.advanceTimersByTimeAsync(0);
-      expect(text(el, 'cooking-step-counter')).toBe('Step 1 of 3: Simmer sauce');
+      expect(text(el, 'cooking-step-counter')).toBe('Step 1 of 3 · Simmer sauce');
 
       // A second Next re-prompts (staying does not acknowledge); Continue anyway advances.
       click(el, 'cooking-next-button');
       await vi.advanceTimersByTimeAsync(0);
       bodyDialogButton('cooking-session-confirm-accept-button')?.click();
       await vi.advanceTimersByTimeAsync(0);
-      expect(text(el, 'cooking-step-counter')).toBe('Step 2 of 3: Set eggs');
+      expect(text(el, 'cooking-step-counter')).toBe('Step 2 of 3 · Set eggs');
 
       httpTesting.verify();
     });
@@ -103,18 +103,18 @@ describe('CookingModeView step dependency confirmation', () => {
       await vi.advanceTimersByTimeAsync(0);
       bodyDialogButton('cooking-session-confirm-accept-button')?.click();
       await vi.advanceTimersByTimeAsync(0);
-      expect(text(el, 'cooking-step-counter')).toBe('Step 2 of 3: Set eggs');
+      expect(text(el, 'cooking-step-counter')).toBe('Step 2 of 3 · Set eggs');
 
       // Previous and the next forward entry are both silent once the dependency is acknowledged.
       click(el, 'cooking-previous-button');
       await vi.advanceTimersByTimeAsync(0);
       expect(bodyDialogButton('cooking-session-confirm-accept-button')).toBeNull();
-      expect(text(el, 'cooking-step-counter')).toBe('Step 1 of 3: Simmer sauce');
+      expect(text(el, 'cooking-step-counter')).toBe('Step 1 of 3 · Simmer sauce');
 
       click(el, 'cooking-next-button');
       await vi.advanceTimersByTimeAsync(0);
       expect(bodyDialogButton('cooking-session-confirm-accept-button')).toBeNull();
-      expect(text(el, 'cooking-step-counter')).toBe('Step 2 of 3: Set eggs');
+      expect(text(el, 'cooking-step-counter')).toBe('Step 2 of 3 · Set eggs');
 
       httpTesting.verify();
     });
@@ -135,13 +135,13 @@ describe('CookingModeView step dependency confirmation', () => {
       await vi.advanceTimersByTimeAsync(0);
       fixture.detectChanges();
       expect(bodyDialogButton('cooking-session-confirm-accept-button')).not.toBeNull();
-      expect(text(el, 'cooking-step-counter')).toBe('Step 1 of 3: Simmer sauce');
+      expect(text(el, 'cooking-step-counter')).toBe('Step 1 of 3 · Simmer sauce');
 
       // Escape while the dialog is open never exits Cooking Mode; the cook stays put.
       window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
       await vi.advanceTimersByTimeAsync(0);
       expect(navigateByUrlSpy).not.toHaveBeenCalled();
-      expect(text(el, 'cooking-step-counter')).toBe('Step 1 of 3: Simmer sauce');
+      expect(text(el, 'cooking-step-counter')).toBe('Step 1 of 3 · Simmer sauce');
 
       // Closing the dialog by its backdrop also stays on the current step.
       const dialog = document.body.querySelector('zen-dialog-host dialog[zen-dialog]');
@@ -153,7 +153,7 @@ describe('CookingModeView step dependency confirmation', () => {
       Object.defineProperty(clickEvent, 'target', { value: dialog });
       dialog?.dispatchEvent(clickEvent);
       await vi.advanceTimersByTimeAsync(0);
-      expect(text(el, 'cooking-step-counter')).toBe('Step 1 of 3: Simmer sauce');
+      expect(text(el, 'cooking-step-counter')).toBe('Step 1 of 3 · Simmer sauce');
 
       httpTesting.verify();
     });
@@ -167,7 +167,7 @@ describe('CookingModeView step dependency confirmation', () => {
       click(el, 'cooking-next-button');
       await vi.advanceTimersByTimeAsync(0);
       expect(bodyDialogButton('cooking-session-confirm-accept-button')).toBeNull();
-      expect(text(el, 'cooking-step-counter')).toBe('Step 2 of 3: Set eggs');
+      expect(text(el, 'cooking-step-counter')).toBe('Step 2 of 3 · Set eggs');
       click(el, 'cooking-previous-button');
       await vi.advanceTimersByTimeAsync(0);
 
@@ -179,7 +179,7 @@ describe('CookingModeView step dependency confirmation', () => {
       click(el, 'cooking-next-button');
       await vi.advanceTimersByTimeAsync(0);
       expect(bodyDialogButton('cooking-session-confirm-accept-button')).toBeNull();
-      expect(text(el, 'cooking-step-counter')).toBe('Step 2 of 3: Set eggs');
+      expect(text(el, 'cooking-step-counter')).toBe('Step 2 of 3 · Set eggs');
       click(el, 'cooking-previous-button');
       await vi.advanceTimersByTimeAsync(0);
 
@@ -190,7 +190,7 @@ describe('CookingModeView step dependency confirmation', () => {
       click(el, 'cooking-next-button');
       await vi.advanceTimersByTimeAsync(0);
       expect(bodyDialogButton('cooking-session-confirm-accept-button')).toBeNull();
-      expect(text(el, 'cooking-step-counter')).toBe('Step 2 of 3: Set eggs');
+      expect(text(el, 'cooking-step-counter')).toBe('Step 2 of 3 · Set eggs');
 
       httpTesting.verify();
     });
@@ -207,25 +207,25 @@ describe('CookingModeView step dependency confirmation', () => {
       await vi.advanceTimersByTimeAsync(0);
       bodyDialogButton('cooking-session-confirm-accept-button')?.click();
       await vi.advanceTimersByTimeAsync(0);
-      expect(text(el, 'cooking-step-counter')).toBe('Step 2 of 3: Set eggs');
+      expect(text(el, 'cooking-step-counter')).toBe('Step 2 of 3 · Set eggs');
 
       // Backward navigation never prompts, no matter the timer state.
       window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft' }));
       await vi.advanceTimersByTimeAsync(0);
       expect(bodyDialogButton('cooking-session-confirm-accept-button')).toBeNull();
-      expect(text(el, 'cooking-step-counter')).toBe('Step 1 of 3: Simmer sauce');
+      expect(text(el, 'cooking-step-counter')).toBe('Step 1 of 3 · Simmer sauce');
 
       // Forward again is silent too: the dependency was already acknowledged.
       click(el, 'cooking-next-button');
       await vi.advanceTimersByTimeAsync(0);
       expect(bodyDialogButton('cooking-session-confirm-accept-button')).toBeNull();
-      expect(text(el, 'cooking-step-counter')).toBe('Step 2 of 3: Set eggs');
+      expect(text(el, 'cooking-step-counter')).toBe('Step 2 of 3 · Set eggs');
 
       // The Background Timer pill jump is silent as well.
       click(el, 'cooking-timer-pill-jump');
       await vi.advanceTimersByTimeAsync(0);
       expect(bodyDialogButton('cooking-session-confirm-accept-button')).toBeNull();
-      expect(text(el, 'cooking-step-counter')).toBe('Step 1 of 3: Simmer sauce');
+      expect(text(el, 'cooking-step-counter')).toBe('Step 1 of 3 · Simmer sauce');
 
       httpTesting.verify();
     });

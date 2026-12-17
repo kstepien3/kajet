@@ -1,67 +1,88 @@
 <div class="cooking-page">
   <header class="cooking-header" data-testid="cooking-header">
     <div class="cooking-header-inner">
-      <h1 class="cooking-header-titles">
-        <span class="cooking-title">{{ store.recipe()?.title }}</span>
-        <span class="cooking-step-counter" data-testid="cooking-step-counter">{{ headerTitle() }}</span>
-      </h1>
+      <div class="cooking-header-row">
+        <div class="cooking-header-session">
+          <button
+            data-testid="cooking-minimize-button"
+            size="sm"
+            type="button"
+            variant="outline"
+            zen-button
+            (click)="minimizeCooking()"
+          >
+            <zen-icon [icon]="chevronDownIcon" [size]="16" />
+            <span>{{ 'COOKING.MINIMIZE' | transloco }}</span>
+          </button>
+          <span class="cooking-title" data-testid="cooking-title">{{ store.recipe()?.title }}</span>
+        </div>
 
-      <div class="cooking-header-actions">
-        <button
-          data-testid="cooking-mute-button"
-          size="sm"
-          type="button"
-          variant="outline"
-          zen-button
-          [attr.aria-label]="(store.isMuted() ? 'COOKING.UNMUTE_TIMER' : 'COOKING.MUTE_TIMER') | transloco"
-          [attr.aria-pressed]="store.isMuted()"
-          (click)="store.toggleMute()"
-        >
-          <zen-icon [icon]="store.isMuted() ? volumeXIcon : volume2Icon" [size]="16" />
-        </button>
+        <div class="cooking-header-tools">
+          @if (wakeLock.isActive()) {
+            <span class="cooking-screen-awake" data-testid="cooking-screen-awake">
+              <zen-icon [icon]="zapIcon" [size]="14" />
+              <span>{{ 'COOKING.SCREEN_AWAKE' | transloco }}</span>
+            </span>
+          }
 
-        @if (wakeLock.isActive()) {
-          <span class="cooking-screen-awake" data-testid="cooking-screen-awake">
-            <zen-icon [icon]="zapIcon" [size]="14" />
-            <span>{{ 'COOKING.SCREEN_AWAKE' | transloco }}</span>
-          </span>
-        }
+          <button
+            data-testid="cooking-mute-button"
+            size="sm"
+            type="button"
+            variant="outline"
+            zen-button
+            [attr.aria-label]="(store.isMuted() ? 'COOKING.UNMUTE_TIMER' : 'COOKING.MUTE_TIMER') | transloco"
+            [attr.aria-pressed]="store.isMuted()"
+            (click)="store.toggleMute()"
+          >
+            <zen-icon [icon]="store.isMuted() ? volumeXIcon : volume2Icon" [size]="16" />
+          </button>
 
-        <button
-          data-testid="cooking-all-steps-button"
-          size="sm"
-          type="button"
-          variant="outline"
-          zen-button
-          (click)="store.openAllSteps()"
-        >
-          <zen-icon [icon]="listPlusIcon" [size]="16" />
-          <span>{{ 'COOKING.ALL_STEPS' | transloco }}</span>
-        </button>
+          <button
+            data-testid="cooking-close-button"
+            size="sm"
+            type="button"
+            variant="outline"
+            zen-button
+            (click)="exitCooking()"
+          >
+            <zen-icon [icon]="xIcon" [size]="16" />
+            <span>{{ 'COMMON.CLOSE' | transloco }}</span>
+          </button>
+        </div>
+      </div>
 
-        <button
-          data-testid="cooking-minimize-button"
-          size="sm"
-          type="button"
-          variant="outline"
-          zen-button
-          (click)="minimizeCooking()"
-        >
-          <zen-icon [icon]="chevronDownIcon" [size]="16" />
-          <span>{{ 'COOKING.MINIMIZE' | transloco }}</span>
-        </button>
+      <div class="cooking-header-row">
+        <h1 class="cooking-step-title" data-testid="cooking-step-counter">{{ headerTitle() }}</h1>
 
-        <button
-          data-testid="cooking-close-button"
-          size="sm"
-          type="button"
-          variant="outline"
-          zen-button
-          (click)="exitCooking()"
-        >
-          <zen-icon [icon]="xIcon" [size]="16" />
-          <span>{{ 'COMMON.CLOSE' | transloco }}</span>
-        </button>
+        <div class="cooking-header-tools">
+          <button
+            data-testid="cooking-all-steps-button"
+            size="sm"
+            type="button"
+            variant="outline"
+            zen-button
+            (click)="store.openAllSteps()"
+          >
+            <zen-icon [icon]="listPlusIcon" [size]="16" />
+            <span>{{ 'COOKING.ALL_STEPS' | transloco }}</span>
+          </button>
+
+          <button
+            data-testid="cooking-notes-button"
+            size="sm"
+            type="button"
+            zen-button
+            [color]="hasFamilyNote() ? 'warning' : 'neutral'"
+            [variant]="hasFamilyNote() ? 'soft' : 'outline'"
+          >
+            <zen-icon [icon]="stickyNoteIcon" [size]="16" />
+            <span>{{ 'COOKING.NOTES' | transloco }}</span>
+            @if (hasFamilyNote()) {
+              <span aria-hidden="true" class="cooking-notes-indicator" data-testid="cooking-notes-indicator"></span>
+            }
+          </button>
+        </div>
       </div>
     </div>
   </header>

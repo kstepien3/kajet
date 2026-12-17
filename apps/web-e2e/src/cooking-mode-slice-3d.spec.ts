@@ -77,7 +77,7 @@ test.describe('Kajet Slice 3D - Kitchen UX polish surfaces (page.clock)', () => 
     await expect(cooking.timerCountdown).toHaveText('06:00');
     await expect(cooking.timerPillDismissButton).toHaveCount(0); // a running pill has no ✕
     await cooking.nextButton.click();
-    await expect(cooking.stepCounter).toHaveText('Step 2 of 2: Serve');
+    await expect(cooking.stepCounter).toHaveText('Step 2 of 2 · Serve');
 
     // Expire the timer; the finished pill grows its in-place ✕.
     await page.clock.fastForward('06:01');
@@ -88,7 +88,7 @@ test.describe('Kajet Slice 3D - Kitchen UX polish surfaces (page.clock)', () => 
     // The ✕ removes the pill WITHOUT navigating: no jump to the timer's step, no exit.
     await cooking.timerPillDismissButton.click();
     await expect(page).toHaveURL(new RegExp(`/cook/${recipe.id}$`));
-    await expect(cooking.stepCounter).toHaveText('Step 2 of 2: Serve');
+    await expect(cooking.stepCounter).toHaveText('Step 2 of 2 · Serve');
     await expect(cooking.timerPills).toHaveCount(0);
     await expect(cooking.timerBar).toBeHidden();
 
@@ -102,7 +102,7 @@ test.describe('Kajet Slice 3D - Kitchen UX polish surfaces (page.clock)', () => 
     // Back on Step 1, the timer card offers a fresh Start: full countdown, the tappable edit
     // button, and no Reset (that only mounts once a timer has started).
     await cooking.previousButton.click();
-    await expect(cooking.stepCounter).toHaveText('Step 1 of 2: Simmer sauce');
+    await expect(cooking.stepCounter).toHaveText('Step 1 of 2 · Simmer sauce');
     await expect(cooking.timerCountdown).toHaveText('06:00');
     await expect(cooking.timerToggleButton).toContainText('Start timer');
     await expect(cooking.timerEditButton).toBeVisible();
@@ -139,6 +139,32 @@ test.describe('Kajet Slice 3D - Kitchen UX polish surfaces (page.clock)', () => 
     await expect(cooking.timerToggleButton).toContainText('Pause');
   });
 
+  test('should amber-accent the Notes button and show the indicator when the recipe carries a family note', async ({
+    page,
+    signedInMember,
+  }) => {
+    test.setTimeout(60_000);
+    void signedInMember;
+    await page.clock.install({ time: new Date('2026-12-15T08:00:00') });
+
+    const recipes = new RecipesPage(page);
+    const cooking = new CookingModePage(page);
+    const recipe = await recipes.createRecipeViaApi({
+      ...timerRecipePayload('Family Note Shakshuka'),
+      note: 'Grandma adds cinnamon at the end',
+    });
+
+    await recipes.goto();
+    await recipes.cardByTitle('Family Note Shakshuka').click();
+    await recipes.startCookingButton.click();
+    await expect(page).toHaveURL(new RegExp(`/cook/${recipe.id}$`));
+
+    // The header's Notes button flips to the amber accent tier and grows the presence dot.
+    await expect(cooking.notesButton).toBeVisible();
+    await expect(cooking.notesButton).toHaveAttribute('data-color', 'warning');
+    await expect(cooking.notesIndicator).toBeVisible();
+  });
+
   test('should minimize into the shell with the session ticking, and return to Cooking Mode through the Active Cooking Banner', async ({
     page,
     signedInMember,
@@ -162,7 +188,7 @@ test.describe('Kajet Slice 3D - Kitchen UX polish surfaces (page.clock)', () => 
     await cooking.timerToggleButton.click();
     await expect(cooking.timerCountdown).toHaveText('06:00');
     await cooking.nextButton.click();
-    await expect(cooking.stepCounter).toHaveText('Step 2 of 2: Serve');
+    await expect(cooking.stepCounter).toHaveText('Step 2 of 2 · Serve');
 
     // Minimize: no confirmation dialog; history.back() lands on the recipe's Kartka.
     await cooking.minimizeButton.click();
@@ -186,7 +212,7 @@ test.describe('Kajet Slice 3D - Kitchen UX polish surfaces (page.clock)', () => 
     // Tapping the banner returns to /cook/:id with the session intact.
     await shell.cookingBannerLink.click();
     await expect(page).toHaveURL(new RegExp(`/cook/${recipe.id}$`));
-    await expect(cooking.stepCounter).toHaveText('Step 2 of 2: Serve');
+    await expect(cooking.stepCounter).toHaveText('Step 2 of 2 · Serve');
     await expect(cooking.timerPillLabels.first()).toHaveText(/Simmer sauce: 0[3-5]:\d{2}/);
     await expect(cooking.timerPills.first()).not.toHaveAttribute('data-finished', 'true');
   });

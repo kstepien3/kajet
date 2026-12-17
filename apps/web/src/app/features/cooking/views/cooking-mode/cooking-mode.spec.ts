@@ -12,16 +12,15 @@ describe('CookingModeView', () => {
   // Navigation/rendering specs isolate their concern from the step-dependency surfaces (step-2 depends on step-1).
   const dependencyFreeRecipe = createDependencyFreeCookingRecipe();
 
-  it('should render the header, step counter with label, and step-scoped scaled ingredients from history.state', async () => {
+  it('should render the two-row header, middle-dot step counter, and step-scoped scaled ingredients from history.state', async () => {
     const { el, httpTesting } = await setup({ state: { cookPortions: 4, returnTo: '/meal-plan' } });
 
-    // Prototype hierarchy: the recipe title is the small uppercase label above the
-    // dominant "Step X of N" counter, both inside a single h1 for screen readers.
-    expect(el.querySelector('.cooking-header-titles')?.querySelector('.cooking-title')?.textContent?.trim()).toBe(
-      'Shakshuka with Feta'
-    );
-    expect(el.querySelector('h1')?.textContent).toContain('Shakshuka with Feta');
-    expect(text(el, 'cooking-step-counter')).toBe('Step 1 of 3: Simmer sauce');
+    // Prototype hierarchy: row 1 carries the minimize control + the small uppercase recipe
+    // title; row 2 carries the dominant "Step X of N · label" h1 + the kitchen tools.
+    expect(text(el, 'cooking-title')).toBe('Shakshuka with Feta');
+    expect(text(el, 'cooking-step-counter')).toBe('Step 1 of 3 · Simmer sauce');
+    expect(el.querySelector('h1')?.textContent).toContain('Step 1 of 3 · Simmer sauce');
+    expect(el.querySelector('h1')?.textContent).not.toContain('Shakshuka with Feta');
 
     const quantities = Array.from(el.querySelectorAll('[data-testid="cooking-step-ingredient-quantity"]')).map(node =>
       node.textContent?.trim()
@@ -45,6 +44,29 @@ describe('CookingModeView', () => {
     expect(el.querySelector('[data-testid="macro-pill"]')).toBeNull();
     expect(el.textContent).not.toContain('kcal');
     expect(el.textContent).not.toContain('Macros');
+
+    httpTesting.verify();
+  });
+
+  it('should render the Notes button calm without a family note', async () => {
+    const { el, httpTesting } = await setup();
+
+    const notesButton = el.querySelector('[data-testid="cooking-notes-button"]');
+    expect(notesButton).not.toBeNull();
+    expect(notesButton?.getAttribute('data-color')).toBe('neutral');
+    expect(el.querySelector('[data-testid="cooking-notes-indicator"]')).toBeNull();
+
+    httpTesting.verify();
+  });
+
+  it('should amber-accent the Notes button and show the indicator when the recipe carries a family note', async () => {
+    const { el, httpTesting } = await setup({
+      recipe: { ...createMockCookingRecipe(), note: 'Grandma adds cinnamon at the end' },
+    });
+
+    const notesButton = el.querySelector('[data-testid="cooking-notes-button"]');
+    expect(notesButton?.getAttribute('data-color')).toBe('warning');
+    expect(el.querySelector('[data-testid="cooking-notes-indicator"]')).not.toBeNull();
 
     httpTesting.verify();
   });
@@ -265,11 +287,11 @@ describe('CookingModeView', () => {
 
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
     await fixture.whenStable();
-    expect(text(el, 'cooking-step-counter')).toBe('Step 2 of 3: Set eggs');
+    expect(text(el, 'cooking-step-counter')).toBe('Step 2 of 3 · Set eggs');
 
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft' }));
     await fixture.whenStable();
-    expect(text(el, 'cooking-step-counter')).toBe('Step 1 of 3: Simmer sauce');
+    expect(text(el, 'cooking-step-counter')).toBe('Step 1 of 3 · Simmer sauce');
 
     httpTesting.verify();
   });
@@ -282,7 +304,7 @@ describe('CookingModeView', () => {
 
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
     await fixture.whenStable();
-    expect(text(el, 'cooking-step-counter')).toBe('Step 1 of 3: Simmer sauce');
+    expect(text(el, 'cooking-step-counter')).toBe('Step 1 of 3 · Simmer sauce');
     expect(el.querySelector('zen-drawer dialog.zen-drawer')?.hasAttribute('open')).toBe(true);
 
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));

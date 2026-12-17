@@ -61,6 +61,8 @@ export class CookingModePage {
   readonly dependencyJumpButton: Locator;
   readonly allStepsButton: Locator;
   readonly minimizeButton: Locator;
+  readonly notesButton: Locator;
+  readonly notesIndicator: Locator;
   readonly sheet: Locator;
   readonly sheetSteps: Locator;
   readonly sheetCloseButton: Locator;
@@ -105,6 +107,8 @@ export class CookingModePage {
     this.dependencyJumpButton = this.#page.getByTestId('cooking-dependency-jump-button');
     this.allStepsButton = this.#page.getByTestId('cooking-all-steps-button');
     this.minimizeButton = this.#page.getByTestId('cooking-minimize-button');
+    this.notesButton = this.#page.getByTestId('cooking-notes-button');
+    this.notesIndicator = this.#page.getByTestId('cooking-notes-indicator');
     this.sheet = this.#page.getByTestId('cooking-sheet');
     this.sheetSteps = this.#page.getByTestId('cooking-sheet-step');
     this.sheetCloseButton = this.#page.getByTestId('cooking-sheet-close-button');

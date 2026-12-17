@@ -21,6 +21,7 @@ import {
   PencilIcon,
   PlayIcon,
   RotateCcwIcon,
+  StickyNoteIcon,
   Volume2Icon,
   VolumeXIcon,
   XIcon,
@@ -94,8 +95,12 @@ export default class CookingModeView {
       total: this.store.totalSteps(),
     });
     const label = distinctStepLabel(step.label, this.store.currentStepIndex() + 1);
-    return label ? `${counter}: ${label}` : counter;
+    // Middle-dot separator (prototype header row 2); the Active Cooking Banner keeps ": ".
+    return label ? `${counter} · ${label}` : counter;
   });
+
+  /** The family-note presence flag: the Notes button's amber accent + indicator gate. */
+  protected readonly hasFamilyNote = computed(() => Boolean(this.store.recipe()?.note));
 
   protected readonly stepIngredientRows = computed<readonly StepIngredientRow[]>(() => {
     if (!this.store.currentStep() || !this.store.recipe()) return [];
@@ -165,6 +170,7 @@ export default class CookingModeView {
   protected readonly pencilIcon = PencilIcon;
   protected readonly playIcon = PlayIcon;
   protected readonly rotateCcwIcon = RotateCcwIcon;
+  protected readonly stickyNoteIcon = StickyNoteIcon;
   protected readonly volume2Icon = Volume2Icon;
   protected readonly volumeXIcon = VolumeXIcon;
   protected readonly xIcon = XIcon;

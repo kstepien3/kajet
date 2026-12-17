@@ -31,7 +31,7 @@ describe('CookingModeView session launch resolution', () => {
     });
     await vi.advanceTimersByTimeAsync(0);
 
-    expect(text(el, 'cooking-step-counter')).toBe('Step 2 of 3: Set eggs');
+    expect(text(el, 'cooking-step-counter')).toBe('Step 2 of 3 · Set eggs');
     // 4 portions double the base quantities (baseServings: 2); step 2 lists eggs in pcs.
     const quantities = Array.from(el.querySelectorAll('[data-testid="cooking-step-ingredient-quantity"]')).map(node =>
       node.textContent?.trim()
@@ -78,7 +78,7 @@ describe('CookingModeView session launch resolution', () => {
     await vi.advanceTimersByTimeAsync(0);
 
     // The stored session resumes at step 2 with the launched 4 portions (quantities doubled).
-    expect(text(el, 'cooking-step-counter')).toBe('Step 2 of 3: Set eggs');
+    expect(text(el, 'cooking-step-counter')).toBe('Step 2 of 3 · Set eggs');
     const quantities = Array.from(el.querySelectorAll('[data-testid="cooking-step-ingredient-quantity"]')).map(node =>
       node.textContent?.trim()
     );
@@ -106,7 +106,7 @@ describe('CookingModeView session launch resolution', () => {
     httpTesting.expectOne(`/api/recipes/${recipe.id}`).flush(recipe);
     await fixture.whenStable();
 
-    expect(text(el, 'cooking-step-counter')).toBe('Step 1 of 3: Simmer sauce');
+    expect(text(el, 'cooking-step-counter')).toBe('Step 1 of 3 · Simmer sauce');
     expect(el.querySelector('[data-testid="cooking-timer-bar"]')).toBeNull();
     httpTesting.verify();
   });

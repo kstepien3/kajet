@@ -28,42 +28,68 @@
 
 .cooking-header-inner {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
+  flex-direction: column;
+  gap: var(--space-2-5);
   width: 100%;
   max-width: 48rem;
   margin-inline: auto;
 }
 
-.cooking-header-titles {
+// Two-row header (prototype "HEADER DWUPOZIOMOWY"): row 1 = minimize + recipe title |
+// session tools; row 2 = step title | kitchen tools.
+.cooking-header-row {
   display: flex;
-  flex: 1;
-  flex-direction: column;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.cooking-header-session {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
   min-width: 0;
-  margin: 0;
 }
 
 .cooking-title {
+  overflow: hidden;
   color: var(--muted-foreground);
   font-size: var(--text-xs);
   font-weight: var(--font-bold);
   letter-spacing: 0.05em;
+  text-overflow: ellipsis;
   text-transform: uppercase;
+  white-space: nowrap;
 }
 
-.cooking-step-counter {
-  color: var(--foreground);
+.cooking-step-title {
+  min-width: 0;
+  margin: 0;
   font-size: var(--text-lg);
   font-weight: var(--font-extrabold);
+  line-height: 1.375;
+
+  @media (width >= 48rem) {
+    font-size: var(--text-xl);
+  }
 }
 
-.cooking-header-actions {
+.cooking-header-tools {
   display: flex;
   flex-wrap: wrap;
+  flex-shrink: 0;
   align-items: center;
   gap: var(--space-2);
+}
+
+// The family-note presence dot inside the Notes button (prototype `w-2 h-2` terracotta dot).
+.cooking-notes-indicator {
+  flex-shrink: 0;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: var(--radius-full);
+  background: var(--primary);
 }
 
 // Subtle "Screen awake" hint, shown only while the Wake Lock is actually held.

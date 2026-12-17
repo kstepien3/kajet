@@ -148,12 +148,12 @@ describe('CookingModeView timers & guards', () => {
       await vi.advanceTimersByTimeAsync(0);
       bodyDialogButton('cooking-session-confirm-accept-button')?.click();
       await vi.advanceTimersByTimeAsync(0);
-      expect(text(el, 'cooking-step-counter')).toBe('Step 2 of 3: Set eggs');
+      expect(text(el, 'cooking-step-counter')).toBe('Step 2 of 3 · Set eggs');
       expect(el.querySelector('[data-testid="cooking-timer-bar"]')).not.toBeNull();
 
       click(el, 'cooking-timer-pill-jump');
       await vi.advanceTimersByTimeAsync(0);
-      expect(text(el, 'cooking-step-counter')).toBe('Step 1 of 3: Simmer sauce');
+      expect(text(el, 'cooking-step-counter')).toBe('Step 1 of 3 · Simmer sauce');
 
       httpTesting.verify();
     });
@@ -195,13 +195,13 @@ describe('CookingModeView timers & guards', () => {
       click(el, 'cooking-next-button');
       await vi.advanceTimersByTimeAsync(0);
       fixture.detectChanges();
-      expect(text(el, 'cooking-step-counter')).toBe('Step 2 of 3: Set eggs');
+      expect(text(el, 'cooking-step-counter')).toBe('Step 2 of 3 · Set eggs');
 
       el.querySelector<HTMLButtonElement>('[data-testid="cooking-timer-pill-dismiss"]')?.click();
       await vi.advanceTimersByTimeAsync(0);
       fixture.detectChanges();
       expect(store.timers()['step-1']).toBeUndefined();
-      expect(text(el, 'cooking-step-counter')).toBe('Step 2 of 3: Set eggs');
+      expect(text(el, 'cooking-step-counter')).toBe('Step 2 of 3 · Set eggs');
       expect(el.querySelector('[data-testid="cooking-timer-bar"]')).toBeNull();
 
       httpTesting.verify();
