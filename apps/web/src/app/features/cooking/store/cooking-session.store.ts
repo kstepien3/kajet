@@ -12,7 +12,7 @@ import { signalStoreDevtools } from '@/core/devtools';
 import { RecipesApiService } from '@/features/recipes';
 
 import { COOKING_SESSION_STORAGE_KEY, hasActiveTimerStates } from '../cooking-session.record';
-import type { StepTimerState } from '../cooking-session.types';
+import type { StepDependencyBanner, StepDependencyGate, StepTimerState } from '../cooking-session.types';
 import { stepLabelOrFallback } from '../cooking-step-label';
 import {
   adjustedTimerState,
@@ -27,6 +27,8 @@ import { AudioCueService } from '../services/audio-cue.service';
 import { CookingSessionStorageService } from '../services/cooking-session-storage.service';
 import {
   type CookingSessionLaunchInput,
+  dependencyBannerFor,
+  dependencyGateFor,
   effectivePortionCount,
   expiryToastParams,
   initialCookingSessionState,
@@ -43,7 +45,7 @@ import {
 export const CookingSessionStore = signalStore(
   { providedIn: 'root' },
   withState(initialCookingSessionState),
-  withComputed(({ recipe, cookPortions, currentStepIndex, error, timers }) => {
+  withComputed(({ recipe, cookPortions, currentStepIndex, error, timers, completedStepIds, nowMs }) => {
     const steps = computed(() => sortedSteps(recipe()));
     const effectivePortions = computed(() => effectivePortionCount(cookPortions(), recipe()));
 
@@ -56,6 +58,10 @@ export const CookingSessionStore = signalStore(
       currentStepId: computed(() => steps()[currentStepIndex()]?.id ?? null),
       isFirstStep: computed(() => currentStepIndex() === 0),
       isLastStep: computed(() => steps().length > 0 && currentStepIndex() >= steps().length - 1),
+      /** Non-blocking Step Dependency info for the current step; `dependencyBannerFor` owns the rules. */
+      dependencyBanner: computed((): StepDependencyBanner | null =>
+        dependencyBannerFor(steps(), currentStepIndex(), completedStepIds(), timers(), nowMs())
+      ),
       // A 404 means the default returnTo (/recipes/:id) points at the missing recipe too.
       isRecipeMissing: computed(() => error() === marker('ERRORS.RECIPE_NOT_FOUND')),
       /** True while any timer runs or sits finished-but-unacknowledged (Close/switch guards). */
@@ -240,6 +246,27 @@ export const CookingSessionStore = signalStore(
         const current = store.currentStepIndex();
         if (current <= 0) return;
         patchState(store, { currentStepIndex: current - 1 });
+        persist();
+      },
+
+      /** The soft forward-entry gate for the step at `index`; `dependencyGateFor` owns the rules. */
+      dependencyGateForStep(index: number): StepDependencyGate | null {
+        return dependencyGateFor(
+          store.steps(),
+          index,
+          store.completedStepIds(),
+          store.acknowledgedDependencyStepIds(),
+          store.timers(),
+          store.nowMs()
+        );
+      },
+
+      /** Acknowledges a dependent step's open dependency ("Continue anyway") until a fresh launch or clearSession. */
+      acknowledgeDependency(stepId: string): void {
+        if (store.acknowledgedDependencyStepIds().includes(stepId)) return;
+        patchState(store, {
+          acknowledgedDependencyStepIds: mergeIds(store.acknowledgedDependencyStepIds(), [stepId]),
+        });
         persist();
       },
 

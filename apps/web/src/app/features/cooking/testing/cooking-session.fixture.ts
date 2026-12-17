@@ -14,6 +14,7 @@ export function storedSession(overrides: Partial<PersistedCookingSession> = {}):
     currentStepIndex: 0,
     completedStepIds: [],
     autoCompletedStepIds: [],
+    acknowledgedDependencyStepIds: [],
     timers: {},
     isMuted: false,
     ...overrides,

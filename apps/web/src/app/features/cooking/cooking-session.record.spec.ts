@@ -29,10 +29,18 @@ describe('cooking-session.record', () => {
     const original = session({
       timers: { 'step-1': runningTimer('step-1', 1_800_000) },
       autoCompletedStepIds: ['step-1'],
+      acknowledgedDependencyStepIds: ['step-2'],
       isMuted: true,
     });
 
     expect(parseCookingSession(serializeCookingSession(original))).toEqual(original);
+  });
+
+  it('should default acknowledgedDependencyStepIds for records persisted before it existed', () => {
+    // JSON.stringify drops the undefined key, reproducing a legacy persisted record.
+    const legacy = JSON.stringify({ ...session(), acknowledgedDependencyStepIds: undefined });
+
+    expect(parseCookingSession(legacy)?.acknowledgedDependencyStepIds).toEqual([]);
   });
 
   it('should never persist returnTo (it lives in Router navigation state only)', () => {

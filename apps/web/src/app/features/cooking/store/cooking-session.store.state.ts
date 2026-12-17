@@ -3,7 +3,13 @@ import { marker } from '@jsverse/transloco-keys-manager/marker';
 import type { RecipeMicroStep, RecipeResponse } from '@kajet/shared-contracts';
 
 import { hasActiveTimerStates } from '../cooking-session.record';
-import type { PersistedCookingSession, StepTimerState } from '../cooking-session.types';
+import type {
+  PersistedCookingSession,
+  StepDependencyBanner,
+  StepDependencyGate,
+  StepTimerState,
+} from '../cooking-session.types';
+import { remainingSecondsFor } from '../cooking-timer';
 
 export interface CookingSessionState {
   recipe: RecipeResponse | null;
@@ -14,6 +20,8 @@ export interface CookingSessionState {
   completedStepIds: readonly string[];
   /** Steps completed solely by timer expiry; `Reset` un-marks completion only for these. */
   autoCompletedStepIds: readonly string[];
+  /** Dependent steps whose open Step Dependency the cook acknowledged ("Continue anyway"). */
+  acknowledgedDependencyStepIds: readonly string[];
   isAllStepsOpen: boolean;
   timers: Readonly<Record<string, StepTimerState>>;
   isMuted: boolean;
@@ -39,6 +47,7 @@ export const initialCookingSessionState: CookingSessionState = {
   currentStepIndex: 0,
   completedStepIds: [],
   autoCompletedStepIds: [],
+  acknowledgedDependencyStepIds: [],
   isAllStepsOpen: false,
   timers: {},
   isMuted: false,
@@ -58,6 +67,63 @@ export function effectivePortionCount(cookPortions: number | null, recipe: Recip
 /** Portions divided by base servings; 1 when the base is unknown or non-positive. */
 export function scaleFactorFor(effectivePortions: number, baseServings: number): number {
   return baseServings <= 0 ? 1 : effectivePortions / baseServings;
+}
+
+/**
+ * Non-blocking Step Dependency info for the CURRENT step: its `dependsOnStepId` prerequisite while
+ * that dependency is incomplete. `null` when the step has no dependency, the prereq is completed,
+ * or the prereq is not among the steps; the countdown rides the `nowMs` tick.
+ */
+export function dependencyBannerFor(
+  steps: readonly RecipeMicroStep[],
+  currentStepIndex: number,
+  completedStepIds: readonly string[],
+  timers: Readonly<Record<string, StepTimerState>>,
+  nowMs: number
+): StepDependencyBanner | null {
+  const prereqId = steps[currentStepIndex]?.dependsOnStepId;
+  if (!prereqId || completedStepIds.includes(prereqId)) return null;
+  const prereqIndex = steps.findIndex(step => step.id === prereqId);
+  if (prereqIndex < 0) return null;
+  const timer = timers[prereqId];
+  return {
+    prereqId,
+    prereqIndex,
+    prereqNumber: prereqIndex + 1,
+    remainingSeconds: timer && !timer.isFinished ? remainingSecondsFor(timer, nowMs) : null,
+  };
+}
+
+/**
+ * The soft forward-entry gate for the step at `index`: non-null only when the TARGET step's
+ * `dependsOnStepId` prerequisite is incomplete, its timer is ACTIVELY RUNNING, and the dependency
+ * is not yet acknowledged. The view owns the dialog; this stays pure data.
+ */
+export function dependencyGateFor(
+  steps: readonly RecipeMicroStep[],
+  index: number,
+  completedStepIds: readonly string[],
+  acknowledgedDependencyStepIds: readonly string[],
+  timers: Readonly<Record<string, StepTimerState>>,
+  nowMs: number
+): StepDependencyGate | null {
+  const target = steps[index];
+  const prereqId = target?.dependsOnStepId;
+  if (!prereqId) return null;
+  if (completedStepIds.includes(prereqId)) return null;
+  if (acknowledgedDependencyStepIds.includes(target.id)) return null;
+  const timer = timers[prereqId];
+  if (!timer?.isRunning) return null;
+  const prereqIndex = steps.findIndex(step => step.id === prereqId);
+  if (prereqIndex < 0) return null;
+  return {
+    prereqId,
+    prereqIndex,
+    prereqNumber: prereqIndex + 1,
+    remainingSeconds: remainingSecondsFor(timer, nowMs),
+    targetStepId: target.id,
+    targetStepNumber: index + 1,
+  };
 }
 
 /** Maps a recipe fetch rejection to an i18n key; raw server text is never surfaced to the user. */
@@ -89,6 +155,7 @@ function baseLaunchPatch(cookPortions: number | null): Partial<CookingSessionSta
     currentStepIndex: 0,
     completedStepIds: [],
     autoCompletedStepIds: [],
+    acknowledgedDependencyStepIds: [],
     isAllStepsOpen: false,
     timers: {},
     isMuted: false,
@@ -110,6 +177,7 @@ export function resumeLaunchPatch(
     currentStepIndex: stored.currentStepIndex,
     completedStepIds: [...stored.completedStepIds],
     autoCompletedStepIds: [...stored.autoCompletedStepIds],
+    acknowledgedDependencyStepIds: [...stored.acknowledgedDependencyStepIds],
     timers: { ...stored.timers },
     isMuted: stored.isMuted,
   };
@@ -152,6 +220,7 @@ export interface PersistedSessionSources {
   currentStepIndex: () => number;
   completedStepIds: () => readonly string[];
   autoCompletedStepIds: () => readonly string[];
+  acknowledgedDependencyStepIds: () => readonly string[];
   timers: () => Readonly<Record<string, StepTimerState>>;
   isMuted: () => boolean;
 }
@@ -161,10 +230,11 @@ export interface RestoredSessionSources {
   currentStepIndex: () => number;
   completedStepIds: () => readonly string[];
   autoCompletedStepIds: () => readonly string[];
+  acknowledgedDependencyStepIds: () => readonly string[];
   timers: () => Readonly<Record<string, StepTimerState>>;
 }
 
-/** Persistence snapshot of the live state for the loaded recipe (preview state is ephemeral). */
+/** Persistence snapshot of the live state for the loaded recipe. */
 export function toPersistedSession(recipe: RecipeResponse, state: PersistedSessionSources): PersistedCookingSession {
   return {
     version: 1,
@@ -173,6 +243,7 @@ export function toPersistedSession(recipe: RecipeResponse, state: PersistedSessi
     currentStepIndex: state.currentStepIndex(),
     completedStepIds: [...state.completedStepIds()],
     autoCompletedStepIds: [...state.autoCompletedStepIds()],
+    acknowledgedDependencyStepIds: [...state.acknowledgedDependencyStepIds()],
     timers: { ...state.timers() },
     isMuted: state.isMuted(),
   };
@@ -199,6 +270,7 @@ export function validateRestoredSession(
     timers,
     completedStepIds: store.completedStepIds().filter(stepId => validStepIds.has(stepId)),
     autoCompletedStepIds: store.autoCompletedStepIds().filter(stepId => validStepIds.has(stepId)),
+    acknowledgedDependencyStepIds: store.acknowledgedDependencyStepIds().filter(stepId => validStepIds.has(stepId)),
     currentStepIndex: Math.min(store.currentStepIndex(), lastIndex),
   };
 }

@@ -28,6 +28,39 @@ export interface PersistedCookingSession {
   readonly completedStepIds: readonly string[];
   /** Steps completed solely by timer expiry; `Reset` un-marks completion only for these. */
   readonly autoCompletedStepIds: readonly string[];
+  /**
+   * Dependent steps whose open Step Dependency the cook already acknowledged ("Continue anyway").
+   * Acknowledging silences the soft forward-entry confirmation for that step for the rest of the
+   * session; a fresh launch or `clearSession` drops it like everything else.
+   */
+  readonly acknowledgedDependencyStepIds: readonly string[];
   readonly timers: Readonly<Record<string, StepTimerState>>;
   readonly isMuted: boolean;
+}
+
+/**
+ * Non-blocking info for the current step's incomplete `dependsOnStepId` prerequisite: what the
+ * dependency banner names, plus the live remaining seconds while the prereq carries a timer entry.
+ */
+export interface StepDependencyBanner {
+  readonly prereqId: string;
+  /** 0-based index of the prerequisite step, for the banner's quick-jump. */
+  readonly prereqIndex: number;
+  /** 1-based number of the prerequisite step, for the banner copy. */
+  readonly prereqNumber: number;
+  /** Live remaining seconds while the prereq timer exists and has not finished; `null` otherwise. */
+  readonly remainingSeconds: number | null;
+}
+
+/**
+ * Forward-entry gate data: the target step's incomplete `dependsOnStepId` dependency whose timer
+ * is ACTIVELY RUNNING and not yet acknowledged — the only state that earns a soft confirmation.
+ */
+export interface StepDependencyGate {
+  readonly prereqId: string;
+  readonly prereqIndex: number;
+  readonly prereqNumber: number;
+  readonly remainingSeconds: number;
+  readonly targetStepId: string;
+  readonly targetStepNumber: number;
 }

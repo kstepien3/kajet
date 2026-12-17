@@ -25,6 +25,7 @@ describe('RecipeDetailView resume cooking', () => {
       currentStepIndex: 1,
       completedStepIds: [],
       autoCompletedStepIds: [],
+      acknowledgedDependencyStepIds: [],
       timers: {},
       isMuted: false,
       ...overrides,
