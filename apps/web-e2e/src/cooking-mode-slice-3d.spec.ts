@@ -1,58 +1,11 @@
-import { type CreateRecipeInput } from '@kajet/shared-contracts';
-
 import { CookingModePage, parseTrailingCountdownSeconds } from './helpers/cooking-mode.page';
+import { timerRecipePayload } from './helpers/cooking-recipes';
 import { expect, test } from './helpers/e2e-fixtures';
 import { RecipesPage } from './helpers/recipes.page';
 import { ShellPage } from './helpers/shell.page';
 
 /** The persisted single-session record's storage key (versioned, zod-validated public contract). */
 const COOKING_SESSION_STORAGE_KEY = 'kajet_cooking_session';
-
-/** Minimal two-step recipe for the Slice 3D surface tests: a 6-minute background timer + Serve. */
-function timerRecipePayload(title: string): CreateRecipeInput {
-  return {
-    title,
-    sourceType: 'original',
-    isPublic: false,
-    defaultSlots: ['breakfast'],
-    activeTimeMinutes: 5,
-    totalTimeMinutes: 15,
-    baseServings: 2,
-    tags: [],
-    equipment: [],
-    unitConversions: {},
-    ingredients: [
-      {
-        id: 'ing-1',
-        customName: 'Chopped tomatoes',
-        quantity: 400,
-        unit: 'g',
-        aisle: 'produce',
-        optional: false,
-        isStaple: false,
-      },
-    ],
-    steps: [
-      {
-        id: 'step-1',
-        order: 0,
-        label: 'Simmer sauce',
-        stepText: 'Simmer the sauce until thick.',
-        timerSeconds: 360,
-        isBackground: true,
-        ingredientIds: ['ing-1'],
-      },
-      {
-        id: 'step-2',
-        order: 1,
-        label: 'Serve',
-        stepText: 'Serve hot with crusty bread.',
-        isBackground: false,
-        ingredientIds: [],
-      },
-    ],
-  };
-}
 
 test.describe('Kajet Slice 3D - Kitchen UX polish surfaces (page.clock)', () => {
   test('should dismiss a finished Background Timer pill in place — no navigation, the completion stays, and the card offers a fresh Start', async ({
@@ -283,6 +236,12 @@ test.describe('Kajet Slice 3D - Kitchen UX polish surfaces (page.clock)', () => 
     const dismissBox = await shell.cookingBannerDismiss.boundingBox();
     expect(dismissBox?.height ?? 0).toBeGreaterThanOrEqual(40);
     expect(dismissBox?.width ?? 0).toBeGreaterThanOrEqual(40);
+    // Symmetric breathing room: the ✕'s hover surface stops a `--space-4` (1rem) short of the
+    // banner's right border, matching the tap link's left inset.
+    const bannerBox = await shell.cookingBanner.boundingBox();
+    const rightInset =
+      (bannerBox?.x ?? 0) + (bannerBox?.width ?? 0) - ((dismissBox?.x ?? 0) + (dismissBox?.width ?? 0));
+    expect(rightInset).toBeGreaterThanOrEqual(16);
     await expect(shell.cookingBannerDivider).toBeVisible();
 
     // The ✕ opens the discard confirmation (and never triggers the banner's navigation);

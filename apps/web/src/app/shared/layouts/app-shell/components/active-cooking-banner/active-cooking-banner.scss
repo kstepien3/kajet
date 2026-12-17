@@ -11,6 +11,10 @@
   align-items: center;
   gap: var(--space-1);
   margin-bottom: var(--space-4);
+
+  // Symmetric breathing room for the ✕: the link's left inset is `--space-4`, so the dismiss
+  // button's hover surface stops a `--space-4` short of the banner's right border.
+  padding-inline-end: var(--space-4);
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: var(--radius-2xl, 1rem);
