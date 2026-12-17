@@ -45,3 +45,11 @@ export interface SessionConfirmKeys {
   readonly body: string;
   readonly action: string;
 }
+
+/** The translated, render-ready Step Dependency banner for the current step. */
+export interface DependencyBannerView {
+  /** 0-based index of the prerequisite step, for the banner's quick-jump. */
+  readonly prereqIndex: number;
+  readonly prereqNumber: number;
+  readonly text: string;
+}

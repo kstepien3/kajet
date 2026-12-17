@@ -10,6 +10,7 @@ import { ZenDialogService } from '@ui/dialog';
 import { ZenDrawer } from '@ui/drawer';
 import { ZenIcon } from '@ui/icon';
 import {
+  AlertTriangleIcon,
   BellRingIcon,
   CheckIcon,
   ChevronDownIcon,
@@ -33,8 +34,8 @@ import { NavigationHistoryService } from '@/core';
 import { toStepMentionIngredients, UNIT_LABEL_KEYS } from '@/features/recipes';
 
 import { AllStepsDrawer } from '../../components/all-steps-drawer/all-steps-drawer';
-import { CookingSessionConfirmDialog } from '../../components/cooking-session-confirm-dialog/cooking-session-confirm-dialog';
 import { resolveCookingLaunchInputs, resolveSessionLaunchAction } from '../../cooking-launch';
+import type { StepDependencyGate } from '../../cooking-session.types';
 import { stepLabelOrFallback } from '../../cooking-step-label';
 import { TIMER_ADJUSTMENT_QUANTUM_SECONDS } from '../../cooking-timer';
 import { AudioCueService } from '../../services/audio-cue.service';
@@ -42,18 +43,26 @@ import { CookingSessionStorageService } from '../../services/cooking-session-sto
 import { WakeLockService } from '../../services/wake-lock.service';
 import { CookingSessionStore } from '../../store/cooking-session.store';
 import type {
-  SessionConfirmKeys,
+  DependencyBannerView,
   SheetStepView,
   StepIngredientRow,
   StepTimerCardView,
   TimerPillView,
 } from './cooking-mode.types';
 import {
+  buildDependencyBannerView,
   buildSheetStepViews,
   buildStepIngredientRows,
   buildStepTimerCardView,
   buildTimerPillViews,
 } from './cooking-mode.view-model';
+import {
+  confirmDependencyAdvance,
+  DISCARD_DIALOG_KEYS,
+  openSessionConfirmDialog,
+  REPLACE_DIALOG_KEYS,
+  RESTART_DIALOG_KEYS,
+} from './cooking-mode-dialogs';
 
 /**
  * Distraction-free Cooking Mode rendered outside the app shell (`/cook/:id`).
@@ -70,6 +79,19 @@ export default class CookingModeView {
   readonly store = inject(CookingSessionStore);
 
   protected readonly returnTo = signal('/recipes');
+
+  /** Non-blocking Step Dependency banner for the current step; the view model owns the copy. */
+  protected readonly dependencyBanner = computed<DependencyBannerView | null>(() => {
+    const banner = this.store.dependencyBanner();
+    if (!banner) return null;
+    void this.#activeLang();
+    return buildDependencyBannerView(
+      banner,
+      this.#stepLabel(banner.prereqId),
+      this.#dependencyBannerKeys,
+      (key, params) => this.#transloco.translate<string>(key, params)
+    );
+  });
 
   protected readonly headerTitle = computed(() => {
     const step = this.store.currentStep();
@@ -133,21 +155,18 @@ export default class CookingModeView {
   /** Sage Background Timer bar pills, ordered by step, with live countdowns. */
   protected readonly timerPills = computed<readonly TimerPillView[]>(() => {
     void this.#activeLang();
-    const steps = this.store.steps();
     return buildTimerPillViews({
       timers: this.store.timers(),
-      steps,
+      steps: this.store.steps(),
       remainingFor: timer => this.store.timerRemainingSeconds(timer),
-      labelFor: stepId =>
-        stepLabelOrFallback(steps, stepId, number =>
-          this.#transloco.translate<string>('RECIPES.STEP_DEFAULT_LABEL', { number })
-        ),
+      labelFor: stepId => this.#stepLabel(stepId),
     });
   });
 
   /** The ±1 min buttons shift by the quantum `cooking-timer.ts` owns — one home for the number. */
   protected readonly adjustmentQuantumSeconds = TIMER_ADJUSTMENT_QUANTUM_SECONDS;
   protected readonly unitLabelKeys = UNIT_LABEL_KEYS;
+  protected readonly alertTriangleIcon = AlertTriangleIcon;
   protected readonly bellRingIcon = BellRingIcon;
   protected readonly checkIcon = CheckIcon;
   protected readonly chevronDownIcon = ChevronDownIcon;
@@ -177,23 +196,10 @@ export default class CookingModeView {
   // Tracked by the computeds that translate strings so they re-run on language change.
   readonly #activeLang = toSignal(this.#transloco.langChanges$, { initialValue: this.#transloco.getActiveLang() });
 
-  // Dialog copy is referenced through variables; `marker()` wraps each key for transloco extraction.
-  readonly #discardDialogKeys: SessionConfirmKeys = {
-    title: marker('COOKING.DISCARD_TITLE'),
-    body: marker('COOKING.DISCARD_BODY'),
-    action: marker('COOKING.DISCARD_ACTION'),
-  };
-
-  readonly #replaceDialogKeys: SessionConfirmKeys = {
-    title: marker('COOKING.REPLACE_TITLE'),
-    body: marker('COOKING.REPLACE_BODY'),
-    action: marker('COOKING.REPLACE_ACTION'),
-  };
-
-  readonly #restartDialogKeys: SessionConfirmKeys = {
-    title: marker('COOKING.RESTART_TITLE'),
-    body: marker('COOKING.RESTART_BODY'),
-    action: marker('COOKING.RESTART_ACTION'),
+  // Banner copy is referenced through variables; `marker()` wraps each key for transloco extraction.
+  readonly #dependencyBannerKeys = {
+    plain: marker('COOKING.DEPENDENCY_BANNER'),
+    withTimer: marker('COOKING.DEPENDENCY_BANNER_WITH_TIMER'),
   };
 
   constructor() {
@@ -213,10 +219,21 @@ export default class CookingModeView {
     if (event.key === 'ArrowLeft') {
       this.store.previous();
     } else if (event.key === 'ArrowRight') {
-      this.store.next();
+      this.advance();
     } else if (event.key === 'Escape') {
       this.exitCooking();
     }
+  }
+
+  // The single forward seam for Next and ArrowRight: only the soft dependency confirmation guards
+  // it. Previous, ArrowLeft, and jump navigations never route through here.
+  protected advance(): void {
+    const gate = this.store.dependencyGateForStep(this.store.currentStepIndex() + 1);
+    if (!gate) {
+      this.store.next();
+      return;
+    }
+    void this.#confirmDependencyAdvance(gate);
   }
 
   protected onAllStepsOpenChange(isOpen: boolean): void {
@@ -278,6 +295,12 @@ export default class CookingModeView {
     return toStepMentionIngredients(recipe.ingredients, key => this.#transloco.translate(key));
   }
 
+  #stepLabel(stepId: string): string {
+    return stepLabelOrFallback(this.store.steps(), stepId, number =>
+      this.#transloco.translate<string>('RECIPES.STEP_DEFAULT_LABEL', { number })
+    );
+  }
+
   #leaveCooking(): void {
     // Resolve before clearSession(): the 404 check reads the error state it resets.
     const target = this.#exitTarget();
@@ -293,24 +316,21 @@ export default class CookingModeView {
   }
 
   async #confirmDiscardAndExit(): Promise<void> {
-    const confirmed = await this.#openSessionConfirmDialog(this.#discardDialogKeys);
+    const confirmed = await openSessionConfirmDialog(this.#dialog, this.#transloco, DISCARD_DIALOG_KEYS);
     if (confirmed) this.#leaveCooking();
   }
 
-  #openSessionConfirmDialog(keys: SessionConfirmKeys): Promise<boolean | undefined> {
-    const ref = this.#dialog.open<CookingSessionConfirmDialog, { body: string; confirmLabel: string }, boolean>(
-      CookingSessionConfirmDialog,
-      {
-        header: this.#transloco.translate(keys.title),
-        closeLabel: this.#transloco.translate('COMMON.CLOSE'),
-        size: 'sm',
-        data: {
-          body: this.#transloco.translate(keys.body),
-          confirmLabel: this.#transloco.translate(keys.action),
-        },
-      }
+  /** The soft forward-entry confirmation: acknowledging here is what keeps later entries silent. */
+  async #confirmDependencyAdvance(gate: StepDependencyGate): Promise<void> {
+    const confirmed = await confirmDependencyAdvance(
+      this.#dialog,
+      this.#transloco,
+      gate,
+      this.#stepLabel(gate.prereqId)
     );
-    return ref.closed;
+    if (!confirmed) return;
+    this.store.acknowledgeDependency(gate.targetStepId);
+    this.store.next();
   }
 
   #watchRouteParam(): void {
@@ -349,8 +369,10 @@ export default class CookingModeView {
   }
 
   async #confirmLaunch(recipeId: string, launchPortions: number | null, kind: 'replace' | 'restart'): Promise<void> {
-    const confirmed = await this.#openSessionConfirmDialog(
-      kind === 'replace' ? this.#replaceDialogKeys : this.#restartDialogKeys
+    const confirmed = await openSessionConfirmDialog(
+      this.#dialog,
+      this.#transloco,
+      kind === 'replace' ? REPLACE_DIALOG_KEYS : RESTART_DIALOG_KEYS
     );
     if (confirmed) {
       this.#audioCue.unlock();

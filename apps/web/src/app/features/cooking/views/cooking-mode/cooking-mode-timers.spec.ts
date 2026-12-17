@@ -168,8 +168,11 @@ describe('CookingModeView timers & guards', () => {
       expect(pill?.getAttribute('data-variant')).toBe('outline');
       expect(pill?.getAttribute('data-color')).toBe('neutral');
 
-      // Jump away to another step, then use the pill to come back.
+      // Jump away to another step (acknowledging the soft confirmation the running prereq earns),
+      // then use the pill to come back.
       click(el, 'cooking-next-button');
+      await vi.advanceTimersByTimeAsync(0);
+      bodyDialogButton('cooking-session-confirm-accept-button')?.click();
       await vi.advanceTimersByTimeAsync(0);
       expect(text(el, 'cooking-step-counter')).toBe('Step 2 of 3: Set eggs');
       expect(el.querySelector('[data-testid="cooking-timer-bar"]')).not.toBeNull();

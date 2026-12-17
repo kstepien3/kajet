@@ -192,6 +192,36 @@
   }
 }
 
+// Step Dependency banner (Slice 3E): the subtle warm-amber hint at the top of the step card,
+// naming the unfinished prerequisite with an optional live countdown and a quick jump
+// (prototype `bg-[#FFF6E8] border-[#E5B869] text-[#7A4F0B]`, tokenized via --dependency-banner-*).
+// Non-blocking by design: it never dims or disables the footer controls.
+.cooking-dependency-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--dependency-banner-border);
+  border-radius: var(--radius-2xl);
+  background: var(--dependency-banner-bg);
+  color: var(--dependency-banner-fg);
+  font-size: var(--text-sm);
+  font-weight: var(--font-bold);
+}
+
+.cooking-dependency-message {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.cooking-dependency-icon {
+  flex-shrink: 0;
+  color: var(--dependency-banner-icon);
+}
+
 .cooking-card-heading {
   margin: 0 0 var(--space-2-5);
   color: var(--muted-foreground);

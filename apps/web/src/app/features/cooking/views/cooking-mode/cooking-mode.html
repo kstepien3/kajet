@@ -134,6 +134,25 @@
   } @else if (store.currentStep()) {
     <main class="cooking-main">
       <section class="cooking-card cooking-step-card">
+        @if (dependencyBanner(); as banner) {
+          <div class="cooking-dependency-banner" data-testid="cooking-dependency-banner">
+            <span class="cooking-dependency-message">
+              <zen-icon class="cooking-dependency-icon" [icon]="alertTriangleIcon" [size]="16" />
+              <span data-testid="cooking-dependency-text">{{ banner.text }}</span>
+            </span>
+            <button
+              color="warning"
+              data-testid="cooking-dependency-jump-button"
+              type="button"
+              variant="outline"
+              zen-button
+              (click)="store.goToStep(banner.prereqIndex)"
+            >
+              <span>{{ 'COOKING.DEPENDENCY_JUMP_TO_STEP' | transloco: { number: banner.prereqNumber } }}</span>
+            </button>
+          </div>
+        }
+
         @if (stepIngredientRows().length > 0) {
           <div class="cooking-ingredients-panel" data-testid="cooking-step-ingredients">
             <h2 class="cooking-card-heading">{{ 'COOKING.INGREDIENTS_IN_STEP' | transloco }}</h2>
@@ -271,7 +290,7 @@
               size="lg"
               type="button"
               zen-button
-              (click)="store.next()"
+              (click)="advance()"
             >
               <span>{{ 'COOKING.NEXT' | transloco }}</span>
               <zen-icon [icon]="chevronRightIcon" [size]="20" />

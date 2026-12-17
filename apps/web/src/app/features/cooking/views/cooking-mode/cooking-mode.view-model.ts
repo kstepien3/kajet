@@ -3,10 +3,35 @@ import type { RecipeMicroStep, RecipeResponse } from '@kajet/shared-contracts';
 
 import { toScalableIngredients, toStepTimerMinutes } from '@/features/recipes';
 
-import type { StepTimerState } from '../../cooking-session.types';
+import type { StepDependencyBanner, StepTimerState } from '../../cooking-session.types';
 import { stepOrderIndex } from '../../cooking-step-order';
 import { formatTimerCountdown, timerAdjustmentAvailability } from '../../cooking-timer';
-import type { SheetStepView, StepIngredientRow, StepTimerCardView, TimerPillView } from './cooking-mode.types';
+import type {
+  DependencyBannerView,
+  SheetStepView,
+  StepIngredientRow,
+  StepTimerCardView,
+  TimerPillView,
+} from './cooking-mode.types';
+
+/**
+ * The translated, render-ready Step Dependency banner for the store's banner data: the prereq
+ * label goes into the copy, and the timer variant only when the prereq countdown is live.
+ */
+export function buildDependencyBannerView(
+  banner: StepDependencyBanner,
+  label: string,
+  keys: { plain: string; withTimer: string },
+  translate: (key: string, params: Record<string, string | number>) => string
+): DependencyBannerView {
+  const remaining = banner.remainingSeconds;
+  const text = translate(remaining === null ? keys.plain : keys.withTimer, {
+    number: banner.prereqNumber,
+    label,
+    remaining: remaining === null ? '' : formatTimerCountdown(remaining),
+  });
+  return { prereqIndex: banner.prereqIndex, prereqNumber: banner.prereqNumber, text };
+}
 
 /** Step-scoped ingredient rows for one micro-step, scaled to the cook's portions (#37). */
 export function buildStepIngredientRows(
