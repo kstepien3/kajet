@@ -78,7 +78,8 @@
       "executor": "@angular/build:unit-test",
       "options": {
         "watch": false,
-        "providersFile": "apps/web/src/test-providers.ts"
+        "providersFile": "apps/web/src/test-providers.ts",
+        "setupFiles": ["apps/web/src/test-setup.ts"]
       }
     },
     "stylelint": {

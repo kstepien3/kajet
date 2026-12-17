@@ -33,6 +33,7 @@ export class RecipeEditorPage {
   readonly stepMentionAutocomplete: Locator;
   readonly stepMentionPopover: Locator;
   readonly stepMentionQtyInput: Locator;
+  readonly stepsError: Locator;
   readonly submitButton: Locator;
   readonly submitErrorAlert: Locator;
   readonly #page: Page;
@@ -72,6 +73,7 @@ export class RecipeEditorPage {
     this.stepMentionAutocomplete = this.#page.getByTestId('step-mention-autocomplete');
     this.stepMentionPopover = this.#page.getByTestId('step-mention-popover');
     this.stepMentionQtyInput = this.stepMentionPopover.getByLabel(/Amount in this step|Ilość w tym kroku/);
+    this.stepsError = this.#page.getByTestId('editor-steps-error');
     this.submitButton = this.#page.getByTestId('recipe-editor-submit');
     this.submitErrorAlert = this.#page.getByTestId('recipe-editor-submit-error');
   }
@@ -142,6 +144,10 @@ export class RecipeEditorPage {
     return this.#page
       .getByTestId(`editor-step-row-${index}`)
       .getByLabel(/Depends on earlier step|Zależy od wcześniejszego kroku/);
+  }
+
+  stepMentionOption(name: RegExp | string): Locator {
+    return this.stepMentionAutocomplete.getByRole('option', { name });
   }
 
   validationText(message: string): Locator {

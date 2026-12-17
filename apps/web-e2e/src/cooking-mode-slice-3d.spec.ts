@@ -187,7 +187,7 @@ test.describe('Kajet Slice 3D - Kitchen UX polish surfaces (page.clock)', () => 
 
     // The Active Cooking Banner docks in the shell slot: title, step counter, urgent timer chip.
     // The scoped locator only resolves when the banner really renders inside the dock slot.
-    await expect(shell.dockSlot.getByTestId('cooking-banner')).toBeVisible();
+    await expect(shell.dockedCookingBanner).toBeVisible();
     await expect(shell.cookingBannerTitle).toHaveText('Minimize Banner Shakshuka');
     await expect(shell.cookingBannerStep).toHaveText('Step 2 of 2: Serve');
     await expect(shell.cookingBannerTimer).toContainText('Simmer sauce');

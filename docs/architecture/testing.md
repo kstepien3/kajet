@@ -19,7 +19,6 @@ Test observable behavior, public contracts, and HTTP boundaries over internal im
 - **Universal `setup()` Factory:** Use a local `setup()` (or `async setup()`) factory inside each `describe` block instead of mutable `beforeEach`/`let` state.
 - **Zero Comment Clutter:** Omit `// Arrange`, `// Act`, `// Assert`, `// Given`, `// When`, `// Then`, and step narration; separate logical phases with single blank lines.
 - **No Private Escape Hatches:** Test public APIs, signals, and rendered DOM; avoid `(instance as any).privateMethod()`.
-- **Naming:** Phrase cases as `it('should <behavior>')` (prefer `when <condition>` for conditional behavior).
 
 ---
 
@@ -29,7 +28,8 @@ Test observable behavior, public contracts, and HTTP boundaries over internal im
 - **Component Inputs & Rendering:** Set inputs via `fixture.componentRef.setInput('key', value)` followed by `await fixture.whenStable()`. Never use `NO_ERRORS_SCHEMA` or `CUSTOM_ELEMENTS_SCHEMA`.
 - **Test Helpers:** Use `createMockUserProfile()` from `@/core/testing`; global `en`/`pl` translations from `apps/web/public/i18n/` and `provideZonelessChangeDetection()` are wired via `apps/web/src/test-providers.ts`.
 - **HTTP Boundary:** Keep feature services/stores real in component tests; stub HTTP with `provideHttpClientTesting()` and `HttpTestingController`.
-- **Shared jsdom Environment:** Web specs share one jsdom environment (the unit-test runner's `isolate` defaults to `false`), so anything a spec persists — `localStorage` session keys included — must be removed in `afterEach`, not only cleared at the top of `setup()`; likewise, a spec that reads a global another spec may have set (`history.state` launch inputs, for example) must reset it in `setup()`, or the last test of one file leaks into the first test of the next.
+- **Single-Spec Runs:** Filter web specs via `NX_DAEMON=false NX_ISOLATE_PLUGINS=false pnpm exec nx test web --output-style=static --include="**/file.spec.ts"`.
+- **Shared jsdom Environment:** Web specs share one jsdom environment (`isolate: false`); `apps/web/src/test-setup.ts` resets `localStorage`, `sessionStorage`, and `history.state` in a global `afterEach` hook so tests stay isolated without per-file teardown boilerplate.
 
 ---
 

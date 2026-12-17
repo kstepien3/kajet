@@ -95,7 +95,7 @@ test.describe('Kajet Slice 2C - Full Recipe Editor (Create / Edit & Private Impo
     await editor.stepDescriptionInput(0).press('End');
     await editor.stepDescriptionInput(0).pressSequentially(' with @Veg');
     await expect(editor.stepMentionAutocomplete).toBeVisible();
-    await editor.stepMentionAutocomplete.getByRole('option', { name: /Vegetable stock/ }).click();
+    await editor.stepMentionOption(/Vegetable stock/).click();
 
     await editor.addStepButton.click();
     await editor.stepLabelInput(1).fill('Blend smooth');
@@ -210,7 +210,7 @@ test.describe('Kajet Slice 2C - Full Recipe Editor (Create / Edit & Private Impo
     await editor.submitButton.click();
 
     await expect(editor.stepTimerBadInputHint(0)).toBeVisible();
-    await expect(page.getByTestId('editor-steps-error')).toContainText('Complete or clear the timer of step 1');
+    await expect(editor.stepsError).toContainText('Complete or clear the timer of step 1');
     await expect(page).toHaveURL(/\/recipes\/new$/);
   });
 });

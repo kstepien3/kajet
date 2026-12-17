@@ -2,7 +2,7 @@
 
 ## Core Principles
 
-1. **Enforced SCSS & CSS Rules:** `.stylelintrc.json` blocks `::ng-deep`/`/deep/`/`>>>`, unnamespaced `@use`, raw colors/hex/color functions, raw `rem`/`px`/`em` values on `font-size`/`padding*`/`margin*`/`gap*`, custom property declarations (`/^--/`), and `zen-*` element selectors outside `apps/web/src/theme/` (with `apps/web/src/app/shared/ui/` exempted for primitive contracts).
+1. **Theme Boundary:** `.stylelintrc.json` owns SCSS/token enforcement (`apps/web/src/theme/` and `@ui/*` hold `--*` declarations and `zen-*` selectors).
 2. **All Shared UI in `@ui/*`:** Generic primitives live in `apps/web/src/app/shared/ui/`. Features must not write raw ad-hoc buttons, inputs, or duplicate form controls.
 3. **Centralized Theme Contracts & Variant APIs:** Global `--zen-*` contracts and surface/domain theme rules live in `apps/web/src/theme/` (`_zen-contracts.scss`, `_surfaces.scss`, `_meal-slots.scss`). Feature and domain stylesheets consume tokens via `var(--...)` and set only layout/positioning (`flex`, `grid`, `width`, `margin`) on `@ui/*` hosts; visual variants and sizes are configured via standard `@ui/*` `@Input()` APIs (`variant`, `size`, `shape`, `zen-segmented`) and the generic `.surface-card` / `.surface-sunken` / `.action-bar` / `.compact-controls` theme classes plus the `.timer-pill` control tier (solid `--card` pill fill painted by each Background Timer pill container inside the timer bar).
 4. **Self-Styling Slotted Elements:** Compound components style their own `:host`; parents never pierce projected children.
@@ -32,4 +32,4 @@
 - **Minimum `40px` (`2.5rem`) touch targets** on interactive controls (`button[zen-button]` default height, `zen-chip[size="md"]`, `zen-input`, `zen-select`, switches; Cooking Mode primary actions may opt into `48px` / `3rem` via `size="lg"`). Opt-in prototype tiers: Cooking Mode footer action-bar buttons `54px` (the `.action-bar` theme contract re-declares `--zen-button-height` on the nav), Kartka CTAs `56px` (`size="xl"`), and portion steppers `44px` (`.compact-controls`). `zen-chip[size="sm"]` (`1.75rem`) is an explicit compact exception.
 - **Explicit text labels alongside icons** on navigation, toolbars, and primary actions.
 - **Button/menu alternatives for every gesture** (never rely on swipe-only or hover-only interactions).
-- **Vendored Icons:** Import icons exclusively from `@ui/icon/icons` (`lucide-static/icons/*.svg` re-exported in PascalCase, enforced by ESLint).
+- **Vendored Icons:** Import icons from `@ui/icon/icons` (`lucide-static/icons/*.svg` re-exported in PascalCase).

@@ -124,15 +124,9 @@ test.describe('Kajet Slice 2B - Cookbook Grid, Tag/Slot Filtering & Kartka z Kaj
 
     await expect(shakshukaCard).toContainText('Breakfast');
     await expect(shakshukaCard).toContainText('Private');
-    await expect(shakshukaCard.getByTestId('recipe-photo-fallback')).toHaveAttribute(
-      'src',
-      '/images/recipe-placeholder.jpeg'
-    );
+    await expect(recipes.cardPhotoFallback(shakshukaCard)).toHaveAttribute('src', '/images/recipe-placeholder.jpeg');
     await expect(shakshukaCard).not.toContainText('kcal');
-    await expect(pieCard.getByTestId('recipe-photo-fallback')).toHaveAttribute(
-      'src',
-      '/images/recipe-placeholder.jpeg'
-    );
+    await expect(recipes.cardPhotoFallback(pieCard)).toHaveAttribute('src', '/images/recipe-placeholder.jpeg');
     await expect(pieCard).not.toContainText('Private');
 
     const slotBox = await recipes.slotFilter('all').boundingBox();

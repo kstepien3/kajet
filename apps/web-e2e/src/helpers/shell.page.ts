@@ -21,6 +21,7 @@ export class ShellPage {
   readonly mobileMacroSwitch: Locator;
   readonly mainHeading: Locator;
   readonly dockSlot: Locator;
+  readonly dockedCookingBanner: Locator;
   readonly cookingBanner: Locator;
   readonly cookingBannerLink: Locator;
   readonly cookingBannerTitle: Locator;
@@ -52,6 +53,7 @@ export class ShellPage {
     this.mobileMacroSwitch = this.#page.getByTestId('mobile-macro-mode-toggle').getByRole('switch');
     this.mainHeading = this.#page.getByRole('heading', { level: 1 });
     this.dockSlot = this.#page.getByTestId('app-shell-dock-slot');
+    this.dockedCookingBanner = this.dockSlot.getByTestId('cooking-banner');
     this.cookingBanner = this.#page.getByTestId('cooking-banner');
     this.cookingBannerLink = this.#page.getByTestId('cooking-banner-link');
     this.cookingBannerTitle = this.#page.getByTestId('cooking-banner-title');

@@ -320,7 +320,7 @@ test.describe('Kajet Slice 3E - Step Dependencies in Cooking Mode (page.clock)',
     await shell.desktopMacroSwitch.click();
     await recipes.startCookingButton.click();
     await expect(page).toHaveURL(new RegExp(`/cook/${recipe.id}$`));
-    await expect(page.getByText(/kcal/i)).toHaveCount(0);
+    await expect(cooking.kcalText).toHaveCount(0);
 
     await cooking.timerToggleButton.click();
     await expect(cooking.timerCountdown).toHaveText('06:00');

@@ -79,6 +79,10 @@ export class RecipesPage {
     return card.getByText(tag).first();
   }
 
+  cardPhotoFallback(card: Locator): Locator {
+    return card.getByTestId('recipe-photo-fallback');
+  }
+
   slotFilter(slot: 'all' | 'breakfast' | 'lunch_dinner' | 'supper' | 'snack_other'): Locator {
     return this.#page.getByTestId(`recipes-slot-filter-${slot}`);
   }

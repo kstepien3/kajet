@@ -14,12 +14,13 @@
 ## Angular & State Conventions
 
 - **Standalone & Zoneless:** Omit `standalone: true` and `ChangeDetectionStrategy.OnPush` (both default in Angular v22). Use `provideZonelessChangeDetection()`.
-- **Signals & Effects:** Use `input()`, `model()`, `output()`, `computed()`, `signal()`, and constructor `effect()`. Declare host bindings in the `@Component`/`@Directive` `host` property.
+- **Signals & Effects:** Use `input()`, `model()`, `output()`, `computed()`, `signal()`, and constructor initialization/`effect()` instead of lifecycle hooks like `ngOnInit`. Declare host bindings in the `@Component`/`@Directive` `host` property.
+- **Component & Dialog Inputs:** Keep feature/presentational components store-free via `input()` and `output()` rather than injecting feature stores directly. Pass dialog inputs via `ZenDialogService.open(Comp, { inputs })` and normal signal `input()`s instead of `ZEN_DIALOG_DATA`.
 - **Forms:** Use Signal Forms (`@angular/forms/signals`: `form()`, `[formRoot]`, `[formField]`). For forms backed by `@kajet/shared-contracts` Zod schemas, call `applyZodSchema` to wire validation and control metadata in one place; use `required()` / `min()` / `max()` for bespoke, non-contract fields.
 - **State Management:** Use `@ngrx/signals` `signalStore` with `withState`, `withComputed`, `withMethods` (`rxMethod` + `tapResponse`), and call `signalStoreDevtools('<StoreName>', store)` inside `withHooks({ onInit })`.
-- **Templates:** Use native `@if`, `@for (...; track ...)`, `@switch`, `[class]`, `[style]`, `NgOptimizedImage`, and `AsyncPipe`. Never add `<!-- eslint-disable-next-line -->` in HTML templates.
+- **Templates:** Use native `@if`, `@for (...; track ...)`, `@switch`, `[class]`, `[style]`, `NgOptimizedImage`, and `AsyncPipe`.
 - **TypeScript:** Use `#field` ECMAScript private fields over `private` in frontend classes; use `unknown` instead of `any` and avoid `as` assertions in production code. Exception: Angular view queries (`viewChildren`, `viewChild`, etc.) reject ES private fields (NG1053) — declare those `private`/`protected` with a short comment explaining why.
-- **Co-located Types:** Non-trivial local interfaces and type aliases live in a sibling `<name>.types.ts` next to the module that consumes them (enforced repo-wide by the `kajetShared/max-local-types` ESLint rule), keeping component and service files focused on logic.
+- **Co-located Types:** Non-trivial local interfaces and type aliases live in a sibling `<name>.types.ts` next to the module that consumes them, keeping component and service files focused on logic.
 
 ---
 
@@ -41,4 +42,5 @@ Always lazy-load features via `loadComponent` or `loadChildren`. `core/` may onl
 
 - Supported languages: `en` (default) and `pl`, stored in `apps/web/public/i18n/{en,pl}.json` using nested `UPPER_SNAKE` keys (`THEME.LIGHT`).
 - Keep templates free of hardcoded user-facing copy; run `pnpm run i18n:extract` / `pnpm run i18n:find` when adding keys.
+- Track `this.#transloco.activeLang()` directly inside `computed()` when a signal derives translated strings.
 - `@kajet/nutrition-engine` stays i18n-agnostic: pass translated unit maps (`unitLabels`) into formatters such as `formatConvertedEatAmount` and `parseStepTextSegments` rather than slicing default suffixes.

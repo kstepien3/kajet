@@ -128,6 +128,42 @@ const noLongComputedRule = {
   },
 };
 
+const noTranslocoLangChangesRule = {
+  meta: {
+    type: 'problem',
+    docs: {
+      description: 'Disallow `langChanges$` reads; use `TranslocoService.activeLang()` signal directly.',
+    },
+    schema: [],
+    messages: {
+      noLangChanges: 'Use `TranslocoService.activeLang()` signal directly instead of `langChanges$`.',
+    },
+  },
+  create(context) {
+    return {
+      'MemberExpression[property.name="langChanges$"]'(node) {
+        context.report({ node, messageId: 'noLangChanges' });
+      },
+    };
+  },
+};
+
+const LUCIDE_RESTRICTED_IMPORT = {
+  name: 'lucide-static',
+  message: 'Import icons via `@ui/icon/icons` instead, so the app bundles only the vendored SVGs.',
+};
+
+const CROSS_FEATURE_BARREL_PATTERN = {
+  group: ['@/features/*/*', '@/features/*/**'],
+  message: 'Import cross-feature symbols from the `@/features/<feature>` barrel (docs/architecture/features.md).',
+};
+
+const CROSS_FEATURE_SPEC_BARREL_PATTERN = {
+  group: ['@/features/*/*', '@/features/*/**', '!@/features/*/testing'],
+  message:
+    'Import cross-feature symbols from `@/features/<feature>` or `@/features/<feature>/testing` (docs/architecture/features.md).',
+};
+
 export default defineConfig([
   ...nx.configs['flat/angular'],
   ...nx.configs['flat/angular-template'],
@@ -153,6 +189,7 @@ export default defineConfig([
       kajet: {
         rules: {
           'no-long-computed': noLongComputedRule,
+          'no-transloco-lang-changes': noTranslocoLangChangesRule,
         },
       },
     },
@@ -178,13 +215,56 @@ export default defineConfig([
       '@angular-eslint/prefer-signals': 'warn',
       '@angular-eslint/prefer-standalone': 'warn',
       'kajet/no-long-computed': 'warn',
+      'kajet/no-transloco-lang-changes': 'error',
       'no-restricted-imports': [
         'error',
         {
-          paths: [
+          paths: [LUCIDE_RESTRICTED_IMPORT],
+          patterns: [CROSS_FEATURE_BARREL_PATTERN],
+        },
+      ],
+    },
+  },
+  {
+    files: ['src/app/**/*.spec.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [LUCIDE_RESTRICTED_IMPORT],
+          patterns: [CROSS_FEATURE_SPEC_BARREL_PATTERN],
+        },
+      ],
+    },
+  },
+  {
+    files: ['src/app/shared/ui/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [LUCIDE_RESTRICTED_IMPORT],
+          patterns: [
             {
-              name: 'lucide-static',
-              message: 'Import icons via `@ui/icon/icons` instead, so the app bundles only the vendored SVGs.',
+              group: ['@/core', '@/core/**', '@shared/*', '@shared/**', '@/features/*', '@/features/**'],
+              message: 'Tier 1 `@ui/*` primitives must remain domain-agnostic (docs/architecture/features.md).',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ['src/app/shared/layouts/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [LUCIDE_RESTRICTED_IMPORT],
+          patterns: [
+            {
+              group: ['@/features/*', '@/features/**'],
+              message: 'Tier 2 `shared/layouts/` must stay dumb shells without importing Tier 4 features.',
             },
           ],
         },
