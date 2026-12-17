@@ -64,3 +64,15 @@ export interface AggregatedShoppingItem {
   aisle: string;
   memberIds: string[];
 }
+
+/** One Meal Plan Entry's contribution to a day's macro totals. */
+export interface DailyMacroEntry {
+  /**
+   * Personal macros for the entry (recipe, compound, or quick), pre-computed by the
+   * caller. `null` when macros are unavailable, e.g. a recipe without cached macros
+   * or a deleted-recipe history row.
+   */
+  macros: MacroTotals | null;
+  /** Entries flagged `eatingOut` contribute zero. */
+  eatingOut?: boolean;
+}
