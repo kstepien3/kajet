@@ -168,19 +168,6 @@
   font-weight: var(--font-extrabold);
 }
 
-// Preview state (#39): a calm waiting badge above the read-only step card. The live-region
-// wrapper stays mounted so the badge is announced; `:empty` keeps it out of the flex gap.
-.cooking-preview-live {
-  display: flex;
-  width: 100%;
-  max-width: 48rem;
-  margin-inline: auto;
-
-  &:empty {
-    display: none;
-  }
-}
-
 .cooking-main {
   display: flex;
   flex: 1;
@@ -345,11 +332,6 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: var(--space-3);
-}
-
-// While a dependency preview is open, the footer's single primary control spans both columns.
-.cooking-back-to-latest {
-  grid-column: 1 / -1;
 }
 
 // The footer nav's 54px tier, paper Previous fill, and 0.4 disabled opacity are the

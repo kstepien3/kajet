@@ -5,7 +5,6 @@ import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { marker } from '@jsverse/transloco-keys-manager/marker';
 import { parseStepTextSegments, type StepMentionIngredientInput, type StepTextSegment } from '@kajet/nutrition-engine';
 import { ZenAlert } from '@ui/alert';
-import { ZenBadge } from '@ui/badge';
 import { ZenButton } from '@ui/button';
 import { ZenDialogService } from '@ui/dialog';
 import { ZenDrawer } from '@ui/drawer';
@@ -16,7 +15,6 @@ import {
   ChevronDownIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
-  ClockIcon,
   ListPlusIcon,
   MinusIcon,
   PauseIcon,
@@ -63,7 +61,7 @@ import {
  */
 @Component({
   selector: 'app-cooking-mode',
-  imports: [AllStepsDrawer, TranslocoPipe, ZenAlert, ZenBadge, ZenButton, ZenDrawer, ZenIcon],
+  imports: [AllStepsDrawer, TranslocoPipe, ZenAlert, ZenButton, ZenDrawer, ZenIcon],
   host: { '(window:keydown)': 'onKeydown($event)' },
   templateUrl: './cooking-mode.html',
   styleUrl: './cooking-mode.scss',
@@ -72,19 +70,6 @@ export default class CookingModeView {
   readonly store = inject(CookingSessionStore);
 
   protected readonly returnTo = signal('/recipes');
-
-  /** The step rendered in the main card: the active step, or the read-only preview target while gated. */
-  protected readonly displayedStep = computed(() =>
-    this.store.isPreviewingNext() ? this.store.previewStep() : this.store.currentStep()
-  );
-
-  protected readonly previewBadgeText = computed(() => {
-    void this.#activeLang();
-    const waitNumber = this.store.previewWaitStepNumber();
-    return waitNumber === null
-      ? this.#transloco.translate('COOKING.PREVIEW_STEP')
-      : this.#transloco.translate('COOKING.PREVIEW_WAITING_FOR_STEP', { number: waitNumber });
-  });
 
   protected readonly headerTitle = computed(() => {
     const step = this.store.currentStep();
@@ -98,7 +83,7 @@ export default class CookingModeView {
   });
 
   protected readonly stepIngredientRows = computed<readonly StepIngredientRow[]>(() => {
-    const step = this.displayedStep();
+    const step = this.store.currentStep();
     const recipe = this.store.recipe();
     if (!step || !recipe) return [];
     void this.#activeLang();
@@ -111,7 +96,7 @@ export default class CookingModeView {
   });
 
   protected readonly stepSegments = computed<readonly StepTextSegment[]>(() => {
-    const step = this.displayedStep();
+    const step = this.store.currentStep();
     const recipe = this.store.recipe();
     if (!step || !recipe) return [];
     void this.#activeLang();
@@ -136,9 +121,9 @@ export default class CookingModeView {
     });
   });
 
-  /** Countdown card for the displayed step when it carries `timerSeconds` (prototype timer card). */
+  /** Countdown card for the current step when it carries `timerSeconds` (prototype timer card). */
   protected readonly stepTimerCard = computed<StepTimerCardView | null>(() => {
-    const step = this.displayedStep();
+    const step = this.store.currentStep();
     if (!step?.timerSeconds) return null;
     const timer = this.store.timers()[step.id] ?? null;
     const remaining = timer ? this.store.timerRemainingSeconds(timer) : step.timerSeconds;
@@ -168,7 +153,6 @@ export default class CookingModeView {
   protected readonly chevronDownIcon = ChevronDownIcon;
   protected readonly chevronLeftIcon = ChevronLeftIcon;
   protected readonly chevronRightIcon = ChevronRightIcon;
-  protected readonly clockIcon = ClockIcon;
   protected readonly listPlusIcon = ListPlusIcon;
   protected readonly minusIcon = MinusIcon;
   protected readonly pauseIcon = PauseIcon;
@@ -226,14 +210,6 @@ export default class CookingModeView {
       return;
     }
     if (document.querySelector('dialog[open]')) return;
-    if (this.store.isPreviewingNext()) {
-      // Preview-gated Step Dependency (#39): ArrowRight is a no-op while previewing;
-      // ArrowLeft/Escape close the preview and return to the active step.
-      if (event.key === 'ArrowLeft' || event.key === 'Escape') {
-        this.store.closePreview();
-      }
-      return;
-    }
     if (event.key === 'ArrowLeft') {
       this.store.previous();
     } else if (event.key === 'ArrowRight') {

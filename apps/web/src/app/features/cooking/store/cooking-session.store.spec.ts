@@ -156,7 +156,7 @@ describe('CookingSessionStore', () => {
 
   it('should move between steps with next and previous, clamping at both ends', () => {
     const { store, httpTesting } = setup();
-    // Dependency-free fixture: this test isolates navigation clamping, not the 3C preview gate.
+    // Dependency-free fixture: this test isolates navigation clamping from the step-dependency surfaces.
     const recipe = createDependencyFreeCookingRecipe();
 
     loadRecipe(store, httpTesting, recipe.id).flush(recipe);
@@ -198,7 +198,7 @@ describe('CookingSessionStore', () => {
 
   it('should not auto-complete timer steps on Next but should complete steps without timers', () => {
     const { store, httpTesting } = setup();
-    // Dependency-free fixture: this test isolates auto-complete-on-Next, not the 3C preview gate.
+    // Dependency-free fixture: this test isolates auto-complete-on-Next from the dependency surfaces.
     const recipe = createDependencyFreeCookingRecipe();
 
     loadRecipe(store, httpTesting, recipe.id).flush(recipe);
@@ -251,7 +251,6 @@ describe('CookingSessionStore', () => {
     expect(store.currentStepIndex()).toBe(0);
     expect(store.completedStepIds()).toEqual([]);
     expect(store.isAllStepsOpen()).toBe(false);
-    expect(store.isPreviewingNext()).toBe(false);
 
     httpTesting.expectOne(`/api/recipes/${first.id}`).flush(first);
     expect(store.cookPortions()).toBe(4);

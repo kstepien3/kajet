@@ -15,12 +15,6 @@ export interface CookingSessionState {
   /** Steps completed solely by timer expiry; `Reset` un-marks completion only for these. */
   autoCompletedStepIds: readonly string[];
   isAllStepsOpen: boolean;
-  /**
-   * True while `Next` on a step whose `dependsOnStepId` dependency is still incomplete shows a
-   * read-only preview of the next step instead of advancing (Slice 3C preview-gated navigation).
-   * Ephemeral UI state: never persisted, so a reload always returns to the active step.
-   */
-  isPreviewingNext: boolean;
   timers: Readonly<Record<string, StepTimerState>>;
   isMuted: boolean;
   /** Ticked once per second while any timer runs; drives live countdowns without state churn. */
@@ -46,7 +40,6 @@ export const initialCookingSessionState: CookingSessionState = {
   completedStepIds: [],
   autoCompletedStepIds: [],
   isAllStepsOpen: false,
-  isPreviewingNext: false,
   timers: {},
   isMuted: false,
   nowMs: Date.now(),
@@ -65,17 +58,6 @@ export function effectivePortionCount(cookPortions: number | null, recipe: Recip
 /** Portions divided by base servings; 1 when the base is unknown or non-positive. */
 export function scaleFactorFor(effectivePortions: number, baseServings: number): number {
   return baseServings <= 0 ? 1 : effectivePortions / baseServings;
-}
-
-/**
- * 1-based position of the current step's `dependsOnStepId` dependency within the ordered steps,
- * for the preview header; `null` when the step has no dependency or it is not among the steps.
- */
-export function dependencyStepNumber(steps: readonly RecipeMicroStep[], currentStepIndex: number): number | null {
-  const dependencyId = steps[currentStepIndex]?.dependsOnStepId;
-  if (!dependencyId) return null;
-  const index = steps.findIndex(step => step.id === dependencyId);
-  return index < 0 ? null : index + 1;
 }
 
 /** Maps a recipe fetch rejection to an i18n key; raw server text is never surfaced to the user. */
@@ -108,7 +90,6 @@ function baseLaunchPatch(cookPortions: number | null): Partial<CookingSessionSta
     completedStepIds: [],
     autoCompletedStepIds: [],
     isAllStepsOpen: false,
-    isPreviewingNext: false,
     timers: {},
     isMuted: false,
     nowMs: Date.now(),

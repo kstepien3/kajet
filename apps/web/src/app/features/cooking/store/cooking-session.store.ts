@@ -27,7 +27,6 @@ import { AudioCueService } from '../services/audio-cue.service';
 import { CookingSessionStorageService } from '../services/cooking-session-storage.service';
 import {
   type CookingSessionLaunchInput,
-  dependencyStepNumber,
   effectivePortionCount,
   expiryToastParams,
   initialCookingSessionState,
@@ -44,7 +43,7 @@ import {
 export const CookingSessionStore = signalStore(
   { providedIn: 'root' },
   withState(initialCookingSessionState),
-  withComputed(({ recipe, cookPortions, currentStepIndex, error, timers, isPreviewingNext }) => {
+  withComputed(({ recipe, cookPortions, currentStepIndex, error, timers }) => {
     const steps = computed(() => sortedSteps(recipe()));
     const effectivePortions = computed(() => effectivePortionCount(cookPortions(), recipe()));
 
@@ -57,10 +56,6 @@ export const CookingSessionStore = signalStore(
       currentStepId: computed(() => steps()[currentStepIndex()]?.id ?? null),
       isFirstStep: computed(() => currentStepIndex() === 0),
       isLastStep: computed(() => steps().length > 0 && currentStepIndex() >= steps().length - 1),
-      /** The read-only preview target: the next step, exposed only while a gated `Next` holds the preview open. */
-      previewStep: computed(() => (isPreviewingNext() ? (steps()[currentStepIndex() + 1] ?? null) : null)),
-      /** 1-based number of the current step's incomplete `dependsOnStepId` dependency, for the preview header. */
-      previewWaitStepNumber: computed(() => dependencyStepNumber(steps(), currentStepIndex())),
       // A 404 means the default returnTo (/recipes/:id) points at the missing recipe too.
       isRecipeMissing: computed(() => error() === marker('ERRORS.RECIPE_NOT_FOUND')),
       /** True while any timer runs or sits finished-but-unacknowledged (Close/switch guards). */
@@ -212,16 +207,13 @@ export const CookingSessionStore = signalStore(
         return remainingSecondsFor(timer, store.nowMs());
       },
 
-      /** Jump to a step via the progress strip or a Background Timer pill. */
+      /** Jump to a step via the progress strip, the dependency banner's quick jump, or a Background Timer pill. */
       goToStep(index: number): void {
         const total = store.recipe()?.steps.length ?? 0;
         if (total === 0 || index < 0 || index >= total) return;
-        if (index === store.currentStepIndex()) {
-          patchState(store, { isPreviewingNext: false });
-          return;
-        }
+        if (index === store.currentStepIndex()) return;
 
-        patchState(store, { currentStepIndex: index, isPreviewingNext: false });
+        patchState(store, { currentStepIndex: index });
         persist();
       },
 
@@ -229,43 +221,25 @@ export const CookingSessionStore = signalStore(
         const total = store.recipe()?.steps.length ?? 0;
         const current = store.currentStepIndex();
         if (total === 0 || current >= total - 1) return;
-        // While a dependency preview is open, Next never advances further (ArrowRight is a no-op).
-        if (store.isPreviewingNext()) return;
-
-        // Preview-gated Step Dependency (#39): an incomplete `dependsOnStepId` dependency holds
-        // Next on a read-only preview of the next step; completion comes only from auto-complete-
-        // on-Next (3A) and timer expiry (3B) — there is no manual override.
-        const leaving = store.currentStep();
-        const dependencyId = leaving?.dependsOnStepId;
-        if (dependencyId && !store.completedStepIds().includes(dependencyId)) {
-          patchState(store, { isPreviewingNext: true });
-          return;
-        }
 
         // Prototype guard (#37 close-out): a step carrying `timerSeconds` is NOT auto-completed
         // by Next — it completes on timer expiry instead. The prototype simply skips the mark.
+        const leaving = store.currentStep();
         const leavingId = leaving?.id ?? null;
         const done = store.completedStepIds();
         const completesOnLeave = leaving !== null && leaving.timerSeconds === undefined;
         patchState(store, {
           currentStepIndex: current + 1,
-          isPreviewingNext: false,
           completedStepIds:
             leavingId !== null && completesOnLeave && !done.includes(leavingId) ? [...done, leavingId] : done,
         });
         persist();
       },
 
-      /** Closes the dependency preview, restoring the normal Previous / Next row on the active step. */
-      closePreview(): void {
-        if (!store.isPreviewingNext()) return;
-        patchState(store, { isPreviewingNext: false });
-      },
-
       previous(): void {
         const current = store.currentStepIndex();
         if (current <= 0) return;
-        patchState(store, { currentStepIndex: current - 1, isPreviewingNext: false });
+        patchState(store, { currentStepIndex: current - 1 });
         persist();
       },
 

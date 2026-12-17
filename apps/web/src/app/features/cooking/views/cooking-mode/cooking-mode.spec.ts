@@ -9,7 +9,7 @@ import { createDependencyFreeCookingRecipe, createMockCookingRecipe } from '../.
 
 describe('CookingModeView', () => {
   const recipe = createMockCookingRecipe();
-  // Navigation/rendering specs isolate their concern from the 3C preview gate (step-2 depends on step-1).
+  // Navigation/rendering specs isolate their concern from the step-dependency surfaces (step-2 depends on step-1).
   const dependencyFreeRecipe = createDependencyFreeCookingRecipe();
 
   it('should render the header, step counter with label, and step-scoped scaled ingredients from history.state', async () => {

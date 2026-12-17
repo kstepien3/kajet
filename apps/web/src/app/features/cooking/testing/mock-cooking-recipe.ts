@@ -99,7 +99,7 @@ export function createMockCookingRecipe(overrides: Partial<RecipeResponse> = {})
 
 /**
  * The shared fixture with every `dependsOnStepId` stripped, for specs exercising step
- * navigation, auto-completion, or rendering without the Slice 3C preview gate in the way.
+ * navigation, auto-completion, or rendering without the step-dependency surfaces in the way.
  */
 export function createDependencyFreeCookingRecipe(overrides: Partial<RecipeResponse> = {}): RecipeResponse {
   const recipe = createMockCookingRecipe(overrides);

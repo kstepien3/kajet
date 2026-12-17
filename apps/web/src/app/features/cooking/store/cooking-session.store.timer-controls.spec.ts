@@ -216,7 +216,7 @@ describe('CookingSessionStore timer controls (adjust & dismiss)', () => {
     httpTesting.verify();
   });
 
-  it('should keep the dependency gate per the completion state after dismissing a finished timer', () => {
+  it('should keep the expiry completion after dismissing a finished timer', () => {
     vi.useFakeTimers();
     const { store, httpTesting } = setup();
     // step-2 depends on step-1, which completes by timer expiry.
@@ -229,13 +229,12 @@ describe('CookingSessionStore timer controls (adjust & dismiss)', () => {
     store.next();
     expect(store.currentStepIndex()).toBe(1);
 
-    // Dismiss is UI cleanup: the expiry completion survives, so the gate stays released.
+    // Dismiss is UI cleanup: the expiry completion survives.
     store.dismissTimer('step-1');
     expect(store.completedStepIds()).toEqual(['step-1']);
 
     store.next();
     expect(store.currentStepIndex()).toBe(2);
-    expect(store.isPreviewingNext()).toBe(false);
     httpTesting.verify();
   });
 });
