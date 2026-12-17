@@ -16,9 +16,9 @@
 
       <div class="sheet-step-content">
         <div class="sheet-step-title-row">
-          <span class="sheet-step-label">
-            {{ item.label || ('RECIPES.STEP_DEFAULT_LABEL' | transloco: { number: item.number }) }}
-          </span>
+          @if (item.label) {
+            <span class="sheet-step-label">{{ item.label }}</span>
+          }
           @if (item.timerMinutes; as timerMin) {
             <span class="sheet-step-timer">
               <zen-icon [icon]="clockIcon" [size]="12" />

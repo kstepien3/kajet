@@ -118,6 +118,30 @@ describe('mostUrgentTimerChip', () => {
     expect(chip?.label).toBe('Step 3');
   });
 
+  it('should dedup a default-style step label to the translated fallback', () => {
+    // A step labeled "Krok 1" at position 1 repeats the default name: the chip must show the
+    // UI-language fallback ("Step 1"), never the raw redundant label.
+    const chip = mostUrgentTimerChip({
+      timers: { 'step-1': timer({ stepId: 'step-1', remainingSeconds: 45, isRunning: true }) },
+      steps: [{ id: 'step-1', label: 'Krok 1' }],
+      remainingFor: REMAINING,
+      fallbackLabel: FALLBACK_LABEL,
+    });
+
+    expect(chip?.label).toBe('Step 1');
+  });
+
+  it('should keep a distinct label even when it resembles the default name', () => {
+    const chip = mostUrgentTimerChip({
+      timers: { 'step-2': timer({ stepId: 'step-2', remainingSeconds: 45, isRunning: true }) },
+      steps: [{ id: 'step-2', label: 'Step 2x' }],
+      remainingFor: REMAINING,
+      fallbackLabel: FALLBACK_LABEL,
+    });
+
+    expect(chip?.label).toBe('Step 2x');
+  });
+
   it('should clamp the fallback number for a timer whose step vanished from the recipe', () => {
     const chip = mostUrgentTimerChip({
       timers: { 'ghost-step': timer({ stepId: 'ghost-step', remainingSeconds: 10, isRunning: true }) },

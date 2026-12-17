@@ -111,6 +111,33 @@ describe('ActiveCookingBanner', () => {
     httpTesting.verify();
   });
 
+  it('should omit the redundant default-style step label from the banner step text', async () => {
+    const harness = await setup();
+    seed();
+    const recipe = createMockCookingRecipe({
+      steps: [
+        {
+          id: 'step-1',
+          order: 0,
+          label: 'Krok 1',
+          stepText: 'Simmer the sauce until thick.',
+          timerSeconds: 360,
+          isBackground: true,
+          ingredientIds: [],
+        },
+        { id: 'step-2', order: 1, label: 'Serve', stepText: 'Serve hot.', isBackground: false, ingredientIds: [] },
+      ],
+    });
+
+    harness.store.hydratePersistedSession();
+    harness.httpTesting.expectOne(`/api/recipes/${MOCK_COOKING_RECIPE_ID}`).flush(recipe);
+    await harness.fixture.whenStable();
+
+    // "Krok 1" at position 1 repeats the default name: the counter stands alone, ": " never appears.
+    expect(text(harness.el, 'cooking-banner-step')).toBe('Step 1 of 2');
+    harness.httpTesting.verify();
+  });
+
   it('should stay hidden without a stored session and while the recipe fetch is loading', async () => {
     const { fixture, el, store, httpTesting } = await setup();
 

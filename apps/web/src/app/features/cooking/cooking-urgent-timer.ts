@@ -1,12 +1,12 @@
 import type { StepTimerState } from './cooking-session.types';
-import { stepLabelOrFallback } from './cooking-step-label';
+import { distinctStepLabelFor } from './cooking-step-label';
 import { stepOrderIndex } from './cooking-step-order';
 import { formatTimerCountdown } from './cooking-timer';
 
 /** The Active Cooking Banner's most-urgent Background Timer, ready to render as a chip. */
 export interface UrgentTimerChipView {
   readonly stepId: string;
-  /** The step's display label: its own label, else the translated "Step N" fallback. */
+  /** The step's distinct display label (redundant default names dropped), else the "Step N" fallback. */
   readonly label: string;
   /** The timer's remaining time formatted `MM:SS` / `HH:MM:SS`. */
   readonly countdown: string;
@@ -44,8 +44,19 @@ export function mostUrgentTimerChip(args: {
 
   return {
     stepId: mostUrgent.stepId,
-    label: stepLabelOrFallback(args.steps, mostUrgent.stepId, args.fallbackLabel),
+    label: chipLabel(args.steps, mostUrgent.stepId, args.fallbackLabel),
     countdown: formatTimerCountdown(args.remainingFor(mostUrgent)),
     isFinishedUnacknowledged: isUrgentlyFinished(mostUrgent),
   };
+}
+
+/** The chip's label: the distinct step label, else the translated "Step N" fallback. */
+function chipLabel(
+  steps: readonly { readonly id: string; readonly label?: string }[],
+  stepId: string,
+  fallbackLabel: (stepNumber: number) => string
+): string {
+  const index = steps.findIndex(step => step.id === stepId);
+  const stepNumber = Math.max(index + 1, 1);
+  return distinctStepLabelFor(steps, stepId) || fallbackLabel(stepNumber);
 }

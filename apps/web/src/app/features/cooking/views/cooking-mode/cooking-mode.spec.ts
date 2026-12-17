@@ -161,6 +161,30 @@ describe('CookingModeView', () => {
     httpTesting.verify();
   });
 
+  it('should hide the redundant default-style label in the all-steps sheet', async () => {
+    const { el, fixture, httpTesting } = await setup({
+      recipe: createMockCookingRecipe({
+        steps: [
+          { id: 'step-1', order: 0, label: 'Step 1', stepText: 'First.', isBackground: false, ingredientIds: [] },
+          { id: 'step-2', order: 1, label: 'Krok 2', stepText: 'Second.', isBackground: false, ingredientIds: [] },
+          { id: 'step-3', order: 2, label: 'Season', stepText: 'Third.', isBackground: false, ingredientIds: [] },
+        ],
+      }),
+    });
+
+    click(el, 'cooking-all-steps-button');
+    await fixture.whenStable();
+
+    const steps = el.querySelectorAll('[data-testid="cooking-sheet-step"]');
+    // "Step 1" at position 1 and "Krok 2" at position 2 repeat their default names: hidden,
+    // the number badge carries them; only the distinct label renders.
+    expect(steps[0]?.querySelector('.sheet-step-label')).toBeNull();
+    expect(steps[1]?.querySelector('.sheet-step-label')).toBeNull();
+    expect(steps[2]?.querySelector('.sheet-step-label')?.textContent?.trim()).toBe('Season');
+
+    httpTesting.verify();
+  });
+
   it('should not render a step-progress strip in the footer or the header', async () => {
     const { el, httpTesting } = await setup();
 
@@ -191,7 +215,9 @@ describe('CookingModeView', () => {
     expect(steps[0]?.textContent).toContain('Simmer sauce');
     expect(steps[0]?.textContent).toContain('6 min timer');
     expect(steps[0]?.textContent).toContain('10 ml Olive oil');
-    expect(steps[2]?.textContent).toContain('Step 3');
+    // Step 3 carries no label: the number badge already says "3", so no redundant label text.
+    expect(steps[2]?.querySelector('.sheet-step-label')).toBeNull();
+    expect(steps[2]?.querySelector('.sheet-step-number')?.textContent?.trim()).toBe('3');
     expect(steps[2]?.textContent).toContain('Serve hot with crusty bread.');
 
     expect(sheet?.querySelectorAll('button').length).toBe(1);

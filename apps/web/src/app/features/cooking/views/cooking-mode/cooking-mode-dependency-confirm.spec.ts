@@ -5,6 +5,7 @@ import {
   setupCookingModeView as setup,
   text,
 } from '../../testing/cooking-mode-view-harness';
+import { createMockCookingRecipe } from '../../testing/mock-cooking-recipe';
 
 describe('CookingModeView step dependency confirmation', () => {
   afterEach(() => {
@@ -44,6 +45,49 @@ describe('CookingModeView step dependency confirmation', () => {
       bodyDialogButton('cooking-session-confirm-accept-button')?.click();
       await vi.advanceTimersByTimeAsync(0);
       expect(text(el, 'cooking-step-counter')).toBe('Step 2 of 3: Set eggs');
+
+      httpTesting.verify();
+    });
+
+    it('should use the plain confirmation body when the prereq label repeats its step number', async () => {
+      vi.useFakeTimers();
+      const { el, fixture, httpTesting } = await setup({
+        skipStable: true,
+        recipe: createMockCookingRecipe({
+          steps: [
+            {
+              id: 'step-1',
+              order: 0,
+              label: 'Step 1',
+              stepText: 'Simmer the sauce.',
+              timerSeconds: 360,
+              isBackground: false,
+              ingredientIds: [],
+            },
+            {
+              id: 'step-2',
+              order: 1,
+              label: 'Set eggs',
+              stepText: 'Crack the eggs.',
+              dependsOnStepId: 'step-1',
+              isBackground: false,
+              ingredientIds: [],
+            },
+          ],
+        }),
+      });
+      await vi.advanceTimersByTimeAsync(0);
+
+      // Start the prereq timer and burn 118s: the remaining 04:02 lands in the plain dialog copy.
+      click(el, 'cooking-timer-toggle-button');
+      await vi.advanceTimersByTimeAsync(118_000);
+      click(el, 'cooking-next-button');
+      await vi.advanceTimersByTimeAsync(0);
+      fixture.detectChanges();
+
+      expect(document.body.textContent).toContain('Step 1 still has 04:02 left.');
+      expect(document.body.textContent).toContain('Continue to Step 2 anyway, or wait?');
+      expect(document.body.textContent).not.toContain('(Step 1)');
 
       httpTesting.verify();
     });

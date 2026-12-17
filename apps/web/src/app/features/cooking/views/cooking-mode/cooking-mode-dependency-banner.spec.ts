@@ -87,6 +87,56 @@ describe('CookingModeView step dependencies', () => {
     httpTesting.verify();
   });
 
+  it('should use the plain dependency copy when the prereq label repeats its step number', async () => {
+    vi.useFakeTimers();
+    const { el, fixture, httpTesting } = await setup({
+      skipStable: true,
+      recipe: createMockCookingRecipe({
+        steps: [
+          {
+            id: 'step-1',
+            order: 0,
+            label: 'Step 1',
+            stepText: 'Simmer the sauce.',
+            timerSeconds: 60,
+            isBackground: false,
+            ingredientIds: [],
+          },
+          {
+            id: 'step-2',
+            order: 1,
+            label: 'Set eggs',
+            stepText: 'Crack the eggs.',
+            dependsOnStepId: 'step-1',
+            isBackground: false,
+            ingredientIds: [],
+          },
+        ],
+      }),
+    });
+    await vi.advanceTimersByTimeAsync(0);
+
+    // No prereq timer yet: the banner names the prereq without the redundant "(Step 1)" suffix.
+    click(el, 'cooking-next-button');
+    await vi.advanceTimersByTimeAsync(0);
+    fixture.detectChanges();
+    expect(text(el, 'cooking-dependency-text')).toBe('This step waits on Step 1');
+
+    // With the prereq timer running: the plain copy carries the countdown, still without the label.
+    click(el, 'cooking-previous-button');
+    await vi.advanceTimersByTimeAsync(0);
+    click(el, 'cooking-timer-toggle-button');
+    await vi.advanceTimersByTimeAsync(0);
+    click(el, 'cooking-next-button');
+    await vi.advanceTimersByTimeAsync(0);
+    bodyDialogButton('cooking-session-confirm-accept-button')?.click();
+    await vi.advanceTimersByTimeAsync(0);
+    fixture.detectChanges();
+    expect(text(el, 'cooking-dependency-text')).toBe('This step waits on Step 1 — 01:00 left');
+
+    httpTesting.verify();
+  });
+
   it('should keep the dependency step fully interactive with no preview or back-to-latest UI anywhere', async () => {
     const { el, fixture, httpTesting } = await setup({
       recipe: createMockCookingRecipe({

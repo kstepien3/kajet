@@ -1,9 +1,11 @@
+import { marker } from '@jsverse/transloco-keys-manager/marker';
 import { parseStepTextSegments, scaleStepIngredients, type StepMentionIngredientInput } from '@kajet/nutrition-engine';
 import type { RecipeMicroStep, RecipeResponse } from '@kajet/shared-contracts';
 
 import { toScalableIngredients, toStepTimerMinutes } from '@/features/recipes';
 
 import type { StepDependencyBanner, StepTimerState } from '../../cooking-session.types';
+import { distinctStepLabel } from '../../cooking-step-label';
 import { stepOrderIndex } from '../../cooking-step-order';
 import { formatTimerCountdown, timerAdjustmentAvailability } from '../../cooking-timer';
 import type {
@@ -14,18 +16,37 @@ import type {
   TimerPillView,
 } from './cooking-mode.types';
 
+// Banner copy is referenced through variables; `marker()` wraps each key for transloco extraction.
+// The plain variants drop the "({{label}})" parenthetical for redundant/missing prereq labels.
+export const DEPENDENCY_BANNER_KEYS = {
+  labeled: marker('COOKING.DEPENDENCY_BANNER'),
+  labeledWithTimer: marker('COOKING.DEPENDENCY_BANNER_WITH_TIMER'),
+  plain: marker('COOKING.DEPENDENCY_BANNER_PLAIN'),
+  plainWithTimer: marker('COOKING.DEPENDENCY_BANNER_PLAIN_WITH_TIMER'),
+};
+
 /**
- * The translated, render-ready Step Dependency banner for the store's banner data: the prereq
- * label goes into the copy, and the timer variant only when the prereq countdown is live.
+ * The translated, render-ready Step Dependency banner for the store's banner data: the timer
+ * variant only when the prereq countdown is live, and the plain copy (no "({{label}})"
+ * parenthetical) when the prereq label is empty or repeats its default step name.
  */
 export function buildDependencyBannerView(
   banner: StepDependencyBanner,
   label: string,
-  keys: { plain: string; withTimer: string },
+  keys: { labeled: string; labeledWithTimer: string; plain: string; plainWithTimer: string },
   translate: (key: string, params: Record<string, string | number>) => string
 ): DependencyBannerView {
   const remaining = banner.remainingSeconds;
-  const text = translate(remaining === null ? keys.plain : keys.withTimer, {
+  const hasLabel = label.length > 0;
+  const key =
+    remaining === null
+      ? hasLabel
+        ? keys.labeled
+        : keys.plain
+      : hasLabel
+        ? keys.labeledWithTimer
+        : keys.plainWithTimer;
+  const text = translate(key, {
     number: banner.prereqNumber,
     label,
     remaining: remaining === null ? '' : formatTimerCountdown(remaining),
@@ -66,7 +87,8 @@ export function buildSheetStepViews(args: {
   return steps.map((step, index) => ({
     id: step.id,
     number: index + 1,
-    label: step.label,
+    // Redundant default-style labels are dropped: the row's number badge already carries them.
+    label: distinctStepLabel(step.label, index + 1),
     timerMinutes: toStepTimerMinutes(step.timerSeconds),
     isDone: doneIds.includes(step.id),
     segments: parseStepTextSegments(step.stepText, mentionInputs, scaleFactor, fallbackName),

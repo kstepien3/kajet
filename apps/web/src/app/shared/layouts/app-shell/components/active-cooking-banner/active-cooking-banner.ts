@@ -10,6 +10,7 @@ import {
   CookingPaths,
   CookingSessionConfirmDialog,
   CookingSessionStore,
+  distinctStepLabel,
   mostUrgentTimerChip,
 } from '@/features/cooking';
 
@@ -34,7 +35,7 @@ export class ActiveCookingBanner {
   protected readonly recipeId = computed(() => this.store.recipe()?.id ?? '');
   protected readonly title = computed(() => this.store.recipe()?.title ?? '');
 
-  /** `Step X of Y` plus the step's label, following the Cooking Mode header's counter pattern. */
+  /** `Step X of Y` plus the step's distinct label (": " separator); the label is omitted when redundant. */
   protected readonly stepText = computed(() => {
     const step = this.store.currentStep();
     if (!step) return '';
@@ -43,7 +44,8 @@ export class ActiveCookingBanner {
       current: this.store.currentStepIndex() + 1,
       total: this.store.totalSteps(),
     });
-    return step.label ? `${counter}: ${step.label}` : counter;
+    const label = distinctStepLabel(step.label, this.store.currentStepIndex() + 1);
+    return label ? `${counter}: ${label}` : counter;
   });
 
   /** The most-urgent timer chip: finished-unacknowledged first, else the soonest remaining. */

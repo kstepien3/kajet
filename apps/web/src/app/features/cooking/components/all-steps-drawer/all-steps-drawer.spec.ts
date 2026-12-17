@@ -44,4 +44,14 @@ describe('AllStepsDrawer', () => {
     expect(row?.getAttribute('data-state')).toBe('done');
     expect(row?.classList.contains('cooking-sheet-step-done')).toBe(true);
   });
+
+  it('should hide the label text when the step carries no distinct label', async () => {
+    const { el } = await setup([sheetStep({ label: '' }), sheetStep({ id: 'step-2', number: 2, label: 'Serve' })]);
+
+    const rows = el.querySelectorAll('[data-testid="cooking-sheet-step"]');
+    // The number badge carries the step; only a distinct label renders as text.
+    expect(rows[0]?.querySelector('.sheet-step-label')).toBeNull();
+    expect(rows[0]?.querySelector('.sheet-step-number')?.textContent?.trim()).toBe('1');
+    expect(rows[1]?.querySelector('.sheet-step-label')?.textContent?.trim()).toBe('Serve');
+  });
 });

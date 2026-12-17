@@ -11,7 +11,8 @@ export interface StepIngredientRow {
 export interface SheetStepView {
   readonly id: string;
   readonly number: number;
-  readonly label: string | undefined;
+  /** The distinct label ('' when redundant or missing — the number badge carries it). */
+  readonly label: string;
   readonly timerMinutes: number | null;
   readonly isDone: boolean;
   readonly segments: readonly StepTextSegment[];

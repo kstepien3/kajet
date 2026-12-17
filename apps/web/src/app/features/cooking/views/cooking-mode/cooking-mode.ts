@@ -2,7 +2,6 @@ import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import { marker } from '@jsverse/transloco-keys-manager/marker';
 import { parseStepTextSegments, type StepMentionIngredientInput, type StepTextSegment } from '@kajet/nutrition-engine';
 import { ZenAlert } from '@ui/alert';
 import { ZenButton } from '@ui/button';
@@ -36,7 +35,7 @@ import { toStepMentionIngredients, UNIT_LABEL_KEYS } from '@/features/recipes';
 import { AllStepsDrawer } from '../../components/all-steps-drawer/all-steps-drawer';
 import { resolveCookingLaunchInputs, resolveSessionLaunchAction } from '../../cooking-launch';
 import type { StepDependencyGate } from '../../cooking-session.types';
-import { stepLabelOrFallback } from '../../cooking-step-label';
+import { distinctStepLabel, distinctStepLabelFor } from '../../cooking-step-label';
 import { TIMER_ADJUSTMENT_QUANTUM_SECONDS } from '../../cooking-timer';
 import { AudioCueService } from '../../services/audio-cue.service';
 import { CookingSessionStorageService } from '../../services/cooking-session-storage.service';
@@ -55,6 +54,7 @@ import {
   buildStepIngredientRows,
   buildStepTimerCardView,
   buildTimerPillViews,
+  DEPENDENCY_BANNER_KEYS,
 } from './cooking-mode.view-model';
 import {
   confirmDependencyAdvance,
@@ -80,15 +80,15 @@ export default class CookingModeView {
 
   protected readonly returnTo = signal('/recipes');
 
-  /** Non-blocking Step Dependency banner for the current step; the view model owns the copy. */
+  // Banner copy keys live with the builder that consumes them; `marker()` keeps them extractable.
   protected readonly dependencyBanner = computed<DependencyBannerView | null>(() => {
     const banner = this.store.dependencyBanner();
     if (!banner) return null;
     void this.#activeLang();
     return buildDependencyBannerView(
       banner,
-      this.#stepLabel(banner.prereqId),
-      this.#dependencyBannerKeys,
+      distinctStepLabelFor(this.store.steps(), banner.prereqId),
+      DEPENDENCY_BANNER_KEYS,
       (key, params) => this.#transloco.translate<string>(key, params)
     );
   });
@@ -101,7 +101,8 @@ export default class CookingModeView {
       current: this.store.currentStepIndex() + 1,
       total: this.store.totalSteps(),
     });
-    return step.label ? `${counter}: ${step.label}` : counter;
+    const label = distinctStepLabel(step.label, this.store.currentStepIndex() + 1);
+    return label ? `${counter}: ${label}` : counter;
   });
 
   protected readonly stepIngredientRows = computed<readonly StepIngredientRow[]>(() => {
@@ -159,7 +160,7 @@ export default class CookingModeView {
       timers: this.store.timers(),
       steps: this.store.steps(),
       remainingFor: timer => this.store.timerRemainingSeconds(timer),
-      labelFor: stepId => this.#stepLabel(stepId),
+      labelFor: stepId => this.#pillStepLabel(stepId),
     });
   });
 
@@ -195,12 +196,6 @@ export default class CookingModeView {
   readonly #sessionStorage = inject(CookingSessionStorageService);
   // Tracked by the computeds that translate strings so they re-run on language change.
   readonly #activeLang = toSignal(this.#transloco.langChanges$, { initialValue: this.#transloco.getActiveLang() });
-
-  // Banner copy is referenced through variables; `marker()` wraps each key for transloco extraction.
-  readonly #dependencyBannerKeys = {
-    plain: marker('COOKING.DEPENDENCY_BANNER'),
-    withTimer: marker('COOKING.DEPENDENCY_BANNER_WITH_TIMER'),
-  };
 
   constructor() {
     void this.wakeLock.request();
@@ -295,9 +290,14 @@ export default class CookingModeView {
     return toStepMentionIngredients(recipe.ingredients, key => this.#transloco.translate(key));
   }
 
-  #stepLabel(stepId: string): string {
-    return stepLabelOrFallback(this.store.steps(), stepId, number =>
-      this.#transloco.translate<string>('RECIPES.STEP_DEFAULT_LABEL', { number })
+  /** The pill label: the distinct label, else the translated "Step N" fallback — a pill always shows one. */
+  #pillStepLabel(stepId: string): string {
+    const steps = this.store.steps();
+    const index = steps.findIndex(step => step.id === stepId);
+    const stepNumber = Math.max(index + 1, 1);
+    return (
+      distinctStepLabelFor(steps, stepId) ||
+      this.#transloco.translate<string>('RECIPES.STEP_DEFAULT_LABEL', { number: stepNumber })
     );
   }
 
@@ -326,7 +326,7 @@ export default class CookingModeView {
       this.#dialog,
       this.#transloco,
       gate,
-      this.#stepLabel(gate.prereqId)
+      distinctStepLabelFor(this.store.steps(), gate.prereqId)
     );
     if (!confirmed) return;
     this.store.acknowledgeDependency(gate.targetStepId);
