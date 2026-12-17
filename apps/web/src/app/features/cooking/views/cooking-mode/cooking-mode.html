@@ -205,7 +205,7 @@
                   zen-button
                   [attr.aria-label]="'COOKING.SUBTRACT_MINUTE_ARIA' | transloco"
                   [disabled]="!timerCard.canSubtractMinute"
-                  (click)="store.adjustTimer(timerCard.stepId, -60)"
+                  (click)="store.adjustTimer(timerCard.stepId, -adjustmentQuantumSeconds)"
                 >
                   <zen-icon [icon]="minusIcon" [size]="16" />
                   <span>{{ 'COOKING.SUBTRACT_MINUTE' | transloco }}</span>
@@ -219,7 +219,7 @@
                   zen-button
                   [attr.aria-label]="'COOKING.ADD_MINUTE_ARIA' | transloco"
                   [disabled]="!timerCard.canAddMinute"
-                  (click)="store.adjustTimer(timerCard.stepId, 60)"
+                  (click)="store.adjustTimer(timerCard.stepId, adjustmentQuantumSeconds)"
                 >
                   <zen-icon [icon]="plusIcon" [size]="16" />
                   <span>{{ 'COOKING.ADD_MINUTE' | transloco }}</span>

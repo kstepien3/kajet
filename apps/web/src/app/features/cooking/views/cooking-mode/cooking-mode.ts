@@ -38,6 +38,7 @@ import { AllStepsDrawer } from '../../components/all-steps-drawer/all-steps-draw
 import { CookingSessionConfirmDialog } from '../../components/cooking-session-confirm-dialog/cooking-session-confirm-dialog';
 import { resolveCookingLaunchInputs, resolveSessionLaunchAction } from '../../cooking-launch';
 import { stepLabelOrFallback } from '../../cooking-step-label';
+import { TIMER_ADJUSTMENT_QUANTUM_SECONDS } from '../../cooking-timer';
 import { AudioCueService } from '../../services/audio-cue.service';
 import { CookingSessionStorageService } from '../../services/cooking-session-storage.service';
 import { WakeLockService } from '../../services/wake-lock.service';
@@ -159,6 +160,8 @@ export default class CookingModeView {
     });
   });
 
+  /** The ±1 min buttons shift by the quantum `cooking-timer.ts` owns — one home for the number. */
+  protected readonly adjustmentQuantumSeconds = TIMER_ADJUSTMENT_QUANTUM_SECONDS;
   protected readonly unitLabelKeys = UNIT_LABEL_KEYS;
   protected readonly bellRingIcon = BellRingIcon;
   protected readonly checkIcon = CheckIcon;
