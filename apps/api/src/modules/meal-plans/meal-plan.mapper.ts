@@ -68,7 +68,12 @@ export function isoWeekWindow(weekStart: Date): { start: Date; end: Date } {
   return { start, end };
 }
 
-/** Derives the entry kind from the populated shape (ADR-0003 strict XOR). */
+/**
+ * Derives the entry kind from the populated shape (ADR-0003 strict XOR). The enum stays
+ * closed to the three shapes ADR-0003 defines: deleted-recipe history rows (recipeId
+ * cleared by `SetNull`, only `customLabel` populated) were recipe entries, so they
+ * derive `'recipe'`.
+ */
 export function deriveEntryKind(record: Pick<MealPlanEntryRecord, 'components' | 'quickMacros'>): MealPlanEntryKind {
   if (Array.isArray(record.components) && record.components.length > 0) return 'compound';
   if (record.quickMacros !== null) return 'quick';
