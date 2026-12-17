@@ -1,10 +1,10 @@
 import type { StepTimerState } from './cooking-session.types';
 
-/** The ±1 min adjustment quantum: one minute in seconds. */
-export const TIMER_ADJUSTMENT_QUANTUM_SECONDS = 60;
+/** The edit floor: a saved duration is never shorter than one second. */
+const TIMER_EDIT_FLOOR_SECONDS = 1;
 
-/** The base upper cap for positive adjustments; a longer step raises it to its own duration. */
-export const TIMER_ADJUSTMENT_CAP_SECONDS = 4 * 3600;
+/** The edit cap: 23:59:59, the longest duration the h/m/s editor can express. */
+const TIMER_EDIT_CAP_SECONDS = 24 * 3600 - 1;
 
 /**
  * Formats a countdown: zero-padded `HH:MM:SS` for totals of one hour or more (`01:00:00`),
@@ -100,75 +100,41 @@ export function pausedTimerState(timer: StepTimerState, nowMs: number): StepTime
   };
 }
 
-/** The verdict of `clampTimerAdjustment` for one candidate shift. */
-export interface TimerAdjustmentClamp {
-  /** True when the shift is allowed: a negative shift needs remaining > 60s and the result stays above zero. */
-  readonly accepted: boolean;
-  /** True when the shifted value fits the `max(4h, step.timerSeconds)` cap without being clamped. */
-  readonly withinCap: boolean;
-  /** The remaining seconds after the shift, clamped to the cap; meaningful only when `accepted`. */
-  readonly seconds: number;
-}
-
 /**
- * The ONE clamp source for the ±1 min adjustment: the 60s floor and the
- * `max(4h, step.timerSeconds)` cap live here, and both `adjustedTimerState` (the mutation) and
- * `timerAdjustmentAvailability` (the button gating) derive from it, so they can never drift.
+ * The timer state after an inline edit: the edited duration becomes both the remaining and the
+ * total, clamped to the 1s floor and the 23:59:59 cap, and the timer lands PAUSED (not finished,
+ * not acknowledged, no target) so the cook starts it deliberately. Works from any prior state —
+ * a running timer stops, a finished one resurrects (the completion marks stay; `startTimer`
+ * un-marks them on the next run), and a step with no entry gets a fresh one.
  */
-export function clampTimerAdjustment(
-  remainingSeconds: number,
-  deltaSeconds: number,
-  stepTimerSeconds: number
-): TimerAdjustmentClamp {
-  const cap = Math.max(TIMER_ADJUSTMENT_CAP_SECONDS, stepTimerSeconds);
-  const adjusted = remainingSeconds + deltaSeconds;
-  const floorRejected = deltaSeconds < 0 && remainingSeconds <= TIMER_ADJUSTMENT_QUANTUM_SECONDS;
+export function editedTimerState(stepId: string, seconds: number): StepTimerState {
+  const clamped = Math.min(Math.max(Math.floor(seconds), TIMER_EDIT_FLOOR_SECONDS), TIMER_EDIT_CAP_SECONDS);
   return {
-    accepted: !floorRejected && adjusted > 0,
-    withinCap: adjusted <= cap,
-    seconds: Math.min(adjusted, cap),
+    stepId,
+    totalSeconds: clamped,
+    remainingSeconds: clamped,
+    targetEndTimestampMs: null,
+    isRunning: false,
+    isFinished: false,
+    isAcknowledged: false,
   };
 }
 
-/**
- * Applies a `deltaSeconds` shift to a running or paused timer (the ±1 min controls): running
- * timers re-anchor their target from the derived remaining, paused ones shift the frozen value.
- * The clamps live in `clampTimerAdjustment` (the UI also disables the buttons off it): a shift
- * hitting the 60s floor or landing at ≤ 0 is rejected, one past the cap is clamped, and a
- * finished timer is always rejected. `null` rejects the adjustment.
- */
-export function adjustedTimerState(
-  timer: StepTimerState,
-  deltaSeconds: number,
-  stepTimerSeconds: number,
-  nowMs: number
-): StepTimerState | null {
-  if (timer.isFinished) return null;
-
-  const clamp = clampTimerAdjustment(remainingSecondsFor(timer, nowMs), deltaSeconds, stepTimerSeconds);
-  if (!clamp.accepted) return null;
-
-  return {
-    ...timer,
-    remainingSeconds: clamp.seconds,
-    targetEndTimestampMs: timer.isRunning ? nowMs + clamp.seconds * 1000 : null,
-  };
+/** Splits a duration into the timer editor's three h/m/s fields, floored to whole seconds. */
+export function timerEditFields(totalSeconds: number): readonly [number, number, number] {
+  const safe = Math.max(0, Math.floor(totalSeconds));
+  return [Math.floor(safe / 3600), Math.floor((safe % 3600) / 60), safe % 60];
 }
 
 /**
- * The timer card's ±1 min button gating, derived from the same clamp source as
- * `adjustedTimerState`: `-1` stays disabled while the floor rejects the shift (remaining ≤ 60s,
- * it may never push the timer to zero) and `+1` once the shift would hit the
- * `max(4h, step.timerSeconds)` cap.
+ * The timer editor's typed h/m/s strings as total seconds: each field keeps its digits only and
+ * clamps to its own cap (hours 23, minutes and seconds 59), so the longest entry is 23:59:59.
  */
-export function timerAdjustmentAvailability(
-  remainingSeconds: number,
-  stepTimerSeconds: number
-): { readonly canSubtract: boolean; readonly canAdd: boolean } {
-  const subtract = clampTimerAdjustment(remainingSeconds, -TIMER_ADJUSTMENT_QUANTUM_SECONDS, stepTimerSeconds);
-  const add = clampTimerAdjustment(remainingSeconds, TIMER_ADJUSTMENT_QUANTUM_SECONDS, stepTimerSeconds);
-  return {
-    canSubtract: subtract.accepted,
-    canAdd: add.accepted && add.withinCap,
-  };
+export function timerEditTotalSeconds(hours: string, minutes: string, seconds: string): number {
+  return editFieldSeconds(hours, 23) * 3600 + editFieldSeconds(minutes, 59) * 60 + editFieldSeconds(seconds, 59);
+}
+
+function editFieldSeconds(value: string, cap: number): number {
+  const parsed = Number.parseInt(value.replace(/\D/g, ''), 10);
+  return Number.isFinite(parsed) ? Math.min(parsed, cap) : 0;
 }

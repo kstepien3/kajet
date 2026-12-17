@@ -31,6 +31,8 @@ export class ZenInput extends ZenFormControl<string | number | null> {
   readonly min = input<string | number | null | undefined>(null);
   readonly max = input<string | number | null | undefined>(null);
   readonly maxLength = input<string | number | null | undefined>(null);
+  /** Native `inputmode` hint (e.g. `numeric`), so mobile keyboards match the expected input. */
+  readonly inputmode = input<string | null>(null);
   readonly autofocus = input(false, { transform: booleanAttribute });
   readonly prefixIcon = input<string | null>(null);
   readonly suffixIcon = input<string | null>(null);

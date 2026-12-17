@@ -15,7 +15,7 @@ import { COOKING_SESSION_STORAGE_KEY, hasActiveTimerStates } from '../cooking-se
 import type { StepDependencyBanner, StepDependencyGate, StepTimerState } from '../cooking-session.types';
 import { stepLabelOrFallback } from '../cooking-step-label';
 import {
-  adjustedTimerState,
+  editedTimerState,
   expireInTimers,
   hasRunningTimers,
   overdueStepIds,
@@ -321,17 +321,15 @@ export const CookingSessionStore = signalStore(
         ensureTicking();
       },
 
-      /** ±1 min style adjustment of a running or paused timer; `adjustedTimerState` owns the clamps. */
-      adjustTimer(stepId: string, deltaSeconds: number): void {
-        const timer = store.timers()[stepId];
-        if (!timer) return;
+      /** Inline edit of a step's duration — `editedTimerState` owns the clamps and paused landing. */
+      setTimerDuration(stepId: string, seconds: number): void {
+        if (!store.steps().some(candidate => candidate.id === stepId)) return;
 
         const now = Date.now();
-        const stepTimerSeconds = store.steps().find(step => step.id === stepId)?.timerSeconds ?? 0;
-        const adjusted = adjustedTimerState(timer, deltaSeconds, stepTimerSeconds, now);
-        if (!adjusted) return;
-
-        patchState(store, { nowMs: now, timers: { ...store.timers(), [stepId]: adjusted } });
+        patchState(store, {
+          nowMs: now,
+          timers: { ...store.timers(), [stepId]: editedTimerState(stepId, seconds) },
+        });
         persist();
         ensureTicking();
       },

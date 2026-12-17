@@ -1,4 +1,4 @@
-import { CookingModePage, parseCountdownSeconds } from './helpers/cooking-mode.page';
+import { CookingModePage } from './helpers/cooking-mode.page';
 import { expect, test } from './helpers/e2e-fixtures';
 import { RecipesPage } from './helpers/recipes.page';
 import { ShellPage } from './helpers/shell.page';
@@ -134,14 +134,19 @@ test.describe('Kajet Slice 3C - Cooking Mode full kitchen journey (page.clock)',
     // Touch targets: the footer nav is the 54px prototype tier (min-h-[54px]), the timer
     // toggle keeps the 48px primary-action floor, and secondary controls stay >=40px.
     // (The mute toggle and the finished-pill ✕ only mount once a timer exists; the ✕ is
-    // checked in the expiry section below.)
+    // checked in the expiry section below. The countdown's edit button mounts with the card.)
     for (const control of [cooking.nextButton, cooking.previousButton]) {
       const box = await control.boundingBox();
       expect(box?.height ?? 0).toBeGreaterThanOrEqual(54);
     }
     const timerBox = await cooking.timerToggleButton.boundingBox();
     expect(timerBox?.height ?? 0).toBeGreaterThanOrEqual(48);
-    for (const control of [cooking.closeButton, cooking.allStepsButton, cooking.minimizeButton]) {
+    for (const control of [
+      cooking.closeButton,
+      cooking.allStepsButton,
+      cooking.minimizeButton,
+      cooking.timerEditButton,
+    ]) {
       const box = await control.boundingBox();
       expect(box?.height ?? 0).toBeGreaterThanOrEqual(40);
     }
@@ -160,7 +165,7 @@ test.describe('Kajet Slice 3C - Cooking Mode full kitchen journey (page.clock)',
     expect(previousStyle.opacity).toBe('0.4');
     expect(previousStyle.backgroundColor).toBe(previousStyle.expected);
 
-    // --- Background Timer: start on Step 1, ±1 min adjust, ArrowRight, pill keeps ticking ---
+    // --- Background Timer: start on Step 1, inline time edit, ArrowRight, pill keeps ticking ---
     await cooking.timerToggleButton.click();
     await expect(cooking.timerCountdown).toHaveText('06:00');
     await expect(cooking.timerBar).toBeVisible();
@@ -168,32 +173,33 @@ test.describe('Kajet Slice 3C - Cooking Mode full kitchen journey (page.clock)',
     const muteBox = await cooking.muteButton.boundingBox();
     expect(muteBox?.height ?? 0).toBeGreaterThanOrEqual(40);
 
-    // ±1 min on the running timer: both controls ride the 40px secondary tier, and +1
-    // re-anchors the live countdown a minute up (±2s of tick jitter between the reads).
-    await expect(cooking.timerPlusButton).toBeVisible();
-    await expect(cooking.timerMinusButton).toBeVisible();
-    await expect(cooking.timerMinusButton).toBeEnabled();
-    const plusBox = await cooking.timerPlusButton.boundingBox();
-    expect(plusBox?.height ?? 0).toBeGreaterThanOrEqual(40);
-    const countdownBeforeText = ((await cooking.timerCountdown.textContent()) ?? '').trim();
-    const countdownBeforePlus = parseCountdownSeconds(countdownBeforeText);
-    await cooking.timerPlusButton.click();
-    // The re-anchor renders on Angular's next change-detection pass, so a raw readback
-    // races it: settle on the retried matcher first. A natural tick only moves the
-    // display down, inside the ±2s jitter window the bounds allow.
-    await expect(cooking.timerCountdown).not.toHaveText(countdownBeforeText);
-    const countdownAfterPlus = parseCountdownSeconds(((await cooking.timerCountdown.textContent()) ?? '').trim());
-    expect(countdownAfterPlus - countdownBeforePlus).toBeGreaterThanOrEqual(58);
-    expect(countdownAfterPlus - countdownBeforePlus).toBeLessThanOrEqual(60);
+    // Inline edit from the countdown: the tap opens the h/m/s editor and pauses the running
+    // timer (the digits stop sliding under the cook's finger); typing 8 minutes with zero
+    // seconds re-anchors the countdown to 08:00 and the pill follows, then Start resumes it.
+    await cooking.timerEditButton.click();
+    await expect(cooking.timerEditInputHours).toBeVisible();
+    await expect(cooking.timerEditInputMinutes).toBeVisible();
+    await expect(cooking.timerEditInputSeconds).toBeVisible();
+    // The countdown display gives way to the editor while it is open.
+    await expect(cooking.timerCountdown).toHaveCount(0);
+    await cooking.timerEditInputMinutes.fill('8');
+    await cooking.timerEditInputSeconds.fill('0');
+    await cooking.timerSaveButton.click();
+    await expect(cooking.timerCountdown).toHaveText('08:00');
+    await expect(cooking.timerPillLabels.first()).toHaveText('Simmer sauce: 08:00');
+    // The edited entry counts as started: Reset mounts on the 40px+ secondary tier.
+    await expect(cooking.timerResetButton).toBeVisible();
+    await cooking.timerToggleButton.click();
+    await expect(cooking.timerToggleButton).toContainText('Pause');
 
     await page.keyboard.press('ArrowRight');
     await expect(cooking.stepCounter).toHaveText('Step 2 of 4: Prep toppings');
 
     // The pinned pill survives the step change and ticks against its target timestamp
-    // (06:00 + the +1 min adjustment above, minus the 5s fast-forward below).
+    // (08:00 from the edit above, minus the 5s fast-forward below).
     await expect(cooking.timerBar).toBeVisible();
     await page.clock.runFor(5_000);
-    await expect(cooking.timerPillLabels.first()).toHaveText(/Simmer sauce: 06:5\d/);
+    await expect(cooking.timerPillLabels.first()).toHaveText(/Simmer sauce: 07:5\d/);
 
     // --- "All steps" read-only preview sheet without leaving Step 2 ------------------------
     await cooking.allStepsButton.click();
@@ -216,7 +222,7 @@ test.describe('Kajet Slice 3C - Cooking Mode full kitchen journey (page.clock)',
     await expect(cooking.confirmAcceptButton).toHaveText('Continue anyway');
     await expect(cooking.confirmCancelButton).toHaveText('Wait / stay');
     await expect(cooking.confirmDialog).toContainText('Simmer sauce');
-    await expect(cooking.confirmDialog).toContainText(/06:5\d left/);
+    await expect(cooking.confirmDialog).toContainText(/07:5\d left/);
     await cooking.confirmAcceptButton.click();
     await expect(cooking.stepCounter).toHaveText('Step 3 of 4: Combine');
     // Step completion observability lives in the All-steps drawer now (the strip is gone):
@@ -234,7 +240,7 @@ test.describe('Kajet Slice 3C - Cooking Mode full kitchen journey (page.clock)',
     // card, naming the unfinished prereq with a live countdown while navigation stays free.
     await expect(cooking.dependencyBanner).toBeVisible();
     await expect(cooking.dependencyBannerText).toContainText('Step 1 (Simmer sauce)');
-    await expect(cooking.dependencyBannerText).toContainText(/— 06:5\d left/);
+    await expect(cooking.dependencyBannerText).toContainText(/— 07:5\d left/);
     await expect(cooking.dependencyJumpButton).toHaveText('Go to Step 1');
     // No Slice 3C preview surface and no manual "mark done" override ship anymore.
     await expect(page.getByTestId('cooking-back-to-latest-button')).toHaveCount(0);
@@ -268,17 +274,23 @@ test.describe('Kajet Slice 3C - Cooking Mode full kitchen journey (page.clock)',
     await expect(cooking.confirmAcceptButton).toBeHidden();
     await expect(page).toHaveURL(new RegExp(`/cook/${recipe.id}$`));
 
-    // --- Pill tap jumps back to the timer step; −1 min disables near expiry ------------------
+    // --- Pill tap jumps back to the timer step; the editor pauses the countdown near expiry ---
     // (A running pill has no ✕ — dismissal is finished-only.)
     await expect(cooking.timerPillDismissButton).toHaveCount(0);
     await cooking.timerPills.first().click();
     await expect(cooking.stepCounter).toHaveText('Step 1 of 4: Simmer sauce');
 
-    // Fast-forward to ≤60s remaining: −1 min disables (it may never push the timer to zero)
-    // while +1 stays enabled well below the max(4h, step.timerSeconds) cap.
-    await page.clock.fastForward('06:00');
-    await expect(cooking.timerMinusButton).toBeDisabled();
-    await expect(cooking.timerPlusButton).toBeEnabled();
+    // Fast-forward to ≤60s remaining: the editor opens over the live countdown (paused while
+    // open), and cancelling keeps the timer paused at its frozen remaining.
+    await page.clock.fastForward('07:00');
+    await cooking.timerEditButton.click();
+    await expect(cooking.timerEditInputMinutes).toHaveValue('0');
+    await expect(cooking.timerCountdown).toHaveCount(0);
+    await cooking.timerCancelEditButton.click();
+    await expect(cooking.timerEditInputMinutes).toHaveCount(0);
+    await expect(cooking.timerToggleButton).toContainText('Start timer');
+    // Resume the round so the expiry fast-forward below runs it to zero.
+    await cooking.timerToggleButton.click();
 
     // --- page.clock fast-forward: terracotta completion + polite announcement --------------
     await page.clock.fastForward('01:00');
@@ -290,10 +302,9 @@ test.describe('Kajet Slice 3C - Cooking Mode full kitchen journey (page.clock)',
     await expect(cooking.timerPills.first()).toHaveAttribute('data-finished', 'true');
     await expect(cooking.timerPillLabels.first()).toHaveText('Simmer sauce: 00:00');
 
-    // On a finished timer both ±1 min controls unmount (shown only while running/paused),
-    // and the finished pill's ✕ keeps the 40px secondary tier.
-    await expect(cooking.timerMinusButton).toHaveCount(0);
-    await expect(cooking.timerPlusButton).toHaveCount(0);
+    // On a finished timer the card toggle offers Restart (the round replays from the step
+    // duration), and the finished pill's ✕ keeps the 40px secondary tier.
+    await expect(cooking.timerToggleButton).toContainText('Restart');
     const dismissBox = await cooking.timerPillDismissButton.boundingBox();
     expect(dismissBox?.height ?? 0).toBeGreaterThanOrEqual(40);
 

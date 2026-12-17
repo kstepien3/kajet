@@ -10,7 +10,7 @@ import { CookingSessionStorageService } from '../services/cooking-session-storag
 import { createMockCookingRecipe } from '../testing/mock-cooking-recipe';
 import { CookingSessionStore } from './cooking-session.store';
 
-describe('CookingSessionStore timer controls (adjust & dismiss)', () => {
+describe('CookingSessionStore timer controls (edit & dismiss)', () => {
   function setup() {
     window.localStorage.removeItem(COOKING_SESSION_STORAGE_KEY);
 
@@ -52,114 +52,80 @@ describe('CookingSessionStore timer controls (adjust & dismiss)', () => {
     window.localStorage.removeItem(COOKING_SESSION_STORAGE_KEY);
   });
 
-  it('should shift a running timer target by the delta', () => {
+  it('should pause a running timer and reset it to the edited duration', () => {
     vi.useFakeTimers();
     const { store, httpTesting } = setup();
     loadWithRunningTimer(store, httpTesting);
 
     vi.advanceTimersByTime(100_000);
-    store.adjustTimer('step-1', 60);
+    store.setTimerDuration('step-1', 754);
 
-    const shifted = store.timers()['step-1'];
-    expect(shifted.targetEndTimestampMs).toBe(Date.now() + 320_000);
-    expect(store.timerRemainingSeconds(shifted)).toBe(320);
-
-    store.adjustTimer('step-1', -30);
-    expect(store.timers()['step-1'].targetEndTimestampMs).toBe(Date.now() + 290_000);
+    const edited = store.timers()['step-1'];
+    expect(edited).toMatchObject({
+      totalSeconds: 754,
+      remainingSeconds: 754,
+      targetEndTimestampMs: null,
+      isRunning: false,
+      isFinished: false,
+      isAcknowledged: false,
+    });
+    expect(store.timerRemainingSeconds(edited)).toBe(754);
     httpTesting.verify();
   });
 
-  it('should shift the frozen remaining of a paused timer', () => {
+  it('should create a paused timer entry when the step had none', () => {
     vi.useFakeTimers();
     const { store, httpTesting } = setup();
-    loadWithRunningTimer(store, httpTesting);
+    const recipe = createMockCookingRecipe();
+    store.startSession({ recipeId: recipe.id, cookPortions: null, mode: 'fresh' });
+    httpTesting.expectOne(`/api/recipes/${recipe.id}`).flush(recipe);
 
-    vi.advanceTimersByTime(100_000);
-    store.pauseTimer('step-1');
-    store.adjustTimer('step-1', -60);
+    store.setTimerDuration('step-1', 125);
 
-    const shifted = store.timers()['step-1'];
-    expect(shifted.isRunning).toBe(false);
-    expect(shifted.targetEndTimestampMs).toBeNull();
-    expect(shifted.remainingSeconds).toBe(200);
+    const edited = store.timers()['step-1'];
+    expect(edited).toMatchObject({ totalSeconds: 125, remainingSeconds: 125, isRunning: false });
     httpTesting.verify();
   });
 
-  it('should no-op adjustments on finished and unknown timers', () => {
+  it('should resurrect a finished timer, clamped, and keep the completion marks', () => {
     vi.useFakeTimers();
     const { store, httpTesting } = setup();
     loadWithRunningTimer(store, httpTesting);
 
     vi.advanceTimersByTime(360_000);
-    expect(store.timers()['step-1'].isFinished).toBe(true);
+    expect(store.completedStepIds()).toEqual(['step-1']);
 
-    store.adjustTimer('step-1', 60);
-    expect(store.timers()['step-1'].remainingSeconds).toBe(0);
-    expect(store.timers()['step-1'].isFinished).toBe(true);
+    store.setTimerDuration('step-1', 0);
 
-    store.adjustTimer('ghost-step', 60);
+    const edited = store.timers()['step-1'];
+    expect(edited).toMatchObject({ totalSeconds: 1, remainingSeconds: 1, isFinished: false, isRunning: false });
+    // The expiry completion survives the edit; startTimer un-marks it on the next run.
+    expect(store.completedStepIds()).toEqual(['step-1']);
+    httpTesting.verify();
+  });
+
+  it('should clamp the edited duration to the 86399-second cap', () => {
+    vi.useFakeTimers();
+    const { store, httpTesting } = setup();
+    loadWithRunningTimer(store, httpTesting);
+
+    store.setTimerDuration('step-1', 100_000);
+
+    expect(store.timerRemainingSeconds(store.timers()['step-1'])).toBe(86_399);
+    httpTesting.verify();
+  });
+
+  it('should no-op the edit on an unknown step and persist every accepted edit', () => {
+    vi.useFakeTimers();
+    const { store, httpTesting, storage } = setup();
+    loadWithRunningTimer(store, httpTesting);
+
+    store.setTimerDuration('ghost-step', 60);
     expect(store.timers()['ghost-step']).toBeUndefined();
-    httpTesting.verify();
-  });
 
-  it('should apply a negative delta above 60s remaining but reject it at 60s or below', () => {
-    vi.useFakeTimers();
-    const { store, httpTesting } = setup();
-    loadWithRunningTimer(store, httpTesting);
-
-    vi.advanceTimersByTime(270_000);
-    expect(store.timerRemainingSeconds(store.timers()['step-1'])).toBe(90);
-
-    store.adjustTimer('step-1', -60);
-    expect(store.timerRemainingSeconds(store.timers()['step-1'])).toBe(30);
-
-    // At exactly 60s remaining the -1 min adjustment is rejected outright.
-    vi.advanceTimersByTime(30_000);
-    expect(store.timers()['step-1'].isFinished).toBe(true);
-    store.resetTimer('step-1');
-    store.startTimer('step-1');
-    vi.advanceTimersByTime(300_000);
-    expect(store.timerRemainingSeconds(store.timers()['step-1'])).toBe(60);
-    const frozenTarget = store.timers()['step-1'].targetEndTimestampMs;
-    store.adjustTimer('step-1', -60);
-    expect(store.timers()['step-1'].targetEndTimestampMs).toBe(frozenTarget);
-    httpTesting.verify();
-  });
-
-  it('should cap the adjusted remaining at four hours for a short step', () => {
-    vi.useFakeTimers();
-    const { store, httpTesting } = setup();
-    loadWithRunningTimer(store, httpTesting);
-
-    store.adjustTimer('step-1', 10 * 3600);
-
-    expect(store.timerRemainingSeconds(store.timers()['step-1'])).toBe(4 * 3600);
-    httpTesting.verify();
-  });
-
-  it('should cap the adjusted remaining at a step timer longer than four hours', () => {
-    vi.useFakeTimers();
-    const { store, httpTesting } = setup();
-    const recipe = createMockCookingRecipe({
-      steps: [
-        {
-          id: 'step-1',
-          order: 0,
-          label: 'Braise',
-          stepText: 'Braise until tender.',
-          timerSeconds: 5 * 3600,
-          isBackground: true,
-          ingredientIds: [],
-        },
-      ],
-    });
-    store.startSession({ recipeId: recipe.id, cookPortions: null, mode: 'fresh' });
-    httpTesting.expectOne(`/api/recipes/${recipe.id}`).flush(recipe);
-
-    store.startTimer('step-1');
-    store.adjustTimer('step-1', 10 * 3600);
-
-    expect(store.timerRemainingSeconds(store.timers()['step-1'])).toBe(5 * 3600);
+    store.setTimerDuration('step-1', 90);
+    const persisted = storage.read();
+    expect(persisted?.timers['step-1']).toMatchObject({ totalSeconds: 90, remainingSeconds: 90 });
     httpTesting.verify();
   });
 

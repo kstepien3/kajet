@@ -7,7 +7,7 @@ import { toScalableIngredients, toStepTimerMinutes } from '@/features/recipes';
 import type { StepDependencyBanner, StepTimerState } from '../../cooking-session.types';
 import { distinctStepLabel } from '../../cooking-step-label';
 import { stepOrderIndex } from '../../cooking-step-order';
-import { formatTimerCountdown, timerAdjustmentAvailability } from '../../cooking-timer';
+import { formatTimerCountdown } from '../../cooking-timer';
 import type {
   DependencyBannerView,
   SheetStepView,
@@ -97,23 +97,20 @@ export function buildSheetStepViews(args: {
 
 /**
  * The countdown card view for a step carrying `timerSeconds`: the live countdown plus the
- * ±1 min gating. `remainingSeconds` is the store-derived live value (frozen while paused);
- * the availability gates only matter once the timer has started.
+ * finished/started flags the two action rows gate on. `remainingSeconds` is the store-derived
+ * live value (frozen while paused).
  */
 export function buildStepTimerCardView(
   step: RecipeMicroStep,
   timer: StepTimerState | null,
   remainingSeconds: number
 ): StepTimerCardView {
-  const availability = timer ? timerAdjustmentAvailability(remainingSeconds, step.timerSeconds ?? 0) : null;
   return {
     stepId: step.id,
     countdown: formatTimerCountdown(remainingSeconds),
     isRunning: timer?.isRunning ?? false,
     hasStarted: timer !== null,
     isFinished: timer?.isFinished ?? false,
-    canSubtractMinute: availability?.canSubtract ?? false,
-    canAddMinute: availability?.canAdd ?? false,
   };
 }
 

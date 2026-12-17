@@ -56,6 +56,7 @@ $disabled-opacity: var(--zen-disabled-opacity, 0.5);
     font-family: var(--zen-input-font-family, inherit);
     font-size: var(--zen-input-font-size, var(--text-body));
     font-weight: var(--zen-input-font-weight, inherit);
+    text-align: var(--zen-input-text-align, start);
 
     &:disabled {
       cursor: not-allowed;

@@ -182,9 +182,99 @@
 
         @if (stepTimerCard(); as timerCard) {
           <div class="cooking-timer-card" data-testid="cooking-timer-card">
-            <span class="cooking-timer-countdown" data-testid="cooking-timer-countdown">
-              {{ timerCard.countdown }}
-            </span>
+            @if (timerEditorStepId() === timerCard.stepId) {
+              <form class="cooking-timer-editor" (submit)="saveTimerEdit(); $event.preventDefault()">
+                <span class="cooking-timer-field">
+                  <zen-input
+                    class="timer-editor-input"
+                    data-testid="cooking-timer-edit-input-hours"
+                    inputmode="numeric"
+                    type="text"
+                    [ariaLabel]="'COOKING.TIMER_INPUT_HOURS_ARIA' | transloco"
+                    [maxLength]="2"
+                    [value]="timerEditDraft().hours"
+                    (valueChange)="onTimerEditInput('hours', $event)"
+                  />
+                  <span class="cooking-timer-field-caption">{{ 'COOKING.TIMER_HOURS' | transloco }}</span>
+                </span>
+
+                <span class="cooking-timer-separator">:</span>
+
+                <span class="cooking-timer-field">
+                  <zen-input
+                    class="timer-editor-input"
+                    data-testid="cooking-timer-edit-input-minutes"
+                    inputmode="numeric"
+                    type="text"
+                    [ariaLabel]="'COOKING.TIMER_INPUT_MINUTES_ARIA' | transloco"
+                    [maxLength]="2"
+                    [value]="timerEditDraft().minutes"
+                    (valueChange)="onTimerEditInput('minutes', $event)"
+                  />
+                  <span class="cooking-timer-field-caption">{{ 'COOKING.TIMER_MINUTES' | transloco }}</span>
+                </span>
+
+                <span class="cooking-timer-separator">:</span>
+
+                <span class="cooking-timer-field">
+                  <zen-input
+                    class="timer-editor-input"
+                    data-testid="cooking-timer-edit-input-seconds"
+                    inputmode="numeric"
+                    type="text"
+                    [ariaLabel]="'COOKING.TIMER_INPUT_SECONDS_ARIA' | transloco"
+                    [maxLength]="2"
+                    [value]="timerEditDraft().seconds"
+                    (valueChange)="onTimerEditInput('seconds', $event)"
+                  />
+                  <span class="cooking-timer-field-caption">{{ 'COOKING.TIMER_SECONDS' | transloco }}</span>
+                </span>
+
+                <span class="cooking-timer-editor-actions">
+                  <button
+                    color="success"
+                    data-testid="cooking-timer-save-button"
+                    shape="square"
+                    type="submit"
+                    variant="solid"
+                    zen-button
+                    [attr.aria-label]="'COOKING.TIMER_SAVE_TIME_ARIA' | transloco"
+                  >
+                    <zen-icon [icon]="checkIcon" [size]="18" />
+                  </button>
+
+                  <button
+                    data-testid="cooking-timer-cancel-edit-button"
+                    shape="square"
+                    type="button"
+                    variant="outline"
+                    zen-button
+                    [attr.aria-label]="'COOKING.TIMER_CANCEL_EDIT_ARIA' | transloco"
+                    (click)="cancelTimerEdit()"
+                  >
+                    <zen-icon [icon]="xIcon" [size]="18" />
+                  </button>
+                </span>
+              </form>
+            } @else {
+              <button
+                class="cooking-timer-countdown-button"
+                data-testid="cooking-timer-edit-button"
+                type="button"
+                variant="ghost"
+                zen-button
+                [attr.aria-label]="'COOKING.TIMER_EDIT_ARIA' | transloco"
+                (click)="openTimerEditor()"
+              >
+                <span class="cooking-timer-countdown" data-testid="cooking-timer-countdown">
+                  {{ timerCard.countdown }}
+                </span>
+                <span class="cooking-timer-edit-hint">
+                  <zen-icon [icon]="pencilIcon" [size]="16" />
+                </span>
+              </button>
+            }
+
             <div class="cooking-timer-actions">
               <button
                 class="cooking-timer-toggle"
@@ -199,47 +289,20 @@
                 @if (timerCard.isRunning) {
                   <zen-icon [icon]="pauseIcon" [size]="16" />
                   <span>{{ 'COOKING.PAUSE_TIMER' | transloco }}</span>
+                } @else if (timerCard.isFinished) {
+                  <zen-icon [icon]="rotateCcwIcon" [size]="16" />
+                  <span>{{ 'COOKING.RESTART_TIMER' | transloco }}</span>
                 } @else {
                   <zen-icon [icon]="playIcon" [size]="16" />
                   <span>{{ 'COOKING.START_TIMER' | transloco }}</span>
                 }
               </button>
 
-              @if (timerCard.hasStarted && !timerCard.isFinished) {
-                <button
-                  data-testid="cooking-timer-minus-button"
-                  size="sm"
-                  type="button"
-                  variant="outline"
-                  zen-button
-                  [attr.aria-label]="'COOKING.SUBTRACT_MINUTE_ARIA' | transloco"
-                  [disabled]="!timerCard.canSubtractMinute"
-                  (click)="store.adjustTimer(timerCard.stepId, -adjustmentQuantumSeconds)"
-                >
-                  <zen-icon [icon]="minusIcon" [size]="16" />
-                  <span>{{ 'COOKING.SUBTRACT_MINUTE' | transloco }}</span>
-                </button>
-
-                <button
-                  data-testid="cooking-timer-plus-button"
-                  size="sm"
-                  type="button"
-                  variant="outline"
-                  zen-button
-                  [attr.aria-label]="'COOKING.ADD_MINUTE_ARIA' | transloco"
-                  [disabled]="!timerCard.canAddMinute"
-                  (click)="store.adjustTimer(timerCard.stepId, adjustmentQuantumSeconds)"
-                >
-                  <zen-icon [icon]="plusIcon" [size]="16" />
-                  <span>{{ 'COOKING.ADD_MINUTE' | transloco }}</span>
-                </button>
-              }
-
               @if (timerCard.hasStarted) {
                 <button
                   class="cooking-timer-reset"
                   data-testid="cooking-timer-reset-button"
-                  size="sm"
+                  size="lg"
                   type="button"
                   variant="outline"
                   zen-button

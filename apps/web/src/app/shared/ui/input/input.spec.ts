@@ -7,7 +7,14 @@ import { ZenInput } from './input';
 describe('ZenInput', () => {
   @Component({
     template: `
-      <zen-input clearable hint="Keep it short" id="recipe-title" label="Recipe title" [formField]="form.title" />
+      <zen-input
+        clearable
+        hint="Keep it short"
+        id="recipe-title"
+        inputmode="numeric"
+        label="Recipe title"
+        [formField]="form.title"
+      />
     `,
     imports: [ZenInput, FormField],
   })
@@ -60,5 +67,11 @@ describe('ZenInput', () => {
     const { input } = await setup();
 
     expect(input.getAttribute('maxlength')).toBe('80');
+  });
+
+  it('should reflect the inputmode hint on the native input', async () => {
+    const { input } = await setup();
+
+    expect(input.getAttribute('inputmode')).toBe('numeric');
   });
 });

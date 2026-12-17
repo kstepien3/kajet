@@ -99,15 +99,44 @@ test.describe('Kajet Slice 3D - Kitchen UX polish surfaces (page.clock)', () => 
     await page.clock.runFor(400);
     await expect(cooking.sheet).toBeHidden();
 
-    // Back on Step 1, the timer card offers a fresh Start: full countdown, and no ±1/Reset
-    // (those only mount once a timer has started).
+    // Back on Step 1, the timer card offers a fresh Start: full countdown, the tappable edit
+    // button, and no Reset (that only mounts once a timer has started).
     await cooking.previousButton.click();
     await expect(cooking.stepCounter).toHaveText('Step 1 of 2: Simmer sauce');
     await expect(cooking.timerCountdown).toHaveText('06:00');
     await expect(cooking.timerToggleButton).toContainText('Start timer');
-    await expect(cooking.timerMinusButton).toHaveCount(0);
-    await expect(cooking.timerPlusButton).toHaveCount(0);
+    await expect(cooking.timerEditButton).toBeVisible();
     await expect(cooking.timerResetButton).toHaveCount(0);
+  });
+
+  test('should restart an expired timer from the step duration through the card toggle', async ({
+    page,
+    signedInMember,
+  }) => {
+    test.setTimeout(60_000);
+    void signedInMember;
+    await page.clock.install({ time: new Date('2026-12-15T08:00:00') });
+
+    const recipes = new RecipesPage(page);
+    const cooking = new CookingModePage(page);
+    const recipe = await recipes.createRecipeViaApi(timerRecipePayload('Restart Shakshuka'));
+
+    await recipes.goto();
+    await recipes.cardByTitle('Restart Shakshuka').click();
+    await recipes.startCookingButton.click();
+    await expect(page).toHaveURL(new RegExp(`/cook/${recipe.id}$`));
+
+    // Run the 6-minute timer to expiry: the toggle flips from Pause to Restart.
+    await cooking.timerToggleButton.click();
+    await page.clock.fastForward('06:01');
+    await page.clock.runFor(100);
+    await expect(cooking.timerCountdown).toHaveText('00:00');
+    await expect(cooking.timerToggleButton).toContainText('Restart');
+
+    // Restart replays the round from the step duration, running.
+    await cooking.timerToggleButton.click();
+    await expect(cooking.timerCountdown).toHaveText('06:00');
+    await expect(cooking.timerToggleButton).toContainText('Pause');
   });
 
   test('should minimize into the shell with the session ticking, and return to Cooking Mode through the Active Cooking Banner', async ({

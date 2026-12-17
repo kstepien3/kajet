@@ -64,52 +64,23 @@ describe('CookingModeView timers & guards', () => {
       httpTesting.verify();
     });
 
-    it('should show ±1 min only while the timer is live and gate them off the live remaining', async () => {
+    it('should offer Restart on a finished timer and restart the round from the step duration', async () => {
       vi.useFakeTimers();
-      const { el, fixture, httpTesting } = await setup({ skipStable: true });
+      const { el, fixture, httpTesting, store } = await setup({ skipStable: true });
       await vi.advanceTimersByTimeAsync(0);
-
-      const minus = (): HTMLButtonElement | null => el.querySelector('[data-testid="cooking-timer-minus-button"]');
-      const plus = (): HTMLButtonElement | null => el.querySelector('[data-testid="cooking-timer-plus-button"]');
-
-      // Hidden before the timer starts.
-      expect(minus()).toBeNull();
-      expect(plus()).toBeNull();
 
       click(el, 'cooking-timer-toggle-button');
+      await vi.advanceTimersByTimeAsync(360_000);
+      fixture.detectChanges();
+
+      const toggle = el.querySelector<HTMLButtonElement>('[data-testid="cooking-timer-toggle-button"]');
+      expect(text(el, 'cooking-timer-toggle-button')).toContain('Restart');
+
+      toggle?.click();
       await vi.advanceTimersByTimeAsync(0);
       fixture.detectChanges();
-      expect(minus()).not.toBeNull();
-      expect(plus()).not.toBeNull();
-      expect(minus()?.getAttribute('aria-label')).toBe('Subtract one minute');
-      // 06:00 remaining: both adjustments sit inside the clamps (cap max(4h, 6 min)).
-      expect(minus()?.disabled).toBe(false);
-      expect(plus()?.disabled).toBe(false);
-
-      // +1 min extends the live remaining by a minute.
-      click(el, 'cooking-timer-plus-button');
-      await vi.advanceTimersByTimeAsync(0);
-      fixture.detectChanges();
-      expect(text(el, 'cooking-timer-countdown')).toBe('07:00');
-
-      // -1 min works down to the floor, then disables at ≤ 60s remaining.
-      await vi.advanceTimersByTimeAsync(359_000);
-      fixture.detectChanges();
-      expect(text(el, 'cooking-timer-countdown')).toBe('01:01');
-      expect(minus()?.disabled).toBe(false);
-
-      click(el, 'cooking-timer-minus-button');
-      await vi.advanceTimersByTimeAsync(0);
-      fixture.detectChanges();
-      expect(text(el, 'cooking-timer-countdown')).toBe('00:01');
-      expect(minus()?.disabled).toBe(true);
-
-      // Finished: the pair disappears with the countdown at 00:00.
-      await vi.advanceTimersByTimeAsync(1_000);
-      fixture.detectChanges();
-      expect(text(el, 'cooking-timer-countdown')).toBe('00:00');
-      expect(minus()).toBeNull();
-      expect(plus()).toBeNull();
+      expect(store.timers()['step-1']).toMatchObject({ isRunning: true, remainingSeconds: 360 });
+      expect(text(el, 'cooking-timer-countdown')).toBe('06:00');
 
       httpTesting.verify();
     });
@@ -125,7 +96,8 @@ describe('CookingModeView timers & guards', () => {
 
       expect(store.completedStepIds()).toEqual(['step-1']);
       expect(text(el, 'cooking-timer-countdown')).toBe('00:00');
-      expect(text(el, 'cooking-timer-toggle-button')).toContain('Start timer');
+      // A finished timer offers Restart, not a fresh Start (the round replays from the step duration).
+      expect(text(el, 'cooking-timer-toggle-button')).toContain('Restart');
 
       const pill = el.querySelector<HTMLButtonElement>('[data-testid="cooking-timer-pill"]');
       expect(pill?.classList.contains('cooking-timer-pill-finished')).toBe(true);

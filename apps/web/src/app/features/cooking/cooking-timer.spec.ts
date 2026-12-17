@@ -1,6 +1,6 @@
 import type { StepTimerState } from './cooking-session.types';
 import {
-  adjustedTimerState,
+  editedTimerState,
   expireInTimers,
   formatTimerCountdown,
   hasRunningTimers,
@@ -8,9 +8,8 @@ import {
   pausedTimerState,
   remainingSecondsFor,
   runningTimerState,
-  TIMER_ADJUSTMENT_CAP_SECONDS,
-  TIMER_ADJUSTMENT_QUANTUM_SECONDS,
-  timerAdjustmentAvailability,
+  timerEditFields,
+  timerEditTotalSeconds,
 } from './cooking-timer';
 
 function timer(overrides: Partial<StepTimerState> = {}): StepTimerState {
@@ -120,45 +119,6 @@ describe('timer state transitions', () => {
     expect(paused.targetEndTimestampMs).toBeNull();
   });
 
-  it('should re-anchor a running timer target from its derived remaining', () => {
-    const running = timer({ remainingSeconds: 360, targetEndTimestampMs: 10_000, isRunning: true });
-    const adjusted = adjustedTimerState(running, 60, 360, 5_000);
-
-    // Derived remaining at nowMs 5_000: ceil((10_000 - 5_000) / 1000) = 5, plus the +60 delta.
-    expect(adjusted).toMatchObject({ remainingSeconds: 65, targetEndTimestampMs: 70_000, isRunning: true });
-  });
-
-  it('should shift the frozen remaining of a paused timer', () => {
-    const paused = timer({ remainingSeconds: 300 });
-    const adjusted = adjustedTimerState(paused, -60, 360, 5_000);
-
-    expect(adjusted).toMatchObject({ remainingSeconds: 240, targetEndTimestampMs: null, isRunning: false });
-  });
-
-  it('should reject finished timers and shifts landing at or below zero', () => {
-    const finished = timer({ remainingSeconds: 0, isFinished: true });
-    expect(adjustedTimerState(finished, 60, 360, 5_000)).toBeNull();
-
-    const running = timer({ remainingSeconds: 90, targetEndTimestampMs: 95_000, isRunning: true });
-    // Derived remaining 90 at nowMs 5_000; the -120 shift lands at -30 and is rejected.
-    expect(adjustedTimerState(running, -120, 360, 5_000)).toBeNull();
-  });
-
-  it('should reject a negative shift while remaining is 60 seconds or less', () => {
-    const paused = timer({ remainingSeconds: 60 });
-    expect(adjustedTimerState(paused, -60, 360, 5_000)).toBeNull();
-    expect(adjustedTimerState(paused, -30, 360, 5_000)).toBeNull();
-    // Positive shifts stay allowed at any remaining.
-    expect(adjustedTimerState(paused, 60, 360, 5_000)).toMatchObject({ remainingSeconds: 120 });
-  });
-
-  it('should cap the adjusted remaining at max(4h, step timerSeconds)', () => {
-    const running = timer({ remainingSeconds: 360, targetEndTimestampMs: 365_000, isRunning: true });
-
-    expect(adjustedTimerState(running, 10 * 3600, 360, 5_000)).toMatchObject({ remainingSeconds: 4 * 3600 });
-    expect(adjustedTimerState(running, 10 * 3600, 5 * 3600, 5_000)).toMatchObject({ remainingSeconds: 5 * 3600 });
-  });
-
   it('should transition only the given step ids to finished in a new record', () => {
     const first = timer({ stepId: 'step-1', targetEndTimestampMs: 10_000, isRunning: true });
     const second = timer({ stepId: 'step-2', targetEndTimestampMs: 20_000, isRunning: true });
@@ -189,70 +149,67 @@ describe('timer state transitions', () => {
   });
 });
 
-describe('timerAdjustmentAvailability', () => {
-  it('should gate the -1 button at the 60-second floor', () => {
-    expect(timerAdjustmentAvailability(61, 360).canSubtract).toBe(true);
-    expect(timerAdjustmentAvailability(60, 360).canSubtract).toBe(false);
-    expect(timerAdjustmentAvailability(0, 360).canSubtract).toBe(false);
+describe('editedTimerState', () => {
+  it('should build a paused state with the edited duration as both remaining and total', () => {
+    const edited = editedTimerState('step-1', 754);
+
+    expect(edited).toEqual({
+      stepId: 'step-1',
+      totalSeconds: 754,
+      remainingSeconds: 754,
+      targetEndTimestampMs: null,
+      isRunning: false,
+      isFinished: false,
+      isAcknowledged: false,
+    });
   });
 
-  it('should gate the +1 button at the max(4h, step timerSeconds) cap', () => {
-    // A 6-minute step caps at 4h; +1 stays available up to the second before the cap.
-    expect(timerAdjustmentAvailability(360, 360).canAdd).toBe(true);
-    expect(timerAdjustmentAvailability(4 * 3600 - 60, 360).canAdd).toBe(true);
-    expect(timerAdjustmentAvailability(4 * 3600 - 59, 360).canAdd).toBe(false);
-    // A 5-hour step raises the cap to its own duration.
-    expect(timerAdjustmentAvailability(5 * 3600 - 60, 5 * 3600).canAdd).toBe(true);
-    expect(timerAdjustmentAvailability(5 * 3600 - 59, 5 * 3600).canAdd).toBe(false);
+  it('should clamp the edited duration to the 1-second floor', () => {
+    expect(editedTimerState('step-1', 0).remainingSeconds).toBe(1);
+    expect(editedTimerState('step-1', -30).remainingSeconds).toBe(1);
+    expect(editedTimerState('step-1', 1).remainingSeconds).toBe(1);
+  });
+
+  it('should clamp the edited duration to the 86399-second (23:59:59) cap', () => {
+    expect(editedTimerState('step-1', 86_399).remainingSeconds).toBe(86_399);
+    expect(editedTimerState('step-1', 90_000).remainingSeconds).toBe(86_399);
+  });
+
+  it('should floor fractional seconds to whole ones', () => {
+    expect(editedTimerState('step-1', 61.9).remainingSeconds).toBe(61);
   });
 });
 
-describe('timer adjustment clamps keep button gating and state mutation in agreement', () => {
-  const NOW_MS = 5_000;
+describe('timerEditFields', () => {
+  it("should split a duration into the editor's h/m/s fields", () => {
+    expect(timerEditFields(3570)).toEqual([0, 59, 30]);
+    expect(timerEditFields(360)).toEqual([0, 6, 0]);
+    expect(timerEditFields(3600)).toEqual([1, 0, 0]);
+    expect(timerEditFields(3661)).toEqual([1, 1, 1]);
+  });
 
-  // Boundary rows: the 60s floor (60s/61s remaining) and the cap edge at exactly
-  // max(4h, timerSeconds) — including a step long enough to raise the cap to its own duration.
-  const rows = [
-    { remaining: 60, stepTimerSeconds: 360 },
-    { remaining: 61, stepTimerSeconds: 360 },
-    { remaining: TIMER_ADJUSTMENT_CAP_SECONDS - 60, stepTimerSeconds: 360 },
-    { remaining: TIMER_ADJUSTMENT_CAP_SECONDS - 59, stepTimerSeconds: 360 },
-    { remaining: TIMER_ADJUSTMENT_CAP_SECONDS, stepTimerSeconds: 360 },
-    { remaining: 5 * 3600 - 60, stepTimerSeconds: 5 * 3600 },
-    { remaining: 5 * 3600 - 59, stepTimerSeconds: 5 * 3600 },
-    { remaining: 5 * 3600, stepTimerSeconds: 5 * 3600 },
-  ];
+  it('should floor and clamp fractional or negative durations to whole non-negative fields', () => {
+    expect(timerEditFields(65.9)).toEqual([0, 1, 5]);
+    expect(timerEditFields(0)).toEqual([0, 0, 0]);
+    expect(timerEditFields(-30)).toEqual([0, 0, 0]);
+  });
+});
 
-  it.each(rows)(
-    'should agree between the ±1 buttons and adjustedTimerState at $remaining s remaining (step $stepTimerSeconds s)',
-    row => {
-      // The same row through both timer shapes: paused (frozen remaining) and running
-      // (target anchored so the derived remaining equals the row's).
-      const states = [
-        timer({ remainingSeconds: row.remaining }),
-        timer({
-          remainingSeconds: row.remaining,
-          targetEndTimestampMs: NOW_MS + row.remaining * 1000,
-          isRunning: true,
-        }),
-      ];
+describe('timerEditTotalSeconds', () => {
+  it('should combine the typed h/m/s fields into total seconds', () => {
+    expect(timerEditTotalSeconds('0', '6', '0')).toBe(360);
+    expect(timerEditTotalSeconds('1', '1', '1')).toBe(3661);
+  });
 
-      for (const state of states) {
-        const availability = timerAdjustmentAvailability(row.remaining, row.stepTimerSeconds);
+  it('should clamp each field to its own cap (hours 23, minutes and seconds 59)', () => {
+    expect(timerEditTotalSeconds('0', '75', '30')).toBe(3570);
+    expect(timerEditTotalSeconds('24', '0', '0')).toBe(23 * 3600);
+    expect(timerEditTotalSeconds('99', '99', '99')).toBe(23 * 3600 + 59 * 60 + 59);
+  });
 
-        const subtracted = adjustedTimerState(state, -TIMER_ADJUSTMENT_QUANTUM_SECONDS, row.stepTimerSeconds, NOW_MS);
-        expect(availability.canSubtract).toBe(subtracted !== null);
-        if (subtracted) {
-          expect(subtracted.remainingSeconds).toBe(row.remaining - TIMER_ADJUSTMENT_QUANTUM_SECONDS);
-        }
-
-        const added = adjustedTimerState(state, TIMER_ADJUSTMENT_QUANTUM_SECONDS, row.stepTimerSeconds, NOW_MS);
-        // +1 enables exactly when the mutation applies the FULL quantum: past the cap the button
-        // disables even though the defensive clamp would still cap the value at the edge.
-        expect(availability.canAdd).toBe(
-          added !== null && added.remainingSeconds === row.remaining + TIMER_ADJUSTMENT_QUANTUM_SECONDS
-        );
-      }
-    }
-  );
+  it('should read only digits from each field and treat anything else as zero', () => {
+    expect(timerEditTotalSeconds('', '1', '2')).toBe(62);
+    expect(timerEditTotalSeconds('a', '5', 'x')).toBe(300);
+    expect(timerEditTotalSeconds('5a', '0', '0')).toBe(5 * 3600);
+  });
 });

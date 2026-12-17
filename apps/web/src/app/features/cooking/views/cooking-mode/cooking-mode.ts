@@ -1,8 +1,9 @@
-import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
+import { Component, computed, DestroyRef, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { parseStepTextSegments, type StepMentionIngredientInput, type StepTextSegment } from '@kajet/nutrition-engine';
+import type { RecipeMicroStep } from '@kajet/shared-contracts';
 import { ZenAlert } from '@ui/alert';
 import { ZenButton } from '@ui/button';
 import { ZenDialogService } from '@ui/dialog';
@@ -16,16 +17,16 @@ import {
   ChevronLeftIcon,
   ChevronRightIcon,
   ListPlusIcon,
-  MinusIcon,
   PauseIcon,
+  PencilIcon,
   PlayIcon,
-  PlusIcon,
   RotateCcwIcon,
   Volume2Icon,
   VolumeXIcon,
   XIcon,
   ZapIcon,
 } from '@ui/icon/icons';
+import { ZenInput } from '@ui/input';
 import { ZenToastService } from '@ui/toast';
 import { map } from 'rxjs';
 
@@ -33,12 +34,10 @@ import { NavigationHistoryService } from '@/core';
 import { toStepMentionIngredients, UNIT_LABEL_KEYS } from '@/features/recipes';
 
 import { AllStepsDrawer } from '../../components/all-steps-drawer/all-steps-drawer';
-import { resolveCookingLaunchInputs, resolveSessionLaunchAction } from '../../cooking-launch';
+import { resolveCookingLaunchInputs } from '../../cooking-launch';
 import type { StepDependencyGate } from '../../cooking-session.types';
 import { distinctStepLabel, distinctStepLabelFor } from '../../cooking-step-label';
-import { TIMER_ADJUSTMENT_QUANTUM_SECONDS } from '../../cooking-timer';
-import { AudioCueService } from '../../services/audio-cue.service';
-import { CookingSessionStorageService } from '../../services/cooking-session-storage.service';
+import { timerEditFields, timerEditTotalSeconds } from '../../cooking-timer';
 import { WakeLockService } from '../../services/wake-lock.service';
 import { CookingSessionStore } from '../../store/cooking-session.store';
 import type {
@@ -56,13 +55,8 @@ import {
   buildTimerPillViews,
   DEPENDENCY_BANNER_KEYS,
 } from './cooking-mode.view-model';
-import {
-  confirmDependencyAdvance,
-  DISCARD_DIALOG_KEYS,
-  openSessionConfirmDialog,
-  REPLACE_DIALOG_KEYS,
-  RESTART_DIALOG_KEYS,
-} from './cooking-mode-dialogs';
+import { confirmDependencyAdvance, DISCARD_DIALOG_KEYS, openSessionConfirmDialog } from './cooking-mode-dialogs';
+import { CookingSessionLauncher } from './cooking-session-launcher';
 
 /**
  * Distraction-free Cooking Mode rendered outside the app shell (`/cook/:id`).
@@ -70,15 +64,13 @@ import {
  */
 @Component({
   selector: 'app-cooking-mode',
-  imports: [AllStepsDrawer, TranslocoPipe, ZenAlert, ZenButton, ZenDrawer, ZenIcon],
+  imports: [AllStepsDrawer, TranslocoPipe, ZenAlert, ZenButton, ZenDrawer, ZenIcon, ZenInput],
   host: { '(window:keydown)': 'onKeydown($event)' },
   templateUrl: './cooking-mode.html',
   styleUrl: './cooking-mode.scss',
 })
 export default class CookingModeView {
   readonly store = inject(CookingSessionStore);
-
-  protected readonly returnTo = signal('/recipes');
 
   // Banner copy keys live with the builder that consumes them; `marker()` keeps them extractable.
   protected readonly dependencyBanner = computed<DependencyBannerView | null>(() => {
@@ -106,16 +98,9 @@ export default class CookingModeView {
   });
 
   protected readonly stepIngredientRows = computed<readonly StepIngredientRow[]>(() => {
-    const step = this.store.currentStep();
-    const recipe = this.store.recipe();
-    if (!step || !recipe) return [];
+    if (!this.store.currentStep() || !this.store.recipe()) return [];
     void this.#activeLang();
-    return buildStepIngredientRows(
-      step,
-      recipe,
-      this.store.effectivePortions(),
-      this.#transloco.translate('RECIPES.INGREDIENT_FALLBACK')
-    );
+    return this.#buildStepIngredientRows(this.store.currentStep());
   });
 
   protected readonly stepSegments = computed<readonly StepTextSegment[]>(() => {
@@ -164,8 +149,10 @@ export default class CookingModeView {
     });
   });
 
-  /** The ±1 min buttons shift by the quantum `cooking-timer.ts` owns — one home for the number. */
-  protected readonly adjustmentQuantumSeconds = TIMER_ADJUSTMENT_QUANTUM_SECONDS;
+  // Timer editor: view-local draft keyed to the step it was opened for — navigating away
+  // dismisses it because the key no longer matches the current step.
+  protected readonly timerEditorStepId = signal<string | null>(null);
+  protected readonly timerEditDraft = signal({ hours: '0', minutes: '0', seconds: '0' });
   protected readonly unitLabelKeys = UNIT_LABEL_KEYS;
   protected readonly alertTriangleIcon = AlertTriangleIcon;
   protected readonly bellRingIcon = BellRingIcon;
@@ -174,10 +161,9 @@ export default class CookingModeView {
   protected readonly chevronLeftIcon = ChevronLeftIcon;
   protected readonly chevronRightIcon = ChevronRightIcon;
   protected readonly listPlusIcon = ListPlusIcon;
-  protected readonly minusIcon = MinusIcon;
   protected readonly pauseIcon = PauseIcon;
+  protected readonly pencilIcon = PencilIcon;
   protected readonly playIcon = PlayIcon;
-  protected readonly plusIcon = PlusIcon;
   protected readonly rotateCcwIcon = RotateCcwIcon;
   protected readonly volume2Icon = Volume2Icon;
   protected readonly volumeXIcon = VolumeXIcon;
@@ -192,8 +178,7 @@ export default class CookingModeView {
   readonly #destroyRef = inject(DestroyRef);
   readonly #dialog = inject(ZenDialogService);
   readonly #toast = inject(ZenToastService);
-  readonly #audioCue = inject(AudioCueService);
-  readonly #sessionStorage = inject(CookingSessionStorageService);
+  readonly #launcher = inject(CookingSessionLauncher);
   // Tracked by the computeds that translate strings so they re-run on language change.
   readonly #activeLang = toSignal(this.#transloco.langChanges$, { initialValue: this.#transloco.getActiveLang() });
 
@@ -201,6 +186,11 @@ export default class CookingModeView {
     void this.wakeLock.request();
     this.#destroyRef.onDestroy(() => this.wakeLock.release());
     this.#watchRouteParam();
+    // A step change dismisses the open timer editor: its draft belongs to the step it was typed for.
+    effect(() => {
+      this.store.currentStepIndex();
+      this.timerEditorStepId.set(null);
+    });
   }
 
   protected onKeydown(event: KeyboardEvent): void {
@@ -261,7 +251,7 @@ export default class CookingModeView {
       void this.#confirmDiscardAndExit();
       return;
     }
-    this.#leaveCooking();
+    this.#launcher.leave();
   }
 
   /**
@@ -275,13 +265,44 @@ export default class CookingModeView {
       history.back();
       return;
     }
-    void this.#router.navigateByUrl(this.#exitTarget());
+    void this.#router.navigateByUrl(this.#launcher.exitTarget());
   }
 
   /** Finish!: the session is done — a farewell toast, then clear it and leave without asking. */
   protected finishCooking(): void {
     this.#toast.show({ message: this.#transloco.translate('COOKING.FINISH_TOAST'), variant: 'success' });
-    this.#leaveCooking();
+    this.#launcher.leave();
+  }
+
+  /** Open the inline editor: pre-fill from the live remaining and pause a running timer. */
+  protected openTimerEditor(): void {
+    const step = this.store.currentStep();
+    if (!step?.timerSeconds) return;
+    const timer = this.store.timers()[step.id] ?? null;
+    // Editing pauses the timer so the digits stop sliding under the cook's finger.
+    if (timer?.isRunning) this.store.pauseTimer(step.id);
+    const remaining = timer ? this.store.timerRemainingSeconds(timer) : step.timerSeconds;
+    const [hours, minutes, seconds] = timerEditFields(remaining);
+    this.timerEditDraft.set({ hours: String(hours), minutes: String(minutes), seconds: String(seconds) });
+    this.timerEditorStepId.set(step.id);
+  }
+
+  /** Save the draft through the store; the per-field clamps live in `timerEditTotalSeconds`. */
+  protected saveTimerEdit(): void {
+    const step = this.store.currentStep();
+    if (!step?.timerSeconds) return;
+    const { hours, minutes, seconds } = this.timerEditDraft();
+    this.store.setTimerDuration(step.id, timerEditTotalSeconds(hours, minutes, seconds));
+    this.timerEditorStepId.set(null);
+  }
+
+  protected cancelTimerEdit(): void {
+    this.timerEditorStepId.set(null);
+  }
+
+  /** Mirror the editor fields into the view-local draft; digits are sanitised at save time. */
+  protected onTimerEditInput(part: 'hours' | 'minutes' | 'seconds', value: string | number | null): void {
+    this.timerEditDraft.update(draft => ({ ...draft, [part]: value === null ? '' : String(value) }));
   }
 
   #mentionIngredientInputs(): StepMentionIngredientInput[] {
@@ -301,6 +322,17 @@ export default class CookingModeView {
     );
   }
 
+  #buildStepIngredientRows(step: RecipeMicroStep | null): readonly StepIngredientRow[] {
+    const recipe = this.store.recipe();
+    if (!step || !recipe) return [];
+    return buildStepIngredientRows(
+      step,
+      recipe,
+      this.store.effectivePortions(),
+      this.#transloco.translate('RECIPES.INGREDIENT_FALLBACK')
+    );
+  }
+
   #leaveCooking(): void {
     // Resolve before clearSession(): the 404 check reads the error state it resets.
     const target = this.#exitTarget();
@@ -317,7 +349,7 @@ export default class CookingModeView {
 
   async #confirmDiscardAndExit(): Promise<void> {
     const confirmed = await openSessionConfirmDialog(this.#dialog, this.#transloco, DISCARD_DIALOG_KEYS);
-    if (confirmed) this.#leaveCooking();
+    if (confirmed) this.#launcher.leave();
   }
 
   /** The soft forward-entry confirmation: acknowledging here is what keeps later entries silent. */
@@ -343,48 +375,7 @@ export default class CookingModeView {
         if (!id) return;
         const rawState: unknown = history.state;
         const inputs = resolveCookingLaunchInputs(rawState, id);
-        this.returnTo.set(inputs.returnTo);
-        this.#launchSession(id, inputs.cookPortions);
+        this.#launcher.launch(id, inputs.returnTo, inputs.cookPortions);
       });
-  }
-
-  #launchSession(recipeId: string, launchPortions: number | null): void {
-    const stored = this.#sessionStorage.read();
-    const action = resolveSessionLaunchAction(stored, recipeId, launchPortions);
-
-    switch (action) {
-      case 'resume':
-        this.store.startSession({ recipeId, cookPortions: launchPortions, mode: 'resume' });
-        return;
-      case 'fresh':
-        this.store.startSession({ recipeId, cookPortions: launchPortions, mode: 'fresh' });
-        return;
-      case 'confirm-replace':
-        void this.#confirmLaunch(recipeId, launchPortions, 'replace');
-        return;
-      case 'confirm-restart':
-        void this.#confirmLaunch(recipeId, launchPortions, 'restart');
-        return;
-    }
-  }
-
-  async #confirmLaunch(recipeId: string, launchPortions: number | null, kind: 'replace' | 'restart'): Promise<void> {
-    const confirmed = await openSessionConfirmDialog(
-      this.#dialog,
-      this.#transloco,
-      kind === 'replace' ? REPLACE_DIALOG_KEYS : RESTART_DIALOG_KEYS
-    );
-    if (confirmed) {
-      this.#audioCue.unlock();
-      this.store.startSession({ recipeId, cookPortions: launchPortions, mode: 'fresh' });
-      return;
-    }
-    // Cancelled: keep the stored session untouched — a restart launch resumes it with its own
-    // portions (`null` keeps the stored ones), a replace launch steps aside.
-    if (kind === 'restart') {
-      this.store.startSession({ recipeId, cookPortions: null, mode: 'resume' });
-    } else {
-      void this.#router.navigateByUrl(this.returnTo());
-    }
   }
 }

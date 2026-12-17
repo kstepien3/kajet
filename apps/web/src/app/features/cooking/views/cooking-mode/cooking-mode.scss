@@ -302,15 +302,14 @@
   font-weight: var(--font-extrabold);
 }
 
-// Timer card: quiet panel under the step text with a large tabular countdown and the
-// primary Start/Pause action (prototype `text-3xl tabular-nums` + min-h-48px button).
+// Timer card: quiet panel under the step text, two centered rows (prototype): the editable
+// countdown on top and one clean action row below (48px Start/Pause tier via size="lg").
 .cooking-timer-card {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  padding: var(--space-4);
+  gap: var(--space-4);
+  padding: var(--space-5);
   border: 1px solid var(--border);
   border-radius: var(--radius-2xl);
   background: var(--background);
@@ -324,11 +323,69 @@
   line-height: 1.1;
 }
 
+// The pencil badge invites the tap; the host class is a hover hook only (the ghost button's
+// own visuals stay on the zen-button contract).
+.cooking-timer-edit-hint {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  border-radius: var(--radius-full);
+  background: var(--muted);
+  color: var(--muted-foreground);
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.cooking-timer-countdown-button:hover .cooking-timer-edit-hint {
+  background: color-mix(in srgb, var(--primary) 14%, var(--background));
+  color: var(--primary);
+}
+
+.cooking-timer-editor {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.cooking-timer-field {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.cooking-timer-field-caption {
+  color: var(--muted-foreground);
+  font-size: var(--text-xs);
+  font-weight: var(--font-bold);
+  text-transform: uppercase;
+}
+
+.cooking-timer-separator {
+  color: var(--muted-foreground);
+  font-size: var(--text-2xl);
+  font-weight: var(--font-extrabold);
+}
+
+.cooking-timer-editor-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+}
+
 .cooking-timer-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2);
+  justify-content: center;
+  gap: var(--space-3);
+  inline-size: 100%;
+  max-inline-size: 24rem;
 }
 
 .cooking-timer-toggle {
@@ -336,6 +393,7 @@
   // (prototype `min-h-[48px] px-6 rounded-2xl bg-[#C85A32]`), which zen-button
   // size="lg" already provides. The 10rem floor is an app-level guard so the
   // Start/Pause label swap does not reflow the timer card.
+  flex: 1 1 0;
   min-inline-size: 10rem;
 }
 
