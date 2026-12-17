@@ -57,12 +57,8 @@ The compact docked reminder in the app shell that a **Cooking Mode** session is 
 _Avoid_: Resume pill, Cooking toast, Notification banner
 
 **Step Dependency**:
-A link from a **Micro-Step** to an earlier **Micro-Step** that must finish first. While the dependency is open, `Next` shows a read-only **Step Preview** of the following step in place (with a waiting badge naming the unfinished step) instead of advancing; the cook returns with "Go back to latest step". Completion comes only from auto-complete-on-`Next` or timer expiry — never a manual override.
-_Avoid_: Prerequisite, Blocker, Lock, warning banner
-
-**Step Preview**:
-The read-only display of the following step shown when a gated `Next` is held by an open **Step Dependency**. Carries a waiting badge naming the step to finish first, and swaps the footer to "Go back to latest step". Ephemeral UI state: never persisted, so a reload always returns to the active step.
-_Avoid_: Banner, Modal, dialog
+A link from a **Micro-Step** to an earlier **Micro-Step** that should finish first — non-blocking: navigation is always free, an open dependency shows a subtle warm-amber info banner atop the current step (prereq number + label, live countdown while the prereq timer runs, quick-jump to the prereq), and a soft confirmation appears only on forward entry (`Next`/`ArrowRight`) while the prereq timer is actively running and unacknowledged; "Continue anyway" acknowledges the dependency for the rest of the session. Completion comes only from auto-complete-on-`Next` or timer expiry — never a manual override.
+_Avoid_: Prerequisite, Blocker, Lock, warning banner, Step Preview, gated navigation
 
 ### Nutrition & Products
 
