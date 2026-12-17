@@ -255,7 +255,7 @@ describe('CookingModeView', () => {
     expect(steps[0]?.classList.contains('cooking-sheet-step-current')).toBe(true);
     expect(steps[1]?.hasAttribute('aria-current')).toBe(false);
 
-    // Rows stay read-only: the only button in the modal is the header close button.
+    // Rows stay read-only: the only button is the header close, and no row carries one.
     expect(dialog?.querySelectorAll('button').length).toBe(1);
     expect(dialog?.querySelector('[data-testid="cooking-sheet"]')?.querySelectorAll('button, a').length).toBe(0);
 
@@ -317,6 +317,9 @@ describe('CookingModeView', () => {
 
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     await fixture.whenStable();
+    // The synthetic Escape reached neither the exit path nor the modal: dismissal belongs to the
+    // native dialog (Escape/backdrop/✕), not the view.
+    expect(bodyDialog()).not.toBeNull();
     expect(navigateByUrlSpy).not.toHaveBeenCalled();
 
     closeBodyDialog();

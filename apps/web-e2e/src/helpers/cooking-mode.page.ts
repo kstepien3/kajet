@@ -126,7 +126,7 @@ export class CookingModePage {
     // (no testid), so the spec reaches it by role inside the sheet dialog.
     this.sheetDialog = this.#page.getByRole('dialog').filter({ has: this.sheet });
     this.sheetSteps = this.#page.getByTestId('cooking-sheet-step');
-    this.sheetCloseButton = this.sheetDialog.getByRole('button', { name: 'Close' });
+    this.sheetCloseButton = this.sheetDialog.getByRole('button', { name: /Close|Zamknij/ });
     this.closeButton = this.#page.getByTestId('cooking-close-button');
     this.muteButton = this.#page.getByTestId('cooking-mute-button');
     this.kcalText = this.#page.getByText(/kcal/i);

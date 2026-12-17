@@ -21,6 +21,9 @@ $sizes: (
 
 /* stylelint-disable-next-line no-duplicate-selectors -- separate variables and styles */
 :host {
+  // Border-box so the fixed size tiers and the 90vw ceiling INCLUDE the padding and border:
+  // content-box let every dialog spill past the viewport by ~42px on narrow screens.
+  box-sizing: border-box;
   padding: var(--zen-dialog-padding);
   background: var(--zen-dialog-bg, var(--card));
   color: var(--zen-dialog-color, var(--card-foreground));

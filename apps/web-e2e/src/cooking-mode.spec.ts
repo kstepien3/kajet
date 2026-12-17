@@ -208,14 +208,22 @@ test.describe('Kajet Slice 3C - Cooking Mode full kitchen journey (page.clock)',
 
     // --- "All steps" read-only preview modal without leaving Step 2 --------------------------
     await cooking.allStepsButton.click();
-    await expect(cooking.sheetDialog).toBeVisible();
     await expect(cooking.sheetSteps).toHaveCount(4);
     await expect(cooking.sheetStep(0)).toContainText('Simmer sauce');
     await expect(cooking.sheetStep(0)).toContainText('6 min timer');
     await expect(cooking.sheetStep(2)).toContainText('Combine');
 
-    // The modal's close button and the native Escape both dismiss it; navigation stays blocked
-    // while it is open (arrow keys below run after the Escape dismiss).
+    // The close button and the native Escape both dismiss the modal.
+    await cooking.sheetCloseButton.click();
+    await expect(cooking.sheetDialog).toBeHidden();
+
+    // Comfortable mobile width: at a 375px viewport the modal stays inside the viewport (90vw ceiling).
+    await page.setViewportSize({ width: 375, height: 667 });
+    await cooking.allStepsButton.click();
+    await expect(cooking.sheetDialog).toBeVisible();
+    const mobileSheetWidth = (await cooking.sheetDialog.boundingBox())?.width ?? Number.MAX_SAFE_INTEGER;
+    expect(mobileSheetWidth).toBeLessThanOrEqual(375);
+    await page.setViewportSize({ width: 1280, height: 720 });
     await cooking.sheetCloseButton.click();
     await expect(cooking.sheetDialog).toBeHidden();
 
