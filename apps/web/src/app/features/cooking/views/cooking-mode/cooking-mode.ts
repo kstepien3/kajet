@@ -1,5 +1,5 @@
 import { Component, computed, DestroyRef, effect, inject, signal } from '@angular/core';
-import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { parseStepTextSegments, type StepMentionIngredientInput, type StepTextSegment } from '@kajet/nutrition-engine';
@@ -33,11 +33,11 @@ import { map } from 'rxjs';
 import { NavigationHistoryService } from '@/core';
 import { toStepMentionIngredients, UNIT_LABEL_KEYS } from '@/features/recipes';
 
-import { AllStepsDialog, type AllStepsDialogData } from '../../components/all-steps-dialog/all-steps-dialog';
+import { AllStepsDialog } from '../../components/all-steps-dialog/all-steps-dialog';
 import { CookingNotesDialog } from '../../components/cooking-notes-dialog/cooking-notes-dialog';
 import { resolveCookingLaunchInputs } from '../../cooking-launch';
 import type { StepDependencyGate } from '../../cooking-session.types';
-import { distinctStepLabel, distinctStepLabelFor } from '../../cooking-step-label';
+import { distinctStepLabel, distinctStepLabelFor, resolveStepDisplayLabel } from '../../cooking-step-label';
 import { timerEditFields, timerEditTotalSeconds } from '../../cooking-timer';
 import { WakeLockService } from '../../services/wake-lock.service';
 import { CookingSessionStore } from '../../store/cooking-session.store';
@@ -56,7 +56,7 @@ import {
   buildTimerPillViews,
   DEPENDENCY_BANNER_KEYS,
 } from './cooking-mode.view-model';
-import { confirmDependencyAdvance, DISCARD_DIALOG_KEYS, openSessionConfirmDialog } from './cooking-mode-dialogs';
+import { confirmDependencyAdvance, confirmDiscardCookingSession } from './cooking-mode-dialogs';
 import { CookingSessionLauncher } from './cooking-session-launcher';
 
 /**
@@ -77,10 +77,10 @@ export default class CookingModeView {
   protected readonly dependencyBanner = computed<DependencyBannerView | null>(() => {
     const banner = this.store.dependencyBanner();
     if (!banner) return null;
-    void this.#activeLang();
+    void this.#transloco.activeLang();
     return buildDependencyBannerView(
       banner,
-      distinctStepLabelFor(this.store.steps(), banner.prereqId),
+      distinctStepLabelFor(this.store.steps(), banner.dependencyStepId),
       DEPENDENCY_BANNER_KEYS,
       (key, params) => this.#transloco.translate<string>(key, params)
     );
@@ -89,7 +89,7 @@ export default class CookingModeView {
   protected readonly headerTitle = computed(() => {
     const step = this.store.currentStep();
     if (!step) return '';
-    void this.#activeLang();
+    void this.#transloco.activeLang();
     const counter = this.#transloco.translate('COOKING.STEP_COUNTER', {
       current: this.store.currentStepIndex() + 1,
       total: this.store.totalSteps(),
@@ -105,7 +105,7 @@ export default class CookingModeView {
 
   protected readonly stepIngredientRows = computed<readonly StepIngredientRow[]>(() => {
     if (!this.store.currentStep() || !this.store.recipe()) return [];
-    void this.#activeLang();
+    void this.#transloco.activeLang();
     return this.#buildStepIngredientRows(this.store.currentStep());
   });
 
@@ -113,7 +113,7 @@ export default class CookingModeView {
     const step = this.store.currentStep();
     const recipe = this.store.recipe();
     if (!step || !recipe) return [];
-    void this.#activeLang();
+    void this.#transloco.activeLang();
     return parseStepTextSegments(
       step.stepText,
       this.#mentionIngredientInputs(),
@@ -125,7 +125,7 @@ export default class CookingModeView {
   protected readonly sheetSteps = computed<readonly SheetStepView[]>(() => {
     const recipe = this.store.recipe();
     if (!recipe) return [];
-    void this.#activeLang();
+    void this.#transloco.activeLang();
     return buildSheetStepViews({
       steps: this.store.steps(),
       scaleFactor: this.store.scaleFactor(),
@@ -146,7 +146,7 @@ export default class CookingModeView {
 
   /** Sage Background Timer bar pills, ordered by step, with live countdowns. */
   protected readonly timerPills = computed<readonly TimerPillView[]>(() => {
-    void this.#activeLang();
+    void this.#transloco.activeLang();
     return buildTimerPillViews({
       timers: this.store.timers(),
       steps: this.store.steps(),
@@ -186,8 +186,6 @@ export default class CookingModeView {
   readonly #dialog = inject(ZenDialogService);
   readonly #toast = inject(ZenToastService);
   readonly #launcher = inject(CookingSessionLauncher);
-  // Tracked by the computeds that translate strings so they re-run on language change.
-  readonly #activeLang = toSignal(this.#transloco.langChanges$, { initialValue: this.#transloco.getActiveLang() });
 
   constructor() {
     void this.wakeLock.request();
@@ -209,6 +207,7 @@ export default class CookingModeView {
     } else if (event.key === 'ArrowRight') {
       this.advance();
     } else if (event.key === 'Escape') {
+      event.preventDefault();
       this.exitCooking();
     }
   }
@@ -240,11 +239,11 @@ export default class CookingModeView {
 
   /** Opens the centered All-steps modal: a read-only snapshot of every step, current highlighted. */
   protected openAllStepsDialog(): void {
-    void this.#dialog.open<AllStepsDialog, AllStepsDialogData, void>(AllStepsDialog, {
+    void this.#dialog.open<AllStepsDialog, void, void>(AllStepsDialog, {
       header: this.#transloco.translate('COOKING.ALL_STEPS'),
       closeLabel: this.#transloco.translate('COMMON.CLOSE'),
       size: 'md',
-      data: { steps: this.sheetSteps(), currentStepId: this.store.currentStepId() },
+      inputs: { steps: this.sheetSteps(), currentStepId: this.store.currentStepId() },
     });
   }
 
@@ -342,12 +341,8 @@ export default class CookingModeView {
 
   /** The pill label: the distinct label, else the translated "Step N" fallback — a pill always shows one. */
   #pillStepLabel(stepId: string): string {
-    const steps = this.store.steps();
-    const index = steps.findIndex(step => step.id === stepId);
-    const stepNumber = Math.max(index + 1, 1);
-    return (
-      distinctStepLabelFor(steps, stepId) ||
-      this.#transloco.translate<string>('RECIPES.STEP_DEFAULT_LABEL', { number: stepNumber })
+    return resolveStepDisplayLabel(this.store.steps(), stepId, number =>
+      this.#transloco.translate<string>('RECIPES.STEP_DEFAULT_LABEL', { number })
     );
   }
 
@@ -363,8 +358,7 @@ export default class CookingModeView {
   }
 
   async #confirmDiscardAndExit(): Promise<void> {
-    const confirmed = await openSessionConfirmDialog(this.#dialog, this.#transloco, DISCARD_DIALOG_KEYS);
-    if (confirmed) this.#launcher.leave();
+    if (await confirmDiscardCookingSession(this.#dialog, this.#transloco)) this.#launcher.leave();
   }
 
   /** The soft forward-entry confirmation: acknowledging here is what keeps later entries silent. */
@@ -373,7 +367,7 @@ export default class CookingModeView {
       this.#dialog,
       this.#transloco,
       gate,
-      distinctStepLabelFor(this.store.steps(), gate.prereqId)
+      distinctStepLabelFor(this.store.steps(), gate.dependencyStepId)
     );
     if (!confirmed) return;
     this.store.acknowledgeDependency(gate.targetStepId);

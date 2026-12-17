@@ -1,14 +1,7 @@
-import { provideHttpClient } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { BookOpenIcon, CalendarDaysIcon, PlusIcon, ShoppingBasketIcon, UserRoundIcon } from '@ui/icon/icons';
-
-import { CookingSessionStore } from '@/features/cooking';
-import { COOKING_SESSION_STORAGE_KEY, serializeCookingSession } from '@/features/cooking/cooking-session.record';
-import { storedSession } from '@/features/cooking/testing/cooking-session.fixture';
-import { createMockCookingRecipe, MOCK_COOKING_RECIPE_ID } from '@/features/cooking/testing/mock-cooking-recipe';
 
 import { AppShell, type ShellNavItem } from './app-shell';
 
@@ -70,13 +63,18 @@ describe('AppShell', () => {
         [mobileNavItems]="mobileItems"
         (addRecipe)="addCount = addCount + 1"
         (toggleMode)="toggleCount = toggleCount + 1"
-      />
+      >
+        @if (showDock()) {
+          <div data-testid="shell-dock-child" shell-dock>Docked</div>
+        }
+      </zen-app-shell>
     `,
   })
   class HostComponent {
     readonly desktopItems = desktopItems;
     readonly mobileItems = mobileItems;
     readonly isMacroMode = signal(false);
+    readonly showDock = signal(false);
     addCount = 0;
     toggleCount = 0;
   }
@@ -84,7 +82,7 @@ describe('AppShell', () => {
   async function setup() {
     await TestBed.configureTestingModule({
       imports: [HostComponent],
-      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+      providers: [provideRouter([])],
     }).compileComponents();
 
     const fixture = TestBed.createComponent(HostComponent);
@@ -94,13 +92,8 @@ describe('AppShell', () => {
       fixture,
       component: fixture.componentInstance,
       el: fixture.nativeElement as HTMLElement,
-      httpTesting: TestBed.inject(HttpTestingController),
     };
   }
-
-  afterEach(() => {
-    window.localStorage.removeItem(COOKING_SESSION_STORAGE_KEY);
-  });
 
   it('should render desktop sidebar and mobile 5-slot bottom navigation with explicit labels and icons', async () => {
     const { el } = await setup();
@@ -157,13 +150,10 @@ describe('AppShell', () => {
     expect(macroSwitch?.getAttribute('aria-checked')).toBe('true');
   });
 
-  it('should dock the active cooking banner between the content and the bottom navigation', async () => {
-    window.localStorage.setItem(COOKING_SESSION_STORAGE_KEY, serializeCookingSession(storedSession()));
+  it('should project shell-dock content between the content and the bottom navigation', async () => {
+    const { fixture, component, el } = await setup();
 
-    const { fixture, el, httpTesting } = await setup();
-    const store = TestBed.inject(CookingSessionStore);
-    store.hydratePersistedSession();
-    httpTesting.expectOne(`/api/recipes/${MOCK_COOKING_RECIPE_ID}`).flush(createMockCookingRecipe());
+    component.showDock.set(true);
     await fixture.whenStable();
 
     const columnChildren = Array.from(el.querySelector('.shell-main-column')?.children ?? []);
@@ -173,17 +163,14 @@ describe('AppShell', () => {
     expect(mainIndex).toBeGreaterThanOrEqual(0);
     expect(slotIndex).toBe(mainIndex + 1);
     expect(bottomNavIndex).toBe(slotIndex + 1);
-
-    // The banner renders inside the slot while a session is active.
-    expect(columnChildren[slotIndex]?.querySelector('[data-testid="cooking-banner"]')).not.toBeNull();
-    httpTesting.verify();
+    expect(columnChildren[slotIndex]?.querySelector('[data-testid="shell-dock-child"]')).not.toBeNull();
   });
 
-  it('should keep the docking slot empty when no cooking session is active', async () => {
+  it('should keep the docking slot empty when no shell-dock child is projected', async () => {
     const { el } = await setup();
 
     const slot = el.querySelector('[data-testid="app-shell-dock-slot"]');
     expect(slot).not.toBeNull();
-    expect(slot?.querySelector('[data-testid="cooking-banner"]')).toBeNull();
+    expect(slot?.children.length).toBe(0);
   });
 });

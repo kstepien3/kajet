@@ -85,11 +85,11 @@ describe('CookingSessionStore step dependencies', () => {
     const { store, httpTesting } = setup();
     loadOnDependentStep(store, httpTesting);
 
-    // The prereq has no timer entry yet: the banner names it without a countdown.
+    // The dependency step has no timer entry yet: the banner names it without a countdown.
     expect(store.dependencyBanner()).toEqual({
-      prereqId: 'step-1',
-      prereqIndex: 0,
-      prereqNumber: 1,
+      dependencyStepId: 'step-1',
+      dependencyStepIndex: 0,
+      dependencyStepNumber: 1,
       remainingSeconds: null,
     });
 
@@ -134,9 +134,9 @@ describe('CookingSessionStore step dependencies', () => {
 
     store.startTimer('step-1');
     expect(store.dependencyGateForStep(1)).toEqual({
-      prereqId: 'step-1',
-      prereqIndex: 0,
-      prereqNumber: 1,
+      dependencyStepId: 'step-1',
+      dependencyStepIndex: 0,
+      dependencyStepNumber: 1,
       remainingSeconds: 360,
       targetStepId: 'step-2',
       targetStepNumber: 2,

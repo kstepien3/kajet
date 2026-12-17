@@ -79,6 +79,8 @@ export class CookingModePage {
   readonly confirmDialog: Locator;
   readonly confirmAcceptButton: Locator;
   readonly confirmCancelButton: Locator;
+  readonly retiredPreviewLocators: readonly Locator[];
+  readonly retiredMarkDoneButton: Locator;
   readonly #page: Page;
 
   constructor(page: Page) {
@@ -95,9 +97,9 @@ export class CookingModePage {
     this.timerToggleButton = this.#page.getByTestId('cooking-timer-toggle-button');
     this.timerResetButton = this.#page.getByTestId('cooking-timer-reset-button');
     this.timerEditButton = this.#page.getByTestId('cooking-timer-edit-button');
-    this.timerEditInputHours = this.#page.getByTestId('cooking-timer-edit-input-hours').locator('input');
-    this.timerEditInputMinutes = this.#page.getByTestId('cooking-timer-edit-input-minutes').locator('input');
-    this.timerEditInputSeconds = this.#page.getByTestId('cooking-timer-edit-input-seconds').locator('input');
+    this.timerEditInputHours = this.#page.getByTestId('cooking-timer-edit-input-hours').getByRole('textbox');
+    this.timerEditInputMinutes = this.#page.getByTestId('cooking-timer-edit-input-minutes').getByRole('textbox');
+    this.timerEditInputSeconds = this.#page.getByTestId('cooking-timer-edit-input-seconds').getByRole('textbox');
     this.timerSaveButton = this.#page.getByTestId('cooking-timer-save-button');
     this.timerCancelEditButton = this.#page.getByTestId('cooking-timer-cancel-edit-button');
     this.timerBar = this.#page.getByTestId('cooking-timer-bar');
@@ -117,7 +119,7 @@ export class CookingModePage {
     this.notesIndicator = this.#page.getByTestId('cooking-notes-indicator');
     this.notesDialog = this.#page.getByTestId('cooking-notes-dialog');
     this.notesDisplay = this.#page.getByTestId('cooking-notes-display');
-    this.notesTextarea = this.#page.getByTestId('cooking-notes-textarea').locator('textarea');
+    this.notesTextarea = this.#page.getByTestId('cooking-notes-textarea').getByRole('textbox');
     this.notesEditButton = this.#page.getByTestId('cooking-notes-edit-button');
     this.notesSaveButton = this.#page.getByTestId('cooking-notes-save-button');
     this.sheet = this.#page.getByTestId('cooking-sheet');
@@ -134,6 +136,12 @@ export class CookingModePage {
     this.confirmDialog = this.#page.getByRole('dialog');
     this.confirmAcceptButton = this.#page.getByTestId('cooking-session-confirm-accept-button');
     this.confirmCancelButton = this.#page.getByTestId('cooking-session-confirm-cancel-button');
+    this.retiredPreviewLocators = [
+      this.#page.getByTestId('cooking-back-to-latest-button'),
+      this.#page.getByTestId('cooking-preview-badge'),
+      this.#page.getByTestId('cooking-preview-live'),
+    ];
+    this.retiredMarkDoneButton = this.#page.getByTestId('cooking-mark-done-button');
   }
 
   sheetStep(index: number): Locator {

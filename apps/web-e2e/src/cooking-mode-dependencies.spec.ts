@@ -354,9 +354,12 @@ test.describe('Kajet Slice 3E - Step Dependencies in Cooking Mode (page.clock)',
     await expect(cooking.confirmAcceptButton).toHaveCount(0);
     await expect(cooking.stepCounter).toHaveText('Step 2 of 4 · Prep toppings');
 
-    // Escape with a running timer never discards without confirmation. (App-side defect flagged
-    // separately: the native Escape-cancel consumes the keystroke that opened the dialog.)
+    // Escape with a running timer opens the discard confirmation and keeps it open until dismissed.
     await page.keyboard.press('Escape');
+    await expect(cooking.confirmDialog).toBeVisible();
+    await expect(cooking.confirmAcceptButton).toHaveText('Close & discard');
+    await page.keyboard.press('Escape');
+    await expect(cooking.confirmDialog).toBeHidden();
     await expect(cooking.stepCounter).toHaveText('Step 2 of 4 · Prep toppings');
 
     // The Close button opens the discard confirmation; cancel keeps the cook on the step.
@@ -392,8 +395,6 @@ test.describe('Kajet Slice 3E - Step Dependencies in Cooking Mode (page.clock)',
     expect(finishBox?.height ?? 0).toBeGreaterThanOrEqual(54);
 
     // No Slice 3C preview surface remains anywhere in the DOM.
-    await expect(page.getByTestId('cooking-back-to-latest-button')).toHaveCount(0);
-    await expect(page.getByTestId('cooking-preview-badge')).toHaveCount(0);
-    await expect(page.getByTestId('cooking-preview-live')).toHaveCount(0);
+    for (const locator of cooking.retiredPreviewLocators) await expect(locator).toHaveCount(0);
   });
 });

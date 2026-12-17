@@ -27,16 +27,16 @@ export function distinctStepLabelFor(steps: readonly LabelableStep[], stepId: st
 }
 
 /**
- * Resolves a step's display label: its own label when present, otherwise the "Step N" fallback.
- * The fallback number is clamped to at least 1, so a vanished `stepId` (one whose step was
- * removed from the recipe) can never render as "Step 0".
+ * Resolves a step's display label: its distinct label when informative, otherwise the translated
+ * "Step N" fallback. The fallback number is clamped to at least 1, so a vanished `stepId`
+ * (one whose step was removed from the recipe) can never render as "Step 0".
  */
-export function stepLabelOrFallback(
+export function resolveStepDisplayLabel(
   steps: readonly LabelableStep[],
   stepId: string,
   translateFallback: (stepNumber: number) => string
 ): string {
   const index = steps.findIndex(step => step.id === stepId);
-  const step = index >= 0 ? steps[index] : undefined;
-  return step?.label ?? translateFallback(Math.max(index + 1, 1));
+  const stepNumber = Math.max(index + 1, 1);
+  return distinctStepLabel(index >= 0 ? steps[index]?.label : undefined, stepNumber) || translateFallback(stepNumber);
 }

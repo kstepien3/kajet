@@ -222,7 +222,7 @@
 
 // The pill's compact type tier (prototype `text-xs font-extrabold`); the button re-declares
 // its font-size variable on itself, so the override needs the descendant selector.
-.timer-pill zen-button {
+.timer-pill [zen-button] {
   --zen-button-font-size: var(--text-xs);
 }
 

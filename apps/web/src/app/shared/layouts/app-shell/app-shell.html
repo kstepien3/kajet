@@ -22,10 +22,8 @@
       <router-outlet />
     </main>
 
-    <!-- Docking slot: the Active Cooking Banner docks above the future Slice 4 MacroFooter,
-         which will land between this banner and the bottom nav below. -->
     <div class="shell-dock-slot" data-testid="app-shell-dock-slot">
-      <zen-active-cooking-banner />
+      <ng-content select="[shell-dock]" />
     </div>
 
     <zen-app-shell-bottom-nav [mobileNavItems]="mobileNavItems()" (addRecipe)="addRecipe.emit()" />

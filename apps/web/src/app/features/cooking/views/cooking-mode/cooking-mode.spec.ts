@@ -330,9 +330,11 @@ describe('CookingModeView', () => {
   it('should exit cooking mode on Escape when no dialog is open', async () => {
     const { fixture, httpTesting, navigateByUrlSpy } = await setup({ state: { returnTo: '/meal-plan' } });
 
-    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    const event = new KeyboardEvent('keydown', { key: 'Escape', cancelable: true });
+    window.dispatchEvent(event);
     await fixture.whenStable();
 
+    expect(event.defaultPrevented).toBe(true);
     expect(navigateByUrlSpy).toHaveBeenCalledWith('/meal-plan');
     httpTesting.verify();
   });

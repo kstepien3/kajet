@@ -9,4 +9,15 @@
   (addRecipe)="openAddRecipeDialog()"
   (signOut)="logout()"
   (toggleMode)="toggleAppMode()"
-/>
+>
+  @if (activeCookingBanner(); as banner) {
+    <app-active-cooking-banner
+      shell-dock
+      [cookLink]="banner.cookLink"
+      [stepText]="banner.stepText"
+      [timerChip]="banner.timerChip"
+      [title]="banner.title"
+      (dismiss)="dismissCookingSession()"
+    />
+  }
+</zen-app-shell>

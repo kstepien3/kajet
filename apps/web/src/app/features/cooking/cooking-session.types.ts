@@ -39,16 +39,16 @@ export interface PersistedCookingSession {
 }
 
 /**
- * Non-blocking info for the current step's incomplete `dependsOnStepId` prerequisite: what the
- * dependency banner names, plus the live remaining seconds while the prereq carries a timer entry.
+ * Non-blocking info for the current step's incomplete `dependsOnStepId` dependency: what the
+ * dependency banner names, plus the live remaining seconds while that step carries a timer entry.
  */
 export interface StepDependencyBanner {
-  readonly prereqId: string;
-  /** 0-based index of the prerequisite step, for the banner's quick-jump. */
-  readonly prereqIndex: number;
-  /** 1-based number of the prerequisite step, for the banner copy. */
-  readonly prereqNumber: number;
-  /** Live remaining seconds while the prereq timer exists and has not finished; `null` otherwise. */
+  readonly dependencyStepId: string;
+  /** 0-based index of the dependency step, for the banner's quick-jump. */
+  readonly dependencyStepIndex: number;
+  /** 1-based number of the dependency step, for the banner copy. */
+  readonly dependencyStepNumber: number;
+  /** Live remaining seconds while the dependency timer exists and has not finished; `null` otherwise. */
   readonly remainingSeconds: number | null;
 }
 
@@ -57,9 +57,9 @@ export interface StepDependencyBanner {
  * is ACTIVELY RUNNING and not yet acknowledged — the only state that earns a soft confirmation.
  */
 export interface StepDependencyGate {
-  readonly prereqId: string;
-  readonly prereqIndex: number;
-  readonly prereqNumber: number;
+  readonly dependencyStepId: string;
+  readonly dependencyStepIndex: number;
+  readonly dependencyStepNumber: number;
   readonly remainingSeconds: number;
   readonly targetStepId: string;
   readonly targetStepNumber: number;

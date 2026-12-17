@@ -1,19 +1,27 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { ZenToastService } from '@ui/toast';
 import { firstValueFrom } from 'rxjs';
+import { vi } from 'vitest';
 
 import { AuthStore, createMockUserProfile } from '@/core';
 import { CookingSessionStore } from '@/features/cooking';
+import { resolveCookingLaunchInputs, resolveSessionLaunchAction } from '@/features/cooking/cooking-launch';
 import { COOKING_SESSION_STORAGE_KEY, serializeCookingSession } from '@/features/cooking/cooking-session.record';
+import type { PersistedCookingSession, StepTimerState } from '@/features/cooking/cooking-session.types';
+import { runningTimer } from '@/features/cooking/testing/cooking-mode-view-harness';
 import { storedSession } from '@/features/cooking/testing/cooking-session.fixture';
-import { createMockCookingRecipe } from '@/features/cooking/testing/mock-cooking-recipe';
+import { createMockCookingRecipe, MOCK_COOKING_RECIPE_ID } from '@/features/cooking/testing/mock-cooking-recipe';
 
 import KajetShell from './kajet-shell';
 
 describe('KajetShell', () => {
+  @Component({ template: '' })
+  class CookRouteStub {}
+
   const sampleUser = createMockUserProfile({
     email: 'maria@kajet.local',
     displayName: 'Maria Nowak',
@@ -23,10 +31,15 @@ describe('KajetShell', () => {
     },
   });
 
-  async function setup() {
+  async function setup(options: { waitStable?: boolean } = {}) {
+    history.replaceState(null, '');
     await TestBed.configureTestingModule({
       imports: [KajetShell],
-      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([{ path: 'cook/:id', component: CookRouteStub }]),
+      ],
     }).compileComponents();
 
     const authStore = TestBed.inject(AuthStore);
@@ -38,23 +51,52 @@ describe('KajetShell', () => {
 
     const mount = async (): Promise<ComponentFixture<KajetShell>> => {
       const fixture = TestBed.createComponent(KajetShell);
-      await fixture.whenStable();
+      if (options.waitStable === false) {
+        fixture.detectChanges();
+      } else {
+        await fixture.whenStable();
+      }
       return fixture;
     };
     const fixture = await mount();
 
-    return { fixture, el: fixture.nativeElement as HTMLElement, authStore, httpTesting, toastService, mount };
+    return {
+      fixture,
+      el: fixture.nativeElement as HTMLElement,
+      authStore,
+      httpTesting,
+      toastService,
+      router: TestBed.inject(Router),
+      mount,
+    };
   }
 
   afterEach(() => {
     window.localStorage.removeItem(COOKING_SESSION_STORAGE_KEY);
+    vi.useRealTimers();
   });
 
-  it('should hydrate the persisted cooking session when the shell boots', async () => {
+  function finishedTimer(stepId: string): StepTimerState {
+    return {
+      stepId,
+      totalSeconds: 360,
+      remainingSeconds: 0,
+      targetEndTimestampMs: null,
+      isRunning: false,
+      isFinished: true,
+      isAcknowledged: false,
+    };
+  }
+
+  function bannerText(el: HTMLElement, testId: string): string {
+    return el.querySelector(`[data-testid="${testId}"]`)?.textContent?.trim() ?? '';
+  }
+
+  it('should hydrate the persisted cooking session and dock the banner when the shell boots', async () => {
     const recipe = createMockCookingRecipe();
     window.localStorage.setItem(COOKING_SESSION_STORAGE_KEY, serializeCookingSession(storedSession()));
 
-    const { fixture, httpTesting } = await setup();
+    const { el, fixture, httpTesting } = await setup();
     const store = TestBed.inject(CookingSessionStore);
 
     const req = httpTesting.expectOne(`/api/recipes/${recipe.id}`);
@@ -64,6 +106,7 @@ describe('KajetShell', () => {
 
     expect(store.recipe()).toEqual(recipe);
     expect(store.hasActiveSession()).toBe(true);
+    expect(el.querySelector('[data-testid="app-shell-dock-slot"] [data-testid="cooking-banner"]')).not.toBeNull();
     httpTesting.verify();
   });
 
@@ -138,6 +181,71 @@ describe('KajetShell', () => {
     expect(authStore.isMacroMode()).toBe(false);
     expect(toastService.items().length).toBe(1);
     expect(toastService.items()[0]?.variant).toBe('danger');
+    httpTesting.verify();
+  });
+
+  it('should omit redundant default-style step labels and tick the urgent banner timer live', async () => {
+    vi.useFakeTimers();
+    const stored: PersistedCookingSession = storedSession({
+      timers: {
+        'step-1': runningTimer('step-1', Date.now() + 300_000),
+        'step-2': finishedTimer('step-2'),
+      },
+    });
+    window.localStorage.setItem(COOKING_SESSION_STORAGE_KEY, serializeCookingSession(stored));
+    const recipe = createMockCookingRecipe({
+      steps: [
+        {
+          id: 'step-1',
+          order: 0,
+          label: 'Krok 1',
+          stepText: 'Simmer the sauce until thick.',
+          timerSeconds: 360,
+          isBackground: true,
+          ingredientIds: [],
+        },
+        { id: 'step-2', order: 1, label: 'Set eggs', stepText: 'Crack eggs.', isBackground: false, ingredientIds: [] },
+      ],
+    });
+
+    const { el, fixture, httpTesting } = await setup({ waitStable: false });
+    httpTesting.expectOne(`/api/recipes/${recipe.id}`).flush(recipe);
+    await vi.advanceTimersByTimeAsync(0);
+    fixture.detectChanges();
+
+    expect(bannerText(el, 'cooking-banner-step')).toBe('Step 1 of 2');
+    expect(bannerText(el, 'cooking-banner-timer')).toBe('Set eggs · 00:00');
+    httpTesting.verify();
+  });
+
+  it('should navigate to /cook/:id from the docked banner and confirm discard via the ✕ button', async () => {
+    const stored = storedSession();
+    window.localStorage.setItem(COOKING_SESSION_STORAGE_KEY, serializeCookingSession(stored));
+
+    const { el, fixture, httpTesting, router } = await setup();
+    httpTesting.expectOne(`/api/recipes/${MOCK_COOKING_RECIPE_ID}`).flush(createMockCookingRecipe());
+    await fixture.whenStable();
+
+    el.querySelector<HTMLButtonElement>('[data-testid="cooking-banner-dismiss"]')?.click();
+    await fixture.whenStable();
+    expect(document.body.querySelector('dialog[zen-dialog]')).not.toBeNull();
+
+    document.body.querySelector<HTMLButtonElement>('[data-testid="cooking-session-confirm-cancel-button"]')?.click();
+    await fixture.whenStable();
+    expect(el.querySelector('[data-testid="cooking-banner"]')).not.toBeNull();
+
+    el.querySelector<HTMLAnchorElement>('[data-testid="cooking-banner-link"]')?.click();
+    await fixture.whenStable();
+    expect(router.url).toBe(`/cook/${MOCK_COOKING_RECIPE_ID}`);
+    const inputs = resolveCookingLaunchInputs(history.state, MOCK_COOKING_RECIPE_ID);
+    expect(resolveSessionLaunchAction(stored, MOCK_COOKING_RECIPE_ID, inputs.cookPortions)).toBe('resume');
+
+    el.querySelector<HTMLButtonElement>('[data-testid="cooking-banner-dismiss"]')?.click();
+    await fixture.whenStable();
+    document.body.querySelector<HTMLButtonElement>('[data-testid="cooking-session-confirm-accept-button"]')?.click();
+    await fixture.whenStable();
+    expect(el.querySelector('[data-testid="cooking-banner"]')).toBeNull();
+    expect(window.localStorage.getItem(COOKING_SESSION_STORAGE_KEY)).toBeNull();
     httpTesting.verify();
   });
 });

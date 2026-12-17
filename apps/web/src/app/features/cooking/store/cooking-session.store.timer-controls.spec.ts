@@ -73,7 +73,7 @@ describe('CookingSessionStore timer controls (edit & dismiss)', () => {
     httpTesting.verify();
   });
 
-  it('should create a paused timer entry when the step had none', () => {
+  it('should create a paused timer entry when the step had none and preserve totalSeconds on start', () => {
     vi.useFakeTimers();
     const { store, httpTesting } = setup();
     const recipe = createMockCookingRecipe();
@@ -81,9 +81,16 @@ describe('CookingSessionStore timer controls (edit & dismiss)', () => {
     httpTesting.expectOne(`/api/recipes/${recipe.id}`).flush(recipe);
 
     store.setTimerDuration('step-1', 125);
+    expect(store.timers()['step-1']).toMatchObject({ totalSeconds: 125, remainingSeconds: 125, isRunning: false });
 
-    const edited = store.timers()['step-1'];
-    expect(edited).toMatchObject({ totalSeconds: 125, remainingSeconds: 125, isRunning: false });
+    store.startTimer('step-1');
+    expect(store.timers()['step-1']).toMatchObject({ totalSeconds: 125, remainingSeconds: 125, isRunning: true });
+
+    vi.advanceTimersByTime(125_000);
+    expect(store.timers()['step-1'].isFinished).toBe(true);
+
+    store.startTimer('step-1');
+    expect(store.timers()['step-1']).toMatchObject({ totalSeconds: 125, remainingSeconds: 125, isRunning: true });
     httpTesting.verify();
   });
 

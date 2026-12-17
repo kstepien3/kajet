@@ -26,11 +26,6 @@
   box-sizing: border-box;
 }
 
-// Docking slot between the content and the bottom nav: the Active Cooking Banner (and later
-// the Slice 4 MacroFooter, below it) dock here. The bottom nav is fixed on mobile and hidden
-// on desktop, so the slot sticks to the viewport bottom — offset by the nav clearance on
-// mobile so the banner docks above the nav instead of behind it. An empty slot takes no
-// space, so pages without an active session are unaffected.
 .shell-dock-slot {
   position: sticky;
   bottom: 0;

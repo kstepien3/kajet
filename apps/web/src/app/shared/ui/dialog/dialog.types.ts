@@ -12,5 +12,6 @@ export interface ZenDialogOptions<TData = unknown> {
   readonly backdrop?: boolean;
   readonly closeOnEscape?: boolean;
   readonly data?: TData;
+  readonly inputs?: Record<string, unknown>;
   readonly injector?: Injector;
 }

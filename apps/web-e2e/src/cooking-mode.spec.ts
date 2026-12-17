@@ -262,10 +262,10 @@ test.describe('Kajet Slice 3C - Cooking Mode full kitchen journey (page.clock)',
     await expect(cooking.dependencyBannerText).toContainText(/— 07:5\d left/);
     await expect(cooking.dependencyJumpButton).toHaveText('Go to Step 1');
     // No Slice 3C preview surface and no manual "mark done" override ship anymore.
-    await expect(page.getByTestId('cooking-back-to-latest-button')).toHaveCount(0);
-    await expect(page.getByTestId('cooking-preview-badge')).toHaveCount(0);
-    await expect(page.getByTestId('cooking-preview-live')).toHaveCount(0);
-    await expect(page.getByTestId('cooking-mark-done-button')).toHaveCount(0);
+    for (const locator of cooking.retiredPreviewLocators) {
+      await expect(locator).toHaveCount(0);
+    }
+    await expect(cooking.retiredMarkDoneButton).toHaveCount(0);
 
     // Forward to Step 4: the target carries no dependency, so Next advances with no dialog.
     await cooking.nextButton.click();

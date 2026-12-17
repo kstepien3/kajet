@@ -37,7 +37,7 @@ export const DEPENDENCY_DIALOG_KEYS: SessionConfirmKeys = {
 
 // The soft dialog's cancel label and the label-less body variant; `marker()` keeps the keys
 // extractable outside a component. The plain body drops the "({{label}})" parenthetical when
-// the prereq label is empty or repeats its default step name.
+// the dependency label is empty or repeats its default step name.
 const DEPENDENCY_WAIT_LABEL = marker('COOKING.DEPENDENCY_WAIT');
 const DEPENDENCY_BODY_PLAIN = marker('COOKING.DEPENDENCY_CONFIRM_BODY_PLAIN');
 
@@ -45,6 +45,14 @@ interface SessionConfirmOverrides {
   body?: string;
   cancelLabel?: string;
   confirmColor?: CookingSessionConfirmData['confirmColor'];
+}
+
+/** Confirms discarding an active cooking session; resolves to whether the cook confirmed. */
+export function confirmDiscardCookingSession(
+  dialog: ZenDialogService,
+  transloco: TranslocoService
+): Promise<boolean | undefined> {
+  return openSessionConfirmDialog(dialog, transloco, DISCARD_DIALOG_KEYS);
 }
 
 /** Opens the shared session confirm dialog with the given copy; resolves to whether the cook confirmed. */
@@ -72,20 +80,20 @@ export function openSessionConfirmDialog(
 }
 
 /**
- * The soft forward-entry confirmation for a dependency gate: names the running prereq and the
+ * The soft forward-entry confirmation for a dependency gate: names the running dependency and the
  * remaining time. "Continue anyway" (the primary, non-danger confirm) means advance; anything else stays.
- * The body drops the prereq label parenthetical when the distinct label is empty.
+ * The body drops the dependency label parenthetical when the distinct label is empty.
  */
 export async function confirmDependencyAdvance(
   dialog: ZenDialogService,
   transloco: TranslocoService,
   gate: StepDependencyGate,
-  prereqLabel: string
+  dependencyLabel: string
 ): Promise<boolean | undefined> {
   return openSessionConfirmDialog(dialog, transloco, DEPENDENCY_DIALOG_KEYS, {
-    body: transloco.translate(prereqLabel ? DEPENDENCY_DIALOG_KEYS.body : DEPENDENCY_BODY_PLAIN, {
-      number: gate.prereqNumber,
-      label: prereqLabel,
+    body: transloco.translate(dependencyLabel ? DEPENDENCY_DIALOG_KEYS.body : DEPENDENCY_BODY_PLAIN, {
+      number: gate.dependencyStepNumber,
+      label: dependencyLabel,
       remaining: formatTimerCountdown(gate.remainingSeconds),
       target: gate.targetStepNumber,
     }),

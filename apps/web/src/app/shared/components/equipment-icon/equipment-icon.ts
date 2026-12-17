@@ -1,5 +1,4 @@
 import { booleanAttribute, Component, computed, inject, input } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslocoService } from '@jsverse/transloco';
 import { marker } from '@jsverse/transloco-keys-manager/marker';
 import type { EquipmentType } from '@kajet/shared-contracts';
@@ -34,12 +33,11 @@ export class EquipmentIcon {
   protected readonly tone = computed(() => this.meta().tone);
 
   protected readonly label = computed(() => {
-    void this.#activeLang();
+    void this.#transloco.activeLang();
     return this.#transloco.translate(this.meta().labelKey);
   });
 
   readonly #transloco = inject(TranslocoService);
-  readonly #activeLang = toSignal(this.#transloco.langChanges$, { initialValue: this.#transloco.getActiveLang() });
   readonly #equipmentCatalog: Record<EquipmentType, EquipmentMeta> = {
     pan: {
       labelKey: marker('EQUIPMENT.PAN'),

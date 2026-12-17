@@ -1,5 +1,5 @@
 import { Component, computed, DestroyRef, effect, inject, signal, untracked } from '@angular/core';
-import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { marker } from '@jsverse/transloco-keys-manager/marker';
@@ -104,7 +104,7 @@ export default class RecipeDetailView {
   protected readonly formattedYield = computed(() => {
     const current = this.recipe();
     if (!current) return '';
-    void this.#activeLang();
+    void this.#transloco.activeLang();
     return formatConvertedEatAmount(this.portions(), this.selectedUnit(), current.unitConversions, {
       portion: this.#transloco.translate('RECIPES.UNIT_PORTION'),
       piece: this.#transloco.translate('RECIPES.UNIT_PIECE'),
@@ -116,7 +116,7 @@ export default class RecipeDetailView {
   protected readonly scaledIngredients = computed<readonly ScaledIngredientView[]>(() => {
     const current = this.recipe();
     if (!current) return [];
-    void this.#activeLang();
+    void this.#transloco.activeLang();
     const fallbackName = this.#transloco.translate('RECIPES.INGREDIENT_FALLBACK');
     const scaled = scaleIngredientsForCookPortions(
       toScalableIngredients(current.ingredients, fallbackName),
@@ -142,7 +142,7 @@ export default class RecipeDetailView {
   protected readonly orderedSteps = computed<readonly OrderedStepView[]>(() => {
     const current = this.recipe();
     if (!current) return [];
-    void this.#activeLang();
+    void this.#transloco.activeLang();
     const fallbackName = this.#transloco.translate('RECIPES.INGREDIENT_FALLBACK');
     const scaleFactor = current.baseServings > 0 ? this.portions() / current.baseServings : 1;
     const mentionIngredients = toStepMentionIngredients(current.ingredients, key => this.#transloco.translate(key));
@@ -179,7 +179,6 @@ export default class RecipeDetailView {
   readonly #route = inject(ActivatedRoute);
   readonly #router = inject(Router);
   readonly #destroyRef = inject(DestroyRef);
-  readonly #activeLang = toSignal(this.#transloco.langChanges$, { initialValue: this.#transloco.getActiveLang() });
   #initializedRecipeId: string | null = null;
 
   constructor() {

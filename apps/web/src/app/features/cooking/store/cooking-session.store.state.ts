@@ -68,59 +68,59 @@ export function scaleFactorFor(effectivePortions: number, baseServings: number):
 }
 
 /**
- * Non-blocking Step Dependency info for the CURRENT step: its `dependsOnStepId` prerequisite while
- * that dependency is incomplete. `null` when the step has no dependency, the prereq is completed,
- * or the prereq is not among the steps; the countdown rides the `nowMs` tick.
+ * Non-blocking Step Dependency info for the CURRENT step: its `dependsOnStepId` dependency while
+ * incomplete. `null` when the step has no dependency, the dependency step is completed,
+ * or it is not among the steps; the countdown rides the `nowMs` tick.
  */
-export function dependencyBannerFor(
-  steps: readonly RecipeMicroStep[],
-  currentStepIndex: number,
-  completedStepIds: readonly string[],
-  timers: Readonly<Record<string, StepTimerState>>,
-  nowMs: number
-): StepDependencyBanner | null {
-  const prereqId = steps[currentStepIndex]?.dependsOnStepId;
-  if (!prereqId || completedStepIds.includes(prereqId)) return null;
-  const prereqIndex = steps.findIndex(step => step.id === prereqId);
-  if (prereqIndex < 0) return null;
-  const timer = timers[prereqId];
+export function dependencyBannerFor(params: {
+  readonly steps: readonly RecipeMicroStep[];
+  readonly currentStepIndex: number;
+  readonly completedStepIds: readonly string[];
+  readonly timers: Readonly<Record<string, StepTimerState>>;
+  readonly nowMs: number;
+}): StepDependencyBanner | null {
+  const dependencyStepId = params.steps[params.currentStepIndex]?.dependsOnStepId;
+  if (!dependencyStepId || params.completedStepIds.includes(dependencyStepId)) return null;
+  const dependencyStepIndex = params.steps.findIndex(step => step.id === dependencyStepId);
+  if (dependencyStepIndex < 0) return null;
+  const timer = params.timers[dependencyStepId];
   return {
-    prereqId,
-    prereqIndex,
-    prereqNumber: prereqIndex + 1,
-    remainingSeconds: timer && !timer.isFinished ? remainingSecondsFor(timer, nowMs) : null,
+    dependencyStepId,
+    dependencyStepIndex,
+    dependencyStepNumber: dependencyStepIndex + 1,
+    remainingSeconds: timer && !timer.isFinished ? remainingSecondsFor(timer, params.nowMs) : null,
   };
 }
 
 /**
  * The soft forward-entry gate for the step at `index`: non-null only when the TARGET step's
- * `dependsOnStepId` prerequisite is incomplete, its timer is ACTIVELY RUNNING, and the dependency
+ * `dependsOnStepId` dependency is incomplete, its timer is ACTIVELY RUNNING, and the dependency
  * is not yet acknowledged. The view owns the dialog; this stays pure data.
  */
-export function dependencyGateFor(
-  steps: readonly RecipeMicroStep[],
-  index: number,
-  completedStepIds: readonly string[],
-  acknowledgedDependencyStepIds: readonly string[],
-  timers: Readonly<Record<string, StepTimerState>>,
-  nowMs: number
-): StepDependencyGate | null {
-  const target = steps[index];
-  const prereqId = target?.dependsOnStepId;
-  if (!prereqId) return null;
-  if (completedStepIds.includes(prereqId)) return null;
-  if (acknowledgedDependencyStepIds.includes(target.id)) return null;
-  const timer = timers[prereqId];
+export function dependencyGateFor(params: {
+  readonly steps: readonly RecipeMicroStep[];
+  readonly index: number;
+  readonly completedStepIds: readonly string[];
+  readonly acknowledgedDependencyStepIds: readonly string[];
+  readonly timers: Readonly<Record<string, StepTimerState>>;
+  readonly nowMs: number;
+}): StepDependencyGate | null {
+  const target = params.steps[params.index];
+  const dependencyStepId = target?.dependsOnStepId;
+  if (!dependencyStepId) return null;
+  if (params.completedStepIds.includes(dependencyStepId)) return null;
+  if (params.acknowledgedDependencyStepIds.includes(target.id)) return null;
+  const timer = params.timers[dependencyStepId];
   if (!timer?.isRunning) return null;
-  const prereqIndex = steps.findIndex(step => step.id === prereqId);
-  if (prereqIndex < 0) return null;
+  const dependencyStepIndex = params.steps.findIndex(step => step.id === dependencyStepId);
+  if (dependencyStepIndex < 0) return null;
   return {
-    prereqId,
-    prereqIndex,
-    prereqNumber: prereqIndex + 1,
-    remainingSeconds: remainingSecondsFor(timer, nowMs),
+    dependencyStepId,
+    dependencyStepIndex,
+    dependencyStepNumber: dependencyStepIndex + 1,
+    remainingSeconds: remainingSecondsFor(timer, params.nowMs),
     targetStepId: target.id,
-    targetStepNumber: index + 1,
+    targetStepNumber: params.index + 1,
   };
 }
 

@@ -24,17 +24,20 @@ export class CookingNotesDialog {
   protected readonly checkIcon = CheckIcon;
   protected readonly pencilIcon = PencilIcon;
   /** A recipe without a note opens straight into the editor (prototype); one with a note reads first. */
-  protected readonly storedNote = inject(CookingSessionStore).recipe()?.note ?? '';
-  protected readonly isEditing = signal(this.storedNote.trim() === '');
-  protected readonly draft = signal(this.storedNote);
+  protected readonly storedNote: string;
+  protected readonly isEditing = signal(false);
+  protected readonly draft = signal('');
 
-  // Field initializers run in declaration order and member-ordering keeps protected fields
-  // first, so `storedNote` cannot read `#store` (declared below) — the second inject call
-  // resolves to the same singleton.
   readonly #store = inject(CookingSessionStore);
   readonly #dialogRef = inject<ZenDialogRef<boolean>>(ZEN_DIALOG_REF);
   readonly #toast = inject(ZenToastService);
   readonly #transloco = inject(TranslocoService);
+
+  constructor() {
+    this.storedNote = this.#store.recipe()?.note ?? '';
+    this.isEditing.set(this.storedNote.trim() === '');
+    this.draft.set(this.storedNote);
+  }
 
   protected startEditing(): void {
     this.draft.set(this.storedNote);

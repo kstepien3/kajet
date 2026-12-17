@@ -1,4 +1,4 @@
-import { inject, Injectable } from '@angular/core';
+import { inject, Service } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter } from 'rxjs';
 
@@ -8,7 +8,7 @@ import { filter } from 'rxjs';
  * landing directly on a route never counts as history to go back to. Cooking Mode's
  * Minimize uses this to choose between `history.back()` and its resolved return target.
  */
-@Injectable({ providedIn: 'root' })
+@Service()
 export class NavigationHistoryService {
   readonly #router = inject(Router);
   #navigations = 0;

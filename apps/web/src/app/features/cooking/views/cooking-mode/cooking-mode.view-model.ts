@@ -17,7 +17,7 @@ import type {
 } from './cooking-mode.types';
 
 // Banner copy is referenced through variables; `marker()` wraps each key for transloco extraction.
-// The plain variants drop the "({{label}})" parenthetical for redundant/missing prereq labels.
+// The plain variants drop the "({{label}})" parenthetical for redundant/missing dependency labels.
 export const DEPENDENCY_BANNER_KEYS = {
   labeled: marker('COOKING.DEPENDENCY_BANNER'),
   labeledWithTimer: marker('COOKING.DEPENDENCY_BANNER_WITH_TIMER'),
@@ -27,8 +27,8 @@ export const DEPENDENCY_BANNER_KEYS = {
 
 /**
  * The translated, render-ready Step Dependency banner for the store's banner data: the timer
- * variant only when the prereq countdown is live, and the plain copy (no "({{label}})"
- * parenthetical) when the prereq label is empty or repeats its default step name.
+ * variant only when the dependency countdown is live, and the plain copy (no "({{label}})"
+ * parenthetical) when the dependency label is empty or repeats its default step name.
  */
 export function buildDependencyBannerView(
   banner: StepDependencyBanner,
@@ -47,11 +47,15 @@ export function buildDependencyBannerView(
         ? keys.labeledWithTimer
         : keys.plainWithTimer;
   const text = translate(key, {
-    number: banner.prereqNumber,
+    number: banner.dependencyStepNumber,
     label,
     remaining: remaining === null ? '' : formatTimerCountdown(remaining),
   });
-  return { prereqIndex: banner.prereqIndex, prereqNumber: banner.prereqNumber, text };
+  return {
+    dependencyStepIndex: banner.dependencyStepIndex,
+    dependencyStepNumber: banner.dependencyStepNumber,
+    text,
+  };
 }
 
 /** Step-scoped ingredient rows for one micro-step, scaled to the cook's portions (#37). */

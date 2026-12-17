@@ -13,7 +13,7 @@ import { RecipesApiService } from '@/features/recipes';
 
 import { COOKING_SESSION_STORAGE_KEY, hasActiveTimerStates } from '../cooking-session.record';
 import type { StepDependencyBanner, StepDependencyGate, StepTimerState } from '../cooking-session.types';
-import { stepLabelOrFallback } from '../cooking-step-label';
+import { resolveStepDisplayLabel } from '../cooking-step-label';
 import {
   editedTimerState,
   expireInTimers,
@@ -61,7 +61,13 @@ export const CookingSessionStore = signalStore(
       isLastStep: computed(() => steps().length > 0 && currentStepIndex() >= steps().length - 1),
       /** Non-blocking Step Dependency info for the current step; `dependencyBannerFor` owns the rules. */
       dependencyBanner: computed((): StepDependencyBanner | null =>
-        dependencyBannerFor(steps(), currentStepIndex(), completedStepIds(), timers(), nowMs())
+        dependencyBannerFor({
+          steps: steps(),
+          currentStepIndex: currentStepIndex(),
+          completedStepIds: completedStepIds(),
+          timers: timers(),
+          nowMs: nowMs(),
+        })
       ),
       // A 404 means the default returnTo (/recipes/:id) points at the missing recipe too.
       isRecipeMissing: computed(() => error() === marker('ERRORS.RECIPE_NOT_FOUND')),
@@ -117,7 +123,7 @@ export const CookingSessionStore = signalStore(
     });
 
     const stepLabelFor = (stepId: string): string =>
-      stepLabelOrFallback(store.steps(), stepId, number =>
+      resolveStepDisplayLabel(store.steps(), stepId, number =>
         transloco.translate('RECIPES.STEP_DEFAULT_LABEL', { number })
       );
 
@@ -252,14 +258,14 @@ export const CookingSessionStore = signalStore(
 
       /** The soft forward-entry gate for the step at `index`; `dependencyGateFor` owns the rules. */
       dependencyGateForStep(index: number): StepDependencyGate | null {
-        return dependencyGateFor(
-          store.steps(),
+        return dependencyGateFor({
+          steps: store.steps(),
           index,
-          store.completedStepIds(),
-          store.acknowledgedDependencyStepIds(),
-          store.timers(),
-          store.nowMs()
-        );
+          completedStepIds: store.completedStepIds(),
+          acknowledgedDependencyStepIds: store.acknowledgedDependencyStepIds(),
+          timers: store.timers(),
+          nowMs: store.nowMs(),
+        });
       },
 
       /** Acknowledges a dependent step's open dependency ("Continue anyway") until a fresh launch or clearSession. */
@@ -284,12 +290,11 @@ export const CookingSessionStore = signalStore(
 
         audioCue.unlock();
         const now = Date.now();
-        // A restart of an expired timer is a fresh round: un-mark its expiry completion (as Reset does).
-        const unmarked = unmarkExpiryCompletion(stepId, store.completedStepIds(), store.autoCompletedStepIds());
+        const totalSeconds = existing?.totalSeconds ?? step.timerSeconds;
         patchState(store, {
           nowMs: now,
-          ...unmarked,
-          timers: { ...store.timers(), [stepId]: runningTimerState(stepId, step.timerSeconds, existing, now) },
+          ...unmarkExpiryCompletion(stepId, store.completedStepIds(), store.autoCompletedStepIds()),
+          timers: { ...store.timers(), [stepId]: runningTimerState(stepId, totalSeconds, existing, now) },
         });
         persist();
         ensureTicking();

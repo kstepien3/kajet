@@ -3,9 +3,9 @@
     <li
       class="cooking-sheet-step"
       data-testid="cooking-sheet-step"
-      [attr.aria-current]="item.id === data.currentStepId ? 'step' : null"
+      [attr.aria-current]="item.id === currentStepId() ? 'step' : null"
       [attr.data-state]="item.isDone ? 'done' : null"
-      [class.cooking-sheet-step-current]="item.id === data.currentStepId"
+      [class.cooking-sheet-step-current]="item.id === currentStepId()"
       [class.cooking-sheet-step-done]="item.isDone"
     >
       <span class="sheet-step-number">

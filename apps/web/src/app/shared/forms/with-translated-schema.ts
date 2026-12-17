@@ -1,5 +1,4 @@
 import { inject } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslocoService } from '@jsverse/transloco';
 import { marker } from '@jsverse/transloco-keys-manager/marker';
 import type { StandardSchemaV1 } from '@standard-schema/spec';
@@ -79,7 +78,6 @@ export function withTranslatedSchema<TInput, TOutput = TInput>(
   schema: StandardSchemaV1<TInput, TOutput>
 ): StandardSchemaV1<TInput, TOutput> {
   const transloco = inject(TranslocoService);
-  const activeLang = toSignal(transloco.langChanges$, { initialValue: transloco.getActiveLang() });
 
   const standard = schema['~standard'];
 
@@ -88,7 +86,7 @@ export function withTranslatedSchema<TInput, TOutput = TInput>(
       version: 1,
       vendor: standard.vendor,
       validate: (value: unknown): StandardSchemaV1.Result<TOutput> | Promise<StandardSchemaV1.Result<TOutput>> => {
-        void activeLang();
+        void transloco.activeLang();
         const result = standard.validate(value);
         // Zod's standard-schema validation is synchronous; keep the async path
         // typed correctly without type assertions.

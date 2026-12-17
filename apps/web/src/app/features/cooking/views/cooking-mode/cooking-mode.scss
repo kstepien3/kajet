@@ -459,17 +459,3 @@
 // The footer nav's 54px tier, paper Previous fill, and 0.4 disabled opacity are the
 // `.action-bar` theme contract on the nav itself (theme/_zen-contracts.scss) — feature
 // styles must not paint @ui/* hosts (styling.md rule 3).
-
-.cooking-sheet-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  margin-bottom: var(--space-4);
-}
-
-.cooking-sheet-title {
-  margin: 0;
-  font-size: var(--text-lg);
-  font-weight: var(--font-extrabold);
-}

@@ -175,9 +175,9 @@
               type="button"
               variant="outline"
               zen-button
-              (click)="store.goToStep(banner.prereqIndex)"
+              (click)="store.goToStep(banner.dependencyStepIndex)"
             >
-              <span>{{ 'COOKING.DEPENDENCY_JUMP_TO_STEP' | transloco: { number: banner.prereqNumber } }}</span>
+              <span>{{ 'COOKING.DEPENDENCY_JUMP_TO_STEP' | transloco: { number: banner.dependencyStepNumber } }}</span>
             </button>
           </div>
         }

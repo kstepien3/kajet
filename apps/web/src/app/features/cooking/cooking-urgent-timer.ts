@@ -1,5 +1,8 @@
+import type { RecipeMicroStep, RecipeResponse } from '@kajet/shared-contracts';
+
+import { CookingPaths } from './cooking.paths';
 import type { StepTimerState } from './cooking-session.types';
-import { distinctStepLabelFor } from './cooking-step-label';
+import { distinctStepLabel, resolveStepDisplayLabel } from './cooking-step-label';
 import { stepOrderIndex } from './cooking-step-order';
 import { formatTimerCountdown } from './cooking-timer';
 
@@ -11,6 +14,47 @@ export interface UrgentTimerChipView {
   /** The timer's remaining time formatted `MM:SS` / `HH:MM:SS`. */
   readonly countdown: string;
   readonly isFinishedUnacknowledged: boolean;
+}
+
+/** Input props for `ActiveCookingBanner`, derived from the active cooking session store. */
+export interface ActiveCookingBannerView {
+  readonly cookLink: readonly string[];
+  readonly title: string;
+  readonly stepText: string;
+  readonly timerChip: UrgentTimerChipView | null;
+}
+
+/**
+ * Builds the `ActiveCookingBanner` inputs from the active session snapshot, or `null` when no
+ * recipe is loaded.
+ */
+export function buildActiveCookingBannerView(args: {
+  readonly recipe: RecipeResponse | null;
+  readonly currentStep: RecipeMicroStep | null;
+  readonly currentStepIndex: number;
+  readonly totalSteps: number;
+  readonly timers: Readonly<Record<string, StepTimerState>>;
+  readonly steps: readonly RecipeMicroStep[];
+  readonly remainingFor: (timer: StepTimerState) => number;
+  readonly translate: (key: string, params: Record<string, string | number>) => string;
+}): ActiveCookingBannerView | null {
+  if (!args.recipe) return null;
+  const counter = args.translate('COOKING.STEP_COUNTER', {
+    current: args.currentStepIndex + 1,
+    total: args.totalSteps,
+  });
+  const label = args.currentStep ? distinctStepLabel(args.currentStep.label, args.currentStepIndex + 1) : '';
+  return {
+    cookLink: [`/${CookingPaths.ROOT}`, args.recipe.id],
+    title: args.recipe.title,
+    stepText: args.currentStep ? (label ? `${counter}: ${label}` : counter) : '',
+    timerChip: mostUrgentTimerChip({
+      timers: args.timers,
+      steps: args.steps,
+      remainingFor: args.remainingFor,
+      fallbackLabel: number => args.translate('RECIPES.STEP_DEFAULT_LABEL', { number }),
+    }),
+  };
 }
 
 /**
@@ -44,19 +88,8 @@ export function mostUrgentTimerChip(args: {
 
   return {
     stepId: mostUrgent.stepId,
-    label: chipLabel(args.steps, mostUrgent.stepId, args.fallbackLabel),
+    label: resolveStepDisplayLabel(args.steps, mostUrgent.stepId, args.fallbackLabel),
     countdown: formatTimerCountdown(args.remainingFor(mostUrgent)),
     isFinishedUnacknowledged: isUrgentlyFinished(mostUrgent),
   };
-}
-
-/** The chip's label: the distinct step label, else the translated "Step N" fallback. */
-function chipLabel(
-  steps: readonly { readonly id: string; readonly label?: string }[],
-  stepId: string,
-  fallbackLabel: (stepNumber: number) => string
-): string {
-  const index = steps.findIndex(step => step.id === stepId);
-  const stepNumber = Math.max(index + 1, 1);
-  return distinctStepLabelFor(steps, stepId) || fallbackLabel(stepNumber);
 }

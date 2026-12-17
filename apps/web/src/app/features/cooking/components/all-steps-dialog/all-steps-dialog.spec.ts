@@ -1,5 +1,4 @@
 import { TestBed } from '@angular/core/testing';
-import { ZEN_DIALOG_DATA } from '@ui/dialog';
 
 import type { SheetStepView } from '../../views/cooking-mode/cooking-mode.types';
 import { AllStepsDialog } from './all-steps-dialog';
@@ -20,10 +19,11 @@ describe('AllStepsDialog', () => {
   async function setup(steps: readonly SheetStepView[], currentStepId: string | null = null) {
     await TestBed.configureTestingModule({
       imports: [AllStepsDialog],
-      providers: [{ provide: ZEN_DIALOG_DATA, useValue: { steps, currentStepId } }],
     }).compileComponents();
 
     const fixture = TestBed.createComponent(AllStepsDialog);
+    fixture.componentRef.setInput('steps', steps);
+    fixture.componentRef.setInput('currentStepId', currentStepId);
     await fixture.whenStable();
 
     return { fixture, el: fixture.nativeElement as HTMLElement };
