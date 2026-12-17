@@ -35,6 +35,7 @@ import { NavigationHistoryService } from '@/core';
 import { toStepMentionIngredients, UNIT_LABEL_KEYS } from '@/features/recipes';
 
 import { AllStepsDrawer } from '../../components/all-steps-drawer/all-steps-drawer';
+import { CookingNotesDialog } from '../../components/cooking-notes-dialog/cooking-notes-dialog';
 import { resolveCookingLaunchInputs } from '../../cooking-launch';
 import type { StepDependencyGate } from '../../cooking-session.types';
 import { distinctStepLabel, distinctStepLabelFor } from '../../cooking-step-label';
@@ -225,6 +226,20 @@ export default class CookingModeView {
       return;
     }
     void this.#confirmDependencyAdvance(gate);
+  }
+
+  /** Opens the family-note dialog; it owns read/edit/save through the store's saveFamilyNote. */
+  protected openNotesDialog(): void {
+    const recipe = this.store.recipe();
+    if (!recipe) return;
+
+    void this.#dialog.open<CookingNotesDialog, void, void>(CookingNotesDialog, {
+      header: this.#transloco.translate('COOKING.NOTES'),
+      description: recipe.title,
+      icon: StickyNoteIcon,
+      closeLabel: this.#transloco.translate('COMMON.CLOSE'),
+      size: 'sm',
+    });
   }
 
   protected onAllStepsOpenChange(isOpen: boolean): void {

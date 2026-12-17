@@ -63,6 +63,11 @@ export class CookingModePage {
   readonly minimizeButton: Locator;
   readonly notesButton: Locator;
   readonly notesIndicator: Locator;
+  readonly notesDialog: Locator;
+  readonly notesDisplay: Locator;
+  readonly notesTextarea: Locator;
+  readonly notesEditButton: Locator;
+  readonly notesSaveButton: Locator;
   readonly sheet: Locator;
   readonly sheetSteps: Locator;
   readonly sheetCloseButton: Locator;
@@ -109,6 +114,11 @@ export class CookingModePage {
     this.minimizeButton = this.#page.getByTestId('cooking-minimize-button');
     this.notesButton = this.#page.getByTestId('cooking-notes-button');
     this.notesIndicator = this.#page.getByTestId('cooking-notes-indicator');
+    this.notesDialog = this.#page.getByTestId('cooking-notes-dialog');
+    this.notesDisplay = this.#page.getByTestId('cooking-notes-display');
+    this.notesTextarea = this.#page.getByTestId('cooking-notes-textarea').locator('textarea');
+    this.notesEditButton = this.#page.getByTestId('cooking-notes-edit-button');
+    this.notesSaveButton = this.#page.getByTestId('cooking-notes-save-button');
     this.sheet = this.#page.getByTestId('cooking-sheet');
     this.sheetSteps = this.#page.getByTestId('cooking-sheet-step');
     this.sheetCloseButton = this.#page.getByTestId('cooking-sheet-close-button');

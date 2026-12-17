@@ -75,6 +75,7 @@
             zen-button
             [color]="hasFamilyNote() ? 'warning' : 'neutral'"
             [variant]="hasFamilyNote() ? 'soft' : 'outline'"
+            (click)="openNotesDialog()"
           >
             <zen-icon [icon]="stickyNoteIcon" [size]="16" />
             <span>{{ 'COOKING.NOTES' | transloco }}</span>

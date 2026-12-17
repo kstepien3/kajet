@@ -165,6 +165,43 @@ test.describe('Kajet Slice 3D - Kitchen UX polish surfaces (page.clock)', () => 
     await expect(cooking.notesIndicator).toBeVisible();
   });
 
+  test('should read, edit, and save the family note from the cooking header dialog', async ({
+    page,
+    signedInMember,
+  }) => {
+    test.setTimeout(60_000);
+    void signedInMember;
+    await page.clock.install({ time: new Date('2026-12-15T08:00:00') });
+
+    const recipes = new RecipesPage(page);
+    const cooking = new CookingModePage(page);
+    const recipe = await recipes.createRecipeViaApi({
+      ...timerRecipePayload('Note Edit Shakshuka'),
+      note: 'Grandma adds cinnamon at the end',
+    });
+
+    await recipes.goto();
+    await recipes.cardByTitle('Note Edit Shakshuka').click();
+    await recipes.startCookingButton.click();
+    await expect(page).toHaveURL(new RegExp(`/cook/${recipe.id}$`));
+
+    // Read mode presents the stored note; Edit prefills the draft in the editor.
+    await cooking.notesButton.click();
+    await expect(cooking.notesDialog).toBeVisible();
+    await expect(cooking.notesDisplay).toContainText('Grandma adds cinnamon at the end');
+    await cooking.notesEditButton.click();
+    await expect(cooking.notesTextarea).toHaveValue('Grandma adds cinnamon at the end');
+
+    // Saving PATCHes the note, toasts, and closes; the reopened dialog reads the server's answer.
+    await cooking.notesTextarea.fill('Two minutes less in the oven');
+    await cooking.notesSaveButton.click();
+    await expect(cooking.toastItems.first()).toContainText('Note saved');
+    await expect(cooking.notesDialog).toHaveCount(0);
+
+    await cooking.notesButton.click();
+    await expect(cooking.notesDisplay).toContainText('Two minutes less in the oven');
+  });
+
   test('should minimize into the shell with the session ticking, and return to Cooking Mode through the Active Cooking Banner', async ({
     page,
     signedInMember,

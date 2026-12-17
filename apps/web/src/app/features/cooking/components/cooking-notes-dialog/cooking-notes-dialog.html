@@ -1,0 +1,67 @@
+<div class="notes-dialog-content" data-testid="cooking-notes-dialog">
+  @if (isEditing()) {
+    <zen-textarea
+      data-testid="cooking-notes-textarea"
+      [ariaLabel]="'COOKING.NOTES' | transloco"
+      [maxLength]="1000"
+      [placeholder]="'COOKING.NOTES_PLACEHOLDER' | transloco"
+      [rows]="4"
+      [value]="draft()"
+      (valueChange)="draft.set($event)"
+    />
+  } @else {
+    <div class="notes-display" data-testid="cooking-notes-display">
+      {{ storedNote || ('COOKING.NOTES_EMPTY' | transloco) }}
+    </div>
+  }
+
+  <div class="notes-dialog-actions">
+    @if (isEditing()) {
+      <button
+        data-testid="cooking-notes-cancel-button"
+        size="lg"
+        type="button"
+        variant="outline"
+        zen-button
+        (click)="cancelEditing()"
+      >
+        {{ 'COMMON.CANCEL' | transloco }}
+      </button>
+      <button
+        color="success"
+        data-testid="cooking-notes-save-button"
+        size="lg"
+        type="button"
+        variant="solid"
+        zen-button
+        (click)="save()"
+      >
+        <zen-icon [icon]="checkIcon" [size]="16" />
+        <span>{{ 'COOKING.NOTES_SAVE' | transloco }}</span>
+      </button>
+    } @else {
+      <button
+        data-testid="cooking-notes-edit-button"
+        size="lg"
+        type="button"
+        variant="outline"
+        zen-button
+        (click)="startEditing()"
+      >
+        <zen-icon [icon]="pencilIcon" [size]="16" />
+        <span>{{ 'COOKING.NOTES_EDIT' | transloco }}</span>
+      </button>
+      <button
+        color="primary"
+        data-testid="cooking-notes-close-button"
+        size="lg"
+        type="button"
+        variant="solid"
+        zen-button
+        (click)="close()"
+      >
+        {{ 'COMMON.CLOSE' | transloco }}
+      </button>
+    }
+  </div>
+</div>

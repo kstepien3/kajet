@@ -71,6 +71,21 @@ describe('CookingModeView', () => {
     httpTesting.verify();
   });
 
+  it('should open the family-note dialog from the header Notes button', async () => {
+    const { el, httpTesting } = await setup({
+      recipe: { ...createMockCookingRecipe(), note: 'Grandma adds cinnamon at the end' },
+    });
+
+    click(el, 'cooking-notes-button');
+
+    // The dialog mounts on document.body (outside the fixture); read mode presents the note.
+    const display = document.body.querySelector('[data-testid="cooking-notes-display"]');
+    expect(display?.textContent).toContain('Grandma adds cinnamon at the end');
+
+    bodyDialogButton('cooking-notes-close-button')?.click();
+    httpTesting.verify();
+  });
+
   it('should default cookPortions to baseServings and returnTo to the recipe Kartka on a direct visit', async () => {
     const { el, fixture, httpTesting, navigateByUrlSpy } = await setup({ state: null });
 

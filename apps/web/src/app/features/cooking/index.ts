@@ -1,3 +1,4 @@
+export { CookingNotesDialog } from './components/cooking-notes-dialog/cooking-notes-dialog';
 export { CookingSessionConfirmDialog } from './components/cooking-session-confirm-dialog/cooking-session-confirm-dialog';
 export { CookingPaths } from './cooking.paths';
 export { default } from './cooking.routes';

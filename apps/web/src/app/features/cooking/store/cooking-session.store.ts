@@ -25,6 +25,7 @@ import {
 } from '../cooking-timer';
 import { AudioCueService } from '../services/audio-cue.service';
 import { CookingSessionStorageService } from '../services/cooking-session-storage.service';
+import { createSaveFamilyNote } from './cooking-session.store.notes';
 import {
   type CookingSessionLaunchInput,
   dependencyBannerFor,
@@ -381,6 +382,7 @@ export const CookingSessionStore = signalStore(
         patchState(store, { isMuted });
         persist();
       },
+      saveFamilyNote: createSaveFamilyNote(p => patchState(store, p), store.recipe, recipesApi),
 
       /** Drops the persisted session and resets state (explicit Close, Finish!, or recipe switch). */
       clearSession(): void {
