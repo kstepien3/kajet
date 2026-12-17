@@ -60,8 +60,10 @@ function portionsToEatAmount(portions: number, unit: EatUnit, conversions: UnitC
 
 /**
  * Converts an `eatPortions`-style amount between Eat Units through recipe portions
- * using `UnitConversions`, rounded to 2 decimals. Returns `null` when the conversion
- * metadata for either unit is missing, so switching `eatUnit` never yields NaN or 0.
+ * using `UnitConversions`, snapped to the closest valid step of the target unit
+ * (ADR-0003: `0.5` for `portion`, `1` for `piece`, `50` for `g`/`ml`) and floored
+ * at one step so the result is never 0. Returns `null` when the conversion metadata
+ * for either unit is missing, so switching `eatUnit` never yields NaN.
  */
 export function convertEatAmount(
   amount: number,
@@ -78,7 +80,32 @@ export function convertEatAmount(
   if (portions === null) return null;
 
   const converted = portionsToEatAmount(portions, toUnit, conversions);
-  return converted === null ? null : roundTo(converted, 2);
+  if (converted === null) return null;
+
+  const step = getDirectEatStep(toUnit);
+  return Math.max(step, Math.round(converted / step) * step);
+}
+
+/**
+ * Lists the Eat Units a recipe's `UnitConversions` actually defines, always starting
+ * with `portion`: `piece` requires piece metadata, `g`/`ml` require their per-portion
+ * metadata. Keeps Eat Unit `<select>`s and steppers on conversions the recipe can
+ * really represent (ADR-0003).
+ */
+export function availableEatUnits(conversions: UnitConversionTable): readonly EatUnit[] {
+  const units: EatUnit[] = ['portion'];
+
+  const hasPieces =
+    (conversions.piecesPerPortion !== undefined && conversions.piecesPerPortion > 0) ||
+    (conversions.gramsPerPiece !== undefined &&
+      conversions.gramsPerPiece > 0 &&
+      conversions.gramsPerPortion !== undefined &&
+      conversions.gramsPerPortion > 0);
+  if (hasPieces) units.push('piece');
+  if (conversions.gramsPerPortion !== undefined && conversions.gramsPerPortion > 0) units.push('g');
+  if (conversions.mlPerPortion !== undefined && conversions.mlPerPortion > 0) units.push('ml');
+
+  return units;
 }
 
 /**

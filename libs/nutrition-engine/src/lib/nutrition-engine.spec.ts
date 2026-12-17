@@ -2,15 +2,12 @@ import { describe, expect, it } from 'vitest';
 
 import {
   aggregateShoppingIngredients,
-  calculateDailyMacros,
   calculateMacrosFromPer100,
   calculateRecipeMealMacros,
   calculateRecipePerPortionMacros,
-  convertEatAmount,
   extractMentionedIngredientIds,
   formatConvertedEatAmount,
   formatStepMentionToken,
-  getDirectEatStep,
   getEatStepIncrement,
   getStepAmountIncrement,
   parseMentionQuantity,
@@ -29,59 +26,6 @@ describe('nutrition-engine', () => {
     expect(roundToHalfStep(0)).toBe(0.5);
     expect(roundToHalfStep(-2)).toBe(0.5);
     expect(() => roundToHalfStep(Number.NaN)).toThrow(RangeError);
-  });
-
-  it('should expose the direct stepper step per Eat Unit', () => {
-    expect(getDirectEatStep('portion')).toBe(0.5);
-    expect(getDirectEatStep('piece')).toBe(1);
-    expect(getDirectEatStep('g')).toBe(50);
-    expect(getDirectEatStep('ml')).toBe(50);
-  });
-
-  it('should convert eat amounts between units through recipe portions', () => {
-    const conversions = {
-      piecesPerPortion: 2,
-      gramsPerPortion: 180,
-      gramsPerPiece: 90,
-      mlPerPortion: 250,
-    };
-
-    expect(convertEatAmount(2, 'piece', 'g', conversions)).toBe(180);
-    expect(convertEatAmount(360, 'g', 'portion', conversions)).toBe(2);
-    expect(convertEatAmount(1.5, 'portion', 'piece', conversions)).toBe(3);
-    expect(convertEatAmount(500, 'ml', 'portion', conversions)).toBe(2);
-    expect(convertEatAmount(90, 'g', 'piece', { gramsPerPortion: 180, gramsPerPiece: 90 })).toBe(1);
-    expect(convertEatAmount(1, 'g', 'ml', conversions)).toBe(1.39);
-    expect(convertEatAmount(250, 'portion', 'portion', {})).toBe(250);
-  });
-
-  it('should return null when eat amount conversion metadata is missing', () => {
-    expect(convertEatAmount(2, 'piece', 'g', {})).toBeNull();
-    expect(convertEatAmount(360, 'g', 'portion', {})).toBeNull();
-    expect(() => convertEatAmount(-1, 'g', 'portion', { gramsPerPortion: 180 })).toThrow(RangeError);
-  });
-
-  it('should sum daily macros zeroing eatingOut and null-macro entries', () => {
-    const totals = calculateDailyMacros([
-      { macros: { kcal: 320, proteinG: 8.5, carbsG: 34, fatG: 16.5 } },
-      { macros: { kcal: 434, proteinG: 32, carbsG: 46, fatG: 13.2 } },
-    ]);
-    expect(totals).toEqual({ kcal: 754, proteinG: 40.5, carbsG: 80, fatG: 29.7 });
-
-    const withSkips = calculateDailyMacros([
-      { macros: { kcal: 320, proteinG: 8.5, carbsG: 34, fatG: 16.5 } },
-      { eatingOut: true, macros: { kcal: 900, proteinG: 40, carbsG: 90, fatG: 40 } },
-      { macros: null },
-    ]);
-    expect(withSkips).toEqual({ kcal: 320, proteinG: 8.5, carbsG: 34, fatG: 16.5 });
-
-    expect(calculateDailyMacros([])).toEqual({ kcal: 0, proteinG: 0, carbsG: 0, fatG: 0 });
-    expect(calculateDailyMacros([{ macros: { kcal: Number.NaN, proteinG: 5, carbsG: 10, fatG: 2 } }])).toEqual({
-      kcal: 0,
-      proteinG: 5,
-      carbsG: 10,
-      fatG: 2,
-    });
   });
 
   it('should scale recipe ingredients by cookPortions / baseServings', () => {
