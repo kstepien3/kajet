@@ -4,7 +4,7 @@ import { RecipesPage } from './helpers/recipes.page';
 import { ShellPage } from './helpers/shell.page';
 
 test.describe('Kajet Slice 3C - Cooking Mode full kitchen journey (page.clock)', () => {
-  test('should launch from Kartka, gate dependent steps behind a read-only preview, expire a background timer, recover across reload & Back, and finish', async ({
+  test('should launch from Kartka, surface step dependencies with a banner and soft confirmation, expire a background timer, recover across reload & Back, and finish', async ({
     page,
     signedInMember,
   }) => {
@@ -208,8 +208,16 @@ test.describe('Kajet Slice 3C - Cooking Mode full kitchen journey (page.clock)',
     await expect(cooking.sheet).toBeHidden();
     await expect(cooking.stepCounter).toHaveText('Step 2 of 4: Prep toppings');
 
-    // --- Advance to the dependent Step 3 ---------------------------------------------------
+    // --- Advance to the dependent Step 3: the running prereq earns the soft confirmation -----
+    // Step 3 depends on Step 1, whose timer is ACTIVELY RUNNING: forward Next opens the soft
+    // confirmation naming the prereq label and its remaining time before entering the step.
     await cooking.nextButton.click();
+    await expect(cooking.confirmDialog).toBeVisible();
+    await expect(cooking.confirmAcceptButton).toHaveText('Continue anyway');
+    await expect(cooking.confirmCancelButton).toHaveText('Wait / stay');
+    await expect(cooking.confirmDialog).toContainText('Simmer sauce');
+    await expect(cooking.confirmDialog).toContainText(/06:5\d left/);
+    await cooking.confirmAcceptButton.click();
     await expect(cooking.stepCounter).toHaveText('Step 3 of 4: Combine');
     // Step completion observability lives in the All-steps drawer now (the strip is gone):
     // leaving a plain step marks it done, while the timer step stays un-marked (Next never
@@ -221,39 +229,36 @@ test.describe('Kajet Slice 3C - Cooking Mode full kitchen journey (page.clock)',
     await page.clock.runFor(400);
     await expect(cooking.sheet).toBeHidden();
 
-    // --- Dependency-gated Next: read-only preview instead of advancing ---------------------
+    // --- Free navigation across the dependent step: amber banner, no preview gate -------------
+    // The banner flips from the old preview-era count-0 assertion: it now renders atop the step
+    // card, naming the unfinished prereq with a live countdown while navigation stays free.
+    await expect(cooking.dependencyBanner).toBeVisible();
+    await expect(cooking.dependencyBannerText).toContainText('Step 1 (Simmer sauce)');
+    await expect(cooking.dependencyBannerText).toContainText(/— 06:5\d left/);
+    await expect(cooking.dependencyJumpButton).toHaveText('Go to Step 1');
+    // No Slice 3C preview surface and no manual "mark done" override ship anymore.
+    await expect(page.getByTestId('cooking-back-to-latest-button')).toHaveCount(0);
+    await expect(page.getByTestId('cooking-preview-badge')).toHaveCount(0);
+    await expect(page.getByTestId('cooking-preview-live')).toHaveCount(0);
+    await expect(page.getByTestId('cooking-mark-done-button')).toHaveCount(0);
+
+    // Forward to Step 4: the target carries no dependency, so Next advances with no dialog.
     await cooking.nextButton.click();
-    await expect(cooking.stepCounter).toHaveText('Step 3 of 4: Combine');
-    await expect(cooking.previewBadge).toHaveText('Preview — waiting for Step 1');
-    await expect(cooking.previewLiveRegion).toContainText('Preview — waiting for Step 1');
-    await expect(cooking.stepText).toHaveText('Serve hot with crusty bread.');
-    await expect(cooking.backToLatestButton).toHaveText('Go back to latest step');
-    await expect(cooking.nextButton).toHaveCount(0);
-    await expect(cooking.previousButton).toHaveCount(0);
-    // No StepDependencyBanner and no manual override ship with the preview gate.
+    await expect(cooking.confirmAcceptButton).toHaveCount(0);
+    await expect(cooking.stepCounter).toHaveText('Step 4 of 4: Serve');
     await expect(cooking.dependencyBanner).toHaveCount(0);
-    await expect(cooking.markDoneButton).toHaveCount(0);
 
-    // ArrowRight is a no-op while previewing; "Go back to latest step" closes and restores the row.
-    await page.keyboard.press('ArrowRight');
-    await expect(cooking.previewBadge).toBeVisible();
-    await cooking.backToLatestButton.click();
-    await expect(cooking.previewBadge).toHaveCount(0);
-    await expect(cooking.nextButton).toBeVisible();
-    await expect(cooking.previousButton).toBeVisible();
-
-    // Next re-previews while the dependency is still incomplete; ArrowLeft closes it too.
-    await cooking.nextButton.click();
-    await expect(cooking.previewBadge).toBeVisible();
+    // Previous, ArrowLeft and ArrowRight move freely back across the dependency; the
+    // "Continue anyway" acknowledgment means re-entry never re-prompts.
+    await cooking.previousButton.click();
+    await expect(cooking.stepCounter).toHaveText('Step 3 of 4: Combine');
+    await expect(cooking.dependencyBanner).toBeVisible();
     await page.keyboard.press('ArrowLeft');
-    await expect(cooking.previewBadge).toHaveCount(0);
-
-    // Escape closes the preview instead of exiting Cooking Mode.
-    await cooking.nextButton.click();
-    await expect(cooking.previewBadge).toBeVisible();
-    await page.keyboard.press('Escape');
-    await expect(cooking.previewBadge).toHaveCount(0);
-    await expect(page).toHaveURL(new RegExp(`/cook/${recipe.id}$`));
+    await expect(cooking.stepCounter).toHaveText('Step 2 of 4: Prep toppings');
+    await page.keyboard.press('ArrowRight');
+    await expect(cooking.confirmAcceptButton).toHaveCount(0);
+    await expect(cooking.stepCounter).toHaveText('Step 3 of 4: Combine');
+    await expect(cooking.dependencyBanner).toBeVisible();
 
     // --- Close guard while the background timer still runs ----------------------------------
     await cooking.closeButton.click();
@@ -299,12 +304,15 @@ test.describe('Kajet Slice 3C - Cooking Mode full kitchen journey (page.clock)',
     await page.clock.runFor(400);
     await expect(cooking.sheet).toBeHidden();
 
-    // The dependency completion releases the gate: walk back to Step 3, Next advances now.
+    // The expiry completion releases the dependency: the banner is gone on Step 3 and forward
+    // entry needs no confirmation anymore (the prereq timer can no longer gate anything).
     await page.keyboard.press('ArrowRight');
     await expect(cooking.stepCounter).toHaveText('Step 2 of 4: Prep toppings');
     await page.keyboard.press('ArrowRight');
     await expect(cooking.stepCounter).toHaveText('Step 3 of 4: Combine');
+    await expect(cooking.dependencyBanner).toHaveCount(0);
     await cooking.nextButton.click();
+    await expect(cooking.confirmAcceptButton).toHaveCount(0);
     await expect(cooking.stepCounter).toHaveText('Step 4 of 4: Serve');
     await expect(cooking.finishButton).toBeVisible();
 

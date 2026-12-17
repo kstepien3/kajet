@@ -16,8 +16,19 @@ export function parseTrailingCountdownSeconds(text: string): number {
 }
 
 /**
- * Cooking Mode (`/cook/:id`) page object: header, step card, Background Timer bar,
- * footer navigation, dependency preview, and the all-steps sheet.
+ * Parses the inline countdown out of the Step Dependency banner copy, which ends with the word
+ * "left" (`"This step waits on Step 1 (Simmer sauce) — 06:00 left"`), so the trailing-label
+ * parser cannot see it.
+ */
+export function parseDependencyBannerCountdownSeconds(text: string): number {
+  const match = /(\d{1,2}:\d{2}(?::\d{2})?)/.exec(text);
+  if (!match) throw new Error(`No dependency countdown found in banner text: "${text}"`);
+  return parseCountdownSeconds(match[1]);
+}
+
+/**
+ * Cooking Mode (`/cook/:id`) page object: header, step card, Step Dependency banner,
+ * Background Timer bar, footer navigation, the session confirm dialog, and the all-steps sheet.
  */
 export class CookingModePage {
   readonly header: Locator;
@@ -40,9 +51,9 @@ export class CookingModePage {
   readonly previousButton: Locator;
   readonly nextButton: Locator;
   readonly finishButton: Locator;
-  readonly backToLatestButton: Locator;
-  readonly previewLiveRegion: Locator;
-  readonly previewBadge: Locator;
+  readonly dependencyBanner: Locator;
+  readonly dependencyBannerText: Locator;
+  readonly dependencyJumpButton: Locator;
   readonly allStepsButton: Locator;
   readonly minimizeButton: Locator;
   readonly sheet: Locator;
@@ -51,9 +62,8 @@ export class CookingModePage {
   readonly closeButton: Locator;
   readonly muteButton: Locator;
   readonly kcalText: Locator;
-  readonly dependencyBanner: Locator;
-  readonly markDoneButton: Locator;
   readonly toastItems: Locator;
+  readonly confirmDialog: Locator;
   readonly confirmAcceptButton: Locator;
   readonly confirmCancelButton: Locator;
   readonly #page: Page;
@@ -80,9 +90,9 @@ export class CookingModePage {
     this.previousButton = this.#page.getByTestId('cooking-previous-button');
     this.nextButton = this.#page.getByTestId('cooking-next-button');
     this.finishButton = this.#page.getByTestId('cooking-finish-button');
-    this.backToLatestButton = this.#page.getByTestId('cooking-back-to-latest-button');
-    this.previewLiveRegion = this.#page.getByTestId('cooking-preview-live');
-    this.previewBadge = this.#page.getByTestId('cooking-preview-badge');
+    this.dependencyBanner = this.#page.getByTestId('cooking-dependency-banner');
+    this.dependencyBannerText = this.#page.getByTestId('cooking-dependency-text');
+    this.dependencyJumpButton = this.#page.getByTestId('cooking-dependency-jump-button');
     this.allStepsButton = this.#page.getByTestId('cooking-all-steps-button');
     this.minimizeButton = this.#page.getByTestId('cooking-minimize-button');
     this.sheet = this.#page.getByTestId('cooking-sheet');
@@ -91,9 +101,8 @@ export class CookingModePage {
     this.closeButton = this.#page.getByTestId('cooking-close-button');
     this.muteButton = this.#page.getByTestId('cooking-mute-button');
     this.kcalText = this.#page.getByText(/kcal/i);
-    this.dependencyBanner = this.#page.getByTestId('cooking-dependency-banner');
-    this.markDoneButton = this.#page.getByTestId('cooking-mark-done-button');
     this.toastItems = this.#page.getByTestId('zen-toast-item');
+    this.confirmDialog = this.#page.getByRole('dialog');
     this.confirmAcceptButton = this.#page.getByTestId('cooking-session-confirm-accept-button');
     this.confirmCancelButton = this.#page.getByTestId('cooking-session-confirm-cancel-button');
   }
