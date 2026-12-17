@@ -29,7 +29,7 @@ Test observable behavior, public contracts, and HTTP boundaries over internal im
 - **Component Inputs & Rendering:** Set inputs via `fixture.componentRef.setInput('key', value)` followed by `await fixture.whenStable()`. Never use `NO_ERRORS_SCHEMA` or `CUSTOM_ELEMENTS_SCHEMA`.
 - **Test Helpers:** Use `createMockUserProfile()` from `@/core/testing`; global `en`/`pl` translations from `apps/web/public/i18n/` and `provideZonelessChangeDetection()` are wired via `apps/web/src/test-providers.ts`.
 - **HTTP Boundary:** Keep feature services/stores real in component tests; stub HTTP with `provideHttpClientTesting()` and `HttpTestingController`.
-- **Shared jsdom Environment:** Web specs share one jsdom environment, so anything a spec persists (`localStorage` session keys included) must be removed in `afterEach`, not only cleared at the top of `setup()` — otherwise the last test of one file leaks into the first test of the next.
+- **Shared jsdom Environment:** Web specs share one jsdom environment (the unit-test runner's `isolate` defaults to `false`), so anything a spec persists — `localStorage` session keys included — must be removed in `afterEach`, not only cleared at the top of `setup()`; likewise, a spec that reads a global another spec may have set (`history.state` launch inputs, for example) must reset it in `setup()`, or the last test of one file leaks into the first test of the next.
 
 ---
 
