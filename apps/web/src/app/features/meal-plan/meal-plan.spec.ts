@@ -20,7 +20,8 @@ describe('MealPlanView', () => {
   const yesterday = toLocalDateString(addDays(new Date(), -1));
   const tomorrow = toLocalDateString(addDays(new Date(), 1));
 
-  async function setup(queryDate: string, profileOverrides?: Partial<UserProfile>) {
+  /** `queryDate` undefined omits `?date=` entirely; any string is passed through verbatim, including invalid ones. */
+  async function setup(queryDate: string | undefined, profileOverrides?: Partial<UserProfile>) {
     await TestBed.configureTestingModule({
       imports: [MealPlanView],
       providers: [
@@ -37,7 +38,7 @@ describe('MealPlanView', () => {
     await hydratePromise;
 
     const router = TestBed.inject(Router);
-    await router.navigate(['/meal-plan'], { queryParams: { date: queryDate } });
+    await router.navigate(['/meal-plan'], queryDate === undefined ? {} : { queryParams: { date: queryDate } });
 
     const fixture = TestBed.createComponent(MealPlanView);
     fixture.detectChanges();
@@ -59,8 +60,55 @@ describe('MealPlanView', () => {
     expect(el.querySelectorAll('[data-testid="day-strip-day"]').length).toBe(7);
     expect(el.querySelectorAll('[data-testid="meal-slot-section"]').length).toBe(4);
     expect(el.querySelector('[data-testid="day-heading"]')?.textContent?.trim()).toBeTruthy();
-    // Today's plan cannot be "repeated" onto itself.
+    // Today's plan cannot be "repeated" onto itself, and the current week is not a past week.
     expect(el.querySelector('[data-testid="repeat-day-button"]')).toBeNull();
+    expect(el.querySelector('[data-testid="history-badge"]')).toBeNull();
+    httpTesting.verify();
+  });
+
+  it('should show a History badge when the selected day falls in a past ISO week', async () => {
+    // Seven days back always lands in the previous ISO week, whatever day the suite runs on.
+    const lastWeek = toLocalDateString(addDays(new Date(), -7));
+    const { el, httpTesting, weekReq } = await setup(lastWeek);
+    weekReq.flush([]);
+    await new Promise(resolve => setTimeout(resolve, 0));
+
+    expect(weekReq.request.params.get('weekStart')).toBe(isoWeekStartString(lastWeek));
+    const badge = el.querySelector('[data-testid="history-badge"]');
+    expect(badge).not.toBeNull();
+    expect(badge?.textContent).toContain('History');
+    httpTesting.verify();
+  });
+
+  it('should fall back to local Today when ?date is missing', async () => {
+    const { el, httpTesting, weekReq } = await setup(undefined);
+    weekReq.flush([]);
+    await new Promise(resolve => setTimeout(resolve, 0));
+
+    expect(weekReq.request.params.get('weekStart')).toBe(isoWeekStartString(today));
+    expect(el.querySelector(`[data-testid="day-strip-day"][data-date="${today}"]`)).not.toBeNull();
+    httpTesting.verify();
+  });
+
+  it('should fall back to local Today when ?date is invalid', async () => {
+    const { el, httpTesting, weekReq } = await setup('not-a-date');
+    weekReq.flush([]);
+    await new Promise(resolve => setTimeout(resolve, 0));
+
+    expect(weekReq.request.params.get('weekStart')).toBe(isoWeekStartString(today));
+    expect(el.querySelector(`[data-testid="day-strip-day"][data-date="${today}"]`)).not.toBeNull();
+    httpTesting.verify();
+  });
+
+  it('should label the add-meal trigger "Add another" in filled slots only', async () => {
+    const { el, httpTesting, weekReq } = await setup(today);
+    weekReq.flush([createMockMealPlanEntry({ planDate: today, slot: 'breakfast' })]);
+    await new Promise(resolve => setTimeout(resolve, 0));
+
+    const filledLabel = el.querySelector('[data-slot="breakfast"] [data-testid="slot-add-meal"]')?.textContent;
+    const emptyLabel = el.querySelector('[data-slot="lunch_dinner"] [data-testid="slot-add-meal"]')?.textContent;
+    expect(filledLabel).toContain('Add another');
+    expect(emptyLabel).toContain('Add meal');
     httpTesting.verify();
   });
 

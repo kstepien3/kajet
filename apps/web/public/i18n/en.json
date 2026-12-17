@@ -171,6 +171,7 @@
     "PROTEIN_SHORT": "P"
   },
   "MEAL_PLAN": {
+    "ADD_ANOTHER": "Add another",
     "ADD_MEAL": "Add meal",
     "ADD_MEAL_TITLE": "Add meal to {{ slot }}",
     "ADD_TO_TODAY": "Add to today",
@@ -186,6 +187,7 @@
     "EAT_INCREASE": "Increase eat portions",
     "EAT_PORTIONS_LABEL": "My portions",
     "EAT_UNIT_LABEL": "Eat unit",
+    "HISTORY": "History",
     "LOADING": "Loading your meal plan...",
     "LOADING_RECIPES": "Loading recipes...",
     "MACROS_UNAVAILABLE": "Macros unavailable",

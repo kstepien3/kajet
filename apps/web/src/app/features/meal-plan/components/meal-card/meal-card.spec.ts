@@ -81,7 +81,8 @@ describe('MealCard', () => {
     const setEatUnitSpy = vi.spyOn(store, 'setEatUnit');
 
     // The mock recipe defines gramsPerPortion 340 and piecesPerPortion 1 — the select
-    // offers portion / piece / g, and switching to grams converts 1 portion → 340 g.
+    // offers portion / piece / g, and switching to grams converts 1 portion → 340 g,
+    // snapped to the closest valid 50 g step (350 g) per ADR-0003.
     const select = el.querySelector<HTMLSelectElement>('[data-testid="meal-eat-unit-select"] select');
     expect(select).not.toBeNull();
     const options = Array.from(select?.querySelectorAll('option') ?? []).map(option => option.value);
@@ -93,7 +94,7 @@ describe('MealCard', () => {
     }
     await fixture.whenStable();
 
-    expect(setEatUnitSpy).toHaveBeenCalledWith(entry.id, 'g', 340);
+    expect(setEatUnitSpy).toHaveBeenCalledWith(entry.id, 'g', 350);
     httpTesting.verify();
   });
 

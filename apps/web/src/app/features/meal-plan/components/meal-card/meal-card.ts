@@ -1,12 +1,10 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import { marker } from '@jsverse/transloco-keys-manager/marker';
-import type { UnitConversionTable } from '@kajet/nutrition-engine';
 import { convertEatAmount, formatConvertedEatAmount, getDirectEatStep } from '@kajet/nutrition-engine';
-import type { EatUnit, MealPlanEntryResponse, RecipeResponse } from '@kajet/shared-contracts';
+import type { MealPlanEntryResponse, RecipeResponse } from '@kajet/shared-contracts';
 import { EatUnitSchema } from '@kajet/shared-contracts';
-import { MacroPill, RecipePhoto } from '@shared/components';
+import { eatUnitOptions, MacroPill, RecipePhoto } from '@shared/components';
 import { ZenBadge } from '@ui/badge';
 import { ZenButton } from '@ui/button';
 import { ZenIcon } from '@ui/icon';
@@ -19,11 +17,6 @@ import { MealPlanPaths } from '../../meal-plan.paths';
 import { createMeasureFormatter } from '../../models/meal-plan-format';
 import { MealPlanStore } from '../../store/meal-plan.store';
 import { MealMoreMenu } from '../meal-more-menu/meal-more-menu';
-
-interface EatUnitOption {
-  readonly id: EatUnit;
-  readonly labelKey: string;
-}
 
 /**
  * Dual-Portion recipe card for one Meal Plan Entry: Cook Portions stepper (both modes),
@@ -67,7 +60,10 @@ export class MealCard {
 
   protected readonly eatDecreaseDisabled = computed(() => this.entry().eatPortions <= this.eatStep());
 
-  protected readonly availableUnits = computed(() => this.#buildEatUnitOptions(this.recipe()));
+  protected readonly availableUnits = computed(() => {
+    const recipe = this.recipe();
+    return recipe ? eatUnitOptions(recipe.unitConversions) : [];
+  });
 
   /**
    * Cook Portions display preserving the recipe's yield metadata: the `yieldLabel` acts as
@@ -152,31 +148,6 @@ export class MealCard {
         returnTo: `/${MealPlanPaths.ROOT}?date=${this.planDate()}`,
       },
     });
-  }
-
-  #hasPieceConversion(conv: UnitConversionTable): boolean {
-    if (conv.piecesPerPortion !== undefined && conv.piecesPerPortion > 0) return true;
-    return (
-      conv.gramsPerPiece !== undefined &&
-      conv.gramsPerPiece > 0 &&
-      conv.gramsPerPortion !== undefined &&
-      conv.gramsPerPortion > 0
-    );
-  }
-
-  /** Eat units a recipe actually defines conversions for (mirrors the recipe-detail pattern). */
-  #buildEatUnitOptions(recipe: RecipeResponse | null): readonly EatUnitOption[] {
-    if (!recipe) return [];
-    const conv = recipe.unitConversions;
-    const options: EatUnitOption[] = [{ id: 'portion', labelKey: marker('RECIPES.UNIT_PORTION') }];
-    if (this.#hasPieceConversion(conv)) options.push({ id: 'piece', labelKey: marker('RECIPES.UNIT_PIECE') });
-    if (conv.gramsPerPortion !== undefined && conv.gramsPerPortion > 0) {
-      options.push({ id: 'g', labelKey: marker('RECIPES.UNIT_G') });
-    }
-    if (conv.mlPerPortion !== undefined && conv.mlPerPortion > 0) {
-      options.push({ id: 'ml', labelKey: marker('RECIPES.UNIT_ML') });
-    }
-    return options;
   }
 
   #cookNoun(recipe: RecipeResponse): string {

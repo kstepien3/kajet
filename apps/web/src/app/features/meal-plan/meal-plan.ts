@@ -5,9 +5,10 @@ import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import type { MealPlanEntryResponse, MealSlot, RecipeResponse } from '@kajet/shared-contracts';
 import { MEAL_SLOT_OPTIONS } from '@shared/components';
 import { ZenAlert } from '@ui/alert';
+import { ZenBadge } from '@ui/badge';
 import { ZenButton } from '@ui/button';
 import { ZenIcon } from '@ui/icon';
-import { RepeatIcon } from '@ui/icon/icons';
+import { HistoryIcon, RepeatIcon } from '@ui/icon/icons';
 import { ZenPageHeader } from '@ui/page-header';
 
 import { AuthStore } from '@/core/auth';
@@ -29,7 +30,6 @@ import { formatDayOfMonth, formatFullDayHeading, formatWeekdayShort, formatWeekR
 import { AddMealToSlotDialogService } from './services/add-meal-to-slot-dialog.service';
 import { RepeatDayDialogService } from './services/repeat-day-dialog.service';
 import { MealPlanStore } from './store/meal-plan.store';
-
 interface SlotSection {
   readonly slot: MealSlot;
   readonly entries: readonly MealPlanEntryResponse[];
@@ -42,7 +42,17 @@ interface SlotSection {
  */
 @Component({
   selector: 'app-meal-plan',
-  imports: [TranslocoPipe, ZenPageHeader, ZenAlert, ZenButton, ZenIcon, WeekNavigator, DayStrip, MealSlotSection],
+  imports: [
+    TranslocoPipe,
+    ZenPageHeader,
+    ZenAlert,
+    ZenBadge,
+    ZenButton,
+    ZenIcon,
+    WeekNavigator,
+    DayStrip,
+    MealSlotSection,
+  ],
   templateUrl: './meal-plan.html',
   styleUrl: './meal-plan.scss',
 })
@@ -57,10 +67,14 @@ export default class MealPlanView {
   });
 
   protected readonly repeatIcon = RepeatIcon;
+  protected readonly historyIcon = HistoryIcon;
 
   protected readonly weekStart = computed(() => isoWeekStartString(this.selectedDate()));
 
   protected readonly today = computed(() => todayLocalString());
+
+  /** Past ISO weeks stay editable but carry the History badge (prototype "Historia" pill). */
+  protected readonly isPastWeek = computed(() => this.weekStart() < isoWeekStartString(this.today()));
 
   protected readonly showTodayButton = computed(() => this.selectedDate() !== this.today());
 

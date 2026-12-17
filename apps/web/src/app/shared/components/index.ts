@@ -1,4 +1,5 @@
 export * from './brand-logo';
+export * from './eat-unit.meta';
 export * from './equipment-icon';
 export * from './macro-pill';
 export * from './meal-slot.meta';

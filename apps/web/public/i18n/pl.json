@@ -171,6 +171,7 @@
     "PROTEIN_SHORT": "B"
   },
   "MEAL_PLAN": {
+    "ADD_ANOTHER": "Dodaj kolejny",
     "ADD_MEAL": "Dodaj posiłek",
     "ADD_MEAL_TITLE": "Dodaj posiłek: {{ slot }}",
     "ADD_TO_TODAY": "Dodaj do dziś",
@@ -186,6 +187,7 @@
     "EAT_INCREASE": "Zwiększ liczbę porcji do zjedzenia",
     "EAT_PORTIONS_LABEL": "Moje porcje",
     "EAT_UNIT_LABEL": "Jednostka",
+    "HISTORY": "Historia",
     "LOADING": "Ładowanie planu posiłków...",
     "LOADING_RECIPES": "Ładowanie przepisów...",
     "MACROS_UNAVAILABLE": "Brak danych makro",

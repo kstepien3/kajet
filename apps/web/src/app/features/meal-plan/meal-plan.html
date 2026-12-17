@@ -34,7 +34,15 @@
   } @else {
     <div class="day-view">
       <header class="day-heading-row">
-        <h2 class="day-heading" data-testid="day-heading">{{ dayHeading() }}</h2>
+        <div class="day-heading-wrap">
+          <h2 class="day-heading" data-testid="day-heading">{{ dayHeading() }}</h2>
+          @if (isPastWeek()) {
+            <zen-badge color="neutral" data-testid="history-badge" size="sm" variant="subtle">
+              <zen-icon [icon]="historyIcon" [size]="14" />
+              <span>{{ 'MEAL_PLAN.HISTORY' | transloco }}</span>
+            </zen-badge>
+          }
+        </div>
         @if (canRepeatDay()) {
           <button
             color="primary"

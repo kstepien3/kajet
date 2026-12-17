@@ -2,7 +2,6 @@ import { Component, computed, DestroyRef, effect, inject, signal, untracked } fr
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import { marker } from '@jsverse/transloco-keys-manager/marker';
 import {
   formatConvertedEatAmount,
   parseStepTextSegments,
@@ -10,7 +9,7 @@ import {
   scaleIngredientsForCookPortions,
 } from '@kajet/nutrition-engine';
 import { type EatUnit, EatUnitSchema, type Language, LanguageSchema } from '@kajet/shared-contracts';
-import { EquipmentIcon, MacroPill, MealSlotBadges, RecipePhoto } from '@shared/components';
+import { eatUnitOptions, EquipmentIcon, MacroPill, MealSlotBadges, RecipePhoto } from '@shared/components';
 import { ZenAlert } from '@ui/alert';
 import { ZenButton } from '@ui/button';
 import { ZenDialogService } from '@ui/dialog';
@@ -81,24 +80,7 @@ export default class RecipeDetailView {
 
   protected readonly availableUnits = computed<readonly UnitOption[]>(() => {
     const current = this.recipe();
-    if (!current) return [];
-    const conv = current.unitConversions;
-    const options: UnitOption[] = [{ id: 'portion', labelKey: marker('RECIPES.UNIT_PORTION') }];
-
-    const hasPieces =
-      (conv.piecesPerPortion !== undefined && conv.piecesPerPortion > 0) ||
-      (conv.gramsPerPiece !== undefined &&
-        conv.gramsPerPiece > 0 &&
-        conv.gramsPerPortion !== undefined &&
-        conv.gramsPerPortion > 0);
-    if (hasPieces) options.push({ id: 'piece', labelKey: marker('RECIPES.UNIT_PIECE') });
-    if (conv.gramsPerPortion !== undefined && conv.gramsPerPortion > 0) {
-      options.push({ id: 'g', labelKey: marker('RECIPES.UNIT_G') });
-    }
-    if (conv.mlPerPortion !== undefined && conv.mlPerPortion > 0) {
-      options.push({ id: 'ml', labelKey: marker('RECIPES.UNIT_ML') });
-    }
-    return options;
+    return current ? eatUnitOptions(current.unitConversions) : [];
   });
 
   protected readonly formattedYield = computed(() => {

@@ -14,7 +14,11 @@
       (click)="addMeal.emit(slot())"
     >
       <zen-icon [icon]="plusIcon" [size]="16" />
-      <span>{{ 'MEAL_PLAN.ADD_MEAL' | transloco }}</span>
+      @if (entries().length > 0) {
+        <span>{{ 'MEAL_PLAN.ADD_ANOTHER' | transloco }}</span>
+      } @else {
+        <span>{{ 'MEAL_PLAN.ADD_MEAL' | transloco }}</span>
+      }
     </button>
   </header>
 
