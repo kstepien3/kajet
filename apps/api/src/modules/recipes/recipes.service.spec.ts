@@ -18,7 +18,14 @@ describe('RecipesService', () => {
         update: vi.fn(),
         delete: vi.fn(),
       },
+      mealPlanEntry: {
+        updateMany: vi.fn(),
+      },
+      $transaction: vi.fn(),
     };
+    prisma.$transaction.mockImplementation(async (callback: (client: typeof prisma) => Promise<unknown>) =>
+      callback(prisma)
+    );
     const service = new RecipesService(prisma as never);
     return { service, prisma };
   }
@@ -320,16 +327,27 @@ describe('RecipesService', () => {
     expect(updated.cachedPerPortionMacros).toEqual({ kcal: 240, proteinG: 9.8, carbsG: 37.8, fatG: 5.5 });
   });
 
-  it('should delete an owned recipe and throw NotFoundException when missing', async () => {
+  it('should delete an owned recipe inside a transaction, preserving customLabel on referencing entries', async () => {
     const { service, prisma } = setup();
-    prisma.recipe.findFirst.mockResolvedValueOnce({ id: recipeId });
+    prisma.recipe.findFirst.mockResolvedValueOnce({ id: recipeId, title: 'Overnight Oats' });
+    prisma.mealPlanEntry.updateMany.mockResolvedValueOnce({ count: 1 });
     prisma.recipe.delete.mockResolvedValueOnce({ id: recipeId });
 
     await service.delete(ownerId, recipeId);
 
+    expect(prisma.$transaction).toHaveBeenCalledTimes(1);
+    expect(prisma.mealPlanEntry.updateMany).toHaveBeenCalledWith({
+      where: { recipeId, userId: ownerId },
+      data: { customLabel: 'Overnight Oats' },
+    });
+    expect(prisma.mealPlanEntry.updateMany.mock.invocationCallOrder[0]).toBeLessThan(
+      prisma.recipe.delete.mock.invocationCallOrder[0]
+    );
     expect(prisma.recipe.delete).toHaveBeenCalledWith({ where: { id: recipeId } });
 
     prisma.recipe.findFirst.mockResolvedValueOnce(null);
-    await expect(service.delete(ownerId, recipeId)).rejects.toThrow(NotFoundException);
+    const missingRejection = service.delete(ownerId, recipeId);
+    await expect(missingRejection).rejects.toThrow(NotFoundException);
+    expect(prisma.$transaction).toHaveBeenCalledTimes(1);
   });
 });
