@@ -7,7 +7,11 @@
   --zen-toast-font-size: var(--text-body);
 
   position: fixed;
-  inset-block-end: 1.25rem;
+
+  // Desktop clearance band above the shell dock: the Active Cooking Banner (and later the
+  // Slice 4 MacroFooter, which stacks below it) lives in the viewport's bottom strip, so the
+  // toast stack sits above it and can never overlap the dock. Revisit together with that slice.
+  inset-block-end: 5.5rem;
   inset-inline-end: 1.25rem;
   z-index: 1200;
   pointer-events: none;
@@ -108,7 +112,9 @@
 
 @media (width <= 48rem) {
   :host {
-    inset-block-end: 5.5rem;
+    // On mobile the dock strip (banner + bottom nav) owns the viewport bottom, so toasts move
+    // to the top: a structural no-overlap with `.shell-dock-slot` instead of a clearance guess.
+    inset-block: 1rem auto;
     inset-inline: 1rem;
     max-width: none;
   }
