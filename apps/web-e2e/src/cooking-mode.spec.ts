@@ -215,8 +215,8 @@ test.describe('Kajet Slice 3C - Cooking Mode full kitchen journey (page.clock)',
     // leaving a plain step marks it done, while the timer step stays un-marked (Next never
     // auto-completes a step carrying `timerSeconds`).
     await cooking.allStepsButton.click();
-    await expect(cooking.sheetStep(1)).toHaveClass(/cooking-sheet-step-done/);
-    await expect(cooking.sheetStep(0)).not.toHaveClass(/cooking-sheet-step-done/);
+    await expect(cooking.sheetStep(1)).toHaveAttribute('data-state', 'done');
+    await expect(cooking.sheetStep(0)).not.toHaveAttribute('data-state', 'done');
     await cooking.sheetCloseButton.click();
     await page.clock.runFor(400);
     await expect(cooking.sheet).toBeHidden();
@@ -294,7 +294,7 @@ test.describe('Kajet Slice 3C - Cooking Mode full kitchen journey (page.clock)',
 
     // Step 1's expiry completion stays observable in the All-steps drawer (the strip is gone).
     await cooking.allStepsButton.click();
-    await expect(cooking.sheetStep(0)).toHaveClass(/cooking-sheet-step-done/);
+    await expect(cooking.sheetStep(0)).toHaveAttribute('data-state', 'done');
     await cooking.sheetCloseButton.click();
     await page.clock.runFor(400);
     await expect(cooking.sheet).toBeHidden();
@@ -316,7 +316,7 @@ test.describe('Kajet Slice 3C - Cooking Mode full kitchen journey (page.clock)',
     await expect(cooking.timerPills.first()).toHaveAttribute('data-finished', 'true');
     // The expiry completion survived the reload: the All-steps drawer still shows Step 1 done.
     await cooking.allStepsButton.click();
-    await expect(cooking.sheetStep(0)).toHaveClass(/cooking-sheet-step-done/);
+    await expect(cooking.sheetStep(0)).toHaveAttribute('data-state', 'done');
     await cooking.sheetCloseButton.click();
     await page.clock.runFor(400);
     await expect(cooking.sheet).toBeHidden();

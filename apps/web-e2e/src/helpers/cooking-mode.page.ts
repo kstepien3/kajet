@@ -8,6 +8,13 @@ export function parseCountdownSeconds(text: string): number {
     .reduce((total, part) => total * 60 + part, 0);
 }
 
+/** Parses the trailing `MM:SS` / `HH:MM:SS` countdown out of a longer label (timer pill, banner chip). */
+export function parseTrailingCountdownSeconds(text: string): number {
+  const match = /(\d{1,2}):(\d{2})(?::(\d{2}))?\s*$/.exec(text);
+  if (!match) throw new Error(`No countdown found in label: "${text}"`);
+  return parseCountdownSeconds(match[0].trim());
+}
+
 /**
  * Cooking Mode (`/cook/:id`) page object: header, step card, Background Timer bar,
  * footer navigation, dependency preview, and the all-steps sheet.

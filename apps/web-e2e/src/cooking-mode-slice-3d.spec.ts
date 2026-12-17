@@ -1,22 +1,12 @@
 import { type CreateRecipeInput } from '@kajet/shared-contracts';
 
-import { CookingModePage } from './helpers/cooking-mode.page';
+import { CookingModePage, parseTrailingCountdownSeconds } from './helpers/cooking-mode.page';
 import { expect, test } from './helpers/e2e-fixtures';
 import { RecipesPage } from './helpers/recipes.page';
 import { ShellPage } from './helpers/shell.page';
 
 /** The persisted single-session record's storage key (versioned, zod-validated public contract). */
 const COOKING_SESSION_STORAGE_KEY = 'kajet_cooking_session';
-
-/** Parses the trailing `MM:SS` / `HH:MM:SS` countdown out of a pill or banner chip label. */
-function countdownFromLabel(text: string): number {
-  const match = /(\d{1,2}):(\d{2})(?::(\d{2}))?\s*$/.exec(text);
-  if (!match) throw new Error(`No countdown found in label: "${text}"`);
-  const [, first, second, third] = match;
-  return third === undefined
-    ? Number(first) * 60 + Number(second)
-    : Number(first) * 3600 + Number(second) * 60 + Number(third);
-}
 
 /** Minimal two-step recipe for the Slice 3D surface tests: a 6-minute background timer + Serve. */
 function timerRecipePayload(title: string): CreateRecipeInput {
@@ -104,7 +94,7 @@ test.describe('Kajet Slice 3D - Kitchen UX polish surfaces (page.clock)', () => 
 
     // The completion mark stays: the All-steps drawer still shows Step 1 done.
     await cooking.allStepsButton.click();
-    await expect(cooking.sheetStep(0)).toHaveClass(/cooking-sheet-step-done/);
+    await expect(cooking.sheetStep(0)).toHaveAttribute('data-state', 'done');
     await cooking.sheetCloseButton.click();
     await page.clock.runFor(400);
     await expect(cooking.sheet).toBeHidden();
@@ -158,9 +148,9 @@ test.describe('Kajet Slice 3D - Kitchen UX polish surfaces (page.clock)', () => 
     await expect(shell.cookingBannerTimer).toContainText('Simmer sauce');
 
     // The session keeps ticking while docked: the chip countdown follows the running timer.
-    const chipBefore = countdownFromLabel((await shell.cookingBannerTimer.textContent()) ?? '');
+    const chipBefore = parseTrailingCountdownSeconds((await shell.cookingBannerTimer.textContent()) ?? '');
     await page.clock.runFor(5_000);
-    const chipAfter = countdownFromLabel((await shell.cookingBannerTimer.textContent()) ?? '');
+    const chipAfter = parseTrailingCountdownSeconds((await shell.cookingBannerTimer.textContent()) ?? '');
     expect(chipBefore - chipAfter).toBeGreaterThanOrEqual(4);
     expect(chipBefore - chipAfter).toBeLessThanOrEqual(6);
 
@@ -247,7 +237,7 @@ test.describe('Kajet Slice 3D - Kitchen UX polish surfaces (page.clock)', () => 
     await expect(shell.cookingBanner).toBeVisible();
     await expect(shell.cookingBannerTitle).toHaveText('Hydration Shakshuka');
     await expect(shell.cookingBannerStep).toHaveText('Step 1 of 2: Simmer sauce');
-    const runningChip = countdownFromLabel((await shell.cookingBannerTimer.textContent()) ?? '');
+    const runningChip = parseTrailingCountdownSeconds((await shell.cookingBannerTimer.textContent()) ?? '');
     expect(runningChip).toBeGreaterThan(0);
     expect(runningChip).toBeLessThanOrEqual(360);
 
