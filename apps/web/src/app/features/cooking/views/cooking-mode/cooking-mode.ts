@@ -4,8 +4,8 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { marker } from '@jsverse/transloco-keys-manager/marker';
 import { parseStepTextSegments, type StepMentionIngredientInput, type StepTextSegment } from '@kajet/nutrition-engine';
-import type { RecipeMicroStep } from '@kajet/shared-contracts';
 import { ZenAlert } from '@ui/alert';
+import { ZenBadge } from '@ui/badge';
 import { ZenButton } from '@ui/button';
 import { ZenDialogService } from '@ui/dialog';
 import { ZenDrawer } from '@ui/drawer';
@@ -55,7 +55,7 @@ import { buildSheetStepViews, buildStepIngredientRows } from './cooking-mode.vie
  */
 @Component({
   selector: 'app-cooking-mode',
-  imports: [AllStepsDrawer, TranslocoPipe, ZenAlert, ZenButton, ZenDrawer, ZenIcon],
+  imports: [AllStepsDrawer, TranslocoPipe, ZenAlert, ZenBadge, ZenButton, ZenDrawer, ZenIcon],
   host: { '(window:keydown)': 'onKeydown($event)' },
   templateUrl: './cooking-mode.html',
   styleUrl: './cooking-mode.scss',
@@ -90,9 +90,16 @@ export default class CookingModeView {
   });
 
   protected readonly stepIngredientRows = computed<readonly StepIngredientRow[]>(() => {
-    if (!this.displayedStep() || !this.store.recipe()) return [];
+    const step = this.displayedStep();
+    const recipe = this.store.recipe();
+    if (!step || !recipe) return [];
     void this.#activeLang();
-    return this.#buildStepIngredientRows(this.displayedStep());
+    return buildStepIngredientRows(
+      step,
+      recipe,
+      this.store.effectivePortions(),
+      this.#transloco.translate('RECIPES.INGREDIENT_FALLBACK')
+    );
   });
 
   protected readonly stepSegments = computed<readonly StepTextSegment[]>(() => {
@@ -125,7 +132,6 @@ export default class CookingModeView {
     void this.#activeLang();
     return buildSheetStepViews({
       steps: this.store.steps(),
-      recipe,
       scaleFactor: this.store.scaleFactor(),
       doneIds: this.store.completedStepIds(),
       mentionInputs: this.#mentionIngredientInputs(),
@@ -302,17 +308,6 @@ export default class CookingModeView {
     const recipe = this.store.recipe();
     if (!recipe) return [];
     return toStepMentionIngredients(recipe.ingredients, key => this.#transloco.translate(key));
-  }
-
-  #buildStepIngredientRows(step: RecipeMicroStep | null): readonly StepIngredientRow[] {
-    const recipe = this.store.recipe();
-    if (!step || !recipe) return [];
-    return buildStepIngredientRows(
-      step,
-      recipe,
-      this.store.effectivePortions(),
-      this.#transloco.translate('RECIPES.INGREDIENT_FALLBACK')
-    );
   }
 
   #leaveCooking(): void {

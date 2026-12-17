@@ -129,7 +129,7 @@ test.describe('Kajet Slice 3C - Cooking Mode full kitchen journey (page.clock)',
     await expect(cooking.stepText).not.toContainText('@{ing:');
     // Cooking Mode stays 100% free of calorie overlays in Simple and Macro Mode alike
     // (the member is in Macro Mode here).
-    await expect(page.getByText(/kcal/i)).toHaveCount(0);
+    await expect(cooking.kcalText).toHaveCount(0);
 
     // Touch targets: the footer nav is the 54px prototype tier (min-h-[54px]), the timer
     // toggle keeps the 48px primary-action floor, and secondary controls stay >=40px.
@@ -203,8 +203,8 @@ test.describe('Kajet Slice 3C - Cooking Mode full kitchen journey (page.clock)',
     await expect(cooking.nextButton).toHaveCount(0);
     await expect(cooking.previousButton).toHaveCount(0);
     // No StepDependencyBanner and no manual override ship with the preview gate.
-    await expect(page.getByTestId('cooking-dependency-banner')).toHaveCount(0);
-    await expect(page.getByTestId('cooking-mark-done-button')).toHaveCount(0);
+    await expect(cooking.dependencyBanner).toHaveCount(0);
+    await expect(cooking.markDoneButton).toHaveCount(0);
 
     // ArrowRight is a no-op while previewing; "Go back to latest step" closes and restores the row.
     await page.keyboard.press('ArrowRight');

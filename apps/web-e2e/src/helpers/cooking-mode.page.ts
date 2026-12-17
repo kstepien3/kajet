@@ -34,6 +34,9 @@ export class CookingModePage {
   readonly sheetCloseButton: Locator;
   readonly closeButton: Locator;
   readonly muteButton: Locator;
+  readonly kcalText: Locator;
+  readonly dependencyBanner: Locator;
+  readonly markDoneButton: Locator;
   readonly toastItems: Locator;
   readonly confirmAcceptButton: Locator;
   readonly confirmCancelButton: Locator;
@@ -70,6 +73,9 @@ export class CookingModePage {
     this.sheetCloseButton = this.#page.getByTestId('cooking-sheet-close-button');
     this.closeButton = this.#page.getByTestId('cooking-close-button');
     this.muteButton = this.#page.getByTestId('cooking-mute-button');
+    this.kcalText = this.#page.getByText(/kcal/i);
+    this.dependencyBanner = this.#page.getByTestId('cooking-dependency-banner');
+    this.markDoneButton = this.#page.getByTestId('cooking-mark-done-button');
     this.toastItems = this.#page.getByTestId('zen-toast-item');
     this.confirmAcceptButton = this.#page.getByTestId('cooking-session-confirm-accept-button');
     this.confirmCancelButton = this.#page.getByTestId('cooking-session-confirm-cancel-button');

@@ -120,10 +120,10 @@
     <main class="cooking-main">
       <div aria-live="polite" class="cooking-preview-live" data-testid="cooking-preview-live">
         @if (store.isPreviewingNext()) {
-          <span class="cooking-preview-badge" data-testid="cooking-preview-badge">
+          <zen-badge color="neutral" data-testid="cooking-preview-badge" variant="filled">
             <zen-icon [icon]="clockIcon" [size]="14" />
             <span>{{ previewBadgeText() }}</span>
-          </span>
+          </zen-badge>
         }
       </div>
 

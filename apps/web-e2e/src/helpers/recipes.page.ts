@@ -75,6 +75,10 @@ export class RecipesPage {
     return this.cards.filter({ hasText: title });
   }
 
+  cardTag(card: Locator, tag: string): Locator {
+    return card.getByText(tag).first();
+  }
+
   slotFilter(slot: 'all' | 'breakfast' | 'lunch_dinner' | 'supper' | 'snack_other'): Locator {
     return this.#page.getByTestId(`recipes-slot-filter-${slot}`);
   }

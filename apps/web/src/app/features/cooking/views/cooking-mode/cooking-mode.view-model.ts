@@ -29,13 +29,12 @@ export function buildStepIngredientRows(
 /** Read-only rows for the "All steps" sheet: every step with its parsed segments and timer badge. */
 export function buildSheetStepViews(args: {
   steps: readonly RecipeMicroStep[];
-  recipe: RecipeResponse;
   scaleFactor: number;
   doneIds: readonly string[];
   mentionInputs: readonly StepMentionIngredientInput[];
   fallbackName: string;
 }): readonly SheetStepView[] {
-  const { steps, recipe, scaleFactor, doneIds, mentionInputs, fallbackName } = args;
+  const { steps, scaleFactor, doneIds, mentionInputs, fallbackName } = args;
   return steps.map((step, index) => ({
     id: step.id,
     number: index + 1,

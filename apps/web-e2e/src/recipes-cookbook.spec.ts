@@ -308,8 +308,8 @@ test.describe('Kajet Slice 2B - Cookbook Grid, Tag/Slot Filtering & Kartka z Kaj
     await expect(card).not.toContainText('#family');
     await expect(card).not.toContainText('#dessert');
     const [firstChip, secondChip] = await Promise.all([
-      card.getByText('#vegetarian').first().boundingBox(),
-      card.getByText('#quick').first().boundingBox(),
+      recipes.cardTag(card, '#vegetarian').boundingBox(),
+      recipes.cardTag(card, '#quick').boundingBox(),
     ]);
     expect(Math.abs((firstChip?.y ?? 0) - (secondChip?.y ?? 0))).toBeLessThanOrEqual(2);
   });
