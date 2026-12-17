@@ -1,6 +1,6 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { ZenToastService } from '@ui/toast';
 import { firstValueFrom } from 'rxjs';
@@ -36,10 +36,14 @@ describe('KajetShell', () => {
     httpTesting.expectOne('/api/auth/me').flush(sampleUser);
     await hydratePromise;
 
-    const fixture = TestBed.createComponent(KajetShell);
-    await fixture.whenStable();
+    const mount = async (): Promise<ComponentFixture<KajetShell>> => {
+      const fixture = TestBed.createComponent(KajetShell);
+      await fixture.whenStable();
+      return fixture;
+    };
+    const fixture = await mount();
 
-    return { fixture, el: fixture.nativeElement as HTMLElement, authStore, httpTesting, toastService };
+    return { fixture, el: fixture.nativeElement as HTMLElement, authStore, httpTesting, toastService, mount };
   }
 
   afterEach(() => {
@@ -61,6 +65,24 @@ describe('KajetShell', () => {
     expect(store.recipe()).toEqual(recipe);
     expect(store.hasActiveSession()).toBe(true);
     httpTesting.verify();
+  });
+
+  it('should not re-fetch the recipe when the shell remounts over a hydrated session', async () => {
+    const recipe = createMockCookingRecipe();
+    window.localStorage.setItem(COOKING_SESSION_STORAGE_KEY, serializeCookingSession(storedSession()));
+
+    const { fixture, mount, httpTesting } = await setup();
+    httpTesting.expectOne(`/api/recipes/${recipe.id}`).flush(recipe);
+    await fixture.whenStable();
+
+    // A remount (e.g. backing out of /cook/:id, where the shell never mounts and the view
+    // launches the session itself) re-runs the shell trigger; the store's one-attempt guard
+    // keeps it from queueing a second recipe fetch.
+    const remounted = await mount();
+    await remounted.whenStable();
+    httpTesting.verify();
+
+    expect(TestBed.inject(CookingSessionStore).hasActiveSession()).toBe(true);
   });
 
   it('should toggle Macro Mode via PATCH /api/users/me when shell switch is toggled', async () => {

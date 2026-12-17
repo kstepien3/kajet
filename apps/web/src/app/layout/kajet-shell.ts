@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, OnInit } from '@angular/core';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { AppShell } from '@shared/layouts/app-shell';
 import { ZenToastService } from '@ui/toast';
@@ -15,7 +15,7 @@ import { DESKTOP_NAV_ITEMS, MOBILE_BOTTOM_NAV_ITEMS } from './kajet-shell.consta
   imports: [AppShell, TranslocoPipe],
   templateUrl: './kajet-shell.html',
 })
-export default class KajetShell {
+export default class KajetShell implements OnInit {
   readonly desktopNavItems = DESKTOP_NAV_ITEMS;
   readonly mobileNavItems = MOBILE_BOTTOM_NAV_ITEMS;
   readonly profilePath = `/${ProfilePaths.ROOT}`;
@@ -31,9 +31,12 @@ export default class KajetShell {
   readonly #toast = inject(ZenToastService);
   readonly #transloco = inject(TranslocoService);
 
-  constructor() {
+  ngOnInit(): void {
     // Shell-bootstrap hydration: the persisted cooking session (and its ticking timers) must
-    // survive a reload on any app-shell route; a no-op when nothing is stored.
+    // survive a reload on any app-shell route; a no-op when nothing is stored. Kept out of the
+    // constructor so instantiation stays side-effect-free; an app-wide initializer is not an
+    // option here (it would import the lazily loaded cooking feature eagerly, and on /cook/:id
+    // it would race the view's own launch). The store's one-attempt guard covers shell remounts.
     this.#cookingSession.hydratePersistedSession();
   }
 
