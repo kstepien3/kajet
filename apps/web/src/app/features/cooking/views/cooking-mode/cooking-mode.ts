@@ -100,8 +100,9 @@ export default class CookingModeView {
     return label ? `${counter} · ${label}` : counter;
   });
 
-  /** The family-note presence flag: the Notes button's amber accent + indicator gate. */
-  protected readonly hasFamilyNote = computed(() => Boolean(this.store.recipe()?.note));
+  /** The family-note presence flag: the Notes button's amber accent + indicator gate (trimmed,
+   *  matching the dialog's edit-mode gate and the API's trim-on-write). */
+  protected readonly hasFamilyNote = computed(() => Boolean(this.store.recipe()?.note?.trim()));
 
   protected readonly stepIngredientRows = computed<readonly StepIngredientRow[]>(() => {
     if (!this.store.currentStep() || !this.store.recipe()) return [];

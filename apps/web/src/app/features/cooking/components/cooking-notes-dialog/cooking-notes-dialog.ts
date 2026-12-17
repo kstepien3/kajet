@@ -28,10 +28,13 @@ export class CookingNotesDialog {
   protected readonly isEditing = signal(this.storedNote.trim() === '');
   protected readonly draft = signal(this.storedNote);
 
-  private readonly store = inject(CookingSessionStore);
-  private readonly dialogRef = inject<ZenDialogRef<boolean>>(ZEN_DIALOG_REF);
-  private readonly toast = inject(ZenToastService);
-  private readonly transloco = inject(TranslocoService);
+  // Field initializers run in declaration order and member-ordering keeps protected fields
+  // first, so `storedNote` cannot read `#store` (declared below) — the second inject call
+  // resolves to the same singleton.
+  readonly #store = inject(CookingSessionStore);
+  readonly #dialogRef = inject<ZenDialogRef<boolean>>(ZEN_DIALOG_REF);
+  readonly #toast = inject(ZenToastService);
+  readonly #transloco = inject(TranslocoService);
 
   protected startEditing(): void {
     this.draft.set(this.storedNote);
@@ -44,17 +47,17 @@ export class CookingNotesDialog {
   }
 
   protected save(): void {
-    this.store.saveFamilyNote(this.draft()).subscribe(saved => {
+    this.#store.saveFamilyNote(this.draft()).subscribe(saved => {
       if (!saved) {
-        this.toast.error(this.transloco.translate('COOKING.NOTES_SAVE_FAILED'));
+        this.#toast.error(this.#transloco.translate('COOKING.NOTES_SAVE_FAILED'));
         return;
       }
-      this.toast.success(this.transloco.translate('COOKING.NOTES_SAVED'));
-      this.dialogRef.close(true);
+      this.#toast.success(this.#transloco.translate('COOKING.NOTES_SAVED'));
+      this.#dialogRef.close(true);
     });
   }
 
   protected close(): void {
-    this.dialogRef.close(false);
+    this.#dialogRef.close(false);
   }
 }

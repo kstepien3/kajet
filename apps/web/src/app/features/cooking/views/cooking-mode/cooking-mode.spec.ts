@@ -15,8 +15,7 @@ describe('CookingModeView', () => {
   it('should render the two-row header, middle-dot step counter, and step-scoped scaled ingredients from history.state', async () => {
     const { el, httpTesting } = await setup({ state: { cookPortions: 4, returnTo: '/meal-plan' } });
 
-    // Prototype hierarchy: row 1 carries the minimize control + the small uppercase recipe
-    // title; row 2 carries the dominant "Step X of N · label" h1 + the kitchen tools.
+    // Prototype hierarchy: row 1 = minimize + title; row 2 = the "Step X of N · label" h1 + tools.
     expect(text(el, 'cooking-title')).toBe('Shakshuka with Feta');
     expect(text(el, 'cooking-step-counter')).toBe('Step 1 of 3 · Simmer sauce');
     expect(el.querySelector('h1')?.textContent).toContain('Step 1 of 3 · Simmer sauce');
@@ -68,6 +67,15 @@ describe('CookingModeView', () => {
     expect(notesButton?.getAttribute('data-color')).toBe('warning');
     expect(el.querySelector('[data-testid="cooking-notes-indicator"]')).not.toBeNull();
 
+    httpTesting.verify();
+  });
+
+  it('should keep the Notes button calm for a whitespace-only family note', async () => {
+    const { el, httpTesting } = await setup({ recipe: { ...createMockCookingRecipe(), note: '   ' } });
+
+    const notesButton = el.querySelector('[data-testid="cooking-notes-button"]');
+    expect(notesButton?.getAttribute('data-color')).toBe('neutral');
+    expect(el.querySelector('[data-testid="cooking-notes-indicator"]')).toBeNull();
     httpTesting.verify();
   });
 
@@ -359,8 +367,7 @@ describe('CookingModeView', () => {
   });
 
   it('should show the loading state while the recipe request is pending', async () => {
-    // `expectOne` consumes the pending request, so the test reuses the
-    // `TestRequest` captured during setup instead of matching a second time.
+    // `expectOne` consumes the pending request: reuse the `TestRequest` captured during setup.
     const { el, fixture, httpTesting, request } = await setup({ skipFlush: true });
 
     expect(el.querySelector('[data-testid="cooking-loading"]')).not.toBeNull();
