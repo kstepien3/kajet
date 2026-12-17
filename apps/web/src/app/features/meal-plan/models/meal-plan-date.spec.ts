@@ -6,8 +6,8 @@ import {
   parseLocalDateString,
   shiftWeek,
   startOfIsoWeek,
-  toLocalDateString,
   todayLocalString,
+  toLocalDateString,
   weekDateStrings,
 } from './meal-plan-date';
 

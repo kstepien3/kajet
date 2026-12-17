@@ -1,0 +1,35 @@
+<section class="slot-section" data-testid="meal-slot-section" [attr.data-slot]="slot()">
+  <header class="slot-header">
+    <h2 class="slot-title">
+      <zen-icon [icon]="slotMeta().icon" [size]="16" />
+      <span>{{ slotMeta().labelKey | transloco }}</span>
+    </h2>
+    <button
+      color="neutral"
+      data-testid="slot-add-meal"
+      size="sm"
+      type="button"
+      variant="outline"
+      zen-button
+      (click)="addMeal.emit(slot())"
+    >
+      <zen-icon [icon]="plusIcon" [size]="16" />
+      <span>{{ 'MEAL_PLAN.ADD_MEAL' | transloco }}</span>
+    </button>
+  </header>
+
+  @if (entries().length === 0) {
+    <p class="slot-empty" data-testid="slot-empty">{{ 'MEAL_PLAN.SLOT_EMPTY' | transloco }}</p>
+  } @else {
+    <div class="slot-entries">
+      @for (row of rows(); track row.entry.id) {
+        <app-meal-card
+          [entry]="row.entry"
+          [isMacroMode]="isMacroMode()"
+          [planDate]="planDate()"
+          [recipe]="row.recipe"
+        />
+      }
+    </div>
+  }
+</section>

@@ -63,11 +63,7 @@ describe('MealPlanStore', () => {
       store.loadWeek('2026-12-14');
       expectWeekGet(httpTesting).flush([snack, oatmeal, deleted]);
 
-      expect(store.dayEntries('2026-12-14').map(entry => entry.slot)).toEqual([
-        'breakfast',
-        'supper',
-        'snack_other',
-      ]);
+      expect(store.dayEntries('2026-12-14').map(entry => entry.slot)).toEqual(['breakfast', 'supper', 'snack_other']);
       httpTesting.verify();
     });
 
@@ -91,10 +87,7 @@ describe('MealPlanStore', () => {
       const { store, httpTesting } = setup();
 
       store.loadWeek('2026-12-14');
-      expectWeekGet(httpTesting).flush(
-        { message: 'boom' },
-        { status: 500, statusText: 'Server Error' }
-      );
+      expectWeekGet(httpTesting).flush({ message: 'boom' }, { status: 500, statusText: 'Server Error' });
 
       expect(store.isLoading()).toBe(false);
       expect(store.error()).toBe('ERRORS.MEAL_PLAN_LOAD_FAILED');
@@ -138,7 +131,7 @@ describe('MealPlanStore', () => {
       store.addRecipeMeal({ planDate: '2026-12-14', slot: 'breakfast', recipe });
 
       const req = httpTesting.expectOne('/api/meal-plans');
-      expect(req.request.body['cookPortions']).toBe(2);
+      expect(req.request.body.cookPortions).toBe(2);
       req.flush(createMockMealPlanEntry());
       httpTesting.verify();
     });

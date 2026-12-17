@@ -1,0 +1,41 @@
+<nav class="week-navigator surface-card">
+  <button
+    data-testid="week-previous"
+    shape="square"
+    type="button"
+    variant="outline"
+    zen-button
+    [attr.aria-label]="'MEAL_PLAN.PREVIOUS_WEEK' | transloco"
+    (click)="previousWeek.emit()"
+  >
+    <zen-icon [icon]="chevronLeftIcon" [size]="18" />
+  </button>
+
+  <div class="week-label-wrap">
+    <span class="week-label" data-testid="week-range-label">{{ weekLabel() }}</span>
+    @if (showToday()) {
+      <button
+        color="primary"
+        data-testid="week-today"
+        type="button"
+        variant="soft"
+        zen-button
+        (click)="goToToday.emit()"
+      >
+        {{ 'MEAL_PLAN.TODAY' | transloco }}
+      </button>
+    }
+  </div>
+
+  <button
+    data-testid="week-next"
+    shape="square"
+    type="button"
+    variant="outline"
+    zen-button
+    [attr.aria-label]="'MEAL_PLAN.NEXT_WEEK' | transloco"
+    (click)="nextWeek.emit()"
+  >
+    <zen-icon [icon]="chevronRightIcon" [size]="18" />
+  </button>
+</nav>

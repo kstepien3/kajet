@@ -2,8 +2,8 @@ import {
   createMeasureFormatter,
   formatDayOfMonth,
   formatFullDayHeading,
-  formatWeekRange,
   formatWeekdayShort,
+  formatWeekRange,
 } from './meal-plan-format';
 
 describe('meal-plan-format', () => {

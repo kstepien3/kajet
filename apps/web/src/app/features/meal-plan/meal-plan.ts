@@ -1,24 +1,183 @@
-import { Component, inject } from '@angular/core';
-import { TranslocoPipe } from '@jsverse/transloco';
-import { PlaceholderPage } from '@shared/components/placeholder-page';
+import { Component, computed, effect, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router } from '@angular/router';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import type { MealPlanEntryResponse, MealSlot, RecipeResponse } from '@kajet/shared-contracts';
+import { MEAL_SLOT_OPTIONS } from '@shared/components';
+import { ZenAlert } from '@ui/alert';
 import { ZenButton } from '@ui/button';
 import { ZenIcon } from '@ui/icon';
-import { CalendarDaysIcon, PlusIcon } from '@ui/icon/icons';
+import { RepeatIcon } from '@ui/icon/icons';
+import { ZenPageHeader } from '@ui/page-header';
 
-import { AddRecipeDialogService } from '@/features/recipes';
+import { AuthStore } from '@/core/auth';
+import { RecipesApiService } from '@/features/recipes';
 
+import { DayStrip, type DayStripDay } from './components/day-strip/day-strip';
+import { MealSlotSection } from './components/meal-slot-section/meal-slot-section';
+import { WeekNavigator } from './components/week-navigator/week-navigator';
+import {
+  diffInDays,
+  isoWeekStartString,
+  isValidDateString,
+  parseLocalDateString,
+  shiftWeek,
+  todayLocalString,
+  weekDateStrings,
+} from './models/meal-plan-date';
+import { formatDayOfMonth, formatFullDayHeading, formatWeekdayShort, formatWeekRange } from './models/meal-plan-format';
+import { AddMealToSlotDialogService } from './services/add-meal-to-slot-dialog.service';
+import { RepeatDayDialogService } from './services/repeat-day-dialog.service';
+import { MealPlanStore } from './store/meal-plan.store';
+
+interface SlotSection {
+  readonly slot: MealSlot;
+  readonly entries: readonly MealPlanEntryResponse[];
+}
+
+/**
+ * `/meal-plan` day view (Slice 4A): ISO-week navigation, a 7-day strip, the four Meal Slot
+ * sections of the selected day, and Repeat-this-day. `?date=YYYY-MM-DD` is the single source
+ * of the selected day and falls back to local Today.
+ */
 @Component({
   selector: 'app-meal-plan',
-  imports: [TranslocoPipe, PlaceholderPage, ZenButton, ZenIcon],
+  imports: [TranslocoPipe, ZenPageHeader, ZenAlert, ZenButton, ZenIcon, WeekNavigator, DayStrip, MealSlotSection],
   templateUrl: './meal-plan.html',
+  styleUrl: './meal-plan.scss',
 })
 export default class MealPlanView {
-  protected readonly calendarIcon = CalendarDaysIcon;
-  protected readonly plusIcon = PlusIcon;
+  readonly store = inject(MealPlanStore);
+  readonly isMacroMode = computed(() => this.#authStore.isMacroMode());
 
-  readonly #addRecipeDialog = inject(AddRecipeDialogService);
+  /** `?date=` when it is a valid local `YYYY-MM-DD`, otherwise local Today. */
+  readonly selectedDate = computed(() => {
+    const param = this.#queryParams().get('date');
+    return isValidDateString(param) ? param : todayLocalString();
+  });
 
-  openAddRecipeDialog(): void {
-    this.#addRecipeDialog.open();
+  protected readonly repeatIcon = RepeatIcon;
+
+  protected readonly weekStart = computed(() => isoWeekStartString(this.selectedDate()));
+
+  protected readonly today = computed(() => todayLocalString());
+
+  protected readonly showTodayButton = computed(() => this.selectedDate() !== this.today());
+
+  protected readonly canRepeatDay = computed(
+    () => diffInDays(this.selectedDate(), this.today()) > 0 && this.store.dayEntries(this.selectedDate()).length > 0
+  );
+
+  protected readonly weekLabel = computed(() => formatWeekRange(this.weekStart(), this.locale()));
+
+  protected readonly dayHeading = computed(() => {
+    const date = parseLocalDateString(this.selectedDate());
+    return date ? formatFullDayHeading(date, this.locale()) : '';
+  });
+
+  protected readonly dayStripDays = computed<readonly DayStripDay[]>(() =>
+    this.#buildDayStripDays(
+      this.weekStart(),
+      this.selectedDate(),
+      this.today(),
+      this.locale(),
+      dateString => this.store.dayEntries(dateString).length
+    )
+  );
+
+  protected readonly slotSections = computed<readonly SlotSection[]>(() => {
+    const day = this.store.dayEntries(this.selectedDate());
+    return MEAL_SLOT_OPTIONS.map(option => ({
+      slot: option.id,
+      entries: day.filter(entry => entry.slot === option.id),
+    }));
+  });
+
+  protected readonly recipesById = signal<Readonly<Record<string, RecipeResponse>>>({});
+
+  protected readonly locale = computed(() => {
+    void this.#transloco.activeLang();
+    return this.#transloco.getActiveLang();
+  });
+
+  readonly #authStore = inject(AuthStore);
+  readonly #router = inject(Router);
+  readonly #route = inject(ActivatedRoute);
+  readonly #queryParams = toSignal(this.#route.queryParamMap, {
+    initialValue: this.#route.snapshot.queryParamMap,
+  });
+  readonly #recipesApi = inject(RecipesApiService);
+  readonly #addMealDialog = inject(AddMealToSlotDialogService);
+  readonly #repeatDayDialog = inject(RepeatDayDialogService);
+  readonly #transloco = inject(TranslocoService);
+
+  constructor() {
+    effect(() => {
+      this.store.loadWeek(this.weekStart());
+    });
+    this.#recipesApi.list({}).subscribe({
+      next: recipes => {
+        const byId: Record<string, RecipeResponse> = {};
+        for (const recipe of recipes) byId[recipe.id] = recipe;
+        this.recipesById.set(byId);
+      },
+      error: () => undefined,
+    });
+  }
+
+  protected selectDate(date: string): void {
+    void this.#router.navigate([], { queryParams: { date }, replaceUrl: true });
+  }
+
+  protected previousWeek(): void {
+    this.selectDate(shiftWeek(this.weekStart(), -1));
+  }
+
+  protected nextWeek(): void {
+    this.selectDate(shiftWeek(this.weekStart(), 1));
+  }
+
+  protected goToToday(): void {
+    this.selectDate(todayLocalString());
+  }
+
+  protected retryLoad(): void {
+    this.store.loadWeek(this.weekStart());
+  }
+
+  protected openAddMealDialog(slot: SlotSection['slot']): void {
+    this.#addMealDialog.open(this.selectedDate(), slot);
+  }
+
+  protected async repeatSelectedDay(): Promise<void> {
+    const targetDate = todayLocalString();
+    const params = { sourceDate: this.selectedDate(), targetDate };
+    if (this.store.dayEntries(targetDate).length > 0) {
+      const mode = await this.#repeatDayDialog.open().closed;
+      if (!mode) return;
+      this.store.repeatDay({ ...params, mode });
+      return;
+    }
+    this.store.repeatDay({ ...params, mode: 'append' });
+  }
+
+  #buildDayStripDays(
+    weekStart: string,
+    selected: string,
+    today: string,
+    locale: string,
+    countFor: (date: string) => number
+  ): readonly DayStripDay[] {
+    return weekDateStrings(weekStart).map(dateString => {
+      const date = parseLocalDateString(dateString);
+      return {
+        date: dateString,
+        weekdayLabel: date ? formatWeekdayShort(date, locale) : '',
+        dayNumber: date ? formatDayOfMonth(date, locale) : '',
+        isSelected: dateString === selected,
+        isToday: dateString === today,
+        mealCount: countFor(dateString),
+      };
+    });
   }
 }

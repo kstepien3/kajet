@@ -1,8 +1,6 @@
 import { addDays, parseLocalDateString } from './meal-plan-date';
 
-export interface MeasureFormatter {
-  (value: number): string;
-}
+export type MeasureFormatter = (value: number) => string;
 
 /**
  * Locale-aware `Intl.DateTimeFormat` week range header (e.g. `Nov 30 – Dec 6` / `30 lis – 6 gru`),

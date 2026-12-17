@@ -26,7 +26,7 @@ export function createMockMealPlanEntry(overrides: Partial<MealPlanEntryResponse
 export function createMockDeletedRecipeEntry(overrides: Partial<MealPlanEntryResponse> = {}): MealPlanEntryResponse {
   return createMockMealPlanEntry({
     recipeId: null,
-    customLabel: 'Grandma\'s cake',
+    customLabel: "Grandma's cake",
     computedMacros: null,
     ...overrides,
   });

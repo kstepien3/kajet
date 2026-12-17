@@ -1,0 +1,27 @@
+<div class="day-strip">
+  @for (day of days(); track day.date) {
+    <button
+      class="day-cell"
+      data-testid="day-strip-day"
+      type="button"
+      zen-button
+      [attr.aria-current]="day.isToday ? 'date' : null"
+      [attr.aria-pressed]="day.isSelected"
+      [attr.data-date]="day.date"
+      [color]="day.isSelected ? 'primary' : 'neutral'"
+      [variant]="day.isSelected ? 'solid' : 'outline'"
+      (click)="daySelected.emit(day.date)"
+    >
+      <span class="day-weekday">{{ day.weekdayLabel }}</span>
+      <span class="day-number">{{ day.dayNumber }}</span>
+      <span aria-hidden="true" class="day-markers">
+        @if (day.isToday) {
+          <span class="today-mark"></span>
+        }
+        @if (day.mealCount > 0) {
+          <span class="meal-dot"></span>
+        }
+      </span>
+    </button>
+  }
+</div>

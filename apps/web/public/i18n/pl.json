@@ -171,7 +171,6 @@
     "PROTEIN_SHORT": "B"
   },
   "MEAL_PLAN": {
-    "ADD_ANOTHER": "Dodaj kolejny",
     "ADD_MEAL": "Dodaj posiłek",
     "ADD_MEAL_TITLE": "Dodaj posiłek: {{ slot }}",
     "ADD_TO_TODAY": "Dodaj do dziś",
@@ -187,7 +186,8 @@
     "EAT_INCREASE": "Zwiększ liczbę porcji do zjedzenia",
     "EAT_PORTIONS_LABEL": "Moje porcje",
     "EAT_UNIT_LABEL": "Jednostka",
-    "HISTORY": "Historia",
+    "LOADING": "Ładowanie planu posiłków...",
+    "LOADING_RECIPES": "Ładowanie przepisów...",
     "MACROS_UNAVAILABLE": "Brak danych makro",
     "MEAL_ADDED": "Dodano „{{ title }}” do planu",
     "MEAL_REMOVED": "Posiłek usunięty z planu",
@@ -196,6 +196,7 @@
     "NEXT_WEEK": "Następny tydzień",
     "NO_RECIPES": "Nie znaleziono przepisów",
     "PREVIOUS_WEEK": "Poprzedni tydzień",
+    "REMOVE": "Usuń",
     "REPEAT_CONFIRM_BODY": "Dzisiejszy dzień ma już zaplanowane posiłki. Jak dodać posiłki z wybranego dnia?",
     "REPEAT_DAY": "Powtórz ten dzień dziś",
     "REPEAT_DONE": "Posiłki skopiowane na dziś",
@@ -231,9 +232,6 @@
   "PLACEHOLDERS": {
     "ADD_RECIPE_CARD_BODY": "Dodaj przepis ręcznie już teraz, a import z linku, PDF i zdjęcia pojawi się w kolejnej aktualizacji.",
     "ADD_RECIPE_CARD_TITLE": "Nowy przepis",
-    "MEAL_PLAN_CARD_BODY": "Tygodniowy planer posiłków z porcjami gotowania i jedzenia pojawi się wkrótce.",
-    "MEAL_PLAN_CARD_TITLE": "Tygodniowy plan posiłków",
-    "MEAL_PLAN_SUBTITLE": "Planuj śniadania, obiady, kolacje i przekąski bez pośpiechu.",
     "SHOPPING_LIST_CARD_BODY": "Wspólna lista zakupów według działów i spiżarnia pojawią się wkrótce.",
     "SHOPPING_LIST_CARD_TITLE": "Wspólna lista zakupów",
     "SHOPPING_LIST_SUBTITLE": "Synchronizowana w ramach Twojego Gospodarstwa."

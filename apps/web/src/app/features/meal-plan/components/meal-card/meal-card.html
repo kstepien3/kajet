@@ -1,0 +1,154 @@
+<article class="meal-card surface-card" data-testid="meal-card" [class.is-eating-out]="isEatingOut()">
+  @if (isDeletedRecipe()) {
+    <div class="meal-card-header">
+      <div class="meal-title-wrap">
+        <h3 class="meal-title" data-testid="meal-card-title">{{ entry().customLabel }}</h3>
+      </div>
+    </div>
+    <div class="meal-card-footer">
+      <button
+        class="meal-remove-button"
+        data-testid="meal-card-remove"
+        type="button"
+        variant="outline"
+        zen-button
+        (click)="removeEntry()"
+      >
+        <zen-icon [icon]="trashIcon" [size]="16" />
+        <span>{{ 'MEAL_PLAN.REMOVE' | transloco }}</span>
+      </button>
+    </div>
+  } @else {
+    <div class="meal-card-header">
+      <app-recipe-photo class="meal-photo" [imageUrl]="recipe()?.imageUrl ?? null" [title]="recipe()?.title ?? ''" />
+      <div class="meal-title-wrap">
+        <h3 class="meal-title" data-testid="meal-card-title">{{ recipe()?.title }}</h3>
+        <div class="meal-meta">
+          @if (isEatingOut()) {
+            <span class="meal-eating-out-note" data-testid="meal-card-eating-out-note">
+              {{ 'MEAL_PLAN.EATING_OUT_NOTE' | transloco }}
+            </span>
+          } @else {
+            <span class="meal-time">
+              <zen-icon [icon]="clockIcon" [size]="14" />
+              {{ 'RECIPES.TOTAL_TIME_SHORT' | transloco: { min: recipe()?.totalTimeMinutes } }}
+            </span>
+            @if (isMacroMode()) {
+              @if (entry().computedMacros; as macros) {
+                <app-macro-pill [isMacroMode]="true" [macros]="macros" [portions]="1" />
+              } @else {
+                <zen-badge color="neutral" data-testid="meal-card-macros-unavailable" size="sm" variant="subtle">
+                  {{ 'MEAL_PLAN.MACROS_UNAVAILABLE' | transloco }}
+                </zen-badge>
+              }
+            }
+          }
+        </div>
+      </div>
+    </div>
+
+    @if (!isEatingOut()) {
+      <div class="portions-panel">
+        <div class="portion-row">
+          <span class="portion-label">{{ 'MEAL_PLAN.COOK_PORTIONS_LABEL' | transloco }}</span>
+          <div class="stepper-group compact-controls">
+            <button
+              data-testid="meal-cook-decrease"
+              shape="square"
+              type="button"
+              variant="outline"
+              zen-button
+              [aria-label]="'MEAL_PLAN.COOK_DECREASE' | transloco"
+              [disabled]="cookDecreaseDisabled()"
+              (click)="decreaseCookPortions()"
+            >
+              <zen-icon [icon]="minusIcon" [size]="16" />
+            </button>
+            <span class="portion-value" data-testid="meal-cook-value">{{ cookDisplay() }}</span>
+            <button
+              data-testid="meal-cook-increase"
+              shape="square"
+              type="button"
+              variant="outline"
+              zen-button
+              [aria-label]="'MEAL_PLAN.COOK_INCREASE' | transloco"
+              (click)="increaseCookPortions()"
+            >
+              <zen-icon [icon]="plusIcon" [size]="16" />
+            </button>
+          </div>
+        </div>
+
+        @if (isMacroMode()) {
+          <div class="portion-row eat-row" data-testid="meal-eat-row">
+            <div class="eat-label-wrap">
+              <span class="portion-label eat-label">{{ 'MEAL_PLAN.EAT_PORTIONS_LABEL' | transloco }}</span>
+              @if (showUnitSelect()) {
+                <zen-select
+                  class="eat-unit-select"
+                  data-testid="meal-eat-unit-select"
+                  [ariaLabel]="'MEAL_PLAN.EAT_UNIT_LABEL' | transloco"
+                  [value]="entry().eatUnit"
+                  (valueChange)="onUnitChange($event)"
+                >
+                  @for (unit of availableUnits(); track unit.id) {
+                    <option [value]="unit.id">{{ unit.labelKey | transloco }}</option>
+                  }
+                </zen-select>
+              }
+            </div>
+            <div class="stepper-group compact-controls">
+              <button
+                data-testid="meal-eat-decrease"
+                shape="square"
+                type="button"
+                variant="outline"
+                zen-button
+                [aria-label]="'MEAL_PLAN.EAT_DECREASE' | transloco"
+                [disabled]="eatDecreaseDisabled()"
+                (click)="decreaseEatPortions()"
+              >
+                <zen-icon [icon]="minusIcon" [size]="16" />
+              </button>
+              <span class="portion-value eat-value" data-testid="meal-eat-value">{{ eatDisplay() }}</span>
+              <button
+                data-testid="meal-eat-increase"
+                shape="square"
+                type="button"
+                variant="outline"
+                zen-button
+                [aria-label]="'MEAL_PLAN.EAT_INCREASE' | transloco"
+                (click)="increaseEatPortions()"
+              >
+                <zen-icon [icon]="plusIcon" [size]="16" />
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+    }
+
+    <div class="meal-card-footer">
+      <button
+        class="meal-cook-button"
+        color="primary"
+        data-testid="meal-card-cook"
+        size="lg"
+        type="button"
+        variant="solid"
+        zen-button
+        [disabled]="isEatingOut()"
+        (click)="startCooking()"
+      >
+        <zen-icon [icon]="chefHatIcon" [size]="18" />
+        <span>{{ 'MEAL_PLAN.COOK' | transloco }}</span>
+      </button>
+      <app-meal-more-menu
+        [allowEatingOut]="true"
+        [eatingOut]="isEatingOut()"
+        (remove)="removeEntry()"
+        (toggleEatingOut)="toggleEatingOut()"
+      />
+    </div>
+  }
+</article>

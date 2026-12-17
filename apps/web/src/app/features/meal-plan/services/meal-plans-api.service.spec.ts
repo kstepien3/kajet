@@ -1,7 +1,6 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-
 import type { CreateMealPlanEntryInput, MealPlanEntryResponse } from '@kajet/shared-contracts';
 
 import { MealPlansApiService } from './meal-plans-api.service';
@@ -46,9 +45,7 @@ describe('MealPlansApiService', () => {
 
     service.listWeek('2026-12-14').subscribe();
 
-    const req = httpTesting.expectOne(
-      r => r.url === '/api/meal-plans' && r.params.get('weekStart') === '2026-12-14'
-    );
+    const req = httpTesting.expectOne(r => r.url === '/api/meal-plans' && r.params.get('weekStart') === '2026-12-14');
     expect(req.request.method).toBe('GET');
     req.flush([createEntry()]);
     httpTesting.verify();

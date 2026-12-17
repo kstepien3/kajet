@@ -1,0 +1,44 @@
+import { Component, computed, input, output } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
+import type { MealPlanEntryResponse, MealSlot, RecipeResponse } from '@kajet/shared-contracts';
+import { MEAL_SLOT_META } from '@shared/components';
+import { ZenButton } from '@ui/button';
+import { ZenIcon } from '@ui/icon';
+import { PlusIcon } from '@ui/icon/icons';
+
+import { MealCard } from '../meal-card/meal-card';
+
+interface SlotEntryRow {
+  readonly entry: MealPlanEntryResponse;
+  /** The entry's recipe; `null` for deleted-recipe rows (read-only card). */
+  readonly recipe: RecipeResponse | null;
+}
+
+/** One Meal Slot of the selected day: header, its Meal Plan Entries, and an Add Meal action. */
+@Component({
+  selector: 'app-meal-slot-section',
+  imports: [TranslocoPipe, ZenButton, ZenIcon, MealCard],
+  templateUrl: './meal-slot-section.html',
+  styleUrl: './meal-slot-section.scss',
+})
+export class MealSlotSection {
+  readonly slot = input.required<MealSlot>();
+  readonly planDate = input.required<string>();
+  readonly entries = input.required<readonly MealPlanEntryResponse[]>();
+  /** Recipe lookup by id; entries whose `recipeId` is missing render read-only. */
+  readonly recipesById = input<Readonly<Record<string, RecipeResponse>>>({});
+  readonly isMacroMode = input(false);
+
+  readonly addMeal = output<MealSlot>();
+
+  protected readonly plusIcon = PlusIcon;
+
+  protected readonly slotMeta = computed(() => MEAL_SLOT_META[this.slot()]);
+
+  protected readonly rows = computed<readonly SlotEntryRow[]>(() =>
+    this.entries().map(entry => ({
+      entry,
+      recipe: entry.recipeId === null ? null : (this.recipesById()[entry.recipeId] ?? null),
+    }))
+  );
+}

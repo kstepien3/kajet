@@ -1,7 +1,8 @@
 import { computed, inject } from '@angular/core';
-import { getDirectEatStep, calculateDailyMacros, roundToHalfStep } from '@kajet/nutrition-engine';
-import type { MacroTotals } from '@kajet/nutrition-engine';
+import { TranslocoService } from '@jsverse/transloco';
 import { marker } from '@jsverse/transloco-keys-manager/marker';
+import type { MacroTotals } from '@kajet/nutrition-engine';
+import { calculateDailyMacros, getDirectEatStep, roundToHalfStep } from '@kajet/nutrition-engine';
 import type {
   CreateMealPlanEntryInput,
   EatUnit,
@@ -14,10 +15,8 @@ import type {
 import { tapResponse } from '@ngrx/operators';
 import { patchState, signalStore, withComputed, withHooks, withMethods, withState } from '@ngrx/signals';
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
-import { pipe, switchMap, tap } from 'rxjs';
-
 import { ZenToastService } from '@ui/toast';
-import { TranslocoService } from '@jsverse/transloco';
+import { pipe, switchMap, tap } from 'rxjs';
 
 import { signalStoreDevtools } from '@/core/devtools';
 
@@ -87,7 +86,12 @@ export const MealPlanStore = signalStore(
     }),
   })),
   withMethods(
-    (store, mealPlansApi = inject(MealPlansApiService), toast = inject(ZenToastService), transloco = inject(TranslocoService)) => {
+    (
+      store,
+      mealPlansApi = inject(MealPlansApiService),
+      toast = inject(ZenToastService),
+      transloco = inject(TranslocoService)
+    ) => {
       /** Last confirmed server state per entry id — the rollback target for failed mutations. */
       const serverById = new Map<string, MealPlanEntryResponse>();
       const pending = new Map<string, PendingEntryPatch>();
@@ -163,7 +167,7 @@ export const MealPlanStore = signalStore(
 
       const loadWeek = rxMethod<string>(
         pipe(
-          tap(weekStart => patchState(store, { isLoading: true, error: null })),
+          tap(() => patchState(store, { isLoading: true, error: null })),
           switchMap(weekStart =>
             mealPlansApi.listWeek(weekStart).pipe(
               tapResponse({
