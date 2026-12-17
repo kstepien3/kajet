@@ -62,7 +62,7 @@
             type="button"
             variant="outline"
             zen-button
-            (click)="store.openAllSteps()"
+            (click)="openAllStepsDialog()"
           >
             <zen-icon [icon]="listPlusIcon" [size]="16" />
             <span>{{ 'COOKING.ALL_STEPS' | transloco }}</span>
@@ -390,28 +390,3 @@
     </footer>
   }
 </div>
-
-<zen-drawer
-  side="right"
-  size="md"
-  [attr.aria-label]="'COOKING.ALL_STEPS' | transloco"
-  [open]="store.isAllStepsOpen()"
-  (openChange)="onAllStepsOpenChange($event)"
->
-  <div class="cooking-sheet-header" drawer-header>
-    <h2 class="cooking-sheet-title">{{ 'COOKING.ALL_STEPS' | transloco }}</h2>
-    <button
-      data-testid="cooking-sheet-close-button"
-      shape="circle"
-      type="button"
-      variant="ghost"
-      zen-button
-      [attr.aria-label]="'COMMON.CLOSE' | transloco"
-      (click)="store.closeAllSteps()"
-    >
-      <zen-icon [icon]="xIcon" [size]="18" />
-    </button>
-  </div>
-
-  <app-all-steps-drawer [steps]="sheetSteps()" />
-</zen-drawer>

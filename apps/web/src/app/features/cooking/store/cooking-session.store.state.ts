@@ -22,7 +22,6 @@ export interface CookingSessionState {
   autoCompletedStepIds: readonly string[];
   /** Dependent steps whose open Step Dependency the cook acknowledged ("Continue anyway"). */
   acknowledgedDependencyStepIds: readonly string[];
-  isAllStepsOpen: boolean;
   timers: Readonly<Record<string, StepTimerState>>;
   isMuted: boolean;
   /** Ticked once per second while any timer runs; drives live countdowns without state churn. */
@@ -48,7 +47,6 @@ export const initialCookingSessionState: CookingSessionState = {
   completedStepIds: [],
   autoCompletedStepIds: [],
   acknowledgedDependencyStepIds: [],
-  isAllStepsOpen: false,
   timers: {},
   isMuted: false,
   nowMs: Date.now(),
@@ -156,7 +154,6 @@ function baseLaunchPatch(cookPortions: number | null): Partial<CookingSessionSta
     completedStepIds: [],
     autoCompletedStepIds: [],
     acknowledgedDependencyStepIds: [],
-    isAllStepsOpen: false,
     timers: {},
     isMuted: false,
     nowMs: Date.now(),

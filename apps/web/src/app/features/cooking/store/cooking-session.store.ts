@@ -271,14 +271,6 @@ export const CookingSessionStore = signalStore(
         persist();
       },
 
-      openAllSteps(): void {
-        patchState(store, { isAllStepsOpen: true });
-      },
-
-      closeAllSteps(): void {
-        patchState(store, { isAllStepsOpen: false });
-      },
-
       /**
        * Starts a step timer (or resumes a paused one) anchored to `Date.now()` so throttled tabs
        * never drift. Unlocks the Web Audio context synchronously inside the user gesture.

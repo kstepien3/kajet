@@ -127,6 +127,16 @@ export function bodyDialogButton(testId: string): HTMLButtonElement | null {
   return document.body.querySelector<HTMLButtonElement>(`[data-testid="${testId}"]`);
 }
 
+/** The open body-attached ZenDialog element (outside the component fixture), if any. */
+export function bodyDialog(): HTMLDialogElement | null {
+  return document.body.querySelector('dialog[zen-dialog]');
+}
+
+/** Closes the open body-attached dialog through its header close button; specs never leak one. */
+export function closeBodyDialog(): void {
+  document.body.querySelector<HTMLButtonElement>('.zen-dialog-close')?.click();
+}
+
 /** Per-test cleanup for Cooking Mode view specs: real timers, no wake-lock stub, empty storage. */
 export function cleanupCookingModeTestState(): void {
   vi.useRealTimers();

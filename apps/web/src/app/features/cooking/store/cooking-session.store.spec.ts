@@ -221,36 +221,18 @@ describe('CookingSessionStore', () => {
     httpTesting.verify();
   });
 
-  it('should open and close the all-steps sheet', () => {
-    const { store, httpTesting } = setup();
-    const recipe = createMockCookingRecipe();
-
-    loadRecipe(store, httpTesting, recipe.id).flush(recipe);
-
-    expect(store.isAllStepsOpen()).toBe(false);
-
-    store.openAllSteps();
-    expect(store.isAllStepsOpen()).toBe(true);
-
-    store.closeAllSteps();
-    expect(store.isAllStepsOpen()).toBe(false);
-    httpTesting.verify();
-  });
-
   it('should reset session state when starting a fresh session', () => {
     const { store, httpTesting } = setup();
     const first = createMockCookingRecipe();
 
     loadRecipe(store, httpTesting, first.id).flush(first);
     store.next();
-    store.openAllSteps();
 
     store.startSession({ recipeId: first.id, cookPortions: 4, mode: 'fresh' });
     expect(store.isLoading()).toBe(true);
     expect(store.recipe()).toBeNull();
     expect(store.currentStepIndex()).toBe(0);
     expect(store.completedStepIds()).toEqual([]);
-    expect(store.isAllStepsOpen()).toBe(false);
 
     httpTesting.expectOne(`/api/recipes/${first.id}`).flush(first);
     expect(store.cookPortions()).toBe(4);

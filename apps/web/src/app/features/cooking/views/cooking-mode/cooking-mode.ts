@@ -7,7 +7,6 @@ import type { RecipeMicroStep } from '@kajet/shared-contracts';
 import { ZenAlert } from '@ui/alert';
 import { ZenButton } from '@ui/button';
 import { ZenDialogService } from '@ui/dialog';
-import { ZenDrawer } from '@ui/drawer';
 import { ZenIcon } from '@ui/icon';
 import {
   AlertTriangleIcon,
@@ -34,7 +33,7 @@ import { map } from 'rxjs';
 import { NavigationHistoryService } from '@/core';
 import { toStepMentionIngredients, UNIT_LABEL_KEYS } from '@/features/recipes';
 
-import { AllStepsDrawer } from '../../components/all-steps-drawer/all-steps-drawer';
+import { AllStepsDialog } from '../../components/all-steps-dialog/all-steps-dialog';
 import { CookingNotesDialog } from '../../components/cooking-notes-dialog/cooking-notes-dialog';
 import { resolveCookingLaunchInputs } from '../../cooking-launch';
 import type { StepDependencyGate } from '../../cooking-session.types';
@@ -66,7 +65,7 @@ import { CookingSessionLauncher } from './cooking-session-launcher';
  */
 @Component({
   selector: 'app-cooking-mode',
-  imports: [AllStepsDrawer, TranslocoPipe, ZenAlert, ZenButton, ZenDrawer, ZenIcon, ZenInput],
+  imports: [TranslocoPipe, ZenAlert, ZenButton, ZenIcon, ZenInput],
   host: { '(window:keydown)': 'onKeydown($event)' },
   templateUrl: './cooking-mode.html',
   styleUrl: './cooking-mode.scss',
@@ -202,12 +201,8 @@ export default class CookingModeView {
   }
 
   protected onKeydown(event: KeyboardEvent): void {
-    if (this.store.isAllStepsOpen()) {
-      if (event.key === 'Escape') {
-        this.store.closeAllSteps();
-      }
-      return;
-    }
+    // Any open native dialog (family note, session confirm, All steps) keeps navigation and
+    // Escape inert; the dialog's own close handling (Escape/backdrop/✕) owns the dismissal.
     if (document.querySelector('dialog[open]')) return;
     if (event.key === 'ArrowLeft') {
       this.store.previous();
@@ -243,12 +238,17 @@ export default class CookingModeView {
     });
   }
 
-  protected onAllStepsOpenChange(isOpen: boolean): void {
-    if (isOpen) {
-      this.store.openAllSteps();
-    } else {
-      this.store.closeAllSteps();
-    }
+  /** Opens the centered All-steps modal: a read-only snapshot of every step, current highlighted. */
+  protected openAllStepsDialog(): void {
+    void this.#dialog.open<AllStepsDialog, { steps: readonly SheetStepView[]; currentStepId: string | null }, void>(
+      AllStepsDialog,
+      {
+        header: this.#transloco.translate('COOKING.ALL_STEPS'),
+        closeLabel: this.#transloco.translate('COMMON.CLOSE'),
+        size: 'md',
+        data: { steps: this.sheetSteps(), currentStepId: this.store.currentStepId() },
+      }
+    );
   }
 
   protected onToggleTimer(stepId: string): void {

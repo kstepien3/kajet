@@ -97,6 +97,8 @@
     "TIMER_EDIT_ARIA": "Zmień czas minutnika",
     "TIMER_FINISHED": "Minutnik zakończony: {{ label }}",
     "TIMER_HOURS": "godz",
+    "TIMER_HOURS_MINUTES_SHORT": "{{hours}} godz {{minutes}} min",
+    "TIMER_HOURS_SHORT": "{{hours}} godz",
     "TIMER_INPUT_HOURS_ARIA": "Godziny",
     "TIMER_INPUT_MINUTES_ARIA": "Minuty",
     "TIMER_INPUT_SECONDS_ARIA": "Sekundy",

@@ -97,6 +97,8 @@
     "TIMER_EDIT_ARIA": "Edit timer time",
     "TIMER_FINISHED": "Timer finished: {{ label }}",
     "TIMER_HOURS": "hrs",
+    "TIMER_HOURS_MINUTES_SHORT": "{{hours}} h {{minutes}} min",
+    "TIMER_HOURS_SHORT": "{{hours}} h",
     "TIMER_INPUT_HOURS_ARIA": "Hours",
     "TIMER_INPUT_MINUTES_ARIA": "Minutes",
     "TIMER_INPUT_SECONDS_ARIA": "Seconds",

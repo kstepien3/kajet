@@ -75,7 +75,7 @@ export function buildStepIngredientRows(
   }));
 }
 
-/** Read-only rows for the "All steps" sheet: every step with its parsed segments and timer badge. */
+/** Read-only rows for the "All steps" modal: every step with its parsed segments and timer badge. */
 export function buildSheetStepViews(args: {
   steps: readonly RecipeMicroStep[];
   scaleFactor: number;
@@ -87,12 +87,27 @@ export function buildSheetStepViews(args: {
   return steps.map((step, index) => ({
     id: step.id,
     number: index + 1,
-    // Redundant default-style labels are dropped: the row's number badge already carries them.
+    // Redundant default-style labels are dropped here; the modal renders the "Step N" fallback
+    // title itself so a row never starts with an orphaned timer pill.
     label: distinctStepLabel(step.label, index + 1),
     timerMinutes: toStepTimerMinutes(step.timerSeconds),
     isDone: doneIds.includes(step.id),
     segments: parseStepTextSegments(step.stepText, mentionInputs, scaleFactor, fallbackName),
   }));
+}
+
+/**
+ * The All-steps timer badge for a step's rounded minutes: raw minutes below one hour
+ * (`RECIPES.TIMER_BADGE`), and human-readable hours from one hour up — a 1380-minute step
+ * reads "23 h", not "1380 min". Whole hours use the short key; the remainder joins it.
+ */
+export function sheetTimerBadge(minutes: number): { key: string; params: Record<string, number> } {
+  if (minutes < 60) return { key: marker('RECIPES.TIMER_BADGE'), params: { min: minutes } };
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  return rest === 0
+    ? { key: marker('COOKING.TIMER_HOURS_SHORT'), params: { hours } }
+    : { key: marker('COOKING.TIMER_HOURS_MINUTES_SHORT'), params: { hours, minutes: rest } };
 }
 
 /**

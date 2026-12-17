@@ -11,7 +11,7 @@ export interface StepIngredientRow {
 export interface SheetStepView {
   readonly id: string;
   readonly number: number;
-  /** The distinct label ('' when redundant or missing — the number badge carries it). */
+  /** The distinct label ('' when redundant or missing — the modal renders the "Step N" fallback). */
   readonly label: string;
   readonly timerMinutes: number | null;
   readonly isDone: boolean;

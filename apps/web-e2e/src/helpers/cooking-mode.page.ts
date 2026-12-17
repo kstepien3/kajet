@@ -69,6 +69,7 @@ export class CookingModePage {
   readonly notesEditButton: Locator;
   readonly notesSaveButton: Locator;
   readonly sheet: Locator;
+  readonly sheetDialog: Locator;
   readonly sheetSteps: Locator;
   readonly sheetCloseButton: Locator;
   readonly closeButton: Locator;
@@ -120,8 +121,12 @@ export class CookingModePage {
     this.notesEditButton = this.#page.getByTestId('cooking-notes-edit-button');
     this.notesSaveButton = this.#page.getByTestId('cooking-notes-save-button');
     this.sheet = this.#page.getByTestId('cooking-sheet');
+    // The All steps rows live inside a centered native <dialog> attached to document.body; the
+    // sheet is that dialog. The header close button belongs to the shared ZenDialog primitive
+    // (no testid), so the spec reaches it by role inside the sheet dialog.
+    this.sheetDialog = this.#page.getByRole('dialog').filter({ has: this.sheet });
     this.sheetSteps = this.#page.getByTestId('cooking-sheet-step');
-    this.sheetCloseButton = this.#page.getByTestId('cooking-sheet-close-button');
+    this.sheetCloseButton = this.sheetDialog.getByRole('button', { name: 'Close' });
     this.closeButton = this.#page.getByTestId('cooking-close-button');
     this.muteButton = this.#page.getByTestId('cooking-mute-button');
     this.kcalText = this.#page.getByText(/kcal/i);

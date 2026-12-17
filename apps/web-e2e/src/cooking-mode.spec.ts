@@ -206,17 +206,23 @@ test.describe('Kajet Slice 3C - Cooking Mode full kitchen journey (page.clock)',
     await page.clock.runFor(5_000);
     await expect(cooking.timerPillLabels.first()).toHaveText(/Simmer sauce: 07:5\d/);
 
-    // --- "All steps" read-only preview sheet without leaving Step 2 ------------------------
+    // --- "All steps" read-only preview modal without leaving Step 2 --------------------------
     await cooking.allStepsButton.click();
-    await expect(cooking.sheet).toBeVisible();
+    await expect(cooking.sheetDialog).toBeVisible();
     await expect(cooking.sheetSteps).toHaveCount(4);
     await expect(cooking.sheetStep(0)).toContainText('Simmer sauce');
     await expect(cooking.sheetStep(0)).toContainText('6 min timer');
     await expect(cooking.sheetStep(2)).toContainText('Combine');
 
+    // The modal's close button and the native Escape both dismiss it; navigation stays blocked
+    // while it is open (arrow keys below run after the Escape dismiss).
     await cooking.sheetCloseButton.click();
-    await page.clock.runFor(400);
-    await expect(cooking.sheet).toBeHidden();
+    await expect(cooking.sheetDialog).toBeHidden();
+
+    await cooking.allStepsButton.click();
+    await expect(cooking.sheetDialog).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(cooking.sheetDialog).toBeHidden();
     await expect(cooking.stepCounter).toHaveText('Step 2 of 4 · Prep toppings');
 
     // --- Advance to the dependent Step 3: the running prereq earns the soft confirmation -----

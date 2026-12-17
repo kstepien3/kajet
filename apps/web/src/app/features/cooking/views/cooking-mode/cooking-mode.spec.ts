@@ -4,7 +4,14 @@ import { vi } from 'vitest';
 
 import { NavigationHistoryService } from '@/core';
 
-import { bodyDialogButton, click, setupCookingModeView as setup, text } from '../../testing/cooking-mode-view-harness';
+import {
+  bodyDialog,
+  bodyDialogButton,
+  click,
+  closeBodyDialog,
+  setupCookingModeView as setup,
+  text,
+} from '../../testing/cooking-mode-view-harness';
 import { createDependencyFreeCookingRecipe, createMockCookingRecipe } from '../../testing/mock-cooking-recipe';
 
 describe('CookingModeView', () => {
@@ -185,7 +192,7 @@ describe('CookingModeView', () => {
     httpTesting.verify();
   });
 
-  it('should reflect completion in the all-steps sheet after advancing with Next', async () => {
+  it('should reflect completion in the all-steps modal after advancing with Next', async () => {
     const { el, fixture, httpTesting } = await setup({ recipe: dependencyFreeRecipe });
 
     // step-1 carries timerSeconds: Next skips its completion mark (#37 close-out guard) —
@@ -199,41 +206,19 @@ describe('CookingModeView', () => {
 
     click(el, 'cooking-all-steps-button');
     await fixture.whenStable();
-    const doneSteps = el.querySelectorAll('[data-testid="cooking-sheet-step"].cooking-sheet-step-done');
+    const doneSteps = document.body.querySelectorAll('[data-testid="cooking-sheet-step"].cooking-sheet-step-done');
     expect(doneSteps.length).toBe(1);
     expect(doneSteps[0]?.textContent).toContain('Set eggs');
 
-    httpTesting.verify();
-  });
-
-  it('should hide the redundant default-style label in the all-steps sheet', async () => {
-    const { el, fixture, httpTesting } = await setup({
-      recipe: createMockCookingRecipe({
-        steps: [
-          { id: 'step-1', order: 0, label: 'Step 1', stepText: 'First.', isBackground: false, ingredientIds: [] },
-          { id: 'step-2', order: 1, label: 'Krok 2', stepText: 'Second.', isBackground: false, ingredientIds: [] },
-          { id: 'step-3', order: 2, label: 'Season', stepText: 'Third.', isBackground: false, ingredientIds: [] },
-        ],
-      }),
-    });
-
-    click(el, 'cooking-all-steps-button');
+    closeBodyDialog();
     await fixture.whenStable();
-
-    const steps = el.querySelectorAll('[data-testid="cooking-sheet-step"]');
-    // "Step 1" at position 1 and "Krok 2" at position 2 repeat their default names: hidden,
-    // the number badge carries them; only the distinct label renders.
-    expect(steps[0]?.querySelector('.sheet-step-label')).toBeNull();
-    expect(steps[1]?.querySelector('.sheet-step-label')).toBeNull();
-    expect(steps[2]?.querySelector('.sheet-step-label')?.textContent?.trim()).toBe('Season');
-
     httpTesting.verify();
   });
 
   it('should not render a step-progress strip in the footer or the header', async () => {
     const { el, httpTesting } = await setup();
 
-    // The "All steps" drawer is the only step sheet; the footer keeps Previous / Next / Finish.
+    // The "All steps" modal is the only step sheet; the footer keeps Previous / Next / Finish.
     const footer = el.querySelector('.cooking-footer');
     expect(footer).not.toBeNull();
     expect(footer?.querySelector('[data-testid="cooking-strip"]')).toBeNull();
@@ -244,63 +229,62 @@ describe('CookingModeView', () => {
     httpTesting.verify();
   });
 
-  it('should open the read-only all-steps sheet in zen-drawer with numbers, labels, timer badge, and text, and close it via Escape', async () => {
-    const { el, fixture, httpTesting, store } = await setup();
+  it('should open the read-only all-steps modal with numbers, labels, timer badge, and text, and highlight the current row', async () => {
+    const { el, fixture, httpTesting } = await setup();
 
     click(el, 'cooking-all-steps-button');
     await fixture.whenStable();
 
-    const sheet = el.querySelector<HTMLDialogElement>('zen-drawer dialog.zen-drawer');
-    expect(sheet).not.toBeNull();
-    expect(sheet?.hasAttribute('open')).toBe(true);
-    expect(sheet?.getAttribute('data-side')).toBe('right');
+    // The modal mounts as a native <dialog> on document.body (outside the fixture).
+    const dialog = bodyDialog();
+    expect(dialog).not.toBeNull();
+    expect(dialog?.hasAttribute('open')).toBe(true);
+    expect(dialog?.getAttribute('aria-label')).toBe('All steps');
 
-    const steps = el.querySelectorAll('[data-testid="cooking-sheet-step"]');
+    const steps = document.body.querySelectorAll('[data-testid="cooking-sheet-step"]');
     expect(steps.length).toBe(3);
     expect(steps[0]?.textContent).toContain('Simmer sauce');
     expect(steps[0]?.textContent).toContain('6 min timer');
     expect(steps[0]?.textContent).toContain('10 ml Olive oil');
-    // Step 3 carries no label: the number badge already says "3", so no redundant label text.
-    expect(steps[2]?.querySelector('.sheet-step-label')).toBeNull();
+    // Step 3 carries no label: the fallback title keeps the row from starting bare.
+    expect(steps[2]?.querySelector('.sheet-step-label')?.textContent?.trim()).toBe('Step 3');
     expect(steps[2]?.querySelector('.sheet-step-number')?.textContent?.trim()).toBe('3');
     expect(steps[2]?.textContent).toContain('Serve hot with crusty bread.');
+    // The opener's current step is the highlighted, aria-current row.
+    expect(steps[0]?.getAttribute('aria-current')).toBe('step');
+    expect(steps[0]?.classList.contains('cooking-sheet-step-current')).toBe(true);
+    expect(steps[1]?.hasAttribute('aria-current')).toBe(false);
 
-    expect(sheet?.querySelectorAll('button').length).toBe(1);
+    // Rows stay read-only: the only button in the modal is the header close button.
+    expect(dialog?.querySelectorAll('button').length).toBe(1);
+    expect(dialog?.querySelector('[data-testid="cooking-sheet"]')?.querySelectorAll('button, a').length).toBe(0);
 
-    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    closeBodyDialog();
     await fixture.whenStable();
-    expect(store.isAllStepsOpen()).toBe(false);
-    await new Promise(resolve => setTimeout(resolve, 400));
-    expect(sheet?.hasAttribute('open')).toBe(false);
-
     httpTesting.verify();
   });
 
-  it('should close the all-steps sheet via a backdrop click and the sheet close button', async () => {
-    const { el, fixture, httpTesting, store } = await setup();
+  it('should close the all-steps modal via a backdrop click and the modal close button', async () => {
+    const { el, fixture, httpTesting } = await setup();
 
     click(el, 'cooking-all-steps-button');
     await fixture.whenStable();
-    const drawerDialog = el.querySelector<HTMLDialogElement>('zen-drawer dialog.zen-drawer');
-    expect(drawerDialog).not.toBeNull();
-    // A pointerdown + click landing on the <dialog> backdrop itself dismisses ZenDrawer.
-    const pdEvent = new PointerEvent('pointerdown', { bubbles: true, cancelable: true, button: 0 });
-    Object.defineProperty(pdEvent, 'target', { value: drawerDialog });
-    drawerDialog?.dispatchEvent(pdEvent);
+    const dialog = bodyDialog();
+    expect(dialog).not.toBeNull();
+
+    // A click landing on the <dialog> backdrop itself dismisses it (ZenDialog contract).
     const clickEvent = new MouseEvent('click', { bubbles: true, cancelable: true });
-    Object.defineProperty(clickEvent, 'target', { value: drawerDialog });
-    drawerDialog?.dispatchEvent(clickEvent);
+    Object.defineProperty(clickEvent, 'target', { value: dialog });
+    dialog?.dispatchEvent(clickEvent);
     await fixture.whenStable();
-    expect(store.isAllStepsOpen()).toBe(false);
-    expect(drawerDialog?.getAttribute('data-closing')).toBe('true');
+    expect(bodyDialog()).toBeNull();
 
     click(el, 'cooking-all-steps-button');
     await fixture.whenStable();
-    expect(store.isAllStepsOpen()).toBe(true);
-    click(el, 'cooking-sheet-close-button');
+    expect(bodyDialog()).not.toBeNull();
+    closeBodyDialog();
     await fixture.whenStable();
-    expect(store.isAllStepsOpen()).toBe(false);
-    expect(drawerDialog?.getAttribute('data-closing')).toBe('true');
+    expect(bodyDialog()).toBeNull();
 
     httpTesting.verify();
   });
@@ -319,22 +303,24 @@ describe('CookingModeView', () => {
     httpTesting.verify();
   });
 
-  it('should ignore arrow navigation while the all-steps sheet is open and close it with Escape without exiting', async () => {
-    const { el, fixture, httpTesting, navigateByUrlSpy, store } = await setup({ state: { returnTo: '/meal-plan' } });
+  it('should ignore arrow navigation and Escape while the all-steps modal is open', async () => {
+    const { el, fixture, httpTesting, navigateByUrlSpy } = await setup({ state: { returnTo: '/meal-plan' } });
 
     click(el, 'cooking-all-steps-button');
     await fixture.whenStable();
+    expect(bodyDialog()).not.toBeNull();
 
+    // The view's `dialog[open]` guard keeps step navigation and exit inert while the modal is up.
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
     await fixture.whenStable();
     expect(text(el, 'cooking-step-counter')).toBe('Step 1 of 3 · Simmer sauce');
-    expect(el.querySelector('zen-drawer dialog.zen-drawer')?.hasAttribute('open')).toBe(true);
 
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     await fixture.whenStable();
-    expect(store.isAllStepsOpen()).toBe(false);
     expect(navigateByUrlSpy).not.toHaveBeenCalled();
 
+    closeBodyDialog();
+    await fixture.whenStable();
     httpTesting.verify();
   });
 
