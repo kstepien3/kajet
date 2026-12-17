@@ -226,13 +226,21 @@
   --zen-button-font-size: var(--text-xs);
 }
 
+// The cooking timer editor's single-row alignment: the card declares the input-box height so
+// the `:` separators and the ✓/✕ action pair can center on the input box row (the ✎ button and
+// the countdown give way to the editor while it is open). The `.timer-editor-input` override
+// below rides the same variable — one value, one owner.
+.cooking-timer-card {
+  --cooking-timer-input-height: 3rem;
+}
+
 .timer-editor-input {
   // Cooking Mode timer editor: the prototype's compact numeric fields (`w-14 h-12` with
   // centered extrabold digits and a terracotta border). Declared on the zen-input host —
   // feature sheets may not declare custom properties — and consumed by the primitive's
   // --zen-input-* hooks.
   --zen-input-width: 3.5rem;
-  --zen-input-height: 3rem;
+  --zen-input-height: var(--cooking-timer-input-height, 3rem);
   --zen-input-padding: 0 var(--space-2);
   --zen-input-border: 2px solid var(--primary);
   --zen-input-font-size: var(--text-2xl);

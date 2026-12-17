@@ -256,6 +256,11 @@ export default class CookingModeView {
     if (timer?.isRunning) {
       this.store.pauseTimer(stepId);
     } else {
+      // Start with the editor open commits the clamped draft first — typed edits are never
+      // silently discarded — and starts from the committed duration.
+      if (this.timerEditorStepId() === stepId) {
+        this.#commitTimerDraft(stepId);
+      }
       this.store.startTimer(stepId);
     }
   }
@@ -313,9 +318,7 @@ export default class CookingModeView {
   protected saveTimerEdit(): void {
     const step = this.store.currentStep();
     if (!step?.timerSeconds) return;
-    const { hours, minutes, seconds } = this.timerEditDraft();
-    this.store.setTimerDuration(step.id, timerEditTotalSeconds(hours, minutes, seconds));
-    this.timerEditorStepId.set(null);
+    this.#commitTimerDraft(step.id);
   }
 
   protected cancelTimerEdit(): void {
@@ -325,6 +328,13 @@ export default class CookingModeView {
   /** Mirror the editor fields into the view-local draft; digits are sanitised at save time. */
   protected onTimerEditInput(part: 'hours' | 'minutes' | 'seconds', value: string | number | null): void {
     this.timerEditDraft.update(draft => ({ ...draft, [part]: value === null ? '' : String(value) }));
+  }
+
+  /** Commits the open draft through the store (clamped, landed paused) and closes the editor. */
+  #commitTimerDraft(stepId: string): void {
+    const { hours, minutes, seconds } = this.timerEditDraft();
+    this.store.setTimerDuration(stepId, timerEditTotalSeconds(hours, minutes, seconds));
+    this.timerEditorStepId.set(null);
   }
 
   #mentionIngredientInputs(): StepMentionIngredientInput[] {

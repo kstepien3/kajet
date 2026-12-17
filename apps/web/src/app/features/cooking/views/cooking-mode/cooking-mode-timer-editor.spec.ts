@@ -131,4 +131,72 @@ describe('CookingModeView timer editor', () => {
 
     httpTesting.verify();
   });
+
+  it('should commit the typed draft and start from it when Start is pressed with the editor open', async () => {
+    vi.useFakeTimers();
+    const { el, fixture, httpTesting, store } = await setup({ skipStable: true });
+    await vi.advanceTimersByTimeAsync(0);
+
+    click(el, 'cooking-timer-edit-button');
+    await vi.advanceTimersByTimeAsync(0);
+    fixture.detectChanges();
+
+    // 0h 2m 30s typed, then Start: the draft commits instead of being silently discarded.
+    setEditInput(el, 'cooking-timer-edit-input-minutes', '2');
+    setEditInput(el, 'cooking-timer-edit-input-seconds', '30');
+    click(el, 'cooking-timer-toggle-button');
+    await vi.advanceTimersByTimeAsync(0);
+    fixture.detectChanges();
+
+    expect(el.querySelector('[data-testid="cooking-timer-edit-input-hours"]')).toBeNull();
+    expect(store.timers()['step-1']).toMatchObject({ remainingSeconds: 150, isRunning: true });
+    expect(text(el, 'cooking-timer-countdown')).toBe('02:30');
+
+    httpTesting.verify();
+  });
+
+  it('should start from the pre-filled remaining when Start is pressed with the editor open untouched', async () => {
+    vi.useFakeTimers();
+    const { el, fixture, httpTesting, store } = await setup({ skipStable: true });
+    await vi.advanceTimersByTimeAsync(0);
+
+    click(el, 'cooking-timer-edit-button');
+    await vi.advanceTimersByTimeAsync(0);
+    fixture.detectChanges();
+
+    // No digits typed: the commit re-lands the pre-filled step duration and the timer starts.
+    click(el, 'cooking-timer-toggle-button');
+    await vi.advanceTimersByTimeAsync(0);
+    fixture.detectChanges();
+
+    expect(el.querySelector('[data-testid="cooking-timer-edit-input-hours"]')).toBeNull();
+    expect(store.timers()['step-1']).toMatchObject({ remainingSeconds: 360, isRunning: true });
+    expect(text(el, 'cooking-timer-countdown')).toBe('06:00');
+
+    httpTesting.verify();
+  });
+
+  it('should clamp an emptied draft to the 1s floor and start when Start is pressed with the editor open', async () => {
+    vi.useFakeTimers();
+    const { el, fixture, httpTesting, store } = await setup({ skipStable: true });
+    await vi.advanceTimersByTimeAsync(0);
+
+    click(el, 'cooking-timer-edit-button');
+    await vi.advanceTimersByTimeAsync(0);
+    fixture.detectChanges();
+
+    // Emptying every field: the clamped floor (1s) commits deterministically, and the timer runs.
+    setEditInput(el, 'cooking-timer-edit-input-hours', '');
+    setEditInput(el, 'cooking-timer-edit-input-minutes', '');
+    setEditInput(el, 'cooking-timer-edit-input-seconds', '');
+    click(el, 'cooking-timer-toggle-button');
+    await vi.advanceTimersByTimeAsync(0);
+    fixture.detectChanges();
+
+    expect(el.querySelector('[data-testid="cooking-timer-edit-input-hours"]')).toBeNull();
+    expect(store.timers()['step-1']).toMatchObject({ remainingSeconds: 1, isRunning: true });
+    expect(text(el, 'cooking-timer-countdown')).toBe('00:01');
+
+    httpTesting.verify();
+  });
 });

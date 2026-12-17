@@ -371,10 +371,13 @@
   color: var(--primary);
 }
 
+// The editor's single-row alignment: the ✎/✓ buttons and the `:` separators center on the
+// INPUT box row, not the input+caption block. The input-box height rides the card-declared
+// `--cooking-timer-input-height` (theme/_zen-contracts.scss) — one value, one owner.
 .cooking-timer-editor {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
   gap: var(--space-2);
 }
@@ -394,6 +397,9 @@
 }
 
 .cooking-timer-separator {
+  display: flex;
+  align-items: center;
+  min-height: var(--cooking-timer-input-height);
   color: var(--muted-foreground);
   font-size: var(--text-2xl);
   font-weight: var(--font-extrabold);
@@ -402,6 +408,7 @@
 .cooking-timer-editor-actions {
   display: inline-flex;
   align-items: center;
+  min-height: var(--cooking-timer-input-height);
   gap: var(--space-1-5);
 }
 
