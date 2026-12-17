@@ -100,12 +100,42 @@ export function pausedTimerState(timer: StepTimerState, nowMs: number): StepTime
   };
 }
 
+/** The verdict of `clampTimerAdjustment` for one candidate shift. */
+export interface TimerAdjustmentClamp {
+  /** True when the shift is allowed: a negative shift needs remaining > 60s and the result stays above zero. */
+  readonly accepted: boolean;
+  /** True when the shifted value fits the `max(4h, step.timerSeconds)` cap without being clamped. */
+  readonly withinCap: boolean;
+  /** The remaining seconds after the shift, clamped to the cap; meaningful only when `accepted`. */
+  readonly seconds: number;
+}
+
+/**
+ * The ONE clamp source for the ±1 min adjustment: the 60s floor and the
+ * `max(4h, step.timerSeconds)` cap live here, and both `adjustedTimerState` (the mutation) and
+ * `timerAdjustmentAvailability` (the button gating) derive from it, so they can never drift.
+ */
+export function clampTimerAdjustment(
+  remainingSeconds: number,
+  deltaSeconds: number,
+  stepTimerSeconds: number
+): TimerAdjustmentClamp {
+  const cap = Math.max(TIMER_ADJUSTMENT_CAP_SECONDS, stepTimerSeconds);
+  const adjusted = remainingSeconds + deltaSeconds;
+  const floorRejected = deltaSeconds < 0 && remainingSeconds <= TIMER_ADJUSTMENT_QUANTUM_SECONDS;
+  return {
+    accepted: !floorRejected && adjusted > 0,
+    withinCap: adjusted <= cap,
+    seconds: Math.min(adjusted, cap),
+  };
+}
+
 /**
  * Applies a `deltaSeconds` shift to a running or paused timer (the ±1 min controls): running
  * timers re-anchor their target from the derived remaining, paused ones shift the frozen value.
- * Defensive clamps (the UI also disables the buttons): remaining never exceeds the
- * `max(4h, step.timerSeconds)` cap, a negative shift is rejected outright while remaining ≤ 60s,
- * and a shift landing at ≤ 0 is rejected. `null` rejects the adjustment or a finished timer.
+ * The clamps live in `clampTimerAdjustment` (the UI also disables the buttons off it): a shift
+ * hitting the 60s floor or landing at ≤ 0 is rejected, one past the cap is clamped, and a
+ * finished timer is always rejected. `null` rejects the adjustment.
  */
 export function adjustedTimerState(
   timer: StepTimerState,
@@ -115,32 +145,30 @@ export function adjustedTimerState(
 ): StepTimerState | null {
   if (timer.isFinished) return null;
 
-  const current = remainingSecondsFor(timer, nowMs);
-  if (deltaSeconds < 0 && current <= TIMER_ADJUSTMENT_QUANTUM_SECONDS) return null;
+  const clamp = clampTimerAdjustment(remainingSecondsFor(timer, nowMs), deltaSeconds, stepTimerSeconds);
+  if (!clamp.accepted) return null;
 
-  const adjusted = current + deltaSeconds;
-  if (adjusted <= 0) return null;
-
-  const clamped = Math.min(adjusted, Math.max(TIMER_ADJUSTMENT_CAP_SECONDS, stepTimerSeconds));
   return {
     ...timer,
-    remainingSeconds: clamped,
-    targetEndTimestampMs: timer.isRunning ? nowMs + clamped * 1000 : null,
+    remainingSeconds: clamp.seconds,
+    targetEndTimestampMs: timer.isRunning ? nowMs + clamp.seconds * 1000 : null,
   };
 }
 
 /**
- * The timer card's ±1 min button gating, mirroring `adjustedTimerState`'s clamps off the
- * live remaining: `-1` stays disabled at ≤ 60s (it may never push the timer to zero) and
- * `+1` at the `max(4h, step.timerSeconds)` cap.
+ * The timer card's ±1 min button gating, derived from the same clamp source as
+ * `adjustedTimerState`: `-1` stays disabled while the floor rejects the shift (remaining ≤ 60s,
+ * it may never push the timer to zero) and `+1` once the shift would hit the
+ * `max(4h, step.timerSeconds)` cap.
  */
 export function timerAdjustmentAvailability(
   remainingSeconds: number,
   stepTimerSeconds: number
 ): { readonly canSubtract: boolean; readonly canAdd: boolean } {
+  const subtract = clampTimerAdjustment(remainingSeconds, -TIMER_ADJUSTMENT_QUANTUM_SECONDS, stepTimerSeconds);
+  const add = clampTimerAdjustment(remainingSeconds, TIMER_ADJUSTMENT_QUANTUM_SECONDS, stepTimerSeconds);
   return {
-    canSubtract: remainingSeconds > TIMER_ADJUSTMENT_QUANTUM_SECONDS,
-    canAdd:
-      remainingSeconds + TIMER_ADJUSTMENT_QUANTUM_SECONDS <= Math.max(TIMER_ADJUSTMENT_CAP_SECONDS, stepTimerSeconds),
+    canSubtract: subtract.accepted,
+    canAdd: add.accepted && add.withinCap,
   };
 }

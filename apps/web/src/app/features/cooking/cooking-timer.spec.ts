@@ -8,6 +8,8 @@ import {
   pausedTimerState,
   remainingSecondsFor,
   runningTimerState,
+  TIMER_ADJUSTMENT_CAP_SECONDS,
+  TIMER_ADJUSTMENT_QUANTUM_SECONDS,
   timerAdjustmentAvailability,
 } from './cooking-timer';
 
@@ -203,4 +205,54 @@ describe('timerAdjustmentAvailability', () => {
     expect(timerAdjustmentAvailability(5 * 3600 - 60, 5 * 3600).canAdd).toBe(true);
     expect(timerAdjustmentAvailability(5 * 3600 - 59, 5 * 3600).canAdd).toBe(false);
   });
+});
+
+describe('timer adjustment clamps keep button gating and state mutation in agreement', () => {
+  const NOW_MS = 5_000;
+
+  // Boundary rows: the 60s floor (60s/61s remaining) and the cap edge at exactly
+  // max(4h, timerSeconds) — including a step long enough to raise the cap to its own duration.
+  const rows = [
+    { remaining: 60, stepTimerSeconds: 360 },
+    { remaining: 61, stepTimerSeconds: 360 },
+    { remaining: TIMER_ADJUSTMENT_CAP_SECONDS - 60, stepTimerSeconds: 360 },
+    { remaining: TIMER_ADJUSTMENT_CAP_SECONDS - 59, stepTimerSeconds: 360 },
+    { remaining: TIMER_ADJUSTMENT_CAP_SECONDS, stepTimerSeconds: 360 },
+    { remaining: 5 * 3600 - 60, stepTimerSeconds: 5 * 3600 },
+    { remaining: 5 * 3600 - 59, stepTimerSeconds: 5 * 3600 },
+    { remaining: 5 * 3600, stepTimerSeconds: 5 * 3600 },
+  ];
+
+  it.each(rows)(
+    'should agree between the ±1 buttons and adjustedTimerState at $remaining s remaining (step $stepTimerSeconds s)',
+    row => {
+      // The same row through both timer shapes: paused (frozen remaining) and running
+      // (target anchored so the derived remaining equals the row's).
+      const states = [
+        timer({ remainingSeconds: row.remaining }),
+        timer({
+          remainingSeconds: row.remaining,
+          targetEndTimestampMs: NOW_MS + row.remaining * 1000,
+          isRunning: true,
+        }),
+      ];
+
+      for (const state of states) {
+        const availability = timerAdjustmentAvailability(row.remaining, row.stepTimerSeconds);
+
+        const subtracted = adjustedTimerState(state, -TIMER_ADJUSTMENT_QUANTUM_SECONDS, row.stepTimerSeconds, NOW_MS);
+        expect(availability.canSubtract).toBe(subtracted !== null);
+        if (subtracted) {
+          expect(subtracted.remainingSeconds).toBe(row.remaining - TIMER_ADJUSTMENT_QUANTUM_SECONDS);
+        }
+
+        const added = adjustedTimerState(state, TIMER_ADJUSTMENT_QUANTUM_SECONDS, row.stepTimerSeconds, NOW_MS);
+        // +1 enables exactly when the mutation applies the FULL quantum: past the cap the button
+        // disables even though the defensive clamp would still cap the value at the edge.
+        expect(availability.canAdd).toBe(
+          added !== null && added.remainingSeconds === row.remaining + TIMER_ADJUSTMENT_QUANTUM_SECONDS
+        );
+      }
+    }
+  );
 });
