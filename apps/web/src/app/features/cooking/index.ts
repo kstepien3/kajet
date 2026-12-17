@@ -2,6 +2,9 @@ export { ActiveCookingBanner } from './components/active-cooking-banner/active-c
 export { CookingNotesDialog } from './components/cooking-notes-dialog/cooking-notes-dialog';
 export { CookingPaths } from './cooking.paths';
 export { default } from './cooking.routes';
+export { resolveCookingLaunchInputs, resolveSessionLaunchAction } from './cooking-launch';
+export { COOKING_SESSION_STORAGE_KEY, serializeCookingSession } from './cooking-session.record';
+export type { PersistedCookingSession, StepTimerState } from './cooking-session.types';
 export {
   type ActiveCookingBannerView,
   buildActiveCookingBannerView,

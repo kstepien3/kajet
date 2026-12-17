@@ -8,12 +8,12 @@ import { BehaviorSubject } from 'rxjs';
 import { type MockInstance, vi } from 'vitest';
 
 import { COOKING_SESSION_STORAGE_KEY, serializeCookingSession } from '../cooking-session.record';
-import type { PersistedCookingSession, StepTimerState } from '../cooking-session.types';
+import type { PersistedCookingSession } from '../cooking-session.types';
 import { CookingSessionStore } from '../store/cooking-session.store';
 import CookingModeView from '../views/cooking-mode/cooking-mode';
 import { createMockCookingRecipe } from './mock-cooking-recipe';
 
-export { storedSession } from './cooking-session.fixture';
+export { runningTimer, storedSession } from './cooking-session.fixture';
 
 export interface CookingModeViewSetupOptions {
   /** Recipe served by the mocked GET; defaults to the shared cooking fixture. */
@@ -101,19 +101,6 @@ function rootElementOf(fixture: { nativeElement: unknown }): HTMLElement {
   return node;
 }
 
-/** Running timer fixture anchored at `targetEndTimestampMs`. */
-export function runningTimer(stepId: string, targetEndTimestampMs: number): StepTimerState {
-  return {
-    stepId,
-    totalSeconds: 360,
-    remainingSeconds: 300,
-    targetEndTimestampMs,
-    isRunning: true,
-    isFinished: false,
-    isAcknowledged: false,
-  };
-}
-
 export function click(el: HTMLElement, testId: string): void {
   el.querySelector<HTMLButtonElement>(`[data-testid="${testId}"]`)?.click();
 }
@@ -137,9 +124,10 @@ export function closeBodyDialog(): void {
   document.body.querySelector<HTMLButtonElement>('.zen-dialog-close')?.click();
 }
 
-/** Per-test cleanup for Cooking Mode view specs: real timers, no wake-lock stub, empty storage. */
+/** Per-test cleanup for Cooking Mode view specs: real timers, no wake-lock stub, empty storage, clean history.state. */
 export function cleanupCookingModeTestState(): void {
   vi.useRealTimers();
   Reflect.deleteProperty(navigator, 'wakeLock');
   window.localStorage.removeItem(COOKING_SESSION_STORAGE_KEY);
+  history.replaceState(null, '');
 }

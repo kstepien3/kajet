@@ -12,7 +12,7 @@ describe('CookingModeView step dependencies', () => {
     cleanupCookingModeTestState();
   });
 
-  it('should render the banner naming the prereq with a quick jump back to it', async () => {
+  it('should render the banner naming the dependency step with a quick jump back to it', async () => {
     const { el, fixture, httpTesting } = await setup();
 
     // Advancing to step-2 leaves step-1 (a timer step) incomplete, so its dependency stays open.
@@ -32,7 +32,7 @@ describe('CookingModeView step dependencies', () => {
     httpTesting.verify();
   });
 
-  it('should tick the banner countdown live while the prereq timer runs without touching the footer', async () => {
+  it('should tick the banner countdown live while the dependency timer runs without touching the footer', async () => {
     vi.useFakeTimers();
     const { el, fixture, httpTesting } = await setup({ skipStable: true });
     await vi.advanceTimersByTimeAsync(0);
@@ -41,7 +41,7 @@ describe('CookingModeView step dependencies', () => {
     await vi.advanceTimersByTimeAsync(0);
     click(el, 'cooking-next-button');
     await vi.advanceTimersByTimeAsync(0);
-    // The running prereq timer earns the soft confirmation; acknowledge to advance.
+    // The running dependency timer earns the soft confirmation; acknowledge to advance.
     bodyDialogButton('cooking-session-confirm-accept-button')?.click();
     await vi.advanceTimersByTimeAsync(0);
     fixture.detectChanges();
@@ -61,7 +61,7 @@ describe('CookingModeView step dependencies', () => {
     httpTesting.verify();
   });
 
-  it('should clear the banner once the prereq timer completes the dependency', async () => {
+  it('should clear the banner once the dependency timer completes the dependency', async () => {
     vi.useFakeTimers();
     const { el, fixture, httpTesting } = await setup({ skipStable: true });
     await vi.advanceTimersByTimeAsync(0);
@@ -87,7 +87,7 @@ describe('CookingModeView step dependencies', () => {
     httpTesting.verify();
   });
 
-  it('should use the plain dependency copy when the prereq label repeats its step number', async () => {
+  it('should use the plain dependency copy when the dependency label repeats its step number', async () => {
     vi.useFakeTimers();
     const { el, fixture, httpTesting } = await setup({
       skipStable: true,
@@ -116,13 +116,13 @@ describe('CookingModeView step dependencies', () => {
     });
     await vi.advanceTimersByTimeAsync(0);
 
-    // No prereq timer yet: the banner names the prereq without the redundant "(Step 1)" suffix.
+    // No dependency timer yet: the banner names the dependency step without the redundant "(Step 1)" suffix.
     click(el, 'cooking-next-button');
     await vi.advanceTimersByTimeAsync(0);
     fixture.detectChanges();
     expect(text(el, 'cooking-dependency-text')).toBe('This step waits on Step 1');
 
-    // With the prereq timer running: the plain copy carries the countdown, still without the label.
+    // With the dependency timer running: the plain copy carries the countdown, still without the label.
     click(el, 'cooking-previous-button');
     await vi.advanceTimersByTimeAsync(0);
     click(el, 'cooking-timer-toggle-button');
@@ -172,7 +172,7 @@ describe('CookingModeView step dependencies', () => {
       }),
     });
 
-    // Starting the prereq timer and advancing leaves the dependency open on a timer-carrying step.
+    // Starting the dependency timer and advancing leaves the dependency open on a timer-carrying step.
     click(el, 'cooking-timer-toggle-button');
     await fixture.whenStable();
     click(el, 'cooking-next-button');

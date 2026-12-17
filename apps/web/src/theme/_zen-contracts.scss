@@ -138,14 +138,6 @@
   --zen-dialog-close-btn-color: var(--muted-foreground);
   --zen-dialog-close-btn-hover-color: var(--foreground);
   --zen-dialog-close-btn-hover-bg: var(--accent);
-  --zen-drawer-bg: var(--card);
-  --zen-drawer-color: var(--card-foreground);
-  --zen-drawer-leading-border-radius: var(--radius-xl, 0.75rem);
-  --zen-drawer-shadow: 0 8px 32px var(--zen-dialog-shadow-color);
-  --zen-drawer-backdrop-bg: var(--zen-dialog-backdrop-bg);
-  --zen-drawer-border: 1px solid var(--border);
-  --zen-drawer-footer-border: 1px solid var(--border);
-  --zen-drawer-handle-bg: var(--faint);
 
   // Switch, Checkbox, Badge
   --zen-switch-background: var(--switch-track-off);

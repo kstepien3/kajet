@@ -5,13 +5,7 @@ import { ZenDialogService } from '@ui/dialog';
 import { ZenToastService } from '@ui/toast';
 
 import { AuthStore } from '@/core/auth';
-import {
-  ActiveCookingBanner,
-  type ActiveCookingBannerView,
-  buildActiveCookingBannerView,
-  confirmDiscardCookingSession,
-  CookingSessionStore,
-} from '@/features/cooking';
+import { ActiveCookingBanner, confirmDiscardCookingSession, CookingSessionStore } from '@/features/cooking';
 import { ProfilePaths } from '@/features/profile';
 import { AddRecipeDialogService } from '@/features/recipes';
 
@@ -31,20 +25,7 @@ export default class KajetShell {
   readonly hasActiveHousehold = computed(() => this.#authStore.activeHousehold() !== null);
   readonly isMacroMode = computed(() => this.#authStore.isMacroMode());
   readonly isUpdatingMode = computed(() => this.#authStore.isUpdatingProfile());
-  readonly activeCookingBanner = computed<ActiveCookingBannerView | null>(() => {
-    if (!this.#cookingSession.hasActiveSession()) return null;
-    void this.#transloco.activeLang();
-    return buildActiveCookingBannerView({
-      recipe: this.#cookingSession.recipe(),
-      currentStep: this.#cookingSession.currentStep(),
-      currentStepIndex: this.#cookingSession.currentStepIndex(),
-      totalSteps: this.#cookingSession.totalSteps(),
-      timers: this.#cookingSession.timers(),
-      steps: this.#cookingSession.steps(),
-      remainingFor: timer => this.#cookingSession.timerRemainingSeconds(timer),
-      translate: (key, params) => this.#transloco.translate(key, params),
-    });
-  });
+  readonly activeCookingBanner = computed(() => this.#cookingSession.activeCookingBanner());
 
   readonly #authStore = inject(AuthStore);
   readonly #addRecipeDialog = inject(AddRecipeDialogService);

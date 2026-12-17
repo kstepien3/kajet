@@ -142,7 +142,7 @@ describe('CookingModeView timers & guards', () => {
       expect(pill?.getAttribute('data-finished')).toBeNull();
       expect(pill?.querySelector('[data-testid="cooking-timer-pill-jump"]')).not.toBeNull();
 
-      // Jump away to another step (acknowledging the soft confirmation the running prereq earns),
+      // Jump away to another step (acknowledging the soft confirmation the running dependency earns),
       // then use the pill to come back.
       click(el, 'cooking-next-button');
       await vi.advanceTimersByTimeAsync(0);

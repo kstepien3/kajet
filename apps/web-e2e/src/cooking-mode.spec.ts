@@ -233,9 +233,9 @@ test.describe('Kajet Slice 3C - Cooking Mode full kitchen journey (page.clock)',
     await expect(cooking.sheetDialog).toBeHidden();
     await expect(cooking.stepCounter).toHaveText('Step 2 of 4 · Prep toppings');
 
-    // --- Advance to the dependent Step 3: the running prereq earns the soft confirmation -----
+    // --- Advance to the dependent Step 3: the running dependency earns the soft confirmation -
     // Step 3 depends on Step 1, whose timer is ACTIVELY RUNNING: forward Next opens the soft
-    // confirmation naming the prereq label and its remaining time before entering the step.
+    // confirmation naming the dependency label and its remaining time before entering the step.
     await cooking.nextButton.click();
     await expect(cooking.confirmDialog).toBeVisible();
     await expect(cooking.confirmAcceptButton).toHaveText('Continue anyway');
@@ -254,9 +254,9 @@ test.describe('Kajet Slice 3C - Cooking Mode full kitchen journey (page.clock)',
     await page.clock.runFor(400);
     await expect(cooking.sheet).toBeHidden();
 
-    // --- Free navigation across the dependent step: amber banner, no preview gate -------------
-    // The banner flips from the old preview-era count-0 assertion: it now renders atop the step
-    // card, naming the unfinished prereq with a live countdown while navigation stays free.
+    // --- Free navigation across the dependent step: amber banner, non-blocking ---------------
+    // Renders atop the step card, naming the unfinished dependency step with a live countdown
+    // while navigation stays free.
     await expect(cooking.dependencyBanner).toBeVisible();
     await expect(cooking.dependencyBannerText).toContainText('Step 1 (Simmer sauce)');
     await expect(cooking.dependencyBannerText).toContainText(/— 07:5\d left/);
@@ -335,7 +335,7 @@ test.describe('Kajet Slice 3C - Cooking Mode full kitchen journey (page.clock)',
     await expect(cooking.sheet).toBeHidden();
 
     // The expiry completion releases the dependency: the banner is gone on Step 3 and forward
-    // entry needs no confirmation anymore (the prereq timer can no longer gate anything).
+    // entry needs no confirmation anymore.
     await page.keyboard.press('ArrowRight');
     await expect(cooking.stepCounter).toHaveText('Step 2 of 4 · Prep toppings');
     await page.keyboard.press('ArrowRight');

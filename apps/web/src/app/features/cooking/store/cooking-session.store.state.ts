@@ -6,10 +6,11 @@ import { hasActiveTimerStates } from '../cooking-session.record';
 import type {
   PersistedCookingSession,
   StepDependencyBanner,
-  StepDependencyGate,
+  StepDependencyPrompt,
   StepTimerState,
 } from '../cooking-session.types';
 import { remainingSecondsFor } from '../cooking-timer';
+import { type ActiveCookingBannerView, buildActiveCookingBannerView } from '../cooking-urgent-timer';
 
 export interface CookingSessionState {
   recipe: RecipeResponse | null;
@@ -93,18 +94,18 @@ export function dependencyBannerFor(params: {
 }
 
 /**
- * The soft forward-entry gate for the step at `index`: non-null only when the TARGET step's
+ * The soft forward-entry prompt for the step at `index`: non-null only when the TARGET step's
  * `dependsOnStepId` dependency is incomplete, its timer is ACTIVELY RUNNING, and the dependency
  * is not yet acknowledged. The view owns the dialog; this stays pure data.
  */
-export function dependencyGateFor(params: {
+export function dependencyPromptFor(params: {
   readonly steps: readonly RecipeMicroStep[];
   readonly index: number;
   readonly completedStepIds: readonly string[];
   readonly acknowledgedDependencyStepIds: readonly string[];
   readonly timers: Readonly<Record<string, StepTimerState>>;
   readonly nowMs: number;
-}): StepDependencyGate | null {
+}): StepDependencyPrompt | null {
   const target = params.steps[params.index];
   const dependencyStepId = target?.dependsOnStepId;
   if (!dependencyStepId) return null;
@@ -256,7 +257,7 @@ export function validateRestoredSession(
   recipe: RecipeResponse,
   store: RestoredSessionSources
 ): Partial<CookingSessionState> {
-  const steps = [...recipe.steps].sort((a, b) => a.order - b.order);
+  const steps = sortedSteps(recipe);
   const validStepIds = new Set(steps.map(step => step.id));
   const timers: Record<string, StepTimerState> = {};
   for (const [stepId, timer] of Object.entries(store.timers())) {
@@ -305,6 +306,37 @@ export function unmarkExpiryCompletion(
     completedStepIds: completedStepIds.filter(id => id !== stepId),
     autoCompletedStepIds: autoCompletedStepIds.filter(id => id !== stepId),
   };
+}
+
+/** State patch on recipe-load failure: clears any resumed timers in memory while keeping `error`. */
+export function failedLoadPatch(error: string): CookingSessionState {
+  return { ...initialCookingSessionState, nowMs: Date.now(), isLoading: false, error };
+}
+
+/** Projects the live store signals into the shell's Active Cooking Banner view. */
+export function activeBannerFor(
+  sources: {
+    readonly recipe: () => RecipeResponse | null;
+    readonly steps: () => readonly RecipeMicroStep[];
+    readonly currentStep: () => RecipeMicroStep | null;
+    readonly currentStepIndex: () => number;
+    readonly totalSteps: () => number;
+    readonly timers: () => Readonly<Record<string, StepTimerState>>;
+    readonly nowMs: () => number;
+  },
+  translate: (key: string, params: Record<string, string | number>) => string
+): ActiveCookingBannerView | null {
+  const now = sources.nowMs();
+  return buildActiveCookingBannerView({
+    recipe: sources.recipe(),
+    steps: sources.steps(),
+    currentStep: sources.currentStep(),
+    currentStepIndex: sources.currentStepIndex(),
+    totalSteps: sources.totalSteps(),
+    timers: sources.timers(),
+    remainingFor: timer => remainingSecondsFor(timer, now),
+    translate,
+  });
 }
 
 /**

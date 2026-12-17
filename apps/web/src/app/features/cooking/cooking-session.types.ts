@@ -53,10 +53,10 @@ export interface StepDependencyBanner {
 }
 
 /**
- * Forward-entry gate data: the target step's incomplete `dependsOnStepId` dependency whose timer
+ * Forward-entry prompt data: the target step's incomplete `dependsOnStepId` dependency whose timer
  * is ACTIVELY RUNNING and not yet acknowledged — the only state that earns a soft confirmation.
  */
-export interface StepDependencyGate {
+export interface StepDependencyPrompt {
   readonly dependencyStepId: string;
   readonly dependencyStepIndex: number;
   readonly dependencyStepNumber: number;

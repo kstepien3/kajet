@@ -7,6 +7,7 @@ import { NavigationHistoryService } from '@/core';
 import {
   bodyDialog,
   bodyDialogButton,
+  cleanupCookingModeTestState,
   click,
   closeBodyDialog,
   setupCookingModeView as setup,
@@ -18,6 +19,10 @@ describe('CookingModeView', () => {
   const recipe = createMockCookingRecipe();
   // Navigation/rendering specs isolate their concern from the step-dependency surfaces (step-2 depends on step-1).
   const dependencyFreeRecipe = createDependencyFreeCookingRecipe();
+
+  afterEach(() => {
+    cleanupCookingModeTestState();
+  });
 
   it('should render the two-row header, middle-dot step counter, and step-scoped scaled ingredients from history.state', async () => {
     const { el, httpTesting } = await setup({ state: { cookPortions: 4, returnTo: '/meal-plan' } });

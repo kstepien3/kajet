@@ -26,6 +26,27 @@ export const DEPENDENCY_BANNER_KEYS = {
 };
 
 /**
+ * Shared formatter for Step Dependency copy: selects the labeled or plain key and interpolates the
+ * dependency step number, optional label, and optional formatted countdown.
+ */
+export function formatDependencyCopy(params: {
+  readonly number: number;
+  readonly label: string;
+  readonly remainingSeconds: number | null;
+  readonly target?: number;
+  readonly keys: { readonly labeled: string; readonly plain: string };
+  readonly translate: (key: string, params: Record<string, string | number>) => string;
+}): string {
+  const key = params.label.length > 0 ? params.keys.labeled : params.keys.plain;
+  return params.translate(key, {
+    number: params.number,
+    label: params.label,
+    remaining: params.remainingSeconds === null ? '' : formatTimerCountdown(params.remainingSeconds),
+    ...(params.target === undefined ? {} : { target: params.target }),
+  });
+}
+
+/**
  * The translated, render-ready Step Dependency banner for the store's banner data: the timer
  * variant only when the dependency countdown is live, and the plain copy (no "({{label}})"
  * parenthetical) when the dependency label is empty or repeats its default step name.
@@ -36,20 +57,16 @@ export function buildDependencyBannerView(
   keys: { labeled: string; labeledWithTimer: string; plain: string; plainWithTimer: string },
   translate: (key: string, params: Record<string, string | number>) => string
 ): DependencyBannerView {
-  const remaining = banner.remainingSeconds;
-  const hasLabel = label.length > 0;
-  const key =
-    remaining === null
-      ? hasLabel
-        ? keys.labeled
-        : keys.plain
-      : hasLabel
-        ? keys.labeledWithTimer
-        : keys.plainWithTimer;
-  const text = translate(key, {
+  const remainingSeconds = banner.remainingSeconds;
+  const text = formatDependencyCopy({
     number: banner.dependencyStepNumber,
     label,
-    remaining: remaining === null ? '' : formatTimerCountdown(remaining),
+    remainingSeconds,
+    keys:
+      remainingSeconds === null
+        ? { labeled: keys.labeled, plain: keys.plain }
+        : { labeled: keys.labeledWithTimer, plain: keys.plainWithTimer },
+    translate,
   });
   return {
     dependencyStepIndex: banner.dependencyStepIndex,

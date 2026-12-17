@@ -55,6 +55,13 @@ export class CookingSessionLauncher {
     void this.#router.navigateByUrl(target);
   }
 
+  /** Leaves an error screen without clearing `localStorage` (404 cleanup already ran on fetch error). */
+  leaveError(): void {
+    const target = this.exitTarget();
+    this.#store.clearError();
+    void this.#router.navigateByUrl(target);
+  }
+
   /** Where exits land: the validated launch source, or the cookbook when the recipe 404s. */
   exitTarget(): string {
     // On 404 the default returnTo (/recipes/:id) is the missing recipe's own Kartka,

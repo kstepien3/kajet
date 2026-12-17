@@ -36,7 +36,7 @@ import { toStepMentionIngredients, UNIT_LABEL_KEYS } from '@/features/recipes';
 import { AllStepsDialog } from '../../components/all-steps-dialog/all-steps-dialog';
 import { CookingNotesDialog } from '../../components/cooking-notes-dialog/cooking-notes-dialog';
 import { resolveCookingLaunchInputs } from '../../cooking-launch';
-import type { StepDependencyGate } from '../../cooking-session.types';
+import type { StepDependencyPrompt } from '../../cooking-session.types';
 import { distinctStepLabel, distinctStepLabelFor, resolveStepDisplayLabel } from '../../cooking-step-label';
 import { timerEditFields, timerEditTotalSeconds } from '../../cooking-timer';
 import { WakeLockService } from '../../services/wake-lock.service';
@@ -215,12 +215,12 @@ export default class CookingModeView {
   // The single forward seam for Next and ArrowRight: only the soft dependency confirmation guards
   // it. Previous, ArrowLeft, and jump navigations never route through here.
   protected advance(): void {
-    const gate = this.store.dependencyGateForStep(this.store.currentStepIndex() + 1);
-    if (!gate) {
+    const prompt = this.store.dependencyPromptForStep(this.store.currentStepIndex() + 1);
+    if (!prompt) {
       this.store.next();
       return;
     }
-    void this.#confirmDependencyAdvance(gate);
+    void this.#confirmDependencyAdvance(prompt);
   }
 
   /** Opens the family-note dialog; it owns read/edit/save through the store's saveFamilyNote. */
@@ -268,8 +268,12 @@ export default class CookingModeView {
     }
   }
 
-  /** Close/Escape: discards only after confirmation while timers run or await acknowledgement. */
+  /** Close/Escape: exits error states directly; otherwise confirms before discarding active timers. */
   protected exitCooking(): void {
+    if (this.store.error() !== null) {
+      this.#launcher.leaveError();
+      return;
+    }
     if (this.store.hasActiveTimers()) {
       void this.#confirmDiscardAndExit();
       return;
@@ -362,15 +366,15 @@ export default class CookingModeView {
   }
 
   /** The soft forward-entry confirmation: acknowledging here is what keeps later entries silent. */
-  async #confirmDependencyAdvance(gate: StepDependencyGate): Promise<void> {
+  async #confirmDependencyAdvance(prompt: StepDependencyPrompt): Promise<void> {
     const confirmed = await confirmDependencyAdvance(
       this.#dialog,
       this.#transloco,
-      gate,
-      distinctStepLabelFor(this.store.steps(), gate.dependencyStepId)
+      prompt,
+      distinctStepLabelFor(this.store.steps(), prompt.dependencyStepId)
     );
     if (!confirmed) return;
-    this.store.acknowledgeDependency(gate.targetStepId);
+    this.store.acknowledgeDependency(prompt.targetStepId);
     this.store.next();
   }
 

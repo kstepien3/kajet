@@ -220,7 +220,7 @@
 }
 
 // Step Dependency banner (Slice 3E): the subtle warm-amber hint at the top of the step card,
-// naming the unfinished prerequisite with an optional live countdown and a quick jump
+// naming the unfinished dependency step with an optional live countdown and a quick jump
 // (prototype `bg-[#FFF6E8] border-[#E5B869] text-[#7A4F0B]`, tokenized via --dependency-banner-*).
 // Non-blocking by design: it never dims or disables the footer controls.
 .cooking-dependency-banner {

@@ -1,8 +1,10 @@
 import { vi } from 'vitest';
 
+import { COOKING_SESSION_STORAGE_KEY } from '../../cooking-session.record';
 import {
   bodyDialogButton,
   cleanupCookingModeTestState,
+  click,
   runningTimer,
   setupCookingModeView as setup,
   storedSession,
@@ -190,6 +192,42 @@ describe('CookingModeView session launch resolution', () => {
     );
     expect(quantities).toEqual(['600 g', '15 ml']);
     expect(el.querySelector('[data-testid="cooking-timer-bar"]')).toBeNull();
+    httpTesting.verify();
+  });
+
+  it('should exit a 404 error without a discard prompt when resuming a session with active timers', async () => {
+    const { el, fixture, httpTesting, navigateByUrlSpy } = await setup({
+      state: { returnTo: '/meal-plan' },
+      error: { status: 404, statusText: 'Not Found' },
+      stored: storedSession({
+        timers: { 'step-1': runningTimer('step-1', Date.now() + 300_000) },
+      }),
+    });
+
+    click(el, 'cooking-error-back-button');
+    await fixture.whenStable();
+
+    expect(bodyDialogButton('cooking-session-confirm-accept-button')).toBeNull();
+    expect(navigateByUrlSpy).toHaveBeenCalledWith('/recipes');
+    expect(window.localStorage.getItem(COOKING_SESSION_STORAGE_KEY)).toBeNull();
+    httpTesting.verify();
+  });
+
+  it('should exit a transient 503 error without prompting or wiping the stored active session', async () => {
+    const { fixture, httpTesting, navigateByUrlSpy } = await setup({
+      state: { returnTo: '/meal-plan' },
+      error: { status: 503, statusText: 'Service Unavailable' },
+      stored: storedSession({
+        timers: { 'step-1': runningTimer('step-1', Date.now() + 300_000) },
+      }),
+    });
+
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    await fixture.whenStable();
+
+    expect(bodyDialogButton('cooking-session-confirm-accept-button')).toBeNull();
+    expect(navigateByUrlSpy).toHaveBeenCalledWith('/meal-plan');
+    expect(window.localStorage.getItem(COOKING_SESSION_STORAGE_KEY)).not.toBeNull();
     httpTesting.verify();
   });
 });

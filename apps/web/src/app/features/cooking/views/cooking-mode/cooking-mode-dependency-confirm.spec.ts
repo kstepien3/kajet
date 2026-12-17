@@ -13,12 +13,12 @@ describe('CookingModeView step dependency confirmation', () => {
   });
 
   describe('soft forward-entry confirmation', () => {
-    it('should confirm on Next while the prereq timer runs, stay on Wait / stay, and advance on Continue anyway', async () => {
+    it('should confirm on Next while the dependency timer runs, stay on Wait / stay, and advance on Continue anyway', async () => {
       vi.useFakeTimers();
       const { el, fixture, httpTesting } = await setup({ skipStable: true });
       await vi.advanceTimersByTimeAsync(0);
 
-      // Start the prereq timer and burn 118s: the remaining 04:02 lands in the dialog copy.
+      // Start the dependency timer and burn 118s: the remaining 04:02 lands in the dialog copy.
       click(el, 'cooking-timer-toggle-button');
       await vi.advanceTimersByTimeAsync(118_000);
       click(el, 'cooking-next-button');
@@ -49,7 +49,7 @@ describe('CookingModeView step dependency confirmation', () => {
       httpTesting.verify();
     });
 
-    it('should use the plain confirmation body when the prereq label repeats its step number', async () => {
+    it('should use the plain confirmation body when the dependency label repeats its step number', async () => {
       vi.useFakeTimers();
       const { el, fixture, httpTesting } = await setup({
         skipStable: true,
@@ -78,7 +78,7 @@ describe('CookingModeView step dependency confirmation', () => {
       });
       await vi.advanceTimersByTimeAsync(0);
 
-      // Start the prereq timer and burn 118s: the remaining 04:02 lands in the plain dialog copy.
+      // Start the dependency timer and burn 118s: the remaining 04:02 lands in the plain dialog copy.
       click(el, 'cooking-timer-toggle-button');
       await vi.advanceTimersByTimeAsync(118_000);
       click(el, 'cooking-next-button');
@@ -158,7 +158,7 @@ describe('CookingModeView step dependency confirmation', () => {
       httpTesting.verify();
     });
 
-    it('should advance without a dialog when the prereq timer is idle, paused, or finished', async () => {
+    it('should advance without a dialog when the dependency timer is idle, paused, or finished', async () => {
       vi.useFakeTimers();
       const { el, fixture, httpTesting } = await setup({ skipStable: true });
       await vi.advanceTimersByTimeAsync(0);
@@ -183,7 +183,7 @@ describe('CookingModeView step dependency confirmation', () => {
       click(el, 'cooking-previous-button');
       await vi.advanceTimersByTimeAsync(0);
 
-      // Finished: plain advance (expiry also completed the prereq).
+      // Finished: plain advance (expiry also completed the dependency step).
       click(el, 'cooking-timer-toggle-button');
       await vi.advanceTimersByTimeAsync(360_000);
       fixture.detectChanges();
@@ -195,12 +195,12 @@ describe('CookingModeView step dependency confirmation', () => {
       httpTesting.verify();
     });
 
-    it('should keep Previous, ArrowLeft, and pill jumps silent even while the prereq timer runs', async () => {
+    it('should keep Previous, ArrowLeft, and pill jumps silent even while the dependency timer runs', async () => {
       vi.useFakeTimers();
       const { el, httpTesting } = await setup({ skipStable: true });
       await vi.advanceTimersByTimeAsync(0);
 
-      // Acknowledge once via the dialog so the cook stands on step-2 with a running prereq.
+      // Acknowledge once via the dialog so the cook stands on step-2 with a running dependency step.
       click(el, 'cooking-timer-toggle-button');
       await vi.advanceTimersByTimeAsync(0);
       click(el, 'cooking-next-button');

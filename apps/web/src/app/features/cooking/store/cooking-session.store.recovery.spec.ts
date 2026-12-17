@@ -245,4 +245,33 @@ describe('CookingSessionStore session persistence & recovery', () => {
     expect(storage.read()).toEqual(idle);
     httpTesting.verify();
   });
+
+  it('should reset in-memory timers when resuming a session fails so error exits never prompt', () => {
+    const { store, httpTesting, storage } = setup();
+    const recipe = createMockCookingRecipe();
+    const active = storedSession({
+      timers: {
+        'step-1': {
+          stepId: 'step-1',
+          totalSeconds: 360,
+          remainingSeconds: 300,
+          targetEndTimestampMs: Date.now() + 300_000,
+          isRunning: true,
+          isFinished: false,
+          isAcknowledged: false,
+        },
+      },
+    });
+    storage.write(active);
+
+    store.startSession({ recipeId: recipe.id, cookPortions: null, mode: 'resume' });
+    httpTesting
+      .expectOne(`/api/recipes/${recipe.id}`)
+      .flush({ message: 'Service unavailable' }, { status: 503, statusText: 'Service Unavailable' });
+
+    expect(store.timers()).toEqual({});
+    expect(store.hasActiveTimers()).toBe(false);
+    expect(storage.read()).toEqual(active);
+    httpTesting.verify();
+  });
 });

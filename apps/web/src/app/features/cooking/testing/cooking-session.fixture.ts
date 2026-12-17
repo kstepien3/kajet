@@ -1,4 +1,4 @@
-import type { PersistedCookingSession } from '../cooking-session.types';
+import type { PersistedCookingSession, StepTimerState } from '../cooking-session.types';
 import { MOCK_COOKING_RECIPE_ID } from './mock-cooking-recipe';
 
 /**
@@ -18,5 +18,18 @@ export function storedSession(overrides: Partial<PersistedCookingSession> = {}):
     timers: {},
     isMuted: false,
     ...overrides,
+  };
+}
+
+/** Running timer fixture anchored at `targetEndTimestampMs`. */
+export function runningTimer(stepId: string, targetEndTimestampMs: number): StepTimerState {
+  return {
+    stepId,
+    totalSeconds: 360,
+    remainingSeconds: 300,
+    targetEndTimestampMs,
+    isRunning: true,
+    isFinished: false,
+    isAcknowledged: false,
   };
 }

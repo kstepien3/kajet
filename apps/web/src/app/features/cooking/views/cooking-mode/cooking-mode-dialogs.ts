@@ -6,9 +6,9 @@ import {
   type CookingSessionConfirmData,
   CookingSessionConfirmDialog,
 } from '../../components/cooking-session-confirm-dialog/cooking-session-confirm-dialog';
-import type { StepDependencyGate } from '../../cooking-session.types';
-import { formatTimerCountdown } from '../../cooking-timer';
+import type { StepDependencyPrompt } from '../../cooking-session.types';
 import type { SessionConfirmKeys } from './cooking-mode.types';
+import { formatDependencyCopy } from './cooking-mode.view-model';
 
 // Dialog copy is referenced through variables; `marker()` wraps each key for transloco extraction.
 export const DISCARD_DIALOG_KEYS: SessionConfirmKeys = {
@@ -80,22 +80,24 @@ export function openSessionConfirmDialog(
 }
 
 /**
- * The soft forward-entry confirmation for a dependency gate: names the running dependency and the
+ * The soft forward-entry confirmation for a running Step Dependency: names the running step and
  * remaining time. "Continue anyway" (the primary, non-danger confirm) means advance; anything else stays.
  * The body drops the dependency label parenthetical when the distinct label is empty.
  */
 export async function confirmDependencyAdvance(
   dialog: ZenDialogService,
   transloco: TranslocoService,
-  gate: StepDependencyGate,
+  prompt: StepDependencyPrompt,
   dependencyLabel: string
 ): Promise<boolean | undefined> {
   return openSessionConfirmDialog(dialog, transloco, DEPENDENCY_DIALOG_KEYS, {
-    body: transloco.translate(dependencyLabel ? DEPENDENCY_DIALOG_KEYS.body : DEPENDENCY_BODY_PLAIN, {
-      number: gate.dependencyStepNumber,
+    body: formatDependencyCopy({
+      number: prompt.dependencyStepNumber,
       label: dependencyLabel,
-      remaining: formatTimerCountdown(gate.remainingSeconds),
-      target: gate.targetStepNumber,
+      remainingSeconds: prompt.remainingSeconds,
+      target: prompt.targetStepNumber,
+      keys: { labeled: DEPENDENCY_DIALOG_KEYS.body, plain: DEPENDENCY_BODY_PLAIN },
+      translate: (key, params) => transloco.translate(key, params),
     }),
     cancelLabel: transloco.translate(DEPENDENCY_WAIT_LABEL),
     confirmColor: 'primary',

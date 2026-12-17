@@ -80,7 +80,7 @@ describe('CookingSessionStore step dependencies', () => {
     httpTesting.verify();
   });
 
-  it('should expose banner data naming the prereq and tick its countdown live while the timer runs', () => {
+  it('should expose banner data naming the dependency step and tick its countdown live while the timer runs', () => {
     vi.useFakeTimers();
     const { store, httpTesting } = setup();
     loadOnDependentStep(store, httpTesting);
@@ -102,7 +102,7 @@ describe('CookingSessionStore step dependencies', () => {
     httpTesting.verify();
   });
 
-  it('should freeze the banner countdown on pause and clear the banner once the prereq completes', () => {
+  it('should freeze the banner countdown on pause and clear the banner once the dependency step completes', () => {
     vi.useFakeTimers();
     const { store, httpTesting } = setup();
     loadOnDependentStep(store, httpTesting);
@@ -112,11 +112,11 @@ describe('CookingSessionStore step dependencies', () => {
     store.pauseTimer('step-1');
     expect(store.dependencyBanner()?.remainingSeconds).toBe(300);
 
-    // A paused prereq keeps its frozen countdown instead of ticking on.
+    // A paused dependency step keeps its frozen countdown instead of ticking on.
     vi.advanceTimersByTime(120_000);
     expect(store.dependencyBanner()?.remainingSeconds).toBe(300);
 
-    // Expiry completes the prereq, which releases the banner entirely.
+    // Expiry completes the dependency step, which releases the banner entirely.
     store.startTimer('step-1');
     vi.advanceTimersByTime(300_000);
     expect(store.completedStepIds()).toEqual(['step-1']);
@@ -124,16 +124,16 @@ describe('CookingSessionStore step dependencies', () => {
     httpTesting.verify();
   });
 
-  it('should gate forward entry only while the prereq timer is actively running', () => {
+  it('should trigger forward-entry confirmation only while the dependency timer is actively running', () => {
     vi.useFakeTimers();
     const { store, httpTesting } = setup();
     loadOnDependentStep(store, httpTesting);
 
-    // No timer entry: the gate never fires.
-    expect(store.dependencyGateForStep(1)).toBeNull();
+    // No timer entry: forward entry never prompts.
+    expect(store.dependencyPromptForStep(1)).toBeNull();
 
     store.startTimer('step-1');
-    expect(store.dependencyGateForStep(1)).toEqual({
+    expect(store.dependencyPromptForStep(1)).toEqual({
       dependencyStepId: 'step-1',
       dependencyStepIndex: 0,
       dependencyStepNumber: 1,
@@ -142,17 +142,17 @@ describe('CookingSessionStore step dependencies', () => {
       targetStepNumber: 2,
     });
 
-    // Paused and finished prereqs never gate.
+    // Paused and finished dependency timers never prompt.
     store.pauseTimer('step-1');
-    expect(store.dependencyGateForStep(1)).toBeNull();
+    expect(store.dependencyPromptForStep(1)).toBeNull();
     store.startTimer('step-1');
     vi.advanceTimersByTime(360_000);
-    expect(store.dependencyGateForStep(1)).toBeNull();
+    expect(store.dependencyPromptForStep(1)).toBeNull();
 
-    // Steps without a dependency never gate either.
+    // Steps without a dependency never prompt either.
     store.startTimer('step-1');
-    expect(store.dependencyGateForStep(0)).toBeNull();
-    expect(store.dependencyGateForStep(2)).toBeNull();
+    expect(store.dependencyPromptForStep(0)).toBeNull();
+    expect(store.dependencyPromptForStep(2)).toBeNull();
     httpTesting.verify();
   });
 
@@ -162,11 +162,11 @@ describe('CookingSessionStore step dependencies', () => {
     const recipe = loadOnDependentStep(store, httpTesting);
 
     store.startTimer('step-1');
-    expect(store.dependencyGateForStep(1)).not.toBeNull();
+    expect(store.dependencyPromptForStep(1)).not.toBeNull();
 
     store.acknowledgeDependency('step-2');
     expect(store.acknowledgedDependencyStepIds()).toEqual(['step-2']);
-    expect(store.dependencyGateForStep(1)).toBeNull();
+    expect(store.dependencyPromptForStep(1)).toBeNull();
     expect(storage.read()?.acknowledgedDependencyStepIds).toEqual(['step-2']);
 
     // Simulated reload: the persisted record is the only carrier, and the resume path restores it.
@@ -179,8 +179,8 @@ describe('CookingSessionStore step dependencies', () => {
     httpTesting.expectOne(`/api/recipes/${recipe.id}`).flush(recipe);
 
     expect(store.acknowledgedDependencyStepIds()).toEqual(['step-2']);
-    // A still-running prereq timer no longer re-nags an acknowledged dependency.
-    expect(store.dependencyGateForStep(1)).toBeNull();
+    // A still-running dependency timer no longer re-nags an acknowledged dependency.
+    expect(store.dependencyPromptForStep(1)).toBeNull();
     httpTesting.verify();
   });
 

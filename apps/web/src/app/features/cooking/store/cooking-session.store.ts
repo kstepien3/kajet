@@ -2,17 +2,14 @@ import { DOCUMENT } from '@angular/common';
 import { computed, DestroyRef, inject } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import { marker } from '@jsverse/transloco-keys-manager/marker';
-import { tapResponse } from '@ngrx/operators';
 import { patchState, signalStore, withComputed, withHooks, withMethods, withState } from '@ngrx/signals';
-import { rxMethod } from '@ngrx/signals/rxjs-interop';
 import { ZenToastService } from '@ui/toast';
-import { pipe, switchMap, tap } from 'rxjs';
 
 import { signalStoreDevtools } from '@/core/devtools';
 import { RecipesApiService } from '@/features/recipes';
 
 import { COOKING_SESSION_STORAGE_KEY, hasActiveTimerStates } from '../cooking-session.record';
-import type { StepDependencyBanner, StepDependencyGate, StepTimerState } from '../cooking-session.types';
+import type { StepDependencyBanner, StepDependencyPrompt, StepTimerState } from '../cooking-session.types';
 import { resolveStepDisplayLabel } from '../cooking-step-label';
 import {
   editedTimerState,
@@ -25,18 +22,16 @@ import {
 } from '../cooking-timer';
 import { AudioCueService } from '../services/audio-cue.service';
 import { CookingSessionStorageService } from '../services/cooking-session-storage.service';
+import { createStartSession } from './cooking-session.store.launch';
 import { createSaveFamilyNote } from './cooking-session.store.notes';
 import {
-  type CookingSessionLaunchInput,
+  activeBannerFor,
   dependencyBannerFor,
-  dependencyGateFor,
+  dependencyPromptFor,
   effectivePortionCount,
   expiryToastParams,
   initialCookingSessionState,
-  loadedSessionPatch,
   mergeIds,
-  resolveCookingErrorKey,
-  resolveLaunchCommit,
   scaleFactorFor,
   sortedSteps,
   toPersistedSession,
@@ -47,16 +42,20 @@ export const CookingSessionStore = signalStore(
   { providedIn: 'root' },
   withState(initialCookingSessionState),
   withComputed(({ recipe, cookPortions, currentStepIndex, error, timers, completedStepIds, nowMs }) => {
+    const transloco = inject(TranslocoService);
     const steps = computed(() => sortedSteps(recipe()));
     const effectivePortions = computed(() => effectivePortionCount(cookPortions(), recipe()));
+    const totalSteps = computed(() => steps().length);
+    const currentStep = computed(() => steps()[currentStepIndex()] ?? null);
+    const hasActiveSession = computed(() => recipe() !== null && error() === null);
 
     return {
       steps,
       effectivePortions,
       scaleFactor: computed(() => scaleFactorFor(effectivePortions(), recipe()?.baseServings ?? 0)),
-      totalSteps: computed(() => steps().length),
-      currentStep: computed(() => steps()[currentStepIndex()] ?? null),
-      currentStepId: computed(() => steps()[currentStepIndex()]?.id ?? null),
+      totalSteps,
+      currentStep,
+      currentStepId: computed(() => currentStep()?.id ?? null),
       isFirstStep: computed(() => currentStepIndex() === 0),
       isLastStep: computed(() => steps().length > 0 && currentStepIndex() >= steps().length - 1),
       /** Non-blocking Step Dependency info for the current step; `dependencyBannerFor` owns the rules. */
@@ -74,7 +73,16 @@ export const CookingSessionStore = signalStore(
       /** True while any timer runs or sits finished-but-unacknowledged (Close/switch guards). */
       hasActiveTimers: computed(() => hasActiveTimerStates(timers())),
       /** The Active Cooking Banner's visibility signal: a cooking session is loaded and not in an error state. */
-      hasActiveSession: computed(() => recipe() !== null && error() === null),
+      hasActiveSession,
+      /** Live projection for the shell's docked Active Cooking Banner, or `null` when inactive. */
+      activeCookingBanner: computed(() => {
+        if (!hasActiveSession()) return null;
+        void transloco.activeLang();
+        return activeBannerFor(
+          { recipe, steps, currentStep, currentStepIndex, totalSteps, timers, nowMs },
+          (key, params) => transloco.translate(key, params)
+        );
+      }),
     };
   }),
   withMethods((store, recipesApi = inject(RecipesApiService), storage = inject(CookingSessionStorageService)) => {
@@ -161,43 +169,16 @@ export const CookingSessionStore = signalStore(
       ensureTicking();
     };
 
-    const startSession = rxMethod<CookingSessionLaunchInput>(
-      pipe(
-        tap(({ recipeId, cookPortions, mode }) => {
-          stopTicking();
-          const commit = resolveLaunchCommit(storage.read(), mode, recipeId, cookPortions);
-          if (commit.clearStoredSession) storage.clear();
-          patchState(store, commit.patch);
-        }),
-        switchMap(({ recipeId }) =>
-          recipesApi.getById(recipeId).pipe(
-            tapResponse({
-              next: recipe => {
-                patchState(store, loadedSessionPatch(recipe, store.cookPortions(), store));
-
-                const expired = overdueStepIds(store.timers(), Date.now());
-                if (expired.length > 0) {
-                  // Reload recovery: overdue timers finish silently (pill + toast, never a stale chime).
-                  expireTimers(expired, { playChime: false });
-                } else {
-                  persist();
-                }
-                ensureTicking();
-              },
-              error: err => {
-                const errorKey = resolveCookingErrorKey(err);
-                patchState(store, { recipe: null, isLoading: false, error: errorKey });
-                // A missing/deleted recipe clears its stale persisted session.
-                if (errorKey === marker('ERRORS.RECIPE_NOT_FOUND')) {
-                  const stored = storage.read();
-                  if (stored?.activeRecipeId === recipeId) storage.clear();
-                }
-              },
-            })
-          )
-        )
-      )
-    );
+    const startSession = createStartSession({
+      store,
+      recipesApi,
+      storage,
+      patch: partial => patchState(store, partial),
+      stopTicking,
+      ensureTicking,
+      persist,
+      expireSilently: expired => expireTimers(expired, { playChime: false }),
+    });
 
     return {
       startSession,
@@ -256,9 +237,9 @@ export const CookingSessionStore = signalStore(
         persist();
       },
 
-      /** The soft forward-entry gate for the step at `index`; `dependencyGateFor` owns the rules. */
-      dependencyGateForStep(index: number): StepDependencyGate | null {
-        return dependencyGateFor({
+      /** The soft forward-entry prompt for the step at `index`; `dependencyPromptFor` owns the rules. */
+      dependencyPromptForStep(index: number): StepDependencyPrompt | null {
+        return dependencyPromptFor({
           steps: store.steps(),
           index,
           completedStepIds: store.completedStepIds(),
@@ -380,6 +361,11 @@ export const CookingSessionStore = signalStore(
         persist();
       },
       saveFamilyNote: createSaveFamilyNote(p => patchState(store, p), store.recipe, recipesApi),
+
+      /** Clears a load error in memory without touching any persisted session. */
+      clearError(): void {
+        patchState(store, { error: null });
+      },
 
       /** Drops the persisted session and resets state (explicit Close, Finish!, or recipe switch). */
       clearSession(): void {

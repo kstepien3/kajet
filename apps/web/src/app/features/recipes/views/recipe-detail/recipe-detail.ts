@@ -72,7 +72,7 @@ export default class RecipeDetailView {
   readonly isExportingPdf = signal<boolean>(false);
   /**
    * True while the cooking session store holds an active session for this recipe (drives the
-   * Resume pill). Derived live from the store — not a one-shot storage read — so the CTA flips
+   * Resume CTA). Derived live from the store — not a one-shot storage read — so the CTA flips
    * back to Start cooking the moment the session is discarded (e.g. the banner's ✕ confirm).
    */
   readonly hasActiveSession = computed(
@@ -305,7 +305,7 @@ export default class RecipeDetailView {
           this.portions.set(roundToHalfStep(current.baseServings));
           this.selectedUnit.set('portion');
 
-          // A persisted session for this recipe pre-fills Cook Portions; the Resume pill itself
+          // A persisted session for this recipe pre-fills Cook Portions; the Resume CTA itself
           // derives live from the cooking session store (see `hasActiveSession`), so it also
           // flips back when the session is discarded elsewhere.
           const stored = this.#sessionStorage.read();

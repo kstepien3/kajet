@@ -5,7 +5,7 @@ import { RecipesPage } from './helpers/recipes.page';
 import { ShellPage } from './helpers/shell.page';
 
 test.describe('Kajet Slice 3E - Step Dependencies in Cooking Mode (page.clock)', () => {
-  test('should enter dependent steps with an idle prereq timer with no dialog — the banner names the prereq, the quick jump works, and the footer stays fully usable', async ({
+  test('should enter dependent steps with an idle dependency timer with no dialog — the banner names the dependency step, the quick jump works, and the footer stays fully usable', async ({
     page,
     signedInMember,
   }) => {
@@ -15,29 +15,29 @@ test.describe('Kajet Slice 3E - Step Dependencies in Cooking Mode (page.clock)',
 
     const recipes = new RecipesPage(page);
     const cooking = new CookingModePage(page);
-    const recipe = await recipes.createRecipeViaApi(dependencyRecipePayload('Idle Prereq Shakshuka'));
+    const recipe = await recipes.createRecipeViaApi(dependencyRecipePayload('Idle Dependency Shakshuka'));
 
     await recipes.goto();
-    await recipes.cardByTitle('Idle Prereq Shakshuka').click();
+    await recipes.cardByTitle('Idle Dependency Shakshuka').click();
     await recipes.startCookingButton.click();
     await expect(page).toHaveURL(new RegExp(`/cook/${recipe.id}$`));
 
     // Step 1 carries no dependency: no banner while its timer sits idle (never started).
     await expect(cooking.dependencyBanner).toHaveCount(0);
 
-    // Forward entry into dependent step-2: the prereq has no timer entry, so the soft
+    // Forward entry into dependent step-2: the dependency step has no timer entry, so the soft
     // confirmation never fires — Next advances straight away.
     await cooking.nextButton.click();
     await expect(cooking.stepCounter).toHaveText('Step 2 of 4 · Prep toppings');
     await expect(cooking.confirmAcceptButton).toHaveCount(0);
     await expect(cooking.confirmCancelButton).toHaveCount(0);
 
-    // The subtle amber banner names the unfinished prereq (number + label), without a countdown.
+    // The subtle amber banner names the unfinished dependency step (number + label), without a countdown.
     await expect(cooking.dependencyBanner).toBeVisible();
     await expect(cooking.dependencyBannerText).toHaveText('This step waits on Step 1 (Simmer sauce)');
     await expect(cooking.dependencyJumpButton).toHaveText('Go to Step 1');
 
-    // The quick jump lands on the prereq step; navigation back to the dependent step is free.
+    // The quick jump lands on the dependency step; navigation back to the dependent step is free.
     await cooking.dependencyJumpButton.click();
     await expect(cooking.stepCounter).toHaveText('Step 1 of 4 · Simmer sauce');
     await expect(cooking.dependencyBanner).toHaveCount(0);
@@ -60,7 +60,7 @@ test.describe('Kajet Slice 3E - Step Dependencies in Cooking Mode (page.clock)',
     await expect(cooking.finishButton).toBeEnabled();
   });
 
-  test('should open the soft confirmation while the prereq timer runs — Wait / stay and Escape each keep the cook on the current step', async ({
+  test('should open the soft confirmation while the dependency timer runs — Wait / stay and Escape each keep the cook on the current step', async ({
     page,
     signedInMember,
   }) => {
@@ -70,18 +70,18 @@ test.describe('Kajet Slice 3E - Step Dependencies in Cooking Mode (page.clock)',
 
     const recipes = new RecipesPage(page);
     const cooking = new CookingModePage(page);
-    const recipe = await recipes.createRecipeViaApi(dependencyRecipePayload('Running Prereq Shakshuka'));
+    const recipe = await recipes.createRecipeViaApi(dependencyRecipePayload('Running Dependency Shakshuka'));
 
     await recipes.goto();
-    await recipes.cardByTitle('Running Prereq Shakshuka').click();
+    await recipes.cardByTitle('Running Dependency Shakshuka').click();
     await recipes.startCookingButton.click();
     await expect(page).toHaveURL(new RegExp(`/cook/${recipe.id}$`));
 
     await cooking.timerToggleButton.click();
     await expect(cooking.timerCountdown).toHaveText('06:00');
 
-    // Forward entry into dependent step-2 with the prereq timer ACTIVELY RUNNING: the soft
-    // confirmation names the prereq label and its remaining time, without advancing.
+    // Forward entry into dependent step-2 with the dependency timer ACTIVELY RUNNING: the soft
+    // confirmation names the dependency label and its remaining time, without advancing.
     await cooking.nextButton.click();
     await expect(cooking.confirmDialog).toBeVisible();
     await expect(cooking.confirmAcceptButton).toHaveText('Continue anyway');
@@ -95,7 +95,7 @@ test.describe('Kajet Slice 3E - Step Dependencies in Cooking Mode (page.clock)',
     await expect(cooking.confirmDialog).toBeHidden();
     await expect(cooking.stepCounter).toHaveText('Step 1 of 4 · Simmer sauce');
 
-    // The unacknowledged gate re-fires on the next forward entry; Escape dismisses it the same way.
+    // The unacknowledged prompt re-fires on the next forward entry; Escape dismisses it the same way.
     await cooking.nextButton.click();
     await expect(cooking.confirmDialog).toBeVisible();
     await page.keyboard.press('Escape');
@@ -103,7 +103,7 @@ test.describe('Kajet Slice 3E - Step Dependencies in Cooking Mode (page.clock)',
     await expect(cooking.stepCounter).toHaveText('Step 1 of 4 · Simmer sauce');
     await expect(page).toHaveURL(new RegExp(`/cook/${recipe.id}$`));
 
-    // The prereq timer kept running through both dismissals.
+    // The dependency timer kept running through both dismissals.
     await expect(cooking.timerPillLabels.first()).toContainText('Simmer sauce');
     await expect(cooking.timerPills.first()).not.toHaveAttribute('data-finished', 'true');
   });
@@ -118,10 +118,10 @@ test.describe('Kajet Slice 3E - Step Dependencies in Cooking Mode (page.clock)',
 
     const recipes = new RecipesPage(page);
     const cooking = new CookingModePage(page);
-    const recipe = await recipes.createRecipeViaApi(dependencyRecipePayload('Acknowledged Prereq Shakshuka'));
+    const recipe = await recipes.createRecipeViaApi(dependencyRecipePayload('Acknowledged Dependency Shakshuka'));
 
     await recipes.goto();
-    await recipes.cardByTitle('Acknowledged Prereq Shakshuka').click();
+    await recipes.cardByTitle('Acknowledged Dependency Shakshuka').click();
     await recipes.startCookingButton.click();
     await expect(page).toHaveURL(new RegExp(`/cook/${recipe.id}$`));
 
@@ -133,12 +133,12 @@ test.describe('Kajet Slice 3E - Step Dependencies in Cooking Mode (page.clock)',
     await cooking.confirmAcceptButton.click();
     await expect(cooking.stepCounter).toHaveText('Step 2 of 4 · Prep toppings');
 
-    // The dependent step carries the banner with the prereq's live countdown.
+    // The dependent step carries the banner with the dependency's live countdown.
     await expect(cooking.dependencyBanner).toBeVisible();
     await expect(cooking.dependencyBannerText).toContainText('Step 1 (Simmer sauce)');
     await expect(cooking.dependencyBannerText).toContainText(/— 0[56]:\d{2} left/);
 
-    // The banner countdown ticks live while the prereq timer runs.
+    // The banner countdown ticks live while the dependency timer runs.
     const bannerBefore = ((await cooking.dependencyBannerText.textContent()) ?? '').trim();
     await page.clock.runFor(5_000);
     await expect(cooking.dependencyBannerText).not.toHaveText(bannerBefore);
@@ -155,7 +155,7 @@ test.describe('Kajet Slice 3E - Step Dependencies in Cooking Mode (page.clock)',
     await expect(cooking.confirmAcceptButton).toHaveCount(0);
     await expect(cooking.stepCounter).toHaveText('Step 2 of 4 · Prep toppings');
 
-    // The acknowledgment persists with the session: after a reload the still-running prereq
+    // The acknowledgment persists with the session: after a reload the still-running dependency
     // timer no longer re-nags the dependent step.
     await page.reload();
     await expect(page).toHaveURL(new RegExp(`/cook/${recipe.id}$`));
@@ -166,12 +166,12 @@ test.describe('Kajet Slice 3E - Step Dependencies in Cooking Mode (page.clock)',
     await cooking.nextButton.click();
     await expect(cooking.confirmAcceptButton).toHaveCount(0);
     await expect(cooking.stepCounter).toHaveText('Step 2 of 4 · Prep toppings');
-    // The banner still names the running prereq after the reload.
+    // The banner still names the running dependency after the reload.
     await expect(cooking.dependencyBanner).toBeVisible();
     await expect(cooking.dependencyBannerText).toContainText(/left/);
   });
 
-  test('should advance with no dialog while the prereq timer is paused — the banner stays with its frozen countdown', async ({
+  test('should advance with no dialog while the dependency timer is paused — the banner stays with its frozen countdown', async ({
     page,
     signedInMember,
   }) => {
@@ -181,26 +181,26 @@ test.describe('Kajet Slice 3E - Step Dependencies in Cooking Mode (page.clock)',
 
     const recipes = new RecipesPage(page);
     const cooking = new CookingModePage(page);
-    const recipe = await recipes.createRecipeViaApi(dependencyRecipePayload('Paused Prereq Shakshuka'));
+    const recipe = await recipes.createRecipeViaApi(dependencyRecipePayload('Paused Dependency Shakshuka'));
 
     await recipes.goto();
-    await recipes.cardByTitle('Paused Prereq Shakshuka').click();
+    await recipes.cardByTitle('Paused Dependency Shakshuka').click();
     await recipes.startCookingButton.click();
     await expect(page).toHaveURL(new RegExp(`/cook/${recipe.id}$`));
 
-    // Run the prereq timer a minute, then pause it: the soft gate only fires on RUNNING timers.
+    // Run the dependency timer a minute, then pause it: the soft confirmation only fires on RUNNING timers.
     await cooking.timerToggleButton.click();
     await expect(cooking.timerCountdown).toHaveText('06:00');
     await page.clock.runFor(60_000);
     await expect(cooking.timerCountdown).toHaveText(/0[45]:\d{2}/);
     await cooking.timerToggleButton.click(); // pause
 
-    // Forward entry into the dependent step: no dialog while the prereq is paused.
+    // Forward entry into the dependent step: no dialog while the dependency is paused.
     await cooking.nextButton.click();
     await expect(cooking.stepCounter).toHaveText('Step 2 of 4 · Prep toppings');
     await expect(cooking.confirmAcceptButton).toHaveCount(0);
 
-    // The banner still shows, carrying the paused prereq's frozen countdown.
+    // The banner still shows, carrying the paused dependency's frozen countdown.
     await expect(cooking.dependencyBanner).toBeVisible();
     await expect(cooking.dependencyBannerText).toContainText('Step 1 (Simmer sauce)');
     await expect(cooking.dependencyBannerText).toContainText(/— 0[45]:\d{2} left/);
@@ -212,7 +212,7 @@ test.describe('Kajet Slice 3E - Step Dependencies in Cooking Mode (page.clock)',
     expect(bannerAfter).toBe(bannerBefore);
   });
 
-  test('should advance with no dialog and no banner once the prereq timer expires and auto-completes its step', async ({
+  test('should advance with no dialog and no banner once the dependency timer expires and auto-completes its step', async ({
     page,
     signedInMember,
   }) => {
@@ -222,17 +222,17 @@ test.describe('Kajet Slice 3E - Step Dependencies in Cooking Mode (page.clock)',
 
     const recipes = new RecipesPage(page);
     const cooking = new CookingModePage(page);
-    const recipe = await recipes.createRecipeViaApi(dependencyRecipePayload('Expired Prereq Shakshuka'));
+    const recipe = await recipes.createRecipeViaApi(dependencyRecipePayload('Expired Dependency Shakshuka'));
 
     await recipes.goto();
-    await recipes.cardByTitle('Expired Prereq Shakshuka').click();
+    await recipes.cardByTitle('Expired Dependency Shakshuka').click();
     await recipes.startCookingButton.click();
     await expect(page).toHaveURL(new RegExp(`/cook/${recipe.id}$`));
 
     await cooking.timerToggleButton.click();
     await expect(cooking.timerCountdown).toHaveText('06:00');
 
-    // page.clock fast-forward to expiry: the prereq step auto-completes (toast + done mark).
+    // page.clock fast-forward to expiry: the dependency step auto-completes (toast + done mark).
     await page.clock.fastForward('06:00');
     await page.clock.runFor(100); // flush the render pass the expiry scheduled
     await expect(cooking.toastItems.first()).toContainText('Timer finished: Simmer sauce');
@@ -243,7 +243,7 @@ test.describe('Kajet Slice 3E - Step Dependencies in Cooking Mode (page.clock)',
     await page.clock.runFor(400);
     await expect(cooking.sheet).toBeHidden();
 
-    // Forward entry into the dependent step: the completed prereq releases the dependency —
+    // Forward entry into the dependent step: the completed dependency releases the banner —
     // no dialog and no banner.
     await cooking.nextButton.click();
     await expect(cooking.stepCounter).toHaveText('Step 2 of 4 · Prep toppings');
@@ -261,10 +261,10 @@ test.describe('Kajet Slice 3E - Step Dependencies in Cooking Mode (page.clock)',
 
     const recipes = new RecipesPage(page);
     const cooking = new CookingModePage(page);
-    const recipe = await recipes.createRecipeViaApi(dependencyRecipePayload('Reopened Prereq Shakshuka'));
+    const recipe = await recipes.createRecipeViaApi(dependencyRecipePayload('Reopened Dependency Shakshuka'));
 
     await recipes.goto();
-    await recipes.cardByTitle('Reopened Prereq Shakshuka').click();
+    await recipes.cardByTitle('Reopened Dependency Shakshuka').click();
     await recipes.startCookingButton.click();
     await expect(page).toHaveURL(new RegExp(`/cook/${recipe.id}$`));
 
@@ -312,10 +312,10 @@ test.describe('Kajet Slice 3E - Step Dependencies in Cooking Mode (page.clock)',
     const recipes = new RecipesPage(page);
     const cooking = new CookingModePage(page);
     const shell = new ShellPage(page);
-    const recipe = await recipes.createRecipeViaApi(dependencyRecipePayload('Keyboard Prereq Shakshuka'));
+    const recipe = await recipes.createRecipeViaApi(dependencyRecipePayload('Keyboard Dependency Shakshuka'));
 
     await recipes.goto();
-    await recipes.cardByTitle('Keyboard Prereq Shakshuka').click();
+    await recipes.cardByTitle('Keyboard Dependency Shakshuka').click();
     // Parents Test: Cooking Mode must stay macro-free even when the member runs Macro Mode.
     await shell.desktopMacroSwitch.click();
     await recipes.startCookingButton.click();

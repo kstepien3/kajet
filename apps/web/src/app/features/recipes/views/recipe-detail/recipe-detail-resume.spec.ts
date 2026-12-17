@@ -6,9 +6,13 @@ import { BehaviorSubject, firstValueFrom } from 'rxjs';
 import { vi } from 'vitest';
 
 import { AuthStore, createMockUserProfile } from '@/core';
-import { AudioCueService, CookingSessionStorageService, CookingSessionStore } from '@/features/cooking';
-import { COOKING_SESSION_STORAGE_KEY } from '@/features/cooking/cooking-session.record';
-import type { PersistedCookingSession } from '@/features/cooking/cooking-session.types';
+import {
+  AudioCueService,
+  COOKING_SESSION_STORAGE_KEY,
+  CookingSessionStorageService,
+  CookingSessionStore,
+  type PersistedCookingSession,
+} from '@/features/cooking';
 
 import { createMockOriginalRecipe } from '../../testing/mock-recipe';
 import RecipeDetailView from './recipe-detail';
@@ -61,7 +65,7 @@ describe('RecipeDetailView resume cooking', () => {
     const storage = TestBed.inject(CookingSessionStorageService);
     if (options?.stored) storage.write(options.stored);
 
-    // Shell-bootstrap parity: the Resume pill derives live from the cooking session store,
+    // Shell-bootstrap parity: the Resume CTA derives live from the cooking session store,
     // so hydrate the persisted session exactly like the app shell does.
     const cookingStore = TestBed.inject(CookingSessionStore);
     cookingStore.hydratePersistedSession();

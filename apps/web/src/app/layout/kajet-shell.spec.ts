@@ -8,13 +8,21 @@ import { firstValueFrom } from 'rxjs';
 import { vi } from 'vitest';
 
 import { AuthStore, createMockUserProfile } from '@/core';
-import { CookingSessionStore } from '@/features/cooking';
-import { resolveCookingLaunchInputs, resolveSessionLaunchAction } from '@/features/cooking/cooking-launch';
-import { COOKING_SESSION_STORAGE_KEY, serializeCookingSession } from '@/features/cooking/cooking-session.record';
-import type { PersistedCookingSession, StepTimerState } from '@/features/cooking/cooking-session.types';
-import { runningTimer } from '@/features/cooking/testing/cooking-mode-view-harness';
-import { storedSession } from '@/features/cooking/testing/cooking-session.fixture';
-import { createMockCookingRecipe, MOCK_COOKING_RECIPE_ID } from '@/features/cooking/testing/mock-cooking-recipe';
+import {
+  COOKING_SESSION_STORAGE_KEY,
+  CookingSessionStore,
+  type PersistedCookingSession,
+  resolveCookingLaunchInputs,
+  resolveSessionLaunchAction,
+  serializeCookingSession,
+  type StepTimerState,
+} from '@/features/cooking';
+import {
+  createMockCookingRecipe,
+  MOCK_COOKING_RECIPE_ID,
+  runningTimer,
+  storedSession,
+} from '@/features/cooking/testing';
 
 import KajetShell from './kajet-shell';
 
