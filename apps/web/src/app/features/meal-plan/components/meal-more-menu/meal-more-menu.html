@@ -14,6 +14,12 @@
 
   @if (open()) {
     <div class="more-menu-popover" data-testid="meal-more-menu" role="menu">
+      @if (allowEdit()) {
+        <button class="more-menu-item" data-testid="meal-more-edit" role="menuitem" type="button" (click)="onEdit()">
+          <zen-icon [icon]="pencilIcon" [size]="16" />
+          <span>{{ 'MEAL_PLAN.EDIT_MEAL' | transloco }}</span>
+        </button>
+      }
       @if (allowEatingOut()) {
         <button
           class="more-menu-item"

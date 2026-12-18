@@ -3,7 +3,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { marker } from '@jsverse/transloco-keys-manager/marker';
 import { ZenButton } from '@ui/button';
 import { ZenIcon } from '@ui/icon';
-import { MoreVerticalIcon, Trash2Icon, UtensilsCrossedIcon } from '@ui/icon/icons';
+import { MoreVerticalIcon, PencilIcon, Trash2Icon, UtensilsCrossedIcon } from '@ui/icon/icons';
 
 @Component({
   selector: 'app-meal-more-menu',
@@ -18,13 +18,17 @@ export class MealMoreMenu {
   readonly eatingOut = input(false, { transform: booleanAttribute });
   /** Hides the Eating Out item for read-only (deleted-recipe) rows. */
   readonly allowEatingOut = input(true, { transform: booleanAttribute });
+  /** Shows the Edit meal item; only Compound Meal cards pass it (recipe cards stay unchanged). */
+  readonly allowEdit = input(false, { transform: booleanAttribute });
 
   readonly toggleEatingOut = output<void>();
   readonly remove = output<void>();
+  readonly edit = output<void>();
 
   readonly open = signal(false);
 
   protected readonly moreIcon = MoreVerticalIcon;
+  protected readonly pencilIcon = PencilIcon;
   protected readonly utensilsIcon = UtensilsCrossedIcon;
   protected readonly trashIcon = Trash2Icon;
 
@@ -41,6 +45,11 @@ export class MealMoreMenu {
   onToggleEatingOut(): void {
     this.open.set(false);
     this.toggleEatingOut.emit();
+  }
+
+  onEdit(): void {
+    this.open.set(false);
+    this.edit.emit();
   }
 
   onRemove(): void {

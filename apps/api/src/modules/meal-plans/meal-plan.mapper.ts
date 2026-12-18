@@ -1,5 +1,10 @@
-import { calculateRecipeMealMacros } from '@kajet/nutrition-engine';
 import {
+  calculateCompoundMealMacros,
+  calculateRecipeMealMacros,
+  macrosPer100gFromPortion,
+} from '@kajet/nutrition-engine';
+import {
+  type CompoundMealComponent,
   CompoundMealComponentSchema,
   type EatUnit as ContractEatUnit,
   EatUnitSchema,
@@ -88,18 +93,114 @@ function parseComponentsJson(value: Prisma.JsonValue): MealPlanEntryResponse['co
   return value === null ? null : CompoundMealComponentsArraySchema.parse(value);
 }
 
+/** The recipe data a Compound Meal component needs to resolve its per-100g macros. */
+export interface ComponentRecipeMacroSource {
+  cachedPerPortionMacros: Prisma.JsonValue;
+  unitConversions: Prisma.JsonValue;
+}
+
+/** Component `recipeId` -> referenced recipe macro data, resolved Member-owned only. */
+export type ComponentRecipeMacros = ReadonlyMap<string, ComponentRecipeMacroSource>;
+
+/**
+ * Parses stored `components` JSONB into contract components, or `null` when absent
+ * or unparseable. Response mapping uses the strict `parseComponentsJson` above;
+ * reference extraction tolerates corrupt rows instead of throwing.
+ */
+export function parseStoredComponents(value: Prisma.JsonValue): readonly CompoundMealComponent[] | null {
+  if (value === null) return null;
+  const parsed = CompoundMealComponentsArraySchema.safeParse(value);
+  return parsed.success ? parsed.data : null;
+}
+
+/** Collects the deduplicated Component `recipeId`/`productId` references across component lists. */
+export function collectComponentReferenceIds(components: readonly CompoundMealComponent[]): {
+  recipeIds: string[];
+  productIds: string[];
+} {
+  const recipeIds = new Set<string>();
+  const productIds = new Set<string>();
+  for (const component of components) {
+    if (component.recipeId) recipeIds.add(component.recipeId);
+    if (component.productId) productIds.add(component.productId);
+  }
+  return { recipeIds: [...recipeIds], productIds: [...productIds] };
+}
+
+/**
+ * Derives a referenced recipe's per-100g macros via the engine's shared
+ * `macrosPer100gFromPortion`: `cachedPerPortionMacros` scaled by
+ * `100 / unitConversions.gramsPerPortion`. Returns `null` when either the cached
+ * macros or a positive `gramsPerPortion` is missing, so callers can fall back.
+ */
+function macrosPer100gFromRecipe(source: ComponentRecipeMacroSource | undefined): MacroProfile | null {
+  if (!source) return null;
+
+  const cachedMacros = MacroProfileSchema.safeParse(source.cachedPerPortionMacros);
+  if (!cachedMacros.success) return null;
+
+  const conversions = UnitConversionsSchema.safeParse(source.unitConversions ?? {});
+  const gramsPerPortion = conversions.success ? conversions.data.gramsPerPortion : undefined;
+
+  return macrosPer100gFromPortion(cachedMacros.data, gramsPerPortion);
+}
+
+/**
+ * Resolves one component's per-100g macros. Recipe-linked components resolve live
+ * from the referenced recipe (matching recipe entries, which always read
+ * `cachedPerPortionMacros`), falling back to the component's own `macrosPer100g`
+ * snapshot when the recipe is unavailable (deleted recipe, missing cache or
+ * conversion metadata). Product-linked and ad-hoc components carry their own
+ * `macrosPer100g`. Unresolved components yield `null` and contribute zero.
+ */
+function resolveComponentMacrosPer100g(
+  component: CompoundMealComponent,
+  componentRecipes: ComponentRecipeMacros | undefined
+): MacroProfile | null {
+  if (component.recipeId) {
+    const fromRecipe = macrosPer100gFromRecipe(componentRecipes?.get(component.recipeId));
+    if (fromRecipe) return fromRecipe;
+  }
+  return component.macrosPer100g ?? null;
+}
+
+/**
+ * Compound entry macros: sums every component via `calculateCompoundMealMacros`
+ * (independent of `cookPortions`). Unresolved components contribute zero, and the
+ * entry yields `null` only when NO component resolves to macros — mirroring recipe
+ * entries, which return `null` without `cachedPerPortionMacros`.
+ */
+function computeCompoundEntryMacros(
+  record: MealPlanEntryRecord,
+  componentRecipes: ComponentRecipeMacros | undefined
+): MacroProfile | null {
+  const components = parseStoredComponents(record.components) ?? [];
+  const resolved = components.map(component => ({
+    eatGrams: component.eatGrams,
+    macrosPer100g: resolveComponentMacrosPer100g(component, componentRecipes),
+  }));
+  if (!resolved.some(component => component.macrosPer100g !== null)) return null;
+  return calculateCompoundMealMacros(resolved);
+}
+
 const ZERO_MACROS: MacroProfile = { kcal: 0, proteinG: 0, carbsG: 0, fatG: 0 };
 
 /**
  * Personal macros for one entry: recipe per-portion macros scaled by
- * `eatPortions`/`eatUnit`. `Eating Out` entries zero out (matching
- * `calculateDailyMacros` semantics); everything else yields `null` when macros
- * or the eat-unit conversion metadata are missing, or for compound/quick rows
- * whose macro math lands in Slice 4B/4C.
+ * `eatPortions`/`eatUnit`, or a Compound Meal's components summed via
+ * `calculateCompoundMealMacros` (see `computeCompoundEntryMacros`). `Eating Out`
+ * entries zero out for every entry kind (matching `calculateDailyMacros`
+ * semantics); Quick entries stay `null` until Slice 4C.
  */
-export function computeEntryMacros(record: MealPlanEntryRecord): MacroProfile | null {
+export function computeEntryMacros(
+  record: MealPlanEntryRecord,
+  componentRecipes?: ComponentRecipeMacros
+): MacroProfile | null {
   if (record.eatingOut) return { ...ZERO_MACROS };
-  if (deriveEntryKind(record) !== 'recipe') return null;
+
+  const entryKind = deriveEntryKind(record);
+  if (entryKind === 'compound') return computeCompoundEntryMacros(record, componentRecipes);
+  if (entryKind !== 'recipe') return null;
 
   const cachedMacros = record.recipe?.cachedPerPortionMacros ?? null;
   if (cachedMacros === null) return null;
@@ -115,7 +216,10 @@ export function computeEntryMacros(record: MealPlanEntryRecord): MacroProfile | 
 }
 
 /** Maps a persisted Prisma `MealPlanEntry` record (with recipe macros) to a Zod-validated response DTO. */
-export function mapMealPlanEntryToResponse(record: MealPlanEntryRecord): MealPlanEntryResponse {
+export function mapMealPlanEntryToResponse(
+  record: MealPlanEntryRecord,
+  componentRecipes?: ComponentRecipeMacros
+): MealPlanEntryResponse {
   return {
     id: record.id,
     userId: record.userId,
@@ -131,7 +235,7 @@ export function mapMealPlanEntryToResponse(record: MealPlanEntryRecord): MealPla
     customLabel: record.customLabel,
     quickMacros: parseQuickMacrosJson(record.quickMacros),
     components: parseComponentsJson(record.components),
-    computedMacros: computeEntryMacros(record),
+    computedMacros: computeEntryMacros(record, componentRecipes),
     createdAt: record.createdAt.toISOString(),
     updatedAt: record.updatedAt.toISOString(),
   };

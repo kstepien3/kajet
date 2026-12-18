@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { scaleStepIngredients } from '../index.js';
+import { macrosPer100gFromPortion, scaleStepIngredients } from '../index.js';
 
 describe('scaleStepIngredients', () => {
   const ingredients = [
@@ -81,5 +81,36 @@ describe('scaleStepIngredients', () => {
     const step = { ingredientIds: ['ing-1'], stepText: 'Cook.' };
     expect(() => scaleStepIngredients(step, ingredients, 0, 3)).toThrow(RangeError);
     expect(() => scaleStepIngredients(step, ingredients, 2, 0)).toThrow(RangeError);
+  });
+});
+
+describe('macrosPer100gFromPortion', () => {
+  it('should derive per-100g macros by scaling per-portion macros with 100 / gramsPerPortion', () => {
+    expect(macrosPer100gFromPortion({ kcal: 390, proteinG: 22, carbsG: 26, fatG: 21 }, 200)).toEqual({
+      kcal: 195,
+      proteinG: 11,
+      carbsG: 13,
+      fatG: 10.5,
+    });
+
+    // Same expression the callers compute, so fractional factors compare exactly.
+    const perPortion = { kcal: 390, proteinG: 22, carbsG: 26, fatG: 21 };
+    expect(macrosPer100gFromPortion(perPortion, 340)).toEqual({
+      kcal: 390 * (100 / 340),
+      proteinG: 22 * (100 / 340),
+      carbsG: 26 * (100 / 340),
+      fatG: 21 * (100 / 340),
+    });
+  });
+
+  it('should return null when the macros or a positive gramsPerPortion are missing', () => {
+    const perPortion = { kcal: 100, proteinG: 5, carbsG: 10, fatG: 2 };
+
+    expect(macrosPer100gFromPortion(null, 200)).toBeNull();
+    expect(macrosPer100gFromPortion(undefined, 200)).toBeNull();
+    expect(macrosPer100gFromPortion(perPortion, undefined)).toBeNull();
+    expect(macrosPer100gFromPortion(perPortion, 0)).toBeNull();
+    expect(macrosPer100gFromPortion(perPortion, -50)).toBeNull();
+    expect(macrosPer100gFromPortion(perPortion, Number.NaN)).toBeNull();
   });
 });

@@ -182,6 +182,55 @@ describe('shared-contracts', () => {
     expect(CompoundMealComponentSchema.safeParse({ ...component, stepGrams: 30 }).success).toBe(false);
   });
 
+  it('should keep aisle optional on compound components and reject unknown aisles', () => {
+    const component = {
+      id: 'comp-1',
+      label: 'Stew',
+      eatGrams: 200,
+      macrosPer100g: { kcal: 140, proteinG: 14, carbsG: 6, fatG: 6.5 },
+    };
+
+    const withoutAisle = CompoundMealComponentSchema.parse(component);
+    expect(withoutAisle.aisle).toBeUndefined();
+    expect(CompoundMealComponentSchema.safeParse({ ...component, aisle: 'produce' }).success).toBe(true);
+    expect(CompoundMealComponentSchema.safeParse({ ...component, aisle: 'deli' }).success).toBe(false);
+  });
+
+  it('should require strictly positive eatGrams on compound components', () => {
+    const component = {
+      id: 'comp-1',
+      label: 'Stew',
+      eatGrams: 200,
+      macrosPer100g: { kcal: 140, proteinG: 14, carbsG: 6, fatG: 6.5 },
+    };
+
+    expect(CompoundMealComponentSchema.safeParse({ ...component, eatGrams: 0 }).success).toBe(false);
+    expect(CompoundMealComponentSchema.safeParse({ ...component, eatGrams: -50 }).success).toBe(false);
+    expect(CompoundMealComponentSchema.safeParse({ ...component, eatGrams: Number.NaN }).success).toBe(false);
+  });
+
+  it('should require recipeId, productId, or macrosPer100g on compound components', () => {
+    expect(CompoundMealComponentSchema.safeParse({ id: 'comp-1', label: 'Ad-hoc soup', eatGrams: 200 }).success).toBe(
+      false
+    );
+    expect(
+      CompoundMealComponentSchema.safeParse({
+        id: 'comp-2',
+        label: "Grandma's goulash",
+        recipeId: '550e8400-e29b-41d4-a716-446655440000',
+        eatGrams: 200,
+      }).success
+    ).toBe(true);
+    expect(
+      CompoundMealComponentSchema.safeParse({
+        id: 'comp-3',
+        label: 'Milk',
+        productId: '550e8400-e29b-41d4-a716-446655440001',
+        eatGrams: 200,
+      }).success
+    ).toBe(true);
+  });
+
   it('should cap customLabel at 180 characters', () => {
     const base = {
       planDate: '2026-12-01',

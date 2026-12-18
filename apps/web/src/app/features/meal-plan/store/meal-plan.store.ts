@@ -1,8 +1,10 @@
 import { computed, inject } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import { marker } from '@jsverse/transloco-keys-manager/marker';
-import { getDirectEatStep, roundTo, roundToHalfStep } from '@kajet/nutrition-engine';
+import type { MacroTotals } from '@kajet/nutrition-engine';
+import { calculateDailyMacros, getDirectEatStep, roundTo, roundToHalfStep } from '@kajet/nutrition-engine';
 import type {
+  CompoundMealComponent,
   CreateMealPlanEntryInput,
   EatUnit,
   MealPlanEntryResponse,
@@ -19,12 +21,11 @@ import { concatMap, EMPTY, mergeMap, pipe, switchMap, tap } from 'rxjs';
 
 import { signalStoreDevtools } from '@/core/devtools';
 
+import { resolveComponentMacrosPer100g } from '../models/compound-meal.macros';
 import { isoWeekStartString } from '../models/meal-plan-date';
 import { MealPlansApiService } from '../services/meal-plans-api.service';
-import type { MealPlanState, PendingEntryPatch } from './meal-plan.store.types';
-
-/** Trailing debounce for coalesced per-entry PATCH bursts (rapid +/- stepper taps). */
-const PATCH_DEBOUNCE_MS = 300;
+import { createEntryPatchMachine } from './meal-plan.store.optimistic';
+import type { MealPlanState } from './meal-plan.store.types';
 
 /** Canonical Meal Slot chronology (GLOSSARY "Meal Slot"); matches the server's week ordering. */
 const MEAL_SLOT_ORDER: Record<MealSlot, number> = {
@@ -38,6 +39,7 @@ const MEAL_PLAN_MESSAGES = {
   mealAdded: marker('MEAL_PLAN.MEAL_ADDED'),
   mealRemoved: marker('MEAL_PLAN.MEAL_REMOVED'),
   repeatDone: marker('MEAL_PLAN.REPEAT_DONE'),
+  compoundUpdated: marker('MEAL_PLAN.COMPOUND_UPDATED'),
 } as const;
 
 const MEAL_PLAN_ERROR_KEYS = {
@@ -54,12 +56,6 @@ const initialState: MealPlanState = {
   isLoading: false,
   error: null,
 };
-
-function payloadsEqual(a: UpdateMealPlanEntryInput, b: UpdateMealPlanEntryInput): boolean {
-  const entriesA = Object.entries(a);
-  const entriesB = new Map(Object.entries(b));
-  return entriesA.length === entriesB.size && entriesA.every(([key, value]) => entriesB.get(key) === value);
-}
 
 function sortBySlotChronology(entries: readonly MealPlanEntryResponse[]): MealPlanEntryResponse[] {
   return [...entries].sort((left, right) => MEAL_SLOT_ORDER[left.slot] - MEAL_SLOT_ORDER[right.slot]);
@@ -88,78 +84,18 @@ export const MealPlanStore = signalStore(
       toast = inject(ZenToastService),
       transloco = inject(TranslocoService)
     ) => {
-      /** Last confirmed server state per entry id — the rollback target for failed mutations. */
-      const serverById = new Map<string, MealPlanEntryResponse>();
-      const pending = new Map<string, PendingEntryPatch>();
-
-      const syncServerSnapshot = (list: readonly MealPlanEntryResponse[]): void => {
-        serverById.clear();
-        for (const entry of list) serverById.set(entry.id, entry);
-      };
-
+      /** Last confirmed server state per entry id lives in the patch machine (rollback target). */
       const replaceEntry = (id: string, next: MealPlanEntryResponse): void => {
         patchState(store, { entries: store.entries().map(entry => (entry.id === id ? next : entry)) });
       };
 
-      const cancelPending = (id: string): void => {
-        const current = pending.get(id);
-        if (current?.timer) clearTimeout(current.timer);
-        pending.delete(id);
-      };
-
-      const schedulePatch = (id: string): void => {
-        const current = pending.get(id);
-        if (!current) return;
-        if (current.timer) clearTimeout(current.timer);
-        current.timer = setTimeout(() => flushPatch(id), PATCH_DEBOUNCE_MS);
-      };
-
-      const flushPatch = (id: string): void => {
-        const current = pending.get(id);
-        if (!current || current.inFlight) return;
-        current.timer = null;
-        current.inFlight = true;
-        const sentPayload = current.payload;
-
-        mealPlansApi.update(id, sentPayload).subscribe({
-          next: saved => {
-            serverById.set(id, saved);
-            const latest = pending.get(id);
-            if (!latest) return;
-            if (!payloadsEqual(latest.payload, sentPayload)) {
-              // Taps landed while the request was in flight — send the newer payload next.
-              latest.inFlight = false;
-              schedulePatch(id);
-              return;
-            }
-            replaceEntry(id, saved);
-            pending.delete(id);
-          },
-          error: () => {
-            pending.delete(id);
-            const snapshot = serverById.get(id);
-            if (snapshot) replaceEntry(id, snapshot);
-            toast.error(transloco.translate(MEAL_PLAN_ERROR_KEYS.updateFailed));
-          },
+      const { syncServerSnapshot, confirmServer, dropServer, rollbackToServer, cancelPending, queueOptimisticPatch } =
+        createEntryPatchMachine({
+          mealPlansApi,
+          toast,
+          replaceEntry,
+          updateFailedMessage: () => transloco.translate(MEAL_PLAN_ERROR_KEYS.updateFailed),
         });
-      };
-
-      /** Applies an optimistic entry change and queues (coalescing) the trailing PATCH. */
-      const queueOptimisticPatch = (
-        id: string,
-        next: MealPlanEntryResponse,
-        payload: UpdateMealPlanEntryInput
-      ): void => {
-        replaceEntry(id, next);
-        const current = pending.get(id);
-        if (current) {
-          current.payload = { ...current.payload, ...payload };
-          if (!current.inFlight) schedulePatch(id);
-          return;
-        }
-        pending.set(id, { payload, timer: null, inFlight: false });
-        schedulePatch(id);
-      };
 
       const loadWeek = rxMethod<string>(
         pipe(
@@ -203,7 +139,7 @@ export const MealPlanStore = signalStore(
               tapResponse({
                 next: entry => {
                   patchState(store, { entries: [...store.entries(), entry] });
-                  serverById.set(entry.id, entry);
+                  confirmServer(entry);
                   toast.success(transloco.translate(MEAL_PLAN_MESSAGES.mealAdded, { title: params.recipe.title }));
                   params.onSuccess?.(entry);
                 },
@@ -226,7 +162,7 @@ export const MealPlanStore = signalStore(
             return mealPlansApi.remove(id).pipe(
               tapResponse({
                 next: () => {
-                  serverById.delete(id);
+                  dropServer(id);
                   toast.success(transloco.translate(MEAL_PLAN_MESSAGES.mealRemoved));
                 },
                 error: () => {
@@ -254,8 +190,8 @@ export const MealPlanStore = signalStore(
                   next: targetEntries => {
                     if (isoWeekStartString(params.targetDate) === store.weekStart()) {
                       const replaced = store.entries().filter(entry => entry.planDate === params.targetDate);
-                      for (const entry of replaced) serverById.delete(entry.id);
-                      for (const entry of targetEntries) serverById.set(entry.id, entry);
+                      for (const entry of replaced) dropServer(entry.id);
+                      for (const entry of targetEntries) confirmServer(entry);
                       patchState(store, {
                         entries: [
                           ...store.entries().filter(entry => entry.planDate !== params.targetDate),
@@ -284,6 +220,27 @@ export const MealPlanStore = signalStore(
           return store.entriesByDate()[date] ?? [];
         },
 
+        /**
+         * Day totals. Compound entries resolve live component macros through the shared
+         * policy (`resolveComponentMacrosPer100g`); other kinds use `computedMacros`.
+         */
+        dayMacros(date: string, recipesById: Readonly<Record<string, RecipeResponse>>): MacroTotals {
+          const day = store.entriesByDate()[date] ?? [];
+          return calculateDailyMacros(
+            day.map(entry =>
+              entry.entryKind === 'compound'
+                ? {
+                    components: (entry.components ?? []).map(component => ({
+                      eatGrams: component.eatGrams,
+                      macrosPer100g: resolveComponentMacrosPer100g(component, recipesById),
+                    })),
+                    eatingOut: entry.eatingOut,
+                  }
+                : { macros: entry.computedMacros, eatingOut: entry.eatingOut }
+            )
+          );
+        },
+
         addRecipeMeal(params: {
           planDate: string;
           slot: MealSlot;
@@ -291,6 +248,99 @@ export const MealPlanStore = signalStore(
           onSuccess?: (entry: MealPlanEntryResponse) => void;
         }): void {
           addRecipeMeal(params);
+        },
+
+        addCompoundMeal(params: {
+          planDate: string;
+          slot: MealSlot;
+          components: readonly CompoundMealComponent[];
+          /** Meal title; the builder derives a default from component labels when blank. */
+          customLabel?: string;
+          onSuccess?: (entry: MealPlanEntryResponse) => void;
+        }): void {
+          const input: CreateMealPlanEntryInput = {
+            planDate: params.planDate,
+            slot: params.slot,
+            components: [...params.components],
+            ...(params.customLabel ? { customLabel: params.customLabel } : {}),
+            cookPortions: 1,
+            eatPortions: 1,
+            eatUnit: 'portion',
+            eatingOut: false,
+            // Quick Kcal reuse flag (Slice 4C); always false for compound adds.
+            saveQuickAsProduct: false,
+          };
+          mealPlansApi.create(input).subscribe({
+            next: entry => {
+              patchState(store, { entries: [...store.entries(), entry] });
+              confirmServer(entry);
+              toast.success(transloco.translate(MEAL_PLAN_MESSAGES.mealAdded, { title: entry.customLabel ?? '' }));
+              params.onSuccess?.(entry);
+            },
+            error: () => {
+              toast.error(transloco.translate(MEAL_PLAN_ERROR_KEYS.addFailed));
+            },
+          });
+        },
+
+        /**
+         * Saves an edited Compound Meal: replaces the entry's full `components` array
+         * (the API's gram-stepper PATCH shape) plus an optional new `customLabel`.
+         * Applies optimistically, rolls back to the last server state on failure.
+         */
+        updateCompoundMeal(params: {
+          id: string;
+          components: readonly CompoundMealComponent[];
+          customLabel?: string;
+          onSuccess?: (entry: MealPlanEntryResponse) => void;
+        }): void {
+          const entry = store.entries().find(item => item.id === params.id);
+          if (entry?.entryKind !== 'compound') return;
+          // A pending stepper PATCH must never land after (or overwrite) this save.
+          cancelPending(params.id);
+
+          const components = [...params.components];
+          const labelPatch = params.customLabel ? { customLabel: params.customLabel } : {};
+          replaceEntry(params.id, { ...entry, components, ...labelPatch });
+
+          const payload: UpdateMealPlanEntryInput = { components, ...labelPatch };
+          mealPlansApi.update(params.id, payload).subscribe({
+            next: saved => {
+              confirmServer(saved);
+              replaceEntry(params.id, saved);
+              toast.success(transloco.translate(MEAL_PLAN_MESSAGES.compoundUpdated));
+              params.onSuccess?.(saved);
+            },
+            error: () => {
+              rollbackToServer(params.id);
+              toast.error(transloco.translate(MEAL_PLAN_ERROR_KEYS.updateFailed));
+            },
+          });
+        },
+
+        /**
+         * Steps one Compound Meal component's `eatGrams` by its `stepGrams` (25 default,
+         * 50 allowed). Decrements clamp at `Math.max(stepGrams, eatGrams - stepGrams)` so
+         * `eatGrams > 0` always holds; removal lives in Edit meal only. Personal macros
+         * follow the grams — `cookPortions` is never touched.
+         */
+        stepComponentGrams(id: string, componentId: string, direction: 1 | -1): void {
+          const entry = store.entries().find(item => item.id === id);
+          if (entry?.entryKind !== 'compound' || !entry.components) return;
+          const component = entry.components.find(item => item.id === componentId);
+          if (!component) return;
+
+          const step = component.stepGrams;
+          const nextGrams = direction === 1 ? component.eatGrams + step : Math.max(step, component.eatGrams - step);
+          // Reject no-ops and "decrements" that would actually raise grams (the card
+          // disables the button once grams sit at or below the step); grams stay > 0.
+          const isNoop = nextGrams === component.eatGrams || (direction === -1 && nextGrams > component.eatGrams);
+          if (!Number.isFinite(nextGrams) || nextGrams <= 0 || isNoop) return;
+
+          const components = entry.components.map(item =>
+            item.id === componentId ? { ...item, eatGrams: nextGrams } : item
+          );
+          queueOptimisticPatch(id, { ...entry, components }, { components });
         },
 
         removeEntry(id: string): void {

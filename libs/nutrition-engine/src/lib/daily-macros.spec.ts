@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { availableEatUnits, calculateDailyMacros, convertEatAmount, getDirectEatStep } from '../index.js';
+import {
+  availableEatUnits,
+  calculateCompoundMealMacros,
+  calculateDailyMacros,
+  convertEatAmount,
+  getDirectEatStep,
+} from '../index.js';
 
 describe('daily-macros', () => {
   const conversions = {
@@ -81,5 +87,62 @@ describe('daily-macros', () => {
       carbsG: 10,
       fatG: 2,
     });
+  });
+
+  it('should sum compound entries from components when pre-computed macros are absent', () => {
+    // 200 g stew (140/14/6/6.5 per 100 g) = 280/28/12/13, 200 g potatoes (77/2/17/0.1) = 154/4/34/0.2.
+    const stew = { eatGrams: 200, macrosPer100g: { kcal: 140, proteinG: 14, carbsG: 6, fatG: 6.5 } };
+    const potatoes = { eatGrams: 200, macrosPer100g: { kcal: 77, proteinG: 2, carbsG: 17, fatG: 0.1 } };
+
+    const totals = calculateDailyMacros([
+      { macros: { kcal: 320, proteinG: 8.5, carbsG: 34, fatG: 16.5 } },
+      { components: [stew, potatoes] },
+      { macros: null, components: [stew] },
+      { eatingOut: true, components: [stew, potatoes] },
+      { macros: { kcal: 100, proteinG: 1, carbsG: 2, fatG: 3 }, components: [stew, potatoes] },
+    ]);
+
+    expect(totals).toEqual({ kcal: 1134, proteinG: 69.5, carbsG: 94, fatG: 45.7 });
+  });
+});
+
+describe('calculateCompoundMealMacros', () => {
+  it('should sum component macros from eatGrams and macrosPer100g, independent of cookPortions', () => {
+    // Worked example mirroring the Compound Meal card: 200 g goulash + 200 g potatoes.
+    const macros = calculateCompoundMealMacros([
+      { eatGrams: 200, macrosPer100g: { kcal: 140, proteinG: 14, carbsG: 6, fatG: 6.5 } },
+      { eatGrams: 200, macrosPer100g: { kcal: 77, proteinG: 2, carbsG: 17, fatG: 0.1 } },
+    ]);
+
+    expect(macros).toEqual({ kcal: 434, proteinG: 32, carbsG: 46, fatG: 13.2 });
+  });
+
+  it('should scale fractional grams with per-component rounding like calculateMacrosFromPer100', () => {
+    const macros = calculateCompoundMealMacros([
+      { eatGrams: 150, macrosPer100g: { kcal: 100.4, proteinG: 5.25, carbsG: 10, fatG: 2 } },
+    ]);
+
+    expect(macros).toEqual({ kcal: 151, proteinG: 7.9, carbsG: 15, fatG: 3 });
+  });
+
+  it('should treat components without resolved macros as zero', () => {
+    const macros = calculateCompoundMealMacros([
+      { eatGrams: 200 },
+      { eatGrams: 300, macrosPer100g: null },
+      { eatGrams: 100, macrosPer100g: { kcal: 100, proteinG: 5, carbsG: 10, fatG: 2 } },
+    ]);
+
+    expect(macros).toEqual({ kcal: 100, proteinG: 5, carbsG: 10, fatG: 2 });
+  });
+
+  it('should zero non-finite grams and non-finite macro fields instead of producing NaN', () => {
+    expect(calculateCompoundMealMacros([])).toEqual({ kcal: 0, proteinG: 0, carbsG: 0, fatG: 0 });
+    expect(
+      calculateCompoundMealMacros([
+        { eatGrams: Number.NaN, macrosPer100g: { kcal: 100, proteinG: 5, carbsG: 10, fatG: 2 } },
+        { eatGrams: -50, macrosPer100g: { kcal: 100, proteinG: 5, carbsG: 10, fatG: 2 } },
+        { eatGrams: 200, macrosPer100g: { kcal: Number.NaN, proteinG: 10, carbsG: 20, fatG: 5 } },
+      ])
+    ).toEqual({ kcal: 0, proteinG: 20, carbsG: 40, fatG: 10 });
   });
 });

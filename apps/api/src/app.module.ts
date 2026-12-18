@@ -4,6 +4,7 @@ import { resolve } from 'node:path';
 import { PrismaModule, validateEnv } from '@core/index';
 import { AuthModule } from '@modules/auth';
 import { MealPlansModule } from '@modules/meal-plans';
+import { ProductsModule } from '@modules/products';
 import { RecipesModule } from '@modules/recipes';
 import { SystemModule } from '@modules/system';
 import { UsersModule } from '@modules/users';
@@ -46,6 +47,7 @@ function resolveWebStaticModule(): DynamicModule[] {
     UsersModule,
     RecipesModule,
     MealPlansModule,
+    ProductsModule,
     SystemModule,
     CloudModule.forEdition(),
     ...resolveWebStaticModule(),

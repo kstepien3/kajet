@@ -27,12 +27,21 @@
   } @else {
     <div class="slot-entries">
       @for (row of rows(); track row.entry.id) {
-        <app-meal-card
-          [entry]="row.entry"
-          [isMacroMode]="isMacroMode()"
-          [planDate]="planDate()"
-          [recipe]="row.recipe"
-        />
+        @if (row.entry.entryKind === 'compound') {
+          <app-compound-meal-card
+            [entry]="row.entry"
+            [isMacroMode]="isMacroMode()"
+            [planDate]="planDate()"
+            [recipesById]="recipesById()"
+          />
+        } @else {
+          <app-meal-card
+            [entry]="row.entry"
+            [isMacroMode]="isMacroMode()"
+            [planDate]="planDate()"
+            [recipe]="row.recipe"
+          />
+        }
       }
     </div>
   }

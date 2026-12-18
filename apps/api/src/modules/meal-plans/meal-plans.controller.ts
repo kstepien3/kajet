@@ -42,8 +42,10 @@ export class MealPlansController {
     description:
       "Returns the authenticated Member's Meal Plan Entries for the ISO week (Monday-Sunday) containing " +
       'the requested `weekStart`, ordered by plan date then Meal Slot chronology (breakfast, lunch_dinner, supper, ' +
-      'snack_other). Each entry exposes derived `entryKind` and personal `computedMacros` scaled by ' +
-      '`eatPortions`/`eatUnit` (zeroed for `Eating Out`, null when macros are unavailable).',
+      'snack_other). Each entry exposes derived `entryKind` and personal `computedMacros`: recipe entries scale the ' +
+      "recipe's cached per-portion macros by `eatPortions`/`eatUnit`; Compound Meal entries sum their components " +
+      '(null only when no component resolves). Both are zeroed for `Eating Out` entries and null when macros are ' +
+      'unavailable.',
   })
   @ZodResponse({ status: 200, description: 'Entries of the requested ISO week', type: [MealPlanEntryResponseDto] })
   @ApiResponse({ status: 400, description: 'Invalid weekStart query parameter (expected YYYY-MM-DD)' })
@@ -59,17 +61,21 @@ export class MealPlansController {
   @ApiOperation({
     summary: 'Create a Meal Plan Entry',
     description:
-      'Creates a recipe-backed Meal Plan Entry for the authenticated Member with strict XOR across ' +
-      '`recipeId`/`components`/`quickMacros` (contract-enforced). Compound Meal and Quick Kcal creation is ' +
-      'rejected with 400 until Slice 4B/4C; a label-only row is accepted as deleted-recipe history.',
+      'Creates a recipe-backed or Compound Meal Meal Plan Entry for the authenticated Member with strict XOR ' +
+      'across `recipeId`/`components`/`quickMacros` (contract-enforced). Compound Meal components are validated ' +
+      'for ownership: every referenced `recipeId`/`productId` must exist and be owned by the Member (404 otherwise). ' +
+      'Quick Kcal creation is rejected with 400 until Slice 4C; a label-only row is accepted as deleted-recipe history.',
   })
   @ZodResponse({ status: 201, description: 'Meal Plan Entry created', type: MealPlanEntryResponseDto })
   @ApiResponse({
     status: 400,
-    description: 'Invalid payload, strict XOR violation, or Compound Meal/Quick Kcal shape not supported in Slice 4A',
+    description: 'Invalid payload or strict XOR violation, or Quick Kcal shape not supported in Slice 4C',
   })
   @ApiResponse({ status: 401, description: 'Missing or invalid authentication token' })
-  @ApiResponse({ status: 404, description: 'Referenced recipe not found or not owned by the Member' })
+  @ApiResponse({
+    status: 404,
+    description: 'Referenced recipe or component recipe/product not found or not owned by the Member',
+  })
   create(
     @CurrentUser() user: AuthenticatedUser,
     @Body() body: CreateMealPlanEntryDto
@@ -81,9 +87,11 @@ export class MealPlansController {
   @ApiOperation({
     summary: 'Repeat a day onto another date',
     description:
-      "Copies the authenticated Member's entries from `sourceDate` to `targetDate` (both YYYY-MM-DD). " +
-      "Mode `replace` deletes the target day's entries first, mode `append` keeps them. Returns the target " +
-      "day's entries after the operation.",
+      "Copies the authenticated Member's entries from `sourceDate` to `targetDate` (both YYYY-MM-DD), including " +
+      "Compound Meal `components` JSONB. Mode `replace` deletes the target day's entries first, mode `append` " +
+      "keeps them. Returns the target day's entries after the operation. Cloned component references that now " +
+      'exist under another Member are rejected with 404; references to deleted Recipes/Products stay tolerated ' +
+      'as inert history.',
   })
   @ZodResponse({
     status: 200,
@@ -92,6 +100,10 @@ export class MealPlansController {
   })
   @ApiResponse({ status: 400, description: 'Invalid dates, identical source/target dates, or invalid mode' })
   @ApiResponse({ status: 401, description: 'Missing or invalid authentication token' })
+  @ApiResponse({
+    status: 404,
+    description: 'A cloned component references a recipe/product that exists under another Member',
+  })
   repeatDay(@CurrentUser() user: AuthenticatedUser, @Body() body: RepeatDayDto): Promise<MealPlanEntryResponseDto[]> {
     return this.#mealPlansService.repeatDay(user.id, body);
   }
@@ -100,14 +112,23 @@ export class MealPlansController {
   @ApiOperation({
     summary: 'Update a Meal Plan Entry',
     description:
-      'Partially updates an owned Meal Plan Entry (portions, eat unit, Eating Out, slot, plan date, label). ' +
-      "Ownership-checked (404 for other Members' entries) and strict-XOR safe; clearing `recipeId` requires a " +
-      '`customLabel` so the row stays a readable deleted-recipe history entry.',
+      'Partially updates an owned Meal Plan Entry (portions, eat unit, Eating Out, slot, plan date, label, and — ' +
+      'for the inline gram steppers — a replacement `components` array for Compound Meal entries). ' +
+      "Ownership-checked (404 for other Members' entries), strict-XOR safe against the stored shape (adding " +
+      '`components` to a recipe-backed row or vice versa is a 400), and component references are ownership-validated. ' +
+      'Clearing `recipeId` requires a `customLabel` so the row stays a readable deleted-recipe history entry.',
   })
   @ZodResponse({ status: 200, description: 'Meal Plan Entry updated', type: MealPlanEntryResponseDto })
-  @ApiResponse({ status: 400, description: 'Invalid update payload or entry left without any shape or label' })
+  @ApiResponse({
+    status: 400,
+    description:
+      'Invalid update payload, entry left without any shape or label, or the update would mix two entry shapes',
+  })
   @ApiResponse({ status: 401, description: 'Missing or invalid authentication token' })
-  @ApiResponse({ status: 404, description: 'Meal Plan Entry or replacement recipe not found' })
+  @ApiResponse({
+    status: 404,
+    description: 'Meal Plan Entry, replacement recipe, or component recipe/product not found',
+  })
   update(
     @CurrentUser() user: AuthenticatedUser,
     @Param('id', ParseUUIDPipe) id: string,

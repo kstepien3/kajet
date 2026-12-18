@@ -1,6 +1,7 @@
 import { Component, computed, input, output, signal } from '@angular/core';
 import { type FieldTree, FormField } from '@angular/forms/signals';
 import { TranslocoPipe } from '@jsverse/transloco';
+import { errorsWhenDirtyOrTouched } from '@shared/forms';
 import { ZenAlert } from '@ui/alert';
 import { ZenButton } from '@ui/button';
 import { ZenIcon } from '@ui/icon';
@@ -9,7 +10,6 @@ import { ZenInput } from '@ui/input';
 import { ZenSelect } from '@ui/select';
 import { ZenTextarea } from '@ui/textarea';
 
-import { errorsWhenDirtyOrTouched } from '../../models/recipe-editor.field-errors';
 import {
   AISLE_LABEL_KEYS,
   INGREDIENT_UNITS,

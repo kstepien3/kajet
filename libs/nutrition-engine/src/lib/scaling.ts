@@ -129,6 +129,29 @@ export function calculateMacrosFromPer100(per100: MacroTotals, amountGramsOrMl: 
   };
 }
 
+/**
+ * Derives per-100g macros from per-portion macros: `perPortionMacros` scaled by
+ * `100 / gramsPerPortion` — the single derivation shared by the API response mapper,
+ * the Compound Meal card, the meal-plan store, and the builder prefill (issue #53).
+ * Returns `null` when not derivable (per-portion macros or a positive
+ * `gramsPerPortion` missing), so callers can apply their own fallback policy.
+ */
+export function macrosPer100gFromPortion(
+  perPortionMacros: MacroTotals | null | undefined,
+  gramsPerPortion: number | null | undefined
+): MacroTotals | null {
+  if (!perPortionMacros) return null;
+  if (!gramsPerPortion || gramsPerPortion <= 0) return null;
+
+  const factor = 100 / gramsPerPortion;
+  return {
+    kcal: perPortionMacros.kcal * factor,
+    proteinG: perPortionMacros.proteinG * factor,
+    carbsG: perPortionMacros.carbsG * factor,
+    fatG: perPortionMacros.fatG * factor,
+  };
+}
+
 /** Scales per-portion recipe macros using the member's Eat Portions and unit. */
 export function calculateRecipeMealMacros(
   perPortion: MacroTotals,
