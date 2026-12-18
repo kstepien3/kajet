@@ -175,6 +175,7 @@ export default defineConfig([
       ],
       '@angular-eslint/no-empty-lifecycle-method': 'warn',
       '@angular-eslint/prefer-output-readonly': 'warn',
+      '@angular-eslint/prefer-service-decorator': 'error',
       '@angular-eslint/prefer-signals': 'warn',
       '@angular-eslint/prefer-standalone': 'warn',
       'kajet/no-long-computed': 'warn',
