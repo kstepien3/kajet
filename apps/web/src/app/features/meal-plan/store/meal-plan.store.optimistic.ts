@@ -1,4 +1,3 @@
-import type { TranslocoService } from '@jsverse/transloco';
 import type { MealPlanEntryResponse, UpdateMealPlanEntryInput } from '@kajet/shared-contracts';
 import { ZenToastService } from '@ui/toast';
 
@@ -17,7 +16,6 @@ function payloadsEqual(a: UpdateMealPlanEntryInput, b: UpdateMealPlanEntryInput)
 export interface EntryPatchMachineDeps {
   mealPlansApi: MealPlansApiService;
   toast: ZenToastService;
-  transloco: TranslocoService;
   /** Applies a full entry replacement to the store's `entries` state. */
   replaceEntry: (id: string, next: MealPlanEntryResponse) => void;
   /** Translated PATCH-failure toast, resolved lazily at rollback time. */
@@ -31,7 +29,7 @@ export interface EntryPatchMachineDeps {
  * PATCH whose payload merges every queued change.
  */
 export function createEntryPatchMachine(deps: EntryPatchMachineDeps): EntryPatchMachine {
-  const { mealPlansApi, toast, transloco, replaceEntry, updateFailedMessage } = deps;
+  const { mealPlansApi, toast, replaceEntry, updateFailedMessage } = deps;
 
   /** Last confirmed server state per entry id — the rollback target for failed mutations. */
   const serverById = new Map<string, MealPlanEntryResponse>();

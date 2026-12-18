@@ -1,4 +1,4 @@
-export { UNIT_LABEL_KEYS } from './models/recipe-editor.meta';
+export { AISLE_LABEL_KEYS, SUPERMARKET_AISLES, UNIT_LABEL_KEYS } from './models/recipe-editor.meta';
 export { toScalableIngredients, toStepMentionIngredients, toStepTimerMinutes } from './models/recipe-step-mapper';
 export { RecipesPaths } from './recipes.paths';
 export { default } from './recipes.routes';

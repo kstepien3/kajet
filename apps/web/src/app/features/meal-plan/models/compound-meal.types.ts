@@ -42,8 +42,6 @@ export type CompoundMealBuilderData =
       readonly mode: 'create';
       readonly planDate: string;
       readonly slot: MealSlot;
-      /** Closes a parent dialog (Add Meal to Slot) after a successful create. */
-      readonly onSaved?: () => void;
     }
   | {
       readonly mode: 'edit';

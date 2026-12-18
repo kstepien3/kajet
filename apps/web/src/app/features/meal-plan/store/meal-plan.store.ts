@@ -91,7 +91,6 @@ export const MealPlanStore = signalStore(
       const { serverById, syncServerSnapshot, cancelPending, queueOptimisticPatch } = createEntryPatchMachine({
         mealPlansApi,
         toast,
-        transloco,
         replaceEntry,
         updateFailedMessage: () => transloco.translate(MEAL_PLAN_ERROR_KEYS.updateFailed),
       });

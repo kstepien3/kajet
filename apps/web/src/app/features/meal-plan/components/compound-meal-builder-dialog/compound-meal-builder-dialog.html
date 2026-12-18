@@ -1,0 +1,209 @@
+<form
+  class="builder-dialog"
+  data-testid="compound-meal-builder"
+  novalidate
+  [formRoot]="builderForm"
+  (submit)="onSubmit(); $event.preventDefault()"
+>
+  <zen-input
+    data-testid="compound-meal-label"
+    id="compound-meal-label"
+    [formField]="customLabelField"
+    [label]="'MEAL_PLAN.COMPOUND_LABEL_LABEL' | transloco"
+    [placeholder]="labelPlaceholder()"
+  />
+
+  <div class="component-stack">
+    @for (componentField of componentsField; track rows()[$index].id; let idx = $index) {
+      @let row = rows()[idx];
+      <div class="component-row surface-sunken" [attr.data-testid]="'compound-component-row-' + idx">
+        <div class="component-row-header">
+          <zen-segmented role="group" [attr.aria-label]="'MEAL_PLAN.COMPONENT_SOURCE_LABEL' | transloco" [columns]="3">
+            <button
+              data-testid="compound-source-recipe"
+              type="button"
+              zen-segmented-item
+              [active]="row.source === 'recipe'"
+              (click)="setSource(idx, 'recipe')"
+            >
+              {{ 'MEAL_PLAN.SOURCE_RECIPE' | transloco }}
+            </button>
+            <button
+              data-testid="compound-source-product"
+              type="button"
+              zen-segmented-item
+              [active]="row.source === 'product'"
+              (click)="setSource(idx, 'product')"
+            >
+              {{ 'MEAL_PLAN.SOURCE_PRODUCT' | transloco }}
+            </button>
+            <button
+              data-testid="compound-source-adhoc"
+              type="button"
+              zen-segmented-item
+              [active]="row.source === 'adhoc'"
+              (click)="setSource(idx, 'adhoc')"
+            >
+              {{ 'MEAL_PLAN.SOURCE_ADHOC' | transloco }}
+            </button>
+          </zen-segmented>
+          <button
+            class="component-remove"
+            color="danger"
+            data-testid="compound-remove-component"
+            shape="square"
+            type="button"
+            variant="outline"
+            zen-button
+            [attr.aria-label]="'MEAL_PLAN.COMPONENT_REMOVE' | transloco"
+            [disabled]="rows().length < 2"
+            (click)="removeComponent(idx)"
+          >
+            <zen-icon [icon]="trashIcon" [size]="16" />
+          </button>
+        </div>
+
+        @if (row.source === 'recipe') {
+          <zen-select
+            data-testid="compound-recipe-picker"
+            [formField]="componentField.sourceId"
+            [id]="'compound-recipe-' + idx"
+            [label]="'MEAL_PLAN.SOURCE_RECIPE' | transloco"
+          >
+            <option value="">{{ 'MEAL_PLAN.COMPONENT_PICK_RECIPE_PLACEHOLDER' | transloco }}</option>
+            @for (recipe of recipes(); track recipe.id) {
+              <option [value]="recipe.id">{{ recipe.title }}</option>
+            }
+          </zen-select>
+        } @else if (row.source === 'product') {
+          <zen-select
+            data-testid="compound-product-picker"
+            [formField]="componentField.sourceId"
+            [id]="'compound-product-' + idx"
+            [label]="'MEAL_PLAN.SOURCE_PRODUCT' | transloco"
+          >
+            <option value="">{{ 'MEAL_PLAN.COMPONENT_PICK_PRODUCT_PLACEHOLDER' | transloco }}</option>
+            @for (product of products(); track product.id) {
+              <option [value]="product.id">{{ product.name }}</option>
+            }
+          </zen-select>
+        }
+
+        <zen-input
+          data-testid="compound-component-label"
+          [formField]="componentField.label"
+          [id]="'compound-component-label-' + idx"
+          [label]="'MEAL_PLAN.COMPONENT_LABEL' | transloco"
+          [placeholder]="'MEAL_PLAN.COMPONENT_LABEL_PLACEHOLDER' | transloco"
+        />
+
+        <div class="component-controls">
+          <zen-input
+            data-testid="compound-component-grams"
+            step="any"
+            type="number"
+            [formField]="componentField.eatGrams"
+            [id]="'compound-component-grams-' + idx"
+            [label]="'MEAL_PLAN.COMPONENT_EAT_GRAMS' | transloco"
+          />
+          <zen-select
+            data-testid="compound-component-step"
+            [formField]="componentField.stepGrams"
+            [id]="'compound-component-step-' + idx"
+            [label]="'MEAL_PLAN.COMPONENT_STEP_GRAMS' | transloco"
+          >
+            <option [value]="25">25 {{ 'MACROS.GRAM_UNIT' | transloco }}</option>
+            <option [value]="50">50 {{ 'MACROS.GRAM_UNIT' | transloco }}</option>
+          </zen-select>
+          <zen-select
+            data-testid="compound-component-aisle"
+            [formField]="componentField.aisle"
+            [id]="'compound-component-aisle-' + idx"
+            [label]="'MEAL_PLAN.COMPONENT_AISLE' | transloco"
+          >
+            @for (aisle of supermarketAisles; track aisle) {
+              <option [value]="aisle">{{ aisleLabelKeys[aisle] | transloco }}</option>
+            }
+          </zen-select>
+        </div>
+
+        <div class="component-macros">
+          <span class="macros-heading">{{ 'MEAL_PLAN.COMPOUND_MACROS_LABEL' | transloco }}</span>
+          <div class="macros-grid">
+            <zen-input
+              data-testid="compound-macro-kcal"
+              step="any"
+              type="number"
+              [formField]="componentField.macrosKcal"
+              [id]="'compound-macro-kcal-' + idx"
+              [label]="'MEAL_PLAN.MACRO_KCAL' | transloco"
+            />
+            <zen-input
+              data-testid="compound-macro-protein"
+              step="any"
+              type="number"
+              [formField]="componentField.macrosProteinG"
+              [id]="'compound-macro-protein-' + idx"
+              [label]="'MEAL_PLAN.MACRO_PROTEIN' | transloco"
+            />
+            <zen-input
+              data-testid="compound-macro-carbs"
+              step="any"
+              type="number"
+              [formField]="componentField.macrosCarbsG"
+              [id]="'compound-macro-carbs-' + idx"
+              [label]="'MEAL_PLAN.MACRO_CARBS' | transloco"
+            />
+            <zen-input
+              data-testid="compound-macro-fat"
+              step="any"
+              type="number"
+              [formField]="componentField.macrosFatG"
+              [id]="'compound-macro-fat-' + idx"
+              [label]="'MEAL_PLAN.MACRO_FAT' | transloco"
+            />
+          </div>
+        </div>
+
+        @if (macrosHintByRowId()[row.id]) {
+          <p class="macros-hint" data-testid="compound-macros-hint">{{ macrosHint() }}</p>
+        }
+
+        @for (rowErr of rowErrorsByIndex()[idx]; track $index) {
+          <zen-alert data-testid="compound-component-error" size="sm" variant="danger">{{ rowErr.message }}</zen-alert>
+        }
+      </div>
+    }
+  </div>
+
+  <div class="builder-footer">
+    <button
+      class="add-component-btn"
+      color="success"
+      data-testid="compound-add-component"
+      size="sm"
+      type="button"
+      variant="ghost"
+      zen-button
+      (click)="addComponent()"
+    >
+      <zen-icon [icon]="plusIcon" [size]="15" />
+      <span>{{ 'MEAL_PLAN.COMPONENT_ADD' | transloco }}</span>
+    </button>
+    <div class="builder-actions">
+      <button
+        color="neutral"
+        data-testid="compound-cancel"
+        type="button"
+        variant="outline"
+        zen-button
+        (click)="close()"
+      >
+        {{ 'COMMON.CANCEL' | transloco }}
+      </button>
+      <button color="primary" data-testid="compound-save" type="button" variant="solid" zen-button (click)="onSubmit()">
+        {{ 'COMMON.SAVE' | transloco }}
+      </button>
+    </div>
+  </div>
+</form>
