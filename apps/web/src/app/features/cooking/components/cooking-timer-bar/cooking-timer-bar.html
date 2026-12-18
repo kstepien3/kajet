@@ -1,0 +1,52 @@
+@if (pills().length > 0) {
+  <div
+    class="cooking-timer-bar"
+    data-testid="cooking-timer-bar"
+    [attr.aria-label]="'COOKING.TIMER_BAR_ARIA' | transloco"
+  >
+    <div class="cooking-timer-bar-inner">
+      @for (pill of pills(); track pill.stepId) {
+        <div
+          class="cooking-timer-pill timer-pill"
+          data-testid="cooking-timer-pill"
+          [attr.data-finished]="pill.isFinishedUnacknowledged ? 'true' : null"
+          [class.cooking-timer-pill-finished]="pill.isFinishedUnacknowledged"
+        >
+          <button
+            class="cooking-timer-pill-jump"
+            color="neutral"
+            data-testid="cooking-timer-pill-jump"
+            type="button"
+            variant="outline"
+            zen-button
+            (click)="pillJump.emit(pill)"
+          >
+            <zen-icon class="cooking-timer-pill-bell" [icon]="bellRingIcon" [size]="16" />
+            <span class="cooking-timer-pill-label" data-testid="cooking-timer-pill-label">
+              {{ pill.label }}: {{ pill.countdown }}
+            </span>
+          </button>
+
+          @if (pill.isFinished) {
+            @if (pill.isFinishedUnacknowledged) {
+              <span aria-hidden="true" class="cooking-timer-pill-divider"></span>
+            }
+            <button
+              class="cooking-timer-pill-dismiss"
+              color="neutral"
+              data-testid="cooking-timer-pill-dismiss"
+              shape="circle"
+              type="button"
+              variant="outline"
+              zen-button
+              [attr.aria-label]="'COOKING.DISMISS_TIMER_PILL' | transloco"
+              (click)="pillDismiss.emit(pill.stepId)"
+            >
+              <zen-icon [icon]="xIcon" [size]="16" />
+            </button>
+          }
+        </div>
+      }
+    </div>
+  </div>
+}

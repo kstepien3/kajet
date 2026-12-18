@@ -51,9 +51,9 @@ export class EditorStepsSection {
   readonly incompleteTimerStepNumbers = computed<readonly number[]>(() => {
     const numbers: number[] = [];
     this.zenInputs()
-      .filter(input => input.type() === 'time')
-      .forEach((input, idx) => {
-        if (input.nativeBadInput()) numbers.push(idx + 1);
+      .filter(zenInput => zenInput.type() === 'time')
+      .forEach((zenInput, idx) => {
+        if (zenInput.nativeBadInput()) numbers.push(idx + 1);
       });
     return numbers;
   });

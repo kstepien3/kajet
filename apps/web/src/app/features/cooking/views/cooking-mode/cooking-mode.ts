@@ -1,4 +1,4 @@
-import { Component, computed, DestroyRef, effect, inject, signal } from '@angular/core';
+import { Component, computed, DestroyRef, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
@@ -10,23 +10,17 @@ import { ZenDialogService } from '@ui/dialog';
 import { ZenIcon } from '@ui/icon';
 import {
   AlertTriangleIcon,
-  BellRingIcon,
   CheckIcon,
   ChevronDownIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
   ListPlusIcon,
-  PauseIcon,
-  PencilIcon,
-  PlayIcon,
-  RotateCcwIcon,
   StickyNoteIcon,
   Volume2Icon,
   VolumeXIcon,
   XIcon,
   ZapIcon,
 } from '@ui/icon/icons';
-import { ZenInput } from '@ui/input';
 import { ZenToastService } from '@ui/toast';
 import { map } from 'rxjs';
 
@@ -35,10 +29,11 @@ import { toStepMentionIngredients, UNIT_LABEL_KEYS } from '@/features/recipes';
 
 import { AllStepsDialog } from '../../components/all-steps-dialog/all-steps-dialog';
 import { CookingNotesDialog } from '../../components/cooking-notes-dialog/cooking-notes-dialog';
+import { CookingTimerBar } from '../../components/cooking-timer-bar/cooking-timer-bar';
+import { StepTimerCard } from '../../components/step-timer-card/step-timer-card';
 import { resolveCookingLaunchInputs } from '../../cooking-launch';
 import type { StepDependencyGate } from '../../cooking-session.types';
 import { distinctStepLabel, distinctStepLabelFor, resolveStepDisplayLabel } from '../../cooking-step-label';
-import { timerEditFields, timerEditTotalSeconds } from '../../cooking-timer';
 import { WakeLockService } from '../../services/wake-lock.service';
 import { CookingSessionStore } from '../../store/cooking-session.store';
 import type {
@@ -65,7 +60,7 @@ import { CookingSessionLauncher } from './cooking-session-launcher';
  */
 @Component({
   selector: 'app-cooking-mode',
-  imports: [TranslocoPipe, ZenAlert, ZenButton, ZenIcon, ZenInput],
+  imports: [TranslocoPipe, ZenAlert, ZenButton, ZenIcon, CookingTimerBar, StepTimerCard],
   host: { '(window:keydown)': 'onKeydown($event)' },
   templateUrl: './cooking-mode.html',
   styleUrl: './cooking-mode.scss',
@@ -155,22 +150,13 @@ export default class CookingModeView {
     });
   });
 
-  // Timer editor: view-local draft keyed to the step it was opened for — navigating away
-  // dismisses it because the key no longer matches the current step.
-  protected readonly timerEditorStepId = signal<string | null>(null);
-  protected readonly timerEditDraft = signal({ hours: '0', minutes: '0', seconds: '0' });
   protected readonly unitLabelKeys = UNIT_LABEL_KEYS;
   protected readonly alertTriangleIcon = AlertTriangleIcon;
-  protected readonly bellRingIcon = BellRingIcon;
   protected readonly checkIcon = CheckIcon;
   protected readonly chevronDownIcon = ChevronDownIcon;
   protected readonly chevronLeftIcon = ChevronLeftIcon;
   protected readonly chevronRightIcon = ChevronRightIcon;
   protected readonly listPlusIcon = ListPlusIcon;
-  protected readonly pauseIcon = PauseIcon;
-  protected readonly pencilIcon = PencilIcon;
-  protected readonly playIcon = PlayIcon;
-  protected readonly rotateCcwIcon = RotateCcwIcon;
   protected readonly stickyNoteIcon = StickyNoteIcon;
   protected readonly volume2Icon = Volume2Icon;
   protected readonly volumeXIcon = VolumeXIcon;
@@ -191,11 +177,6 @@ export default class CookingModeView {
     void this.wakeLock.request();
     this.#destroyRef.onDestroy(() => this.wakeLock.release());
     this.#watchRouteParam();
-    // A step change dismisses the open timer editor: its draft belongs to the step it was typed for.
-    effect(() => {
-      this.store.currentStepIndex();
-      this.timerEditorStepId.set(null);
-    });
   }
 
   protected onKeydown(event: KeyboardEvent): void {
@@ -247,20 +228,6 @@ export default class CookingModeView {
     });
   }
 
-  protected onToggleTimer(stepId: string): void {
-    const timer = this.store.timers()[stepId];
-    if (timer?.isRunning) {
-      this.store.pauseTimer(stepId);
-    } else {
-      // Start with the editor open commits the clamped draft first — typed edits are never
-      // silently discarded — and starts from the committed duration.
-      if (this.timerEditorStepId() === stepId) {
-        this.#commitTimerDraft(stepId);
-      }
-      this.store.startTimer(stepId);
-    }
-  }
-
   protected onTimerPillClick(pill: TimerPillView): void {
     this.store.goToStep(pill.stepNumber - 1);
     if (pill.isFinished && !pill.isAcknowledged) {
@@ -295,42 +262,6 @@ export default class CookingModeView {
   protected finishCooking(): void {
     this.#toast.show({ message: this.#transloco.translate('COOKING.FINISH_TOAST'), variant: 'success' });
     this.#launcher.leave();
-  }
-
-  /** Open the inline editor: pre-fill from the live remaining and pause a running timer. */
-  protected openTimerEditor(): void {
-    const step = this.store.currentStep();
-    if (!step?.timerSeconds) return;
-    const timer = this.store.timers()[step.id] ?? null;
-    // Editing pauses the timer so the digits stop sliding under the cook's finger.
-    if (timer?.isRunning) this.store.pauseTimer(step.id);
-    const remaining = timer ? this.store.timerRemainingSeconds(timer) : step.timerSeconds;
-    const [hours, minutes, seconds] = timerEditFields(remaining);
-    this.timerEditDraft.set({ hours: String(hours), minutes: String(minutes), seconds: String(seconds) });
-    this.timerEditorStepId.set(step.id);
-  }
-
-  /** Save the draft through the store; the per-field clamps live in `timerEditTotalSeconds`. */
-  protected saveTimerEdit(): void {
-    const step = this.store.currentStep();
-    if (!step?.timerSeconds) return;
-    this.#commitTimerDraft(step.id);
-  }
-
-  protected cancelTimerEdit(): void {
-    this.timerEditorStepId.set(null);
-  }
-
-  /** Mirror the editor fields into the view-local draft; digits are sanitised at save time. */
-  protected onTimerEditInput(part: 'hours' | 'minutes' | 'seconds', value: string | number | null): void {
-    this.timerEditDraft.update(draft => ({ ...draft, [part]: value === null ? '' : String(value) }));
-  }
-
-  /** Commits the open draft through the store (clamped, landed paused) and closes the editor. */
-  #commitTimerDraft(stepId: string): void {
-    const { hours, minutes, seconds } = this.timerEditDraft();
-    this.store.setTimerDuration(stepId, timerEditTotalSeconds(hours, minutes, seconds));
-    this.timerEditorStepId.set(null);
   }
 
   #mentionIngredientInputs(): StepMentionIngredientInput[] {

@@ -112,9 +112,16 @@ export function withComponentSource(
   };
 }
 
+/** Derives the builder row's source from whichever link the stored component carries. */
+function componentSource(component: CompoundMealComponent): CompoundComponentSource {
+  if (component.recipeId) return 'recipe';
+  if (component.productId) return 'product';
+  return 'adhoc';
+}
+
 /** Maps a stored component back to a builder row for Edit meal (source from its link). */
 export function componentToFormRow(component: CompoundMealComponent): CompoundComponentFormRow {
-  const source: CompoundComponentSource = component.recipeId ? 'recipe' : component.productId ? 'product' : 'adhoc';
+  const source: CompoundComponentSource = componentSource(component);
   return {
     id: component.id,
     source,

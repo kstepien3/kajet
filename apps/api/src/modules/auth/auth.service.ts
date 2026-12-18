@@ -11,6 +11,7 @@ import {
   mapUserToProfile,
   MEMBER_ROLE_FIELDS,
   USER_PROFILE_SELECT,
+  type UserWithActiveHouseholdRecord,
 } from '../users/user-profile.mapper';
 import { TokenService } from './token.service';
 import { hashPassword, verifyPasswordConstantTime } from './utils/password.utils';
@@ -29,50 +30,7 @@ export class AuthService {
     const passwordHash = await hashPassword(input.password);
 
     try {
-      const userRecord = await this.#prisma.$transaction(async tx => {
-        const created = await tx.user.create({
-          data: {
-            email: input.email,
-            passwordHash,
-            displayName: input.displayName,
-            language: CONTRACT_TO_LANGUAGE[input.language],
-            unitSystem: CONTRACT_TO_UNIT_SYSTEM[input.unitSystem],
-            appMode: AppMode.simple,
-          },
-          select: { id: true },
-        });
-
-        const household = await tx.household.create({
-          data: {},
-        });
-
-        await tx.householdMember.create({
-          data: {
-            householdId: household.id,
-            userId: created.id,
-            role: HouseholdRole.owner,
-          },
-        });
-
-        return tx.user.update({
-          where: { id: created.id },
-          data: { activeHouseholdId: household.id },
-          select: {
-            ...USER_PROFILE_SELECT,
-            activeHousehold: {
-              select: {
-                ...HOUSEHOLD_SUMMARY_FIELDS,
-                members: {
-                  where: { userId: created.id },
-                  select: MEMBER_ROLE_FIELDS,
-                  take: 1,
-                },
-              },
-            },
-          },
-        });
-      });
-
+      const userRecord = await this.#createUserWithHousehold(input, passwordHash);
       const user = mapUserToProfile(userRecord);
       const accessToken = this.#tokenService.signSessionToken({ sub: user.id, email: user.email });
       return { user, accessToken };
@@ -115,5 +73,55 @@ export class AuthService {
     const profile = await findMemberProfileById(this.#prisma, userId);
     if (!profile) throw new UnauthorizedException('Authenticated Member not found');
     return profile;
+  }
+
+  /**
+   * Creates the user, an empty Household and the owner membership in one
+   * transaction, then returns the full profile projection of the new user.
+   */
+  async #createUserWithHousehold(input: RegisterInput, passwordHash: string): Promise<UserWithActiveHouseholdRecord> {
+    return this.#prisma.$transaction(async tx => {
+      const created = await tx.user.create({
+        data: {
+          email: input.email,
+          passwordHash,
+          displayName: input.displayName,
+          language: CONTRACT_TO_LANGUAGE[input.language],
+          unitSystem: CONTRACT_TO_UNIT_SYSTEM[input.unitSystem],
+          appMode: AppMode.simple,
+        },
+        select: { id: true },
+      });
+
+      const household = await tx.household.create({
+        data: {},
+      });
+
+      await tx.householdMember.create({
+        data: {
+          householdId: household.id,
+          userId: created.id,
+          role: HouseholdRole.owner,
+        },
+      });
+
+      return tx.user.update({
+        where: { id: created.id },
+        data: { activeHouseholdId: household.id },
+        select: {
+          ...USER_PROFILE_SELECT,
+          activeHousehold: {
+            select: {
+              ...HOUSEHOLD_SUMMARY_FIELDS,
+              members: {
+                where: { userId: created.id },
+                select: MEMBER_ROLE_FIELDS,
+                take: 1,
+              },
+            },
+          },
+        },
+      });
+    });
   }
 }

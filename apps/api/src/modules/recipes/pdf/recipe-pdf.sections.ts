@@ -59,13 +59,90 @@ export function drawIngredientsSection(
   doc.moveDown(0.6);
 }
 
+/** Everything a single step needs while being drawn, prepared once per recipe. */
+interface StepDrawContext {
+  doc: PDFKit.PDFDocument;
+  labels: PdfLabels;
+  contentWidth: number;
+  scaleFactor: number;
+  mentionIngredients: StepMentionIngredientInput[];
+  ingredientNameById: Map<string, string>;
+}
+
+function drawStepHeader(ctx: StepDrawContext, step: RecipeResponse['steps'][number], index: number): void {
+  const { doc, labels, contentWidth } = ctx;
+  const stepHeaderParts = [`${labels.stepPrefix} ${index + 1}`];
+  if (step.label) stepHeaderParts.push(step.label);
+  if (step.timerSeconds) {
+    stepHeaderParts.push(`${labels.timerPrefix}: ${formatTimerDuration(step.timerSeconds, labels.minutesShort)}`);
+  }
+
+  ensurePdfSpace(doc, 42);
+  doc
+    .font(PDF_FONT_BOLD)
+    .fontSize(10.5)
+    .fillColor(PDF_COLORS.terracotta)
+    .text(stepHeaderParts.join('  ·  '), PDF_PAGE_MARGIN, doc.y, { width: contentWidth });
+}
+
+function drawStepSegments(ctx: StepDrawContext, step: RecipeResponse['steps'][number]): void {
+  const { doc, labels, contentWidth, scaleFactor, mentionIngredients } = ctx;
+  const parsedSegments = parseStepTextSegments(
+    step.stepText,
+    mentionIngredients,
+    scaleFactor,
+    labels.ingredientFallback
+  );
+  const segments = parsedSegments.length > 0 ? parsedSegments : [{ kind: 'text' as const, text: step.stepText }];
+  segments.forEach((seg, segIdx) => {
+    const isLast = segIdx === segments.length - 1;
+    doc
+      .font(seg.kind === 'mention' ? PDF_FONT_BOLD : PDF_FONT_REGULAR)
+      .fontSize(10.5)
+      .fillColor(PDF_COLORS.ink);
+    if (segIdx === 0) {
+      doc.text(seg.text, PDF_PAGE_MARGIN + 8, doc.y + 2, {
+        width: contentWidth - 8,
+        continued: !isLast,
+      });
+    } else {
+      doc.text(seg.text, { continued: !isLast });
+    }
+  });
+}
+
+function drawStepIngredientNames(ctx: StepDrawContext, step: RecipeResponse['steps'][number]): void {
+  const { doc, labels, contentWidth, ingredientNameById } = ctx;
+  if (step.ingredientIds.length === 0) return;
+
+  const names = step.ingredientIds
+    .map(id => ingredientNameById.get(id))
+    .filter((name): name is string => Boolean(name));
+  if (names.length === 0) return;
+
+  doc
+    .font(PDF_FONT_REGULAR)
+    .fontSize(9)
+    .fillColor(PDF_COLORS.mutedInk)
+    .text(`${labels.stepIngredientsPrefix}: ${names.join(', ')}`, PDF_PAGE_MARGIN + 8, doc.y + 2, {
+      width: contentWidth - 8,
+    });
+}
+
+function drawStep(ctx: StepDrawContext, step: RecipeResponse['steps'][number], index: number): void {
+  drawStepHeader(ctx, step, index);
+  drawStepSegments(ctx, step);
+  drawStepIngredientNames(ctx, step);
+  ctx.doc.moveDown(0.55);
+}
+
 export function drawStepsSection(
   ctx: PdfRenderContext,
   recipe: RecipeResponse,
   scaledIngredients: readonly ScaledIngredient[],
   portions = recipe.baseServings
 ): void {
-  const { doc, labels, contentWidth } = ctx;
+  const { doc, labels } = ctx;
   ensureSpaceForStepsHeading(doc, labels);
 
   const scaleFactor = recipe.baseServings > 0 ? portions / recipe.baseServings : 1;
@@ -76,61 +153,11 @@ export function drawStepsSection(
     unit: ing.unit,
     unitLabel: labels.units[ing.unit],
   }));
+  const stepCtx: StepDrawContext = { ...ctx, scaleFactor, mentionIngredients, ingredientNameById };
+
   const sortedSteps = [...recipe.steps].sort((a, b) => a.order - b.order);
-
   sortedSteps.forEach((step, index) => {
-    const stepHeaderParts = [`${labels.stepPrefix} ${index + 1}`];
-    if (step.label) stepHeaderParts.push(step.label);
-    if (step.timerSeconds) {
-      stepHeaderParts.push(`${labels.timerPrefix}: ${formatTimerDuration(step.timerSeconds, labels.minutesShort)}`);
-    }
-
-    ensurePdfSpace(doc, 42);
-    doc
-      .font(PDF_FONT_BOLD)
-      .fontSize(10.5)
-      .fillColor(PDF_COLORS.terracotta)
-      .text(stepHeaderParts.join('  ·  '), PDF_PAGE_MARGIN, doc.y, { width: contentWidth });
-
-    const parsedSegments = parseStepTextSegments(
-      step.stepText,
-      mentionIngredients,
-      scaleFactor,
-      labels.ingredientFallback
-    );
-    const segments = parsedSegments.length > 0 ? parsedSegments : [{ kind: 'text' as const, text: step.stepText }];
-    segments.forEach((seg, segIdx) => {
-      const isLast = segIdx === segments.length - 1;
-      doc
-        .font(seg.kind === 'mention' ? PDF_FONT_BOLD : PDF_FONT_REGULAR)
-        .fontSize(10.5)
-        .fillColor(PDF_COLORS.ink);
-      if (segIdx === 0) {
-        doc.text(seg.text, PDF_PAGE_MARGIN + 8, doc.y + 2, {
-          width: contentWidth - 8,
-          continued: !isLast,
-        });
-      } else {
-        doc.text(seg.text, { continued: !isLast });
-      }
-    });
-
-    if (step.ingredientIds.length > 0) {
-      const names = step.ingredientIds
-        .map(id => ingredientNameById.get(id))
-        .filter((name): name is string => Boolean(name));
-      if (names.length > 0) {
-        doc
-          .font(PDF_FONT_REGULAR)
-          .fontSize(9)
-          .fillColor(PDF_COLORS.mutedInk)
-          .text(`${labels.stepIngredientsPrefix}: ${names.join(', ')}`, PDF_PAGE_MARGIN + 8, doc.y + 2, {
-            width: contentWidth - 8,
-          });
-      }
-    }
-
-    doc.moveDown(0.55);
+    drawStep(stepCtx, step, index);
   });
 }
 

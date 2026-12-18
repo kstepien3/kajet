@@ -19,7 +19,7 @@ import { kajetRulesPlugin } from './eslint-rules/index.mjs';
  * 'apps/web-e2e/**' resolve against that folder and never match. A function
  * matcher receives the absolute file path and works regardless of base path.
  */
-const isE2eTestFile = (filePath) => /[\\/]apps[\\/](?:web|api)-e2e[\\/]/.test(filePath);
+const isE2eTestFile = filePath => /[\\/]apps[\\/](?:web|api)-e2e[\\/]/.test(filePath);
 
 export default defineConfig([
   ...nx.configs['flat/base'],

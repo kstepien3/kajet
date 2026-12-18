@@ -86,6 +86,35 @@ function registerMetadata<TPathKind extends PathKind>(
   }
 }
 
+/** Recurses into a field's nested object schema when the tree exposes its child path. */
+function applyObjectChildMetadata<TPathKind extends PathKind>(
+  objectTree: ObjectChildTree<TPathKind>,
+  fieldName: string,
+  branch: JsonSchemaNode,
+  isFieldRequired: boolean,
+  nullable: boolean
+): void {
+  if (!branch.properties) return;
+  const childObjectPath = objectTree[fieldName];
+  if (!childObjectPath) return;
+  applyObjectSchemaMetadata(childObjectPath, branch, isFieldRequired && !nullable);
+}
+
+/** Recurses into a field's array item schema, mirroring the item object's constraints. */
+function applyArrayChildMetadata<TPathKind extends PathKind>(
+  arrayTree: ArrayChildTree<TPathKind>,
+  fieldName: string,
+  branch: JsonSchemaNode
+): void {
+  if (!isJsonSchemaNode(branch.items)) return;
+  const itemSchema = branch.items;
+  const arrayPath = arrayTree[fieldName];
+  if (!arrayPath) return;
+  applyEach(arrayPath, itemPath => {
+    applyObjectSchemaMetadata(itemPath, itemSchema, true);
+  });
+}
+
 function applyNodeMetadata<TPathKind extends PathKind>(
   tree: ChildTree<TPathKind>,
   numericTree: NumericChildTree<TPathKind>,
@@ -107,26 +136,11 @@ function applyNodeMetadata<TPathKind extends PathKind>(
     if (!path || !numericPath) continue;
 
     const isFieldRequired = allowRequired && requiredFields.has(fieldName);
-    const constraints = readConstraints(rawChild, isFieldRequired);
-    registerMetadata(path, numericPath, constraints);
+    registerMetadata(path, numericPath, readConstraints(rawChild, isFieldRequired));
 
     const { nullable, branch } = unwrapBranch(rawChild);
-    if (branch.properties) {
-      const childObjectPath = objectTree[fieldName];
-      if (childObjectPath) {
-        applyObjectSchemaMetadata(childObjectPath, branch, isFieldRequired && !nullable);
-      }
-    }
-
-    if (isJsonSchemaNode(branch.items)) {
-      const itemSchema = branch.items;
-      const arrayPath = arrayTree[fieldName];
-      if (arrayPath) {
-        applyEach(arrayPath, itemPath => {
-          applyObjectSchemaMetadata(itemPath, itemSchema, true);
-        });
-      }
-    }
+    applyObjectChildMetadata(objectTree, fieldName, branch, isFieldRequired, nullable);
+    applyArrayChildMetadata(arrayTree, fieldName, branch);
   }
 }
 

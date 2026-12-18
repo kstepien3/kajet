@@ -7,6 +7,9 @@ import {
   type StepMentionIngredientInput,
 } from '@kajet/nutrition-engine';
 
+/** CSS selector for rendered mention tokens; shared by every DOM query in this module. */
+const MENTION_TOKEN_SELECTOR = '.step-mention-token';
+
 export interface CaretMentionMatch {
   readonly query: string;
   readonly range: Range;
@@ -43,9 +46,9 @@ export interface MentionTokenTarget {
 }
 
 export function getMentionTokenTarget(root: HTMLElement, target: HTMLElement): MentionTokenTarget | null {
-  const mentionEl = target.closest('.step-mention-token');
+  const mentionEl = target.closest(MENTION_TOKEN_SELECTOR);
   if (!(mentionEl instanceof HTMLElement) || !root.contains(mentionEl)) return null;
-  const tokens = Array.from(root.querySelectorAll('.step-mention-token'));
+  const tokens = Array.from(root.querySelectorAll(MENTION_TOKEN_SELECTOR));
   const occurrenceIndex = tokens.indexOf(mentionEl);
   if (occurrenceIndex < 0) return null;
 
@@ -65,14 +68,14 @@ export function updateMentionTokenQuantity(
   quantity: number | null,
   fallbackName: string
 ): boolean {
-  const target = root.querySelectorAll('.step-mention-token').item(occurrenceIndex);
+  const target = root.querySelectorAll(MENTION_TOKEN_SELECTOR).item(occurrenceIndex);
   if (!(target instanceof HTMLElement)) return false;
   target.replaceWith(createMentionSpan(ingredient, ingredientId, quantity, fallbackName));
   return true;
 }
 
 export function removeMentionTokenAt(root: HTMLElement, occurrenceIndex: number): boolean {
-  const target = root.querySelectorAll('.step-mention-token').item(occurrenceIndex);
+  const target = root.querySelectorAll(MENTION_TOKEN_SELECTOR).item(occurrenceIndex);
   if (!(target instanceof HTMLElement)) return false;
   target.remove();
   return true;
@@ -109,29 +112,46 @@ export function renderMentionDom(
   root.replaceChildren(fragment);
 }
 
+/** Serializes one mention token element, or `null` when the element carries no mention. */
+function serializeMentionElement(node: HTMLElement): string | null {
+  const mentionId = node.dataset['mentionId'];
+  if (!mentionId) return null;
+  const rawQty = node.dataset['mentionQty'];
+  const qty = rawQty ? Number(rawQty) : null;
+  return formatStepMentionToken(mentionId, qty);
+}
+
+/**
+ * Appends one child node's serialization to `out`: text nodes contribute their (nbsp-normalized)
+ * text, mention tokens their `@name qty` form, `<br>` a newline (unless it is a trailing empty
+ * one), and block/inline elements recurse into their child lists.
+ */
+function serializeChildNode(node: ChildNode, out: string, isLast: boolean): string {
+  if (node.nodeType === Node.TEXT_NODE) {
+    return out + (node.textContent ?? '').replaceAll('\u00A0', ' ');
+  }
+  if (!(node instanceof HTMLElement)) return out;
+
+  const mentionToken = serializeMentionElement(node);
+  if (mentionToken !== null) return out + mentionToken;
+
+  if (node.tagName === 'BR') {
+    return isLast && out.length === 0 ? out : out + '\n';
+  }
+
+  const nested = serializeChildList(node.childNodes);
+  if (node.tagName === 'DIV' || node.tagName === 'P') {
+    return out.length > 0 && !out.endsWith('\n') ? out + '\n' + nested : out + nested;
+  }
+  return out + nested;
+}
+
 function serializeChildList(nodes: NodeListOf<ChildNode> | readonly ChildNode[]): string {
   let out = '';
   for (let i = 0; i < nodes.length; i++) {
     const node = nodes[i];
     if (!node) continue;
-    if (node.nodeType === Node.TEXT_NODE) {
-      out += (node.textContent ?? '').replaceAll('\u00A0', ' ');
-    } else if (node instanceof HTMLElement) {
-      const mentionId = node.dataset['mentionId'];
-      if (mentionId) {
-        const rawQty = node.dataset['mentionQty'];
-        const qty = rawQty ? Number(rawQty) : null;
-        out += formatStepMentionToken(mentionId, qty);
-      } else if (node.tagName === 'BR') {
-        const isTrailingEmptyBr = i === nodes.length - 1 && out.length === 0;
-        if (!isTrailingEmptyBr) out += '\n';
-      } else if (node.tagName === 'DIV' || node.tagName === 'P') {
-        if (out.length > 0 && !out.endsWith('\n')) out += '\n';
-        out += serializeChildList(node.childNodes);
-      } else {
-        out += serializeChildList(node.childNodes);
-      }
-    }
+    out = serializeChildNode(node, out, i === nodes.length - 1);
   }
   return out;
 }
@@ -189,6 +209,11 @@ export function insertMentionSpanInDom(root: HTMLElement, span: HTMLSpanElement,
   }
 }
 
+/** The sibling node when it is a rendered mention token, otherwise `null`. */
+function mentionSiblingOf(node: ChildNode | null): HTMLElement | null {
+  return node instanceof HTMLElement && node.dataset['mentionId'] ? node : null;
+}
+
 export function findPreviousMentionOnBackspace(root: HTMLElement): HTMLElement | null {
   const selection = window.getSelection();
   if (!selection || selection.rangeCount === 0) return null;
@@ -201,17 +226,11 @@ export function findPreviousMentionOnBackspace(root: HTMLElement): HTMLElement |
   }
 
   if (startContainer.nodeType === Node.TEXT_NODE && startOffset === 0) {
-    const prev = startContainer.previousSibling;
-    if (prev instanceof HTMLElement && prev.dataset['mentionId']) {
-      return prev;
-    }
+    return mentionSiblingOf(startContainer.previousSibling);
   }
 
   if (startContainer.nodeType === Node.ELEMENT_NODE && startOffset > 0) {
-    const prev = startContainer.childNodes[startOffset - 1];
-    if (prev instanceof HTMLElement && prev.dataset['mentionId']) {
-      return prev;
-    }
+    return mentionSiblingOf(startContainer.childNodes[startOffset - 1]);
   }
 
   return null;

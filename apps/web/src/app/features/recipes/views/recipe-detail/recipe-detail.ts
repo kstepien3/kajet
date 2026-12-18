@@ -8,7 +8,13 @@ import {
   roundToHalfStep,
   scaleIngredientsForCookPortions,
 } from '@kajet/nutrition-engine';
-import { type EatUnit, EatUnitSchema, type Language, LanguageSchema } from '@kajet/shared-contracts';
+import {
+  type EatUnit,
+  EatUnitSchema,
+  type Language,
+  LanguageSchema,
+  type RecipeResponse,
+} from '@kajet/shared-contracts';
 import {
   type EatUnitOption,
   eatUnitOptions,
@@ -30,7 +36,6 @@ import {
   MinusIcon,
   PencilIcon,
   PlusIcon,
-  StickyNoteIcon,
   Trash2Icon,
 } from '@ui/icon/icons';
 import { ZenSelect } from '@ui/select';
@@ -42,6 +47,7 @@ import { AudioCueService, CookingPaths, CookingSessionStorageService, CookingSes
 
 import { DeleteRecipeConfirmDialog } from '../../components/delete-recipe-confirm-dialog/delete-recipe-confirm-dialog';
 import { RecipeAttributionCard } from '../../components/recipe-attribution-card/recipe-attribution-card';
+import { RecipeFamilyNote } from '../../components/recipe-family-note/recipe-family-note';
 import { RecipeTags } from '../../components/recipe-tags';
 import { UNIT_LABEL_KEYS } from '../../models/recipe-editor.meta';
 import { toScalableIngredients, toStepMentionIngredients, toStepTimerMinutes } from '../../models/recipe-step-mapper';
@@ -65,6 +71,7 @@ import type { OrderedStepView, ScaledIngredientView } from './recipe-detail.type
     EquipmentIcon,
     MealSlotBadges,
     RecipeAttributionCard,
+    RecipeFamilyNote,
     RecipeTags,
   ],
   templateUrl: './recipe-detail.html',
@@ -107,43 +114,14 @@ export default class RecipeDetailView {
     const current = this.recipe();
     if (!current) return [];
     void this.#transloco.activeLang();
-    const fallbackName = this.#transloco.translate('RECIPES.INGREDIENT_FALLBACK');
-    const scaled = scaleIngredientsForCookPortions(
-      toScalableIngredients(current.ingredients, fallbackName),
-      current.baseServings,
-      this.portions()
-    );
-
-    const byId = new Map(current.ingredients.map(ing => [ing.id, ing]));
-    return scaled.map(item => {
-      const original = byId.get(item.id);
-      return {
-        id: item.id,
-        name: item.name,
-        quantity: item.scaledQuantity,
-        unit: item.unit,
-        isStaple: original?.isStaple ?? false,
-        optional: original?.optional ?? false,
-        notes: original?.notes,
-      };
-    });
+    return this.#scaledIngredientViews(current);
   });
 
   protected readonly orderedSteps = computed<readonly OrderedStepView[]>(() => {
     const current = this.recipe();
     if (!current) return [];
     void this.#transloco.activeLang();
-    const fallbackName = this.#transloco.translate('RECIPES.INGREDIENT_FALLBACK');
-    const scaleFactor = current.baseServings > 0 ? this.portions() / current.baseServings : 1;
-    const mentionIngredients = toStepMentionIngredients(current.ingredients, key => this.#transloco.translate(key));
-
-    return [...current.steps]
-      .sort((a, b) => a.order - b.order)
-      .map(step => ({
-        ...step,
-        timerMinutes: toStepTimerMinutes(step.timerSeconds),
-        segments: parseStepTextSegments(step.stepText, mentionIngredients, scaleFactor, fallbackName),
-      }));
+    return this.#orderedStepViews(current);
   });
 
   protected readonly unitLabelKeys = UNIT_LABEL_KEYS;
@@ -154,7 +132,6 @@ export default class RecipeDetailView {
   protected readonly minusIcon = MinusIcon;
   protected readonly pencilIcon = PencilIcon;
   protected readonly plusIcon = PlusIcon;
-  protected readonly stickyNoteIcon = StickyNoteIcon;
   protected readonly trashIcon = Trash2Icon;
 
   readonly #authStore = inject(AuthStore);
@@ -269,6 +246,43 @@ export default class RecipeDetailView {
         this.#toast.error(this.#transloco.translate('ERRORS.RECIPE_DELETE_FAILED'));
       },
     });
+  }
+
+  #scaledIngredientViews(current: RecipeResponse): readonly ScaledIngredientView[] {
+    const fallbackName = this.#transloco.translate('RECIPES.INGREDIENT_FALLBACK');
+    const scaled = scaleIngredientsForCookPortions(
+      toScalableIngredients(current.ingredients, fallbackName),
+      current.baseServings,
+      this.portions()
+    );
+
+    const byId = new Map(current.ingredients.map(ing => [ing.id, ing]));
+    return scaled.map(item => {
+      const original = byId.get(item.id);
+      return {
+        id: item.id,
+        name: item.name,
+        quantity: item.scaledQuantity,
+        unit: item.unit,
+        isStaple: original?.isStaple ?? false,
+        optional: original?.optional ?? false,
+        notes: original?.notes,
+      };
+    });
+  }
+
+  #orderedStepViews(current: RecipeResponse): readonly OrderedStepView[] {
+    const fallbackName = this.#transloco.translate('RECIPES.INGREDIENT_FALLBACK');
+    const scaleFactor = current.baseServings > 0 ? this.portions() / current.baseServings : 1;
+    const mentionIngredients = toStepMentionIngredients(current.ingredients, key => this.#transloco.translate(key));
+
+    return [...current.steps]
+      .sort((a, b) => a.order - b.order)
+      .map(step => ({
+        ...step,
+        timerMinutes: toStepTimerMinutes(step.timerSeconds),
+        segments: parseStepTextSegments(step.stepText, mentionIngredients, scaleFactor, fallbackName),
+      }));
   }
 
   #watchRouteParam(): void {

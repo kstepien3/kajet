@@ -16,7 +16,7 @@ describe('jwt.utils', () => {
 
   it('should reject tokens signed with a different secret or tampered payload', () => {
     const token = signJwt({ sub: userId, email: 'anna@example.com' }, secret, 3600);
-    const [header, _payload, signature] = token.split('.');
+    const [header, , signature] = token.split('.');
     const tamperedPayload = Buffer.from(
       JSON.stringify({ sub: userId, email: 'attacker@example.com', iat: 1, exp: 9999999999 })
     ).toString('base64url');

@@ -13,6 +13,57 @@ function payloadsEqual(a: UpdateMealPlanEntryInput, b: UpdateMealPlanEntryInput)
   return entriesA.length === entriesB.size && entriesA.every(([key, value]) => entriesB.get(key) === value);
 }
 
+/** Clears a queued patch's trailing debounce timer, if one is armed. */
+function clearPatchTimer(slot: PendingEntryPatch | undefined): void {
+  if (slot?.timer) clearTimeout(slot.timer);
+}
+
+/**
+ * Sends one queued payload as a PATCH and reconciles the result: on success the
+ * server snapshot becomes the new rollback target (and a newer payload queued
+ * mid-flight is sent next); on failure the entry rolls back with a toast.
+ */
+function sendQueuedPatch(
+  runner: {
+    serverById: Map<string, MealPlanEntryResponse>;
+    pending: Map<string, PendingEntryPatch>;
+    mealPlansApi: MealPlansApiService;
+    toast: ZenToastService;
+    replaceEntry: (id: string, next: MealPlanEntryResponse) => void;
+    updateFailedMessage: () => string;
+    schedulePatch: (id: string) => void;
+    rollbackToServer: (id: string) => void;
+  },
+  id: string
+): void {
+  const current = runner.pending.get(id);
+  if (!current || current.inFlight) return;
+  current.timer = null;
+  current.inFlight = true;
+  const sentPayload = current.payload;
+
+  runner.mealPlansApi.update(id, sentPayload).subscribe({
+    next: saved => {
+      runner.serverById.set(id, saved);
+      const latest = runner.pending.get(id);
+      if (!latest) return;
+      if (!payloadsEqual(latest.payload, sentPayload)) {
+        // Taps landed while the request was in flight — send the newer payload next.
+        latest.inFlight = false;
+        runner.schedulePatch(id);
+        return;
+      }
+      runner.replaceEntry(id, saved);
+      runner.pending.delete(id);
+    },
+    error: () => {
+      runner.pending.delete(id);
+      runner.rollbackToServer(id);
+      runner.toast.error(runner.updateFailedMessage());
+    },
+  });
+}
+
 export interface EntryPatchMachineDeps {
   mealPlansApi: MealPlansApiService;
   toast: ZenToastService;
@@ -29,83 +80,50 @@ export interface EntryPatchMachineDeps {
  * PATCH whose payload merges every queued change.
  */
 export function createEntryPatchMachine(deps: EntryPatchMachineDeps): EntryPatchMachine {
-  const { mealPlansApi, toast, replaceEntry, updateFailedMessage } = deps;
+  const { replaceEntry } = deps;
 
   /** Last confirmed server state per entry id — the rollback target for failed mutations. */
   const serverById = new Map<string, MealPlanEntryResponse>();
   const pending = new Map<string, PendingEntryPatch>();
 
-  const syncServerSnapshot = (list: readonly MealPlanEntryResponse[]): void => {
-    serverById.clear();
-    for (const entry of list) serverById.set(entry.id, entry);
-  };
-
-  const confirmServer = (entry: MealPlanEntryResponse): void => {
-    serverById.set(entry.id, entry);
-  };
-
-  const dropServer = (id: string): void => {
-    serverById.delete(id);
-  };
-
-  /** Restores the entry to its last confirmed server snapshot — the rollback for failed mutations. */
   const rollbackToServer = (id: string): void => {
     const snapshot = serverById.get(id);
     if (snapshot) replaceEntry(id, snapshot);
   };
 
-  const cancelPending = (id: string): void => {
-    const current = pending.get(id);
-    if (current?.timer) clearTimeout(current.timer);
-    pending.delete(id);
-  };
-
   const schedulePatch = (id: string): void => {
     const current = pending.get(id);
     if (!current) return;
-    if (current.timer) clearTimeout(current.timer);
-    current.timer = setTimeout(() => flushPatch(id), PATCH_DEBOUNCE_MS);
+    clearPatchTimer(current);
+    current.timer = setTimeout(() => sendQueuedPatch(runner, id), PATCH_DEBOUNCE_MS);
   };
 
-  const flushPatch = (id: string): void => {
-    const current = pending.get(id);
-    if (!current || current.inFlight) return;
-    current.timer = null;
-    current.inFlight = true;
-    const sentPayload = current.payload;
+  const runner = { serverById, pending, ...deps, schedulePatch, rollbackToServer };
 
-    mealPlansApi.update(id, sentPayload).subscribe({
-      next: saved => {
-        serverById.set(id, saved);
-        const latest = pending.get(id);
-        if (!latest) return;
-        if (!payloadsEqual(latest.payload, sentPayload)) {
-          // Taps landed while the request was in flight — send the newer payload next.
-          latest.inFlight = false;
-          schedulePatch(id);
-          return;
-        }
-        replaceEntry(id, saved);
-        pending.delete(id);
-      },
-      error: () => {
-        pending.delete(id);
-        rollbackToServer(id);
-        toast.error(updateFailedMessage());
-      },
-    });
+  const syncServerSnapshot = (list: readonly MealPlanEntryResponse[]): void => {
+    serverById.clear();
+    for (const entry of list) serverById.set(entry.id, entry);
+  };
+  const confirmServer = (entry: MealPlanEntryResponse): void => {
+    serverById.set(entry.id, entry);
+  };
+  const dropServer = (id: string): void => {
+    serverById.delete(id);
+  };
+  const cancelPending = (id: string): void => {
+    clearPatchTimer(pending.get(id));
+    pending.delete(id);
   };
 
   /** Applies an optimistic entry change and queues (coalescing) the trailing PATCH. */
   const queueOptimisticPatch = (id: string, next: MealPlanEntryResponse, payload: UpdateMealPlanEntryInput): void => {
     replaceEntry(id, next);
     const current = pending.get(id);
-    if (current) {
+    if (!current) pending.set(id, { payload, timer: null, inFlight: false });
+    else {
       current.payload = { ...current.payload, ...payload };
-      if (!current.inFlight) schedulePatch(id);
-      return;
+      if (current.inFlight) return;
     }
-    pending.set(id, { payload, timer: null, inFlight: false });
     schedulePatch(id);
   };
 

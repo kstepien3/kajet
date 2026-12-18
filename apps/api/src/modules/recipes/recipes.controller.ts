@@ -1,4 +1,4 @@
-import { SESSION_COOKIE_NAME } from '@core/index';
+import { SESSION_COOKIE_NAME, UNAUTHORIZED_RESPONSE_DESCRIPTION } from '@core/index';
 import { type AuthenticatedUser, CurrentUser, JwtAuthGuard } from '@modules/auth';
 import {
   Body,
@@ -28,6 +28,8 @@ import { UpdateRecipeDto } from './dto/update-recipe.dto';
 import { RecipePdfService } from './recipe-pdf.service';
 import { RecipesService } from './recipes.service';
 
+const RECIPE_NOT_FOUND_DESCRIPTION = 'Recipe not found';
+
 @ApiTags('recipes')
 @ApiBearerAuth('user-jwt')
 @ApiCookieAuth(SESSION_COOKIE_NAME)
@@ -51,7 +53,7 @@ export class RecipesController {
   })
   @ZodResponse({ status: 200, description: 'List of owned recipes', type: [RecipeResponseDto] })
   @ApiResponse({ status: 400, description: 'Invalid filter query parameters' })
-  @ApiResponse({ status: 401, description: 'Missing or invalid authentication token' })
+  @ApiResponse({ status: 401, description: UNAUTHORIZED_RESPONSE_DESCRIPTION })
   list(@CurrentUser() user: AuthenticatedUser, @Query() query: RecipeListQueryDto): Promise<RecipeResponseDto[]> {
     return this.#recipesService.list(user.id, query);
   }
@@ -63,8 +65,8 @@ export class RecipesController {
   })
   @ZodResponse({ status: 200, description: 'Recipe details', type: RecipeResponseDto })
   @ApiResponse({ status: 400, description: 'Invalid recipe UUID' })
-  @ApiResponse({ status: 401, description: 'Missing or invalid authentication token' })
-  @ApiResponse({ status: 404, description: 'Recipe not found' })
+  @ApiResponse({ status: 401, description: UNAUTHORIZED_RESPONSE_DESCRIPTION })
+  @ApiResponse({ status: 404, description: RECIPE_NOT_FOUND_DESCRIPTION })
   getById(@CurrentUser() user: AuthenticatedUser, @Param('id', ParseUUIDPipe) id: string): Promise<RecipeResponseDto> {
     return this.#recipesService.getById(user.id, id);
   }
@@ -79,8 +81,8 @@ export class RecipesController {
   @ApiProduces('application/pdf')
   @ApiResponse({ status: 200, description: 'Generated recipe PDF document' })
   @ApiResponse({ status: 400, description: 'Invalid recipe UUID or PDF query parameters' })
-  @ApiResponse({ status: 401, description: 'Missing or invalid authentication token' })
-  @ApiResponse({ status: 404, description: 'Recipe not found' })
+  @ApiResponse({ status: 401, description: UNAUTHORIZED_RESPONSE_DESCRIPTION })
+  @ApiResponse({ status: 404, description: RECIPE_NOT_FOUND_DESCRIPTION })
   async getPdf(
     @CurrentUser() user: AuthenticatedUser,
     @Param('id', ParseUUIDPipe) id: string,
@@ -106,7 +108,7 @@ export class RecipesController {
     description:
       'Invalid recipe payload or ADR-0002 privacy violation; domain rejections carry a machine-readable `code` from RECIPE_ERROR_CODES (@kajet/shared-contracts), e.g. IMPORTED_RECIPE_PRIVATE',
   })
-  @ApiResponse({ status: 401, description: 'Missing or invalid authentication token' })
+  @ApiResponse({ status: 401, description: UNAUTHORIZED_RESPONSE_DESCRIPTION })
   create(@CurrentUser() user: AuthenticatedUser, @Body() body: CreateRecipeDto): Promise<RecipeResponseDto> {
     return this.#recipesService.create(user.id, body);
   }
@@ -124,8 +126,8 @@ export class RecipesController {
     description:
       'Invalid recipe update payload or invariant violation; domain rejections carry a machine-readable `code` from RECIPE_ERROR_CODES (@kajet/shared-contracts), e.g. TOTAL_TIME_BELOW_ACTIVE',
   })
-  @ApiResponse({ status: 401, description: 'Missing or invalid authentication token' })
-  @ApiResponse({ status: 404, description: 'Recipe not found' })
+  @ApiResponse({ status: 401, description: UNAUTHORIZED_RESPONSE_DESCRIPTION })
+  @ApiResponse({ status: 404, description: RECIPE_NOT_FOUND_DESCRIPTION })
   update(
     @CurrentUser() user: AuthenticatedUser,
     @Param('id', ParseUUIDPipe) id: string,
@@ -142,8 +144,8 @@ export class RecipesController {
   })
   @ApiResponse({ status: 204, description: 'Recipe deleted' })
   @ApiResponse({ status: 400, description: 'Invalid recipe UUID' })
-  @ApiResponse({ status: 401, description: 'Missing or invalid authentication token' })
-  @ApiResponse({ status: 404, description: 'Recipe not found' })
+  @ApiResponse({ status: 401, description: UNAUTHORIZED_RESPONSE_DESCRIPTION })
+  @ApiResponse({ status: 404, description: RECIPE_NOT_FOUND_DESCRIPTION })
   delete(@CurrentUser() user: AuthenticatedUser, @Param('id', ParseUUIDPipe) id: string): Promise<void> {
     return this.#recipesService.delete(user.id, id);
   }

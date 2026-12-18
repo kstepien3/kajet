@@ -102,22 +102,32 @@ export function availableEatUnits(conversions: UnitConversionTable): readonly Ea
 }
 
 /**
+ * Zeroes non-finite macro fields of a `MacroTotals`, so downstream sums never
+ * become NaN. Returns `null` for absent macros.
+ */
+function finiteMacros(macros: MacroTotals | null | undefined): MacroTotals | null {
+  if (!macros) return null;
+
+  return {
+    kcal: Number.isFinite(macros.kcal) ? macros.kcal : 0,
+    proteinG: Number.isFinite(macros.proteinG) ? macros.proteinG : 0,
+    carbsG: Number.isFinite(macros.carbsG) ? macros.carbsG : 0,
+    fatG: Number.isFinite(macros.fatG) ? macros.fatG : 0,
+  };
+}
+
+/**
  * Scales one component's macros to its eaten grams via `calculateMacrosFromPer100`,
  * zeroing non-finite macro fields first so the never-NaN contract of
  * `calculateCompoundMealMacros` holds.
  */
 function scaleComponentMacros(macros: MacroTotals | null | undefined, eatGrams: number): MacroTotals | null {
-  if (!macros || !Number.isFinite(eatGrams) || eatGrams < 0) return null;
+  if (!Number.isFinite(eatGrams) || eatGrams < 0) return null;
 
-  return calculateMacrosFromPer100(
-    {
-      kcal: Number.isFinite(macros.kcal) ? macros.kcal : 0,
-      proteinG: Number.isFinite(macros.proteinG) ? macros.proteinG : 0,
-      carbsG: Number.isFinite(macros.carbsG) ? macros.carbsG : 0,
-      fatG: Number.isFinite(macros.fatG) ? macros.fatG : 0,
-    },
-    eatGrams
-  );
+  const safeMacros = finiteMacros(macros);
+  if (!safeMacros) return null;
+
+  return calculateMacrosFromPer100(safeMacros, eatGrams);
 }
 
 /**
@@ -143,12 +153,23 @@ export function calculateCompoundMealMacros(components: readonly CompoundMealMac
 }
 
 /**
- * Sums personal macro contributions across a day's Meal Plan Entries. Compound
- * entries without pre-computed `macros` contribute their components summed via
- * `calculateCompoundMealMacros`. Entries flagged `eatingOut` and entries without
- * macros (e.g. recipes with `cachedPerPortionMacros === null` or deleted-recipe
- * history rows) contribute zero, and non-finite values are treated as zero, so
- * daily totals never become NaN.
+ * Resolves one entry's personal macros: compound entries without pre-computed
+ * `macros` contribute their components summed via `calculateCompoundMealMacros`;
+ * entries flagged `eatingOut` and entries without macros (e.g. recipes with
+ * `cachedPerPortionMacros === null` or deleted-recipe history rows) resolve to
+ * `null` and contribute zero.
+ */
+function resolveEntryMacros(entry: DailyMacroEntry): MacroTotals | null {
+  if (entry.eatingOut) return null;
+
+  const macros = entry.macros ?? (entry.components ? calculateCompoundMealMacros(entry.components) : null);
+  return finiteMacros(macros);
+}
+
+/**
+ * Sums personal macro contributions across a day's Meal Plan Entries, mirroring
+ * the never-NaN contract of `resolveEntryMacros`: unresolved and non-finite
+ * values are treated as zero, so daily totals never become NaN.
  */
 export function calculateDailyMacros(entries: readonly DailyMacroEntry[]): MacroTotals {
   let kcal = 0;
@@ -157,15 +178,13 @@ export function calculateDailyMacros(entries: readonly DailyMacroEntry[]): Macro
   let fatG = 0;
 
   for (const entry of entries) {
-    if (entry.eatingOut) continue;
-
-    const macros = entry.macros ?? (entry.components ? calculateCompoundMealMacros(entry.components) : null);
+    const macros = resolveEntryMacros(entry);
     if (!macros) continue;
 
-    kcal += Number.isFinite(macros.kcal) ? macros.kcal : 0;
-    proteinG += Number.isFinite(macros.proteinG) ? macros.proteinG : 0;
-    carbsG += Number.isFinite(macros.carbsG) ? macros.carbsG : 0;
-    fatG += Number.isFinite(macros.fatG) ? macros.fatG : 0;
+    kcal += macros.kcal;
+    proteinG += macros.proteinG;
+    carbsG += macros.carbsG;
+    fatG += macros.fatG;
   }
 
   return {

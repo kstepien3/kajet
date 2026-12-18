@@ -1,5 +1,47 @@
 import type { RecipeResponse } from '@kajet/shared-contracts';
 
+const MOCK_INGREDIENTS: RecipeResponse['ingredients'] = [
+  {
+    id: 'ing-1',
+    customName: 'Chopped tomatoes',
+    quantity: 400,
+    unit: 'g',
+    aisle: 'produce',
+    optional: false,
+    isStaple: false,
+  },
+  {
+    id: 'ing-2',
+    customName: 'Olive oil',
+    quantity: 10,
+    unit: 'ml',
+    aisle: 'dry_goods',
+    optional: false,
+    isStaple: true,
+  },
+];
+
+const MOCK_STEPS: RecipeResponse['steps'] = [
+  {
+    id: 'step-1',
+    order: 0,
+    label: 'Simmer sauce',
+    stepText: 'Warm olive oil and simmer tomatoes for 6 minutes.',
+    timerSeconds: 360,
+    isBackground: true,
+    ingredientIds: ['ing-1', 'ing-2'],
+  },
+  {
+    id: 'step-2',
+    order: 1,
+    label: 'Set eggs',
+    stepText: 'Crack eggs into the pan and cover until whites set.',
+    isBackground: false,
+    dependsOnStepId: 'step-1',
+    ingredientIds: [],
+  },
+];
+
 export function createMockRecipe(overrides: Partial<RecipeResponse> = {}): RecipeResponse {
   return {
     id: '11111111-1111-4111-8111-111111111111',
@@ -24,46 +66,8 @@ export function createMockRecipe(overrides: Partial<RecipeResponse> = {}): Recip
       gramsPerPortion: 340,
       piecesPerPortion: 1,
     },
-    ingredients: [
-      {
-        id: 'ing-1',
-        customName: 'Chopped tomatoes',
-        quantity: 400,
-        unit: 'g',
-        aisle: 'produce',
-        optional: false,
-        isStaple: false,
-      },
-      {
-        id: 'ing-2',
-        customName: 'Olive oil',
-        quantity: 10,
-        unit: 'ml',
-        aisle: 'dry_goods',
-        optional: false,
-        isStaple: true,
-      },
-    ],
-    steps: [
-      {
-        id: 'step-1',
-        order: 0,
-        label: 'Simmer sauce',
-        stepText: 'Warm olive oil and simmer tomatoes for 6 minutes.',
-        timerSeconds: 360,
-        isBackground: true,
-        ingredientIds: ['ing-1', 'ing-2'],
-      },
-      {
-        id: 'step-2',
-        order: 1,
-        label: 'Set eggs',
-        stepText: 'Crack eggs into the pan and cover until whites set.',
-        isBackground: false,
-        dependsOnStepId: 'step-1',
-        ingredientIds: [],
-      },
-    ],
+    ingredients: MOCK_INGREDIENTS,
+    steps: MOCK_STEPS,
     perPortionMacrosOverride: null,
     cachedPerPortionMacros: {
       kcal: 390,

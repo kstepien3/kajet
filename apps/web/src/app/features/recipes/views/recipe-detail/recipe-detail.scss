@@ -287,39 +287,3 @@
   font-weight: var(--font-extrabold);
   color: var(--foreground);
 }
-
-.family-note-card {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-3);
-  padding: var(--space-4);
-  border: 1px solid var(--family-note-border);
-  border-radius: var(--radius-3xl);
-  background: var(--family-note-bg);
-
-  @media (width >= 40rem) {
-    padding: var(--space-5);
-  }
-}
-
-.family-note-icon {
-  flex-shrink: 0;
-  margin-top: var(--space-0-5);
-  color: var(--family-note-icon);
-}
-
-.family-note-heading {
-  font-size: var(--text-xs);
-  font-weight: var(--font-extrabold);
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--family-note-heading);
-}
-
-.family-note-body {
-  margin: var(--space-1) 0 0;
-  font-size: var(--text-sm);
-  font-weight: var(--font-medium);
-  line-height: 1.5;
-  color: var(--family-note-body);
-}

@@ -52,10 +52,7 @@ export class ZenDialogService {
     component: Type<TComponent>,
     options: ZenDialogOptions<TData> = {}
   ): ZenDialogRef<TResult> {
-    let resolveClosed!: (value: TResult | undefined) => void;
-    const closed = new Promise<TResult | undefined>(resolve => {
-      resolveClosed = resolve;
-    });
+    const { closed, resolve: resolveClosed } = this.#closedPromise<TResult>();
 
     let finalized = false;
     let pendingResult: TResult | undefined;
@@ -84,31 +81,13 @@ export class ZenDialogService {
 
     const dialogRef = new ZenDialogRef<TResult>(closed, closeImmediate);
     const parentInjector = options.injector ?? this.#environmentInjector;
-    const contentInjector = Injector.create({
-      parent: parentInjector,
-      providers: [
-        { provide: ZEN_DIALOG_DATA, useValue: options.data },
-        { provide: ZEN_DIALOG_REF, useValue: dialogRef },
-      ],
-    });
+    const contentInjector = this.#contentInjector(parentInjector, options.data, dialogRef);
 
     hostRef = createComponent(ZenDialogHost, {
       environmentInjector: this.#environmentInjector,
       elementInjector: parentInjector,
     });
-
-    hostRef.setInput('contentComponent', component);
-    hostRef.setInput('contentInjector', contentInjector);
-    hostRef.setInput('options', options);
-    const closedSub = hostRef.instance.closed.subscribe(() => {
-      closedSub.unsubscribe();
-      finalize();
-    });
-
-    this.#appRef.attachView(hostRef.hostView);
-    const nativeEl: unknown = hostRef.location.nativeElement;
-    if (nativeEl instanceof Node) this.#document.body.appendChild(nativeEl);
-    hostRef.changeDetectorRef.detectChanges();
+    this.#mountHost(hostRef, component, contentInjector, options, finalize);
 
     this.#activeClosers.add(closeImmediate);
 
@@ -120,5 +99,53 @@ export class ZenDialogService {
     for (const close of closers) {
       close();
     }
+  }
+
+  /** Creates the promise exposed as `ZenDialogRef.closed`, together with its resolver. */
+  #closedPromise<TResult>(): {
+    closed: Promise<TResult | undefined>;
+    resolve: (value: TResult | undefined) => void;
+  } {
+    let resolve!: (value: TResult | undefined) => void;
+    const closed = new Promise<TResult | undefined>(resolveCallback => {
+      resolve = resolveCallback;
+    });
+    return { closed, resolve };
+  }
+
+  /** Child injector carrying the dialog data and ref for the content component. */
+  #contentInjector<TResult>(parent: Injector, data: unknown, dialogRef: ZenDialogRef<TResult>): Injector {
+    return Injector.create({
+      parent,
+      providers: [
+        { provide: ZEN_DIALOG_DATA, useValue: data },
+        { provide: ZEN_DIALOG_REF, useValue: dialogRef },
+      ],
+    });
+  }
+
+  /**
+   * Wires the host's inputs, attaches its view to the DOM, and forwards the
+   * host's own close signal to `onHostClosed`.
+   */
+  #mountHost<TComponent>(
+    hostRef: ComponentRef<ZenDialogHost>,
+    component: Type<TComponent>,
+    contentInjector: Injector,
+    options: ZenDialogOptions<unknown>,
+    onHostClosed: () => void
+  ): void {
+    hostRef.setInput('contentComponent', component);
+    hostRef.setInput('contentInjector', contentInjector);
+    hostRef.setInput('options', options);
+    const closedSub = hostRef.instance.closed.subscribe(() => {
+      closedSub.unsubscribe();
+      onHostClosed();
+    });
+
+    this.#appRef.attachView(hostRef.hostView);
+    const nativeEl: unknown = hostRef.location.nativeElement;
+    if (nativeEl instanceof Node) this.#document.body.appendChild(nativeEl);
+    hostRef.changeDetectorRef.detectChanges();
   }
 }
