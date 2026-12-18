@@ -24,22 +24,9 @@
 }
 
 .recipe-row {
-  display: flex;
   width: 100%;
-  min-height: 3.25rem;
-  align-items: center;
-  gap: var(--space-2-5);
-  padding: var(--space-1-5);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-2xl);
-  background: var(--card);
-  color: var(--card-foreground);
+  justify-content: flex-start;
   text-align: left;
-  cursor: pointer;
-
-  &:hover {
-    background: var(--secondary);
-  }
 }
 
 .recipe-photo {
@@ -49,6 +36,9 @@
 .recipe-title {
   min-width: 0;
   flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: var(--text-body);
   font-weight: var(--font-bold);
 }

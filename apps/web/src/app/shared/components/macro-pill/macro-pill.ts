@@ -3,6 +3,8 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { calculateRecipeMealMacros } from '@kajet/nutrition-engine';
 import type { MacroProfile } from '@kajet/shared-contracts';
 
+import { createMeasureFormatter, injectActiveLocale } from '../locale-format';
+
 @Component({
   selector: 'app-macro-pill',
   imports: [TranslocoPipe],
@@ -31,9 +33,24 @@ export class MacroPill {
     return calculateRecipeMealMacros(base, safePortions, 'portion', {});
   });
 
+  protected readonly formattedMacros = computed(() => {
+    const values = this.scaledMacros();
+    if (!values) return null;
+    const format = this.#fmt();
+    return {
+      kcal: format(values.kcal),
+      proteinG: format(values.proteinG),
+      carbsG: format(values.carbsG),
+      fatG: format(values.fatG),
+    };
+  });
+
   protected readonly shouldRender = computed(() => {
     if (!this.isMacroMode()) return false;
     if (this.compact() && this.scaledMacros() === null) return false;
     return true;
   });
+
+  readonly #locale = injectActiveLocale();
+  readonly #fmt = computed(() => createMeasureFormatter(this.#locale()));
 }

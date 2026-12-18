@@ -18,44 +18,30 @@ export function getDirectEatStep(eatUnit: EatUnit): number {
   }
 }
 
-function eatAmountToPortions(amount: number, unit: EatUnit, conversions: UnitConversionTable): number | null {
+function resolveUnitFactor(unit: EatUnit, conversions: UnitConversionTable): number | null {
   switch (unit) {
     case 'portion':
-      return amount;
+      return 1;
 
-    case 'piece': {
-      const piecesPerPortion = resolvePiecesPerPortion(conversions);
-      return piecesPerPortion ? amount / piecesPerPortion : null;
-    }
+    case 'piece':
+      return resolvePiecesPerPortion(conversions);
 
     case 'g':
-      return conversions.gramsPerPortion && conversions.gramsPerPortion > 0
-        ? amount / conversions.gramsPerPortion
-        : null;
+      return conversions.gramsPerPortion && conversions.gramsPerPortion > 0 ? conversions.gramsPerPortion : null;
 
     case 'ml':
-      return conversions.mlPerPortion && conversions.mlPerPortion > 0 ? amount / conversions.mlPerPortion : null;
+      return conversions.mlPerPortion && conversions.mlPerPortion > 0 ? conversions.mlPerPortion : null;
   }
 }
 
+function eatAmountToPortions(amount: number, unit: EatUnit, conversions: UnitConversionTable): number | null {
+  const factor = resolveUnitFactor(unit, conversions);
+  return factor !== null ? amount / factor : null;
+}
+
 function portionsToEatAmount(portions: number, unit: EatUnit, conversions: UnitConversionTable): number | null {
-  switch (unit) {
-    case 'portion':
-      return portions;
-
-    case 'piece': {
-      const piecesPerPortion = resolvePiecesPerPortion(conversions);
-      return piecesPerPortion ? portions * piecesPerPortion : null;
-    }
-
-    case 'g':
-      return conversions.gramsPerPortion && conversions.gramsPerPortion > 0
-        ? portions * conversions.gramsPerPortion
-        : null;
-
-    case 'ml':
-      return conversions.mlPerPortion && conversions.mlPerPortion > 0 ? portions * conversions.mlPerPortion : null;
-  }
+  const factor = resolveUnitFactor(unit, conversions);
+  return factor !== null ? portions * factor : null;
 }
 
 /**

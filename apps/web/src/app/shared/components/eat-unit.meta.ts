@@ -1,5 +1,6 @@
+import type { TranslocoService } from '@jsverse/transloco';
 import { marker } from '@jsverse/transloco-keys-manager/marker';
-import type { UnitConversionTable } from '@kajet/nutrition-engine';
+import type { EatUnitLabels, UnitConversionTable } from '@kajet/nutrition-engine';
 import { availableEatUnits } from '@kajet/nutrition-engine';
 import type { EatUnit } from '@kajet/shared-contracts';
 
@@ -14,6 +15,19 @@ const EAT_UNIT_LABEL_KEYS: Record<EatUnit, string> = {
   g: marker('RECIPES.UNIT_G'),
   ml: marker('RECIPES.UNIT_ML'),
 };
+
+export function eatUnitLabelKey(unit: EatUnit): string {
+  return EAT_UNIT_LABEL_KEYS[unit];
+}
+
+export function translateEatUnitLabels(transloco: TranslocoService): EatUnitLabels {
+  return {
+    portion: transloco.translate(EAT_UNIT_LABEL_KEYS.portion),
+    piece: transloco.translate(EAT_UNIT_LABEL_KEYS.piece),
+    g: transloco.translate(EAT_UNIT_LABEL_KEYS.g),
+    ml: transloco.translate(EAT_UNIT_LABEL_KEYS.ml),
+  };
+}
 
 /**
  * The Eat Units a recipe defines conversions for, paired with their display label keys.

@@ -1,5 +1,5 @@
 import type { StepTextSegment } from '@kajet/nutrition-engine';
-import type { EatUnit, RecipeIngredient, RecipeMicroStep } from '@kajet/shared-contracts';
+import type { RecipeIngredient, RecipeMicroStep } from '@kajet/shared-contracts';
 
 export interface ScaledIngredientView {
   readonly id: string;
@@ -14,9 +14,4 @@ export interface ScaledIngredientView {
 export interface OrderedStepView extends RecipeMicroStep {
   readonly timerMinutes: number | null;
   readonly segments: readonly StepTextSegment[];
-}
-
-export interface UnitOption {
-  readonly id: EatUnit;
-  readonly labelKey: string;
 }

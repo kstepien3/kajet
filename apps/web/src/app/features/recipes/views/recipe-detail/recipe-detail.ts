@@ -9,7 +9,15 @@ import {
   scaleIngredientsForCookPortions,
 } from '@kajet/nutrition-engine';
 import { type EatUnit, EatUnitSchema, type Language, LanguageSchema } from '@kajet/shared-contracts';
-import { eatUnitOptions, EquipmentIcon, MacroPill, MealSlotBadges, RecipePhoto } from '@shared/components';
+import {
+  type EatUnitOption,
+  eatUnitOptions,
+  EquipmentIcon,
+  MacroPill,
+  MealSlotBadges,
+  RecipePhoto,
+  translateEatUnitLabels,
+} from '@shared/components';
 import { ZenAlert } from '@ui/alert';
 import { ZenButton } from '@ui/button';
 import { ZenDialogService } from '@ui/dialog';
@@ -41,7 +49,7 @@ import { RecipesPaths } from '../../recipes.paths';
 import { RecipeShareService } from '../../services/recipe-share.service';
 import { RecipesApiService } from '../../services/recipes-api.service';
 import { RecipesStore } from '../../store/recipes.store';
-import type { OrderedStepView, ScaledIngredientView, UnitOption } from './recipe-detail.types';
+import type { OrderedStepView, ScaledIngredientView } from './recipe-detail.types';
 
 @Component({
   selector: 'app-recipe-detail',
@@ -78,7 +86,7 @@ export default class RecipeDetailView {
     () => this.#cookingSession.hasActiveSession() && this.#cookingSession.recipe()?.id === this.recipe()?.id
   );
 
-  protected readonly availableUnits = computed<readonly UnitOption[]>(() => {
+  protected readonly availableUnits = computed<readonly EatUnitOption[]>(() => {
     const current = this.recipe();
     return current ? eatUnitOptions(current.unitConversions) : [];
   });
@@ -87,12 +95,12 @@ export default class RecipeDetailView {
     const current = this.recipe();
     if (!current) return '';
     void this.#transloco.activeLang();
-    return formatConvertedEatAmount(this.portions(), this.selectedUnit(), current.unitConversions, {
-      portion: this.#transloco.translate('RECIPES.UNIT_PORTION'),
-      piece: this.#transloco.translate('RECIPES.UNIT_PIECE'),
-      g: this.#transloco.translate('RECIPES.UNIT_G'),
-      ml: this.#transloco.translate('RECIPES.UNIT_ML'),
-    });
+    return formatConvertedEatAmount(
+      this.portions(),
+      this.selectedUnit(),
+      current.unitConversions,
+      translateEatUnitLabels(this.#transloco)
+    );
   });
 
   protected readonly scaledIngredients = computed<readonly ScaledIngredientView[]>(() => {

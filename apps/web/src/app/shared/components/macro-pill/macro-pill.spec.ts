@@ -60,7 +60,7 @@ describe('MacroPill', () => {
     expect(pill?.textContent).toContain('585 kcal');
     expect(pill?.textContent).toContain('B 33g');
     expect(pill?.textContent).toContain('W 39g');
-    expect(pill?.textContent).toContain('T 31.5g');
+    expect(pill?.textContent).toContain('T 31,5g');
   });
 
   it('should handle null macros gracefully in Macro Mode', async () => {

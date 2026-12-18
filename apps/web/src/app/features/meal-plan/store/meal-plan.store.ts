@@ -1,8 +1,7 @@
 import { computed, inject } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import { marker } from '@jsverse/transloco-keys-manager/marker';
-import type { MacroTotals } from '@kajet/nutrition-engine';
-import { calculateDailyMacros, getDirectEatStep, roundToHalfStep } from '@kajet/nutrition-engine';
+import { getDirectEatStep, roundTo, roundToHalfStep } from '@kajet/nutrition-engine';
 import type {
   CreateMealPlanEntryInput,
   EatUnit,
@@ -16,10 +15,11 @@ import { tapResponse } from '@ngrx/operators';
 import { patchState, signalStore, withComputed, withHooks, withMethods, withState } from '@ngrx/signals';
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
 import { ZenToastService } from '@ui/toast';
-import { pipe, switchMap, tap } from 'rxjs';
+import { concatMap, EMPTY, mergeMap, pipe, switchMap, tap } from 'rxjs';
 
 import { signalStoreDevtools } from '@/core/devtools';
 
+import { isoWeekStartString } from '../models/meal-plan-date';
 import { MealPlansApiService } from '../services/meal-plans-api.service';
 import type { MealPlanState, PendingEntryPatch } from './meal-plan.store.types';
 
@@ -54,10 +54,6 @@ const initialState: MealPlanState = {
   isLoading: false,
   error: null,
 };
-
-function roundToTwoDecimals(value: number): number {
-  return Math.round(value * 100) / 100;
-}
 
 function payloadsEqual(a: UpdateMealPlanEntryInput, b: UpdateMealPlanEntryInput): boolean {
   const entriesA = Object.entries(a);
@@ -184,6 +180,101 @@ export const MealPlanStore = signalStore(
         )
       );
 
+      const addRecipeMeal = rxMethod<{
+        planDate: string;
+        slot: MealSlot;
+        recipe: RecipeResponse;
+        onSuccess?: (entry: MealPlanEntryResponse) => void;
+      }>(
+        pipe(
+          mergeMap(params => {
+            const input: CreateMealPlanEntryInput = {
+              planDate: params.planDate,
+              slot: params.slot,
+              recipeId: params.recipe.id,
+              cookPortions: roundToHalfStep(params.recipe.baseServings),
+              eatPortions: 1,
+              eatUnit: 'portion',
+              eatingOut: false,
+              // Quick Kcal reuse flag (Slice 4C); always false for recipe-backed adds.
+              saveQuickAsProduct: false,
+            };
+            return mealPlansApi.create(input).pipe(
+              tapResponse({
+                next: entry => {
+                  patchState(store, { entries: [...store.entries(), entry] });
+                  serverById.set(entry.id, entry);
+                  toast.success(transloco.translate(MEAL_PLAN_MESSAGES.mealAdded, { title: params.recipe.title }));
+                  params.onSuccess?.(entry);
+                },
+                error: () => {
+                  toast.error(transloco.translate(MEAL_PLAN_ERROR_KEYS.addFailed));
+                },
+              })
+            );
+          })
+        )
+      );
+
+      const removeEntry = rxMethod<string>(
+        pipe(
+          mergeMap(id => {
+            const entry = store.entries().find(item => item.id === id);
+            if (!entry) return EMPTY;
+            cancelPending(id);
+            patchState(store, { entries: store.entries().filter(item => item.id !== id) });
+            return mealPlansApi.remove(id).pipe(
+              tapResponse({
+                next: () => {
+                  serverById.delete(id);
+                  toast.success(transloco.translate(MEAL_PLAN_MESSAGES.mealRemoved));
+                },
+                error: () => {
+                  patchState(store, { entries: [...store.entries(), entry] });
+                  toast.error(transloco.translate(MEAL_PLAN_ERROR_KEYS.removeFailed));
+                },
+              })
+            );
+          })
+        )
+      );
+
+      const repeatDay = rxMethod<{
+        sourceDate: string;
+        targetDate: string;
+        mode: RepeatDayMode;
+        onSuccess?: () => void;
+      }>(
+        pipe(
+          concatMap(params =>
+            mealPlansApi
+              .repeatDay({ sourceDate: params.sourceDate, targetDate: params.targetDate, mode: params.mode })
+              .pipe(
+                tapResponse({
+                  next: targetEntries => {
+                    if (isoWeekStartString(params.targetDate) === store.weekStart()) {
+                      const replaced = store.entries().filter(entry => entry.planDate === params.targetDate);
+                      for (const entry of replaced) serverById.delete(entry.id);
+                      for (const entry of targetEntries) serverById.set(entry.id, entry);
+                      patchState(store, {
+                        entries: [
+                          ...store.entries().filter(entry => entry.planDate !== params.targetDate),
+                          ...targetEntries,
+                        ],
+                      });
+                    }
+                    toast.success(transloco.translate(MEAL_PLAN_MESSAGES.repeatDone));
+                    params.onSuccess?.();
+                  },
+                  error: () => {
+                    toast.error(transloco.translate(MEAL_PLAN_ERROR_KEYS.repeatFailed));
+                  },
+                })
+              )
+          )
+        )
+      );
+
       return {
         loadWeek(weekStart: string): void {
           loadWeek(weekStart);
@@ -193,57 +284,17 @@ export const MealPlanStore = signalStore(
           return store.entriesByDate()[date] ?? [];
         },
 
-        dayMacros(date: string): MacroTotals {
-          const day = store.entriesByDate()[date] ?? [];
-          return calculateDailyMacros(day.map(entry => ({ macros: entry.computedMacros, eatingOut: entry.eatingOut })));
-        },
-
         addRecipeMeal(params: {
           planDate: string;
           slot: MealSlot;
           recipe: RecipeResponse;
           onSuccess?: (entry: MealPlanEntryResponse) => void;
         }): void {
-          const input: CreateMealPlanEntryInput = {
-            planDate: params.planDate,
-            slot: params.slot,
-            recipeId: params.recipe.id,
-            cookPortions: roundToHalfStep(params.recipe.baseServings),
-            eatPortions: 1,
-            eatUnit: 'portion',
-            eatingOut: false,
-            // Quick Kcal reuse flag (Slice 4C); always false for recipe-backed adds.
-            saveQuickAsProduct: false,
-          };
-          mealPlansApi.create(input).subscribe({
-            next: entry => {
-              patchState(store, { entries: [...store.entries(), entry] });
-              serverById.set(entry.id, entry);
-              toast.success(transloco.translate(MEAL_PLAN_MESSAGES.mealAdded, { title: params.recipe.title }));
-              params.onSuccess?.(entry);
-            },
-            error: () => {
-              toast.error(transloco.translate(MEAL_PLAN_ERROR_KEYS.addFailed));
-            },
-          });
+          addRecipeMeal(params);
         },
 
         removeEntry(id: string): void {
-          const entry = store.entries().find(item => item.id === id);
-          if (!entry) return;
-          cancelPending(id);
-          patchState(store, { entries: store.entries().filter(item => item.id !== id) });
-
-          mealPlansApi.remove(id).subscribe({
-            next: () => {
-              serverById.delete(id);
-              toast.success(transloco.translate(MEAL_PLAN_MESSAGES.mealRemoved));
-            },
-            error: () => {
-              patchState(store, { entries: [...store.entries(), entry] });
-              toast.error(transloco.translate(MEAL_PLAN_ERROR_KEYS.removeFailed));
-            },
-          });
+          removeEntry(id);
         },
 
         toggleEatingOut(id: string, eatingOut: boolean): void {
@@ -264,7 +315,7 @@ export const MealPlanStore = signalStore(
           const entry = store.entries().find(item => item.id === id);
           if (!entry) return;
           const step = getDirectEatStep(entry.eatUnit);
-          const next = Math.max(step, roundToTwoDecimals(entry.eatPortions + direction * step));
+          const next = Math.max(step, roundTo(entry.eatPortions + direction * step, 2));
           if (next === entry.eatPortions) return;
           queueOptimisticPatch(id, { ...entry, eatPortions: next }, { eatPortions: next });
         },
@@ -285,23 +336,7 @@ export const MealPlanStore = signalStore(
           mode: RepeatDayMode;
           onSuccess?: () => void;
         }): void {
-          mealPlansApi
-            .repeatDay({ sourceDate: params.sourceDate, targetDate: params.targetDate, mode: params.mode })
-            .subscribe({
-              next: targetEntries => {
-                const replaced = store.entries().filter(entry => entry.planDate === params.targetDate);
-                for (const entry of replaced) serverById.delete(entry.id);
-                for (const entry of targetEntries) serverById.set(entry.id, entry);
-                patchState(store, {
-                  entries: [...store.entries().filter(entry => entry.planDate !== params.targetDate), ...targetEntries],
-                });
-                toast.success(transloco.translate(MEAL_PLAN_MESSAGES.repeatDone));
-                params.onSuccess?.();
-              },
-              error: () => {
-                toast.error(transloco.translate(MEAL_PLAN_ERROR_KEYS.repeatFailed));
-              },
-            });
+          repeatDay(params);
         },
       };
     }

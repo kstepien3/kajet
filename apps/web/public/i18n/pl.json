@@ -173,6 +173,7 @@
   "MEAL_PLAN": {
     "ADD_ANOTHER": "Dodaj kolejny",
     "ADD_MEAL": "Dodaj posiłek",
+    "ADD_MEAL_TABS_LABEL": "Źródła posiłków",
     "ADD_MEAL_TITLE": "Dodaj posiłek: {{ slot }}",
     "ADD_TO_TODAY": "Dodaj do dziś",
     "COOK": "Gotuj",
@@ -207,6 +208,7 @@
     "RETRY": "Ponów",
     "SEARCH_RECIPES": "Szukaj przepisów",
     "SLOT_EMPTY": "Brak zaplanowanego posiłku",
+    "TAB_RECIPES": "Przepisy",
     "TODAY": "Dziś"
   },
   "MEAL_SLOT": {

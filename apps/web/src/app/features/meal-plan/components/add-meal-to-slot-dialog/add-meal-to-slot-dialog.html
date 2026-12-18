@@ -1,4 +1,10 @@
 <div class="add-meal-dialog">
+  <zen-segmented role="tablist" [attr.aria-label]="'MEAL_PLAN.ADD_MEAL_TABS_LABEL' | transloco">
+    <button active aria-selected="true" data-testid="add-meal-tab-recipes" role="tab" type="button" zen-segmented-item>
+      {{ 'MEAL_PLAN.TAB_RECIPES' | transloco }}
+    </button>
+  </zen-segmented>
+
   <zen-input
     data-testid="add-meal-search"
     placeholder="{{ 'MEAL_PLAN.SEARCH_RECIPES' | transloco }}"
@@ -17,7 +23,15 @@
     <ul class="recipe-list">
       @for (recipe of filteredRecipes(); track recipe.id) {
         <li>
-          <button class="recipe-row" data-testid="add-meal-recipe-row" type="button" (click)="pickRecipe(recipe)">
+          <button
+            class="recipe-row"
+            data-testid="add-meal-recipe-row"
+            size="lg"
+            type="button"
+            variant="outline"
+            zen-button
+            (click)="pickRecipe(recipe)"
+          >
             <app-recipe-photo class="recipe-photo" [imageUrl]="recipe.imageUrl ?? null" [title]="recipe.title" />
             <span class="recipe-title">{{ recipe.title }}</span>
             @if (recipe.totalTimeMinutes !== undefined) {

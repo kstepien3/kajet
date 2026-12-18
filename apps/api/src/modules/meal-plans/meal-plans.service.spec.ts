@@ -1,6 +1,6 @@
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 
-import { MealSlot, Prisma } from '../../generated/prisma/client';
+import { EatUnit, MealSlot, Prisma } from '../../generated/prisma/client';
 import type { MealPlanEntryRecord } from './meal-plan.mapper';
 import { MealPlansService } from './meal-plans.service';
 
@@ -23,7 +23,7 @@ function makeEntryRecord(overrides?: Partial<MealPlanEntryRecord>): MealPlanEntr
     recipeId: RECIPE_ID,
     cookPortions: 1,
     eatPortions: 1,
-    eatUnit: 'portion',
+    eatUnit: EatUnit.portion,
     eatingOut: false,
     customLabel: null,
     quickMacros: null,
@@ -170,7 +170,7 @@ describe('MealPlansService', () => {
           recipeId: RECIPE_ID,
           cookPortions: 1,
           eatPortions: 1,
-          eatUnit: 'portion',
+          eatUnit: EatUnit.portion,
           eatingOut: false,
           customLabel: null,
         }),

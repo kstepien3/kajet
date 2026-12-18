@@ -28,7 +28,7 @@ export const CompoundMealComponentSchema = z
   });
 export type CompoundMealComponent = z.infer<typeof CompoundMealComponentSchema>;
 
-function mealPlanEntryShapeCount(entry: {
+export function mealPlanEntryShapeCount(entry: {
   recipeId?: string | null;
   components?: readonly unknown[] | null;
   quickMacros?: unknown;

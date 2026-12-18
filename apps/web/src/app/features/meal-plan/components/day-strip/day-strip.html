@@ -16,7 +16,7 @@
       <span class="day-number">{{ day.dayNumber }}</span>
       <span aria-hidden="true" class="day-markers">
         @if (day.isToday) {
-          <span class="today-mark"></span>
+          <span class="today-mark" [class.is-selected]="day.isSelected"></span>
         }
         @if (day.mealCount > 0) {
           <span class="meal-dot"></span>

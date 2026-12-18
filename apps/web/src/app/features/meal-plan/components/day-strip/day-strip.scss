@@ -6,12 +6,10 @@
 
 .day-cell {
   display: flex;
-  min-height: 3.75rem;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: var(--space-0-5);
-  padding-inline: 0;
 }
 
 .day-weekday {
@@ -34,13 +32,16 @@
   height: 0.375rem;
 }
 
-// The mark rides the button's own text color so it stays visible on the selected
-// (solid primary) and unselected (outline) cell alike.
+// Keep the today indicator visible on both unselected (sage) and selected (primary) cells.
 .today-mark {
   width: 0.875rem;
   height: 0.125rem;
   border-radius: var(--radius-full);
-  background: var(--zen-button-color, var(--sage));
+  background: var(--sage);
+
+  &.is-selected {
+    background: var(--primary-foreground);
+  }
 }
 
 .meal-dot {

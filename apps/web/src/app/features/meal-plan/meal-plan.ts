@@ -3,13 +3,15 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import type { MealPlanEntryResponse, MealSlot, RecipeResponse } from '@kajet/shared-contracts';
-import { MEAL_SLOT_OPTIONS } from '@shared/components';
+import { injectActiveLocale, MEAL_SLOT_OPTIONS } from '@shared/components';
 import { ZenAlert } from '@ui/alert';
 import { ZenBadge } from '@ui/badge';
 import { ZenButton } from '@ui/button';
 import { ZenIcon } from '@ui/icon';
 import { HistoryIcon, RepeatIcon } from '@ui/icon/icons';
 import { ZenPageHeader } from '@ui/page-header';
+import { ZenToastService } from '@ui/toast';
+import { firstValueFrom } from 'rxjs';
 
 import { AuthStore } from '@/core/auth';
 import { RecipesApiService } from '@/features/recipes';
@@ -18,7 +20,6 @@ import { DayStrip, type DayStripDay } from './components/day-strip/day-strip';
 import { MealSlotSection } from './components/meal-slot-section/meal-slot-section';
 import { WeekNavigator } from './components/week-navigator/week-navigator';
 import {
-  diffInDays,
   isoWeekStartString,
   isValidDateString,
   parseLocalDateString,
@@ -28,6 +29,7 @@ import {
 } from './models/meal-plan-date';
 import { formatDayOfMonth, formatFullDayHeading, formatWeekdayShort, formatWeekRange } from './models/meal-plan-format';
 import { AddMealToSlotDialogService } from './services/add-meal-to-slot-dialog.service';
+import { MealPlansApiService } from './services/meal-plans-api.service';
 import { RepeatDayDialogService } from './services/repeat-day-dialog.service';
 import { MealPlanStore } from './store/meal-plan.store';
 interface SlotSection {
@@ -79,7 +81,7 @@ export default class MealPlanView {
   protected readonly showTodayButton = computed(() => this.selectedDate() !== this.today());
 
   protected readonly canRepeatDay = computed(
-    () => diffInDays(this.selectedDate(), this.today()) > 0 && this.store.dayEntries(this.selectedDate()).length > 0
+    () => this.isPastWeek() && this.store.dayEntries(this.selectedDate()).length > 0
   );
 
   protected readonly weekLabel = computed(() => formatWeekRange(this.weekStart(), this.locale()));
@@ -109,10 +111,7 @@ export default class MealPlanView {
 
   protected readonly recipesById = signal<Readonly<Record<string, RecipeResponse>>>({});
 
-  protected readonly locale = computed(() => {
-    void this.#transloco.activeLang();
-    return this.#transloco.getActiveLang();
-  });
+  protected readonly locale = injectActiveLocale();
 
   readonly #authStore = inject(AuthStore);
   readonly #router = inject(Router);
@@ -121,8 +120,10 @@ export default class MealPlanView {
     initialValue: this.#route.snapshot.queryParamMap,
   });
   readonly #recipesApi = inject(RecipesApiService);
+  readonly #mealPlansApi = inject(MealPlansApiService);
   readonly #addMealDialog = inject(AddMealToSlotDialogService);
   readonly #repeatDayDialog = inject(RepeatDayDialogService);
+  readonly #toast = inject(ZenToastService);
   readonly #transloco = inject(TranslocoService);
 
   constructor() {
@@ -166,7 +167,18 @@ export default class MealPlanView {
   protected async repeatSelectedDay(): Promise<void> {
     const targetDate = todayLocalString();
     const params = { sourceDate: this.selectedDate(), targetDate };
-    if (this.store.dayEntries(targetDate).length > 0) {
+    const targetWeekStart = isoWeekStartString(targetDate);
+    let targetHasMeals = this.store.dayEntries(targetDate).length > 0;
+    if (this.store.weekStart() !== targetWeekStart) {
+      try {
+        const targetWeekEntries = await firstValueFrom(this.#mealPlansApi.listWeek(targetWeekStart));
+        targetHasMeals = targetWeekEntries.some(entry => entry.planDate === targetDate);
+      } catch {
+        this.#toast.error(this.#transloco.translate('ERRORS.MEAL_PLAN_LOAD_FAILED'));
+        return;
+      }
+    }
+    if (targetHasMeals) {
       const mode = await this.#repeatDayDialog.open().closed;
       if (!mode) return;
       this.store.repeatDay({ ...params, mode });

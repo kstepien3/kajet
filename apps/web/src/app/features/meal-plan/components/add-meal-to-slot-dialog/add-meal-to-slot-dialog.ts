@@ -4,10 +4,12 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import type { RecipeResponse } from '@kajet/shared-contracts';
 import { MealSlotSchema } from '@kajet/shared-contracts';
 import { RecipePhoto } from '@shared/components';
+import { ZenButton } from '@ui/button';
 import { ZEN_DIALOG_DATA, ZEN_DIALOG_REF, type ZenDialogRef } from '@ui/dialog';
 import { ZenIcon } from '@ui/icon';
 import { ClockIcon, SearchIcon } from '@ui/icon/icons';
 import { ZenInput } from '@ui/input';
+import { ZenSegmented, ZenSegmentedItem } from '@ui/segmented';
 
 import { RecipesApiService } from '@/features/recipes';
 
@@ -16,11 +18,11 @@ import type { AddMealToSlotData } from './add-meal-to-slot-dialog.types';
 
 /**
  * Recipe picker for one Meal Slot of one day (Slice 4A scope: Recipes tab only —
- * Link / Manual / PDF / Photo tabs and Quick Kcal arrive in later slices).
+ * Compound Meal and Quick Kcal tabs arrive in Slice 4B/4C).
  */
 @Component({
   selector: 'app-add-meal-to-slot-dialog',
-  imports: [TranslocoPipe, RecipePhoto, ZenIcon, ZenInput],
+  imports: [TranslocoPipe, RecipePhoto, ZenButton, ZenIcon, ZenInput, ZenSegmented, ZenSegmentedItem],
   templateUrl: './add-meal-to-slot-dialog.html',
   styleUrl: './add-meal-to-slot-dialog.scss',
 })

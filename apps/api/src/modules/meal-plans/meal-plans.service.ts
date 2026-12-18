@@ -1,10 +1,11 @@
 import { PrismaService, toPrismaJson } from '@core/index';
-import type {
-  CreateMealPlanEntryInput,
-  MealPlanEntryResponse,
-  MealPlanWeekQuery,
-  RepeatDayInput,
-  UpdateMealPlanEntryInput,
+import {
+  type CreateMealPlanEntryInput,
+  type MealPlanEntryResponse,
+  mealPlanEntryShapeCount,
+  type MealPlanWeekQuery,
+  type RepeatDayInput,
+  type UpdateMealPlanEntryInput,
 } from '@kajet/shared-contracts';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 
@@ -71,10 +72,11 @@ export class MealPlansService {
 
     const nextRecipeId = input.recipeId !== undefined ? input.recipeId : existing.recipeId;
     const nextCustomLabel = input.customLabel ?? existing.customLabel;
-    const nextShapeCount =
-      (nextRecipeId !== null ? 1 : 0) +
-      (Array.isArray(existing.components) && existing.components.length > 0 ? 1 : 0) +
-      (existing.quickMacros !== null ? 1 : 0);
+    const nextShapeCount = mealPlanEntryShapeCount({
+      recipeId: nextRecipeId,
+      components: Array.isArray(existing.components) ? existing.components : null,
+      quickMacros: existing.quickMacros,
+    });
     if (nextShapeCount === 0 && !nextCustomLabel) {
       throw new BadRequestException(
         'MealPlanEntry requires recipeId, components, quickMacros, or customLabel (deleted-recipe history)'

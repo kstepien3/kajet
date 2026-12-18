@@ -51,8 +51,8 @@ describe('MealCard', () => {
 
     expect(el.querySelector('[data-testid="meal-card-title"]')?.textContent?.trim()).toBe('Shakshuka with Feta');
     expect(el.querySelector('[data-testid="meal-cook-value"]')?.textContent?.trim()).toContain('2');
-    // Yield metadata drives the unit noun; piecesPerPortion appends the total piece count.
-    expect(el.querySelector('[data-testid="meal-cook-value"]')?.textContent?.trim()).toBe('2 2 portions (2 pcs)');
+    // Yield metadata is preserved at baseServings; piecesPerPortion appends the total piece count.
+    expect(el.querySelector('[data-testid="meal-cook-value"]')?.textContent?.trim()).toBe('2 portions (2 pcs)');
     expect(el.querySelector('[data-testid="meal-eat-row"]')).toBeNull();
     expect(el.textContent).not.toContain('kcal');
     expect(el.querySelector('[data-testid="meal-card-cook"]')).not.toBeNull();
@@ -66,6 +66,14 @@ describe('MealCard', () => {
     expect(eatRow).not.toBeNull();
     expect(el.querySelector('[data-testid="meal-eat-value"]')?.textContent?.trim()).toBe('1 por.');
     expect(el.querySelector('[data-testid="macro-pill"]')?.textContent).toContain('390 kcal');
+    httpTesting.verify();
+  });
+
+  it('should display direct non-portion Eat Units without double-converting', async () => {
+    const { el, httpTesting } = await setup({ appMode: 'macro' }, { eatUnit: 'g', eatPortions: 350, cookPortions: 3 });
+
+    expect(el.querySelector('[data-testid="meal-cook-value"]')?.textContent?.trim()).toBe('3 portions (3 pcs)');
+    expect(el.querySelector('[data-testid="meal-eat-value"]')?.textContent?.trim()).toBe('350 g');
     httpTesting.verify();
   });
 

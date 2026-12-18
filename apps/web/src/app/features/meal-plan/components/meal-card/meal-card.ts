@@ -1,10 +1,17 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import { convertEatAmount, formatConvertedEatAmount, getDirectEatStep } from '@kajet/nutrition-engine';
+import { convertEatAmount, getDirectEatStep } from '@kajet/nutrition-engine';
 import type { MealPlanEntryResponse, RecipeResponse } from '@kajet/shared-contracts';
 import { EatUnitSchema } from '@kajet/shared-contracts';
-import { eatUnitOptions, MacroPill, RecipePhoto } from '@shared/components';
+import {
+  createMeasureFormatter,
+  eatUnitLabelKey,
+  eatUnitOptions,
+  injectActiveLocale,
+  MacroPill,
+  RecipePhoto,
+} from '@shared/components';
 import { ZenBadge } from '@ui/badge';
 import { ZenButton } from '@ui/button';
 import { ZenIcon } from '@ui/icon';
@@ -14,7 +21,6 @@ import { ZenSelect } from '@ui/select';
 import { AudioCueService, CookingPaths } from '@/features/cooking';
 
 import { MealPlanPaths } from '../../meal-plan.paths';
-import { createMeasureFormatter } from '../../models/meal-plan-format';
 import { MealPlanStore } from '../../store/meal-plan.store';
 import { MealMoreMenu } from '../meal-more-menu/meal-more-menu';
 
@@ -49,10 +55,7 @@ export class MealCard {
   protected readonly plusIcon = PlusIcon;
   protected readonly trashIcon = Trash2Icon;
 
-  protected readonly locale = computed(() => {
-    void this.#transloco.activeLang();
-    return this.#transloco.getActiveLang();
-  });
+  protected readonly locale = injectActiveLocale();
 
   protected readonly fmt = computed(() => createMeasureFormatter(this.locale()));
 
@@ -66,33 +69,22 @@ export class MealCard {
   });
 
   /**
-   * Cook Portions display preserving the recipe's yield metadata: the `yieldLabel` acts as
-   * the unit noun when present, and `piecesPerPortion` appends a `(N pcs)` total.
+   * Cook Portions display preserving the recipe's yield metadata at `baseServings`
+   * (e.g. `1 tray (8 pcs)` or `2 bowls (2 pcs)`); stepped counts fall back to the
+   * formatted portion count + unit with the optional `(N pcs)` total.
    */
   protected readonly cookDisplay = computed(() => {
     const entry = this.entry();
-    const value = this.fmt()(entry.cookPortions);
     const recipe = this.recipe();
-    if (!recipe) return value;
-    const noun = this.#cookNoun(recipe);
-    const pieces = recipe.unitConversions.piecesPerPortion;
-    const piecesSuffix =
-      typeof pieces === 'number' && pieces > 0
-        ? ` (${this.fmt()(entry.cookPortions * pieces)} ${this.#transloco.translate('RECIPES.UNIT_PIECE')})`
-        : '';
-    return `${value} ${noun}${piecesSuffix}`;
+    const value = this.fmt()(entry.cookPortions);
+    return recipe ? this.#formatCookDisplay(entry.cookPortions, value, recipe) : value;
   });
 
   protected readonly eatDisplay = computed(() => {
     const entry = this.entry();
-    const recipe = this.recipe();
-    if (!recipe) return this.fmt()(entry.eatPortions);
-    return formatConvertedEatAmount(entry.eatPortions, entry.eatUnit, recipe.unitConversions, {
-      portion: this.#transloco.translate('RECIPES.UNIT_PORTION'),
-      piece: this.#transloco.translate('RECIPES.UNIT_PIECE'),
-      g: this.#transloco.translate('RECIPES.UNIT_G'),
-      ml: this.#transloco.translate('RECIPES.UNIT_ML'),
-    });
+    const value = this.fmt()(entry.eatPortions);
+    if (!this.recipe()) return value;
+    return `${value} ${this.#transloco.translate(eatUnitLabelKey(entry.eatUnit))}`;
   });
 
   readonly #store = inject(MealPlanStore);
@@ -150,9 +142,17 @@ export class MealCard {
     });
   }
 
-  #cookNoun(recipe: RecipeResponse): string {
+  #formatCookDisplay(cookPortions: number, formattedCount: string, recipe: RecipeResponse): string {
+    const pieces = recipe.unitConversions.piecesPerPortion;
+    const piecesSuffix =
+      typeof pieces === 'number' && pieces > 0
+        ? ` (${this.fmt()(cookPortions * pieces)} ${this.#transloco.translate(eatUnitLabelKey('piece'))})`
+        : '';
     const yieldLabel = recipe.unitConversions.yieldLabel?.trim();
-    if (yieldLabel) return yieldLabel;
-    return this.#transloco.translate('MEAL_PLAN.COOK_PORTIONS_UNIT');
+    if (yieldLabel && cookPortions === recipe.baseServings) {
+      return yieldLabel.includes('(') ? yieldLabel : `${yieldLabel}${piecesSuffix}`;
+    }
+    const unit = this.#transloco.translate('MEAL_PLAN.COOK_PORTIONS_UNIT');
+    return `${formattedCount} ${unit}${piecesSuffix}`;
   }
 }

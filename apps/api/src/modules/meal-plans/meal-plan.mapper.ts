@@ -1,4 +1,4 @@
-import { resolveEatPortionMultiplier } from '@kajet/nutrition-engine';
+import { calculateRecipeMealMacros } from '@kajet/nutrition-engine';
 import {
   CompoundMealComponentSchema,
   type EatUnit as ContractEatUnit,
@@ -90,19 +90,6 @@ function parseComponentsJson(value: Prisma.JsonValue): MealPlanEntryResponse['co
 
 const ZERO_MACROS: MacroProfile = { kcal: 0, proteinG: 0, carbsG: 0, fatG: 0 };
 
-function roundMacro(value: number): number {
-  return Math.round(value * 10) / 10;
-}
-
-function scaleMacros(macros: MacroProfile, multiplier: number): MacroProfile {
-  return {
-    kcal: Math.round(macros.kcal * multiplier),
-    proteinG: roundMacro(macros.proteinG * multiplier),
-    carbsG: roundMacro(macros.carbsG * multiplier),
-    fatG: roundMacro(macros.fatG * multiplier),
-  };
-}
-
 /**
  * Personal macros for one entry: recipe per-portion macros scaled by
  * `eatPortions`/`eatUnit`. `Eating Out` entries zero out (matching
@@ -121,12 +108,7 @@ export function computeEntryMacros(record: MealPlanEntryRecord): MacroProfile | 
   const conversions = UnitConversionsSchema.parse(record.recipe?.unitConversions ?? {});
 
   try {
-    const multiplier = resolveEatPortionMultiplier(
-      record.eatPortions,
-      EAT_UNIT_TO_CONTRACT[record.eatUnit],
-      conversions
-    );
-    return scaleMacros(macros, multiplier);
+    return calculateRecipeMealMacros(macros, record.eatPortions, EAT_UNIT_TO_CONTRACT[record.eatUnit], conversions);
   } catch {
     return null;
   }

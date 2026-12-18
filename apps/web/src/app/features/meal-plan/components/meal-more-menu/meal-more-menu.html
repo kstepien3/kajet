@@ -9,7 +9,7 @@
     (click)="toggle()"
   >
     <zen-icon [icon]="moreIcon" [size]="16" />
-    <span class="more-label">{{ 'MEAL_PLAN.MORE' | transloco }}</span>
+    <span>{{ 'MEAL_PLAN.MORE' | transloco }}</span>
   </button>
 
   @if (open()) {
@@ -20,6 +20,8 @@
           data-testid="meal-more-eating-out"
           role="menuitem"
           type="button"
+          variant="ghost"
+          zen-button
           (click)="onToggleEatingOut()"
         >
           <zen-icon [icon]="utensilsIcon" [size]="16" />
@@ -27,10 +29,13 @@
         </button>
       }
       <button
-        class="more-menu-item is-danger"
+        class="more-menu-item"
+        color="danger"
         data-testid="meal-more-remove"
         role="menuitem"
         type="button"
+        variant="ghost"
+        zen-button
         (click)="onRemove()"
       >
         <zen-icon [icon]="trashIcon" [size]="16" />
