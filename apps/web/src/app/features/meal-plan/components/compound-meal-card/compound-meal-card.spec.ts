@@ -69,6 +69,36 @@ describe('CompoundMealCard', () => {
     httpTesting.verify();
   });
 
+  it('should prefer live recipe macros over a stale stored snapshot for recipe-linked components', async () => {
+    const recipe = createMockRecipe({
+      cachedPerPortionMacros: { kcal: 240, proteinG: 9.8, carbsG: 37.8, fatG: 5.5 },
+      unitConversions: { gramsPerPortion: 250 },
+    });
+    const entry = createMockCompoundEntry({
+      components: [
+        {
+          id: 'comp-oats',
+          label: 'Overnight Oats',
+          eatGrams: 250,
+          stepGrams: 25,
+          recipeId: recipe.id,
+          // Stale snapshot the live recipe macros must override — the API mapper's policy.
+          macrosPer100g: { kcal: 1, proteinG: 1, carbsG: 1, fatG: 1 },
+        },
+      ],
+    });
+    const { fixture, el, httpTesting } = await setup({}, true);
+    fixture.componentRef.setInput('entry', entry);
+    fixture.componentRef.setInput('recipesById', { [recipe.id]: recipe });
+    fixture.detectChanges();
+
+    // Live: 240/9.8/37.8/5.5 per 250 g -> 96/3.92/15.12/2.2 per 100 g, x 2.5 portions = 240 kcal.
+    // The stale snapshot would instead render 3 kcal.
+    const pill = el.querySelector('[data-testid="compound-row-comp-oats"] app-macro-pill');
+    expect(pill?.textContent).toContain('240 kcal');
+    httpTesting.verify();
+  });
+
   it('should step component grams through the store and clamp the decrease at the step', async () => {
     const entry = createMockCompoundEntry({
       components: [
@@ -117,7 +147,9 @@ describe('CompoundMealCard', () => {
 
     const cook = el.querySelector<HTMLButtonElement>('[data-testid="compound-card-cook"]');
     expect(cook?.disabled).toBe(true);
-    expect(el.querySelector('[data-testid="compound-cook-hint"]')).not.toBeNull();
+    expect(el.querySelector('[data-testid="compound-cook-hint"]')?.textContent?.trim()).toBe(
+      'No component links a recipe, so Cooking Mode is unavailable.'
+    );
     httpTesting.verify();
   });
 
@@ -186,12 +218,22 @@ describe('CompoundMealCard', () => {
   });
 
   it('should hide the components panel and disable Cook while eating out', async () => {
-    const { el, httpTesting } = await setup({ eatingOut: true });
+    const entry = createMockCompoundEntry({
+      eatingOut: true,
+      components: [{ id: 'comp-goulash', label: 'Beef goulash', eatGrams: 200, stepGrams: 50, recipeId: GOULASH.id }],
+    });
+    const { fixture, el, httpTesting } = await setup();
+    fixture.componentRef.setInput('entry', entry);
+    fixture.componentRef.setInput('recipesById', { [GOULASH.id]: GOULASH });
+    fixture.detectChanges();
 
     expect(el.querySelector('[data-testid="compound-eating-out-note"]')).not.toBeNull();
     expect(el.querySelector('.components-panel')).toBeNull();
     expect(el.querySelector<HTMLButtonElement>('[data-testid="compound-card-cook"]')?.disabled).toBe(true);
-    expect(el.querySelector('[data-testid="compound-cook-hint"]')).toBeNull();
+    // Eating Out explains the disabled Cook button even though a component links a recipe.
+    expect(el.querySelector('[data-testid="compound-cook-hint"]')?.textContent?.trim()).toBe(
+      'Cooking Mode is unavailable while this meal is marked as Eating Out.'
+    );
     httpTesting.verify();
   });
 

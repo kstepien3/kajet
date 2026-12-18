@@ -142,7 +142,11 @@
     />
   </div>
 
-  @if (!isEatingOut() && recipeLinks().length === 0) {
+  @if (isEatingOut()) {
+    <p class="cook-hint" data-testid="compound-cook-hint">
+      {{ 'MEAL_PLAN.COMPOUND_COOK_HINT_EATING_OUT' | transloco }}
+    </p>
+  } @else if (recipeLinks().length === 0) {
     <p class="cook-hint" data-testid="compound-cook-hint">{{ 'MEAL_PLAN.COMPOUND_COOK_HINT' | transloco }}</p>
   }
 </article>

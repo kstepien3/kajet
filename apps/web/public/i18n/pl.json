@@ -189,6 +189,7 @@
     "COMPONENT_STEP_GRAMS": "Krok",
     "COMPOUND_BADGE": "Posiłek złożony ({{count}})",
     "COMPOUND_COOK_HINT": "Żaden składnik nie ma podpiętego przepisu — Gotowanie jest niedostępne.",
+    "COMPOUND_COOK_HINT_EATING_OUT": "Gotowanie jest niedostępne, gdy posiłek jest oznaczony jako jedzenie na mieście.",
     "COMPOUND_DEFAULT_LABEL": "Posiłek złożony",
     "COMPOUND_LABEL_LABEL": "Nazwa posiłku",
     "COMPOUND_MACROS_HINT": "Nie udało się automatycznie wywnioskować makroskładników na 100 g — wpisz je ręcznie.",

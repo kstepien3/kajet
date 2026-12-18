@@ -24,6 +24,8 @@ export interface EntryPatchMachine {
   /** Last confirmed server state per entry id — the rollback target for failed mutations. */
   serverById: Map<string, MealPlanEntryResponse>;
   syncServerSnapshot: (list: readonly MealPlanEntryResponse[]) => void;
+  /** Records `entry` as the latest confirmed server state (the rollback target) for its id. */
+  confirmServer: (entry: MealPlanEntryResponse) => void;
   cancelPending: (id: string) => void;
   queueOptimisticPatch: (id: string, next: MealPlanEntryResponse, payload: UpdateMealPlanEntryInput) => void;
 }

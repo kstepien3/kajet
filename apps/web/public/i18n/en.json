@@ -189,6 +189,7 @@
     "COMPONENT_STEP_GRAMS": "Step",
     "COMPOUND_BADGE": "Compound meal ({{count}})",
     "COMPOUND_COOK_HINT": "No component links a recipe, so Cooking Mode is unavailable.",
+    "COMPOUND_COOK_HINT_EATING_OUT": "Cooking Mode is unavailable while this meal is marked as Eating Out.",
     "COMPOUND_DEFAULT_LABEL": "Compound meal",
     "COMPOUND_LABEL_LABEL": "Meal name",
     "COMPOUND_MACROS_HINT": "Macros per 100 g could not be derived automatically — enter them by hand.",

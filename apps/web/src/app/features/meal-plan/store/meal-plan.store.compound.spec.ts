@@ -6,6 +6,9 @@ import type { MealPlanEntryResponse } from '@kajet/shared-contracts';
 import { ZenToastService } from '@ui/toast';
 import { vi } from 'vitest';
 
+import { createMockRecipe } from '@/features/recipes/testing/mock-recipe';
+
+import { resolveComponentMacrosPer100g } from '../models/compound-meal.form';
 import { createMockCompoundEntry, createMockMealPlanEntry } from '../testing/mock-meal-plan-entry';
 import { MealPlanStore } from './meal-plan.store';
 
@@ -263,6 +266,90 @@ describe('MealPlanStore compound meals', () => {
       loadCompound(store);
 
       expect(store.dayMacros('2026-12-14')).toEqual(calculateCompoundMealMacros(compound.components ?? []));
+      httpTesting.verify();
+    });
+
+    it('should contribute live recipe macros for recipe-linked components without a snapshot', () => {
+      const { store, httpTesting } = setup();
+      const recipe = createMockRecipe({
+        cachedPerPortionMacros: { kcal: 240, proteinG: 9.8, carbsG: 37.8, fatG: 5.5 },
+        unitConversions: { gramsPerPortion: 250 },
+      });
+      const entry = createMockCompoundEntry({
+        components: [
+          { id: 'comp-oats', label: 'Overnight Oats', eatGrams: 250, stepGrams: 25, recipeId: recipe.id },
+          {
+            id: 'comp-potatoes',
+            label: 'Boiled potatoes',
+            eatGrams: 200,
+            stepGrams: 50,
+            macrosPer100g: { kcal: 77, proteinG: 2, carbsG: 17, fatG: 0.1 },
+          },
+        ],
+      });
+      loadCompound(store, entry);
+
+      // Live oats: 240/9.8/37.8/5.5 per 250 g -> 96/3.92/15.12/2.2 per 100 g -> x 250 g
+      // = 240/9.8/37.8/5.5; potatoes 200 g = 154/4/34/0.2. Sum: 394/13.8/71.8/5.7.
+      expect(store.dayMacros('2026-12-14', { [recipe.id]: recipe })).toEqual({
+        kcal: 394,
+        proteinG: 13.8,
+        carbsG: 71.8,
+        fatG: 5.7,
+      });
+      httpTesting.verify();
+    });
+
+    it('should contribute zero for a recipe-linked component without a snapshot when the recipe is unresolvable', () => {
+      const { store, httpTesting } = setup();
+      const recipe = createMockRecipe({
+        cachedPerPortionMacros: { kcal: 240, proteinG: 9.8, carbsG: 37.8, fatG: 5.5 },
+        unitConversions: { gramsPerPortion: 250 },
+      });
+      const entry = createMockCompoundEntry({
+        components: [
+          { id: 'comp-oats', label: 'Overnight Oats', eatGrams: 250, stepGrams: 25, recipeId: recipe.id },
+          {
+            id: 'comp-potatoes',
+            label: 'Boiled potatoes',
+            eatGrams: 200,
+            stepGrams: 50,
+            macrosPer100g: { kcal: 77, proteinG: 2, carbsG: 17, fatG: 0.1 },
+          },
+        ],
+      });
+      loadCompound(store, entry);
+
+      // No catalogue passed: the linked component contributes zero, potatoes still count.
+      expect(store.dayMacros('2026-12-14')).toEqual({ kcal: 154, proteinG: 4, carbsG: 34, fatG: 0.2 });
+      httpTesting.verify();
+    });
+
+    it('should equal the card per-entry total for a fixture entry mixing live and snapshot macros', () => {
+      const { store, httpTesting } = setup();
+      const recipe = createMockRecipe({
+        cachedPerPortionMacros: { kcal: 240, proteinG: 9.8, carbsG: 37.8, fatG: 5.5 },
+        unitConversions: { gramsPerPortion: 250 },
+      });
+      const entry = createMockCompoundEntry({
+        components: [
+          { id: 'comp-oats', label: 'Overnight Oats', eatGrams: 250, stepGrams: 25, recipeId: recipe.id },
+          ...(compound.components ?? []),
+        ],
+      });
+      loadCompound(store, entry);
+      const recipesById = { [recipe.id]: recipe };
+
+      // The card's `totalMacros` formula: every component resolved through the shared
+      // policy (live recipe macros first, stored snapshot fallback), then summed.
+      const cardTotal = calculateCompoundMealMacros(
+        (entry.components ?? []).map(component => ({
+          eatGrams: component.eatGrams,
+          macrosPer100g: resolveComponentMacrosPer100g(component, recipesById),
+        }))
+      );
+
+      expect(store.dayMacros('2026-12-14', recipesById)).toEqual(cardTotal);
       httpTesting.verify();
     });
 

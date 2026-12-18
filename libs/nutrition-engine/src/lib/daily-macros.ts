@@ -1,5 +1,5 @@
 import { resolvePiecesPerPortion, roundTo } from './internal.js';
-import { sumMacros } from './scaling.js';
+import { calculateMacrosFromPer100, sumMacros } from './scaling.js';
 import type {
   CompoundMealMacroComponent,
   DailyMacroEntry,
@@ -101,17 +101,23 @@ export function availableEatUnits(conversions: UnitConversionTable): readonly Ea
   return units;
 }
 
-/** Scales one component's macros to its eaten grams, zeroing non-finite macro fields. */
+/**
+ * Scales one component's macros to its eaten grams via `calculateMacrosFromPer100`,
+ * zeroing non-finite macro fields first so the never-NaN contract of
+ * `calculateCompoundMealMacros` holds.
+ */
 function scaleComponentMacros(macros: MacroTotals | null | undefined, eatGrams: number): MacroTotals | null {
   if (!macros || !Number.isFinite(eatGrams) || eatGrams < 0) return null;
 
-  const factor = eatGrams / 100;
-  return {
-    kcal: Number.isFinite(macros.kcal) ? Math.round(macros.kcal * factor) : 0,
-    proteinG: Number.isFinite(macros.proteinG) ? roundTo(macros.proteinG * factor, 1) : 0,
-    carbsG: Number.isFinite(macros.carbsG) ? roundTo(macros.carbsG * factor, 1) : 0,
-    fatG: Number.isFinite(macros.fatG) ? roundTo(macros.fatG * factor, 1) : 0,
-  };
+  return calculateMacrosFromPer100(
+    {
+      kcal: Number.isFinite(macros.kcal) ? macros.kcal : 0,
+      proteinG: Number.isFinite(macros.proteinG) ? macros.proteinG : 0,
+      carbsG: Number.isFinite(macros.carbsG) ? macros.carbsG : 0,
+      fatG: Number.isFinite(macros.fatG) ? macros.fatG : 0,
+    },
+    eatGrams
+  );
 }
 
 /**

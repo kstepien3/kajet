@@ -1,4 +1,8 @@
-import { calculateCompoundMealMacros, calculateRecipeMealMacros } from '@kajet/nutrition-engine';
+import {
+  calculateCompoundMealMacros,
+  calculateRecipeMealMacros,
+  macrosPer100gFromPortion,
+} from '@kajet/nutrition-engine';
 import {
   type CompoundMealComponent,
   CompoundMealComponentSchema,
@@ -124,7 +128,8 @@ export function collectComponentReferenceIds(components: readonly CompoundMealCo
 }
 
 /**
- * Derives a referenced recipe's per-100g macros: `cachedPerPortionMacros` scaled by
+ * Derives a referenced recipe's per-100g macros via the engine's shared
+ * `macrosPer100gFromPortion`: `cachedPerPortionMacros` scaled by
  * `100 / unitConversions.gramsPerPortion`. Returns `null` when either the cached
  * macros or a positive `gramsPerPortion` is missing, so callers can fall back.
  */
@@ -136,15 +141,8 @@ function macrosPer100gFromRecipe(source: ComponentRecipeMacroSource | undefined)
 
   const conversions = UnitConversionsSchema.safeParse(source.unitConversions ?? {});
   const gramsPerPortion = conversions.success ? conversions.data.gramsPerPortion : undefined;
-  if (!gramsPerPortion || gramsPerPortion <= 0) return null;
 
-  const factor = 100 / gramsPerPortion;
-  return {
-    kcal: cachedMacros.data.kcal * factor,
-    proteinG: cachedMacros.data.proteinG * factor,
-    carbsG: cachedMacros.data.carbsG * factor,
-    fatG: cachedMacros.data.fatG * factor,
-  };
+  return macrosPer100gFromPortion(cachedMacros.data, gramsPerPortion);
 }
 
 /**

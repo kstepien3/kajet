@@ -17,7 +17,7 @@ import { ChefHatIcon, MinusIcon, PlusIcon } from '@ui/icon/icons';
 import { AudioCueService, CookingPaths } from '@/features/cooking';
 
 import { MealPlanPaths } from '../../meal-plan.paths';
-import { deriveCompoundCustomLabel, macrosPer100gFromRecipe } from '../../models/compound-meal.form';
+import { deriveCompoundCustomLabel, resolveComponentMacrosPer100g } from '../../models/compound-meal.form';
 import { createMeasureFormatter } from '../../models/meal-plan-format';
 import { CompoundMealBuilderDialogService } from '../../services/compound-meal-builder-dialog.service';
 import { MealPlanStore } from '../../store/meal-plan.store';
@@ -83,21 +83,16 @@ export class CompoundMealCard {
   protected readonly pickerOpen = signal(false);
 
   /**
-   * Per-100g macros for every component: the stored snapshot when present, else derived from the
-   * linked Recipe (the same derivation the API applies). Optimistic — follows gram steppers.
+   * Per-100g macros for every component under the shared policy (issue #53): live recipe
+   * macros first when the linked Recipe is resolvable, the stored snapshot as fallback,
+   * zero when neither resolves — the same policy the API mapper and the store's
+   * `dayMacros` apply. Optimistic — follows gram steppers.
    */
   protected readonly componentMacros = computed<Readonly<Record<string, MacroProfile | null>>>(() => {
     const byId = this.recipesById();
     const resolved: Record<string, MacroProfile | null> = {};
     for (const component of this.components()) {
-      const stored = component.macrosPer100g;
-      if (stored) {
-        resolved[component.id] = stored;
-        continue;
-      }
-      const recipeId = component.recipeId;
-      const recipe = recipeId ? byId[recipeId] : undefined;
-      resolved[component.id] = recipe ? macrosPer100gFromRecipe(recipe) : null;
+      resolved[component.id] = resolveComponentMacrosPer100g(component, byId);
     }
     return resolved;
   });

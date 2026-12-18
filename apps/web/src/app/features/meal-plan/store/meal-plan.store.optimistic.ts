@@ -40,6 +40,10 @@ export function createEntryPatchMachine(deps: EntryPatchMachineDeps): EntryPatch
     for (const entry of list) serverById.set(entry.id, entry);
   };
 
+  const confirmServer = (entry: MealPlanEntryResponse): void => {
+    serverById.set(entry.id, entry);
+  };
+
   const cancelPending = (id: string): void => {
     const current = pending.get(id);
     if (current?.timer) clearTimeout(current.timer);
@@ -96,5 +100,5 @@ export function createEntryPatchMachine(deps: EntryPatchMachineDeps): EntryPatch
     schedulePatch(id);
   };
 
-  return { serverById, syncServerSnapshot, cancelPending, queueOptimisticPatch };
+  return { serverById, syncServerSnapshot, confirmServer, cancelPending, queueOptimisticPatch };
 }
