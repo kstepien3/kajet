@@ -12,7 +12,7 @@ import {
   confirmDiscardCookingSession,
   CookingSessionStore,
 } from '@/features/cooking';
-import { ProfilePaths } from '@/features/profile';
+import { ProfilePaths } from '@/features/profile/profile.paths';
 import { AddRecipeDialogService } from '@/features/recipes';
 
 import { DESKTOP_NAV_ITEMS, MOBILE_BOTTOM_NAV_ITEMS } from './kajet-shell.constants';
