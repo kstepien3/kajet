@@ -7,6 +7,47 @@ import { createTypeScriptImportResolver } from 'eslint-import-resolver-typescrip
 import prettierRecommended from 'eslint-plugin-prettier/recommended';
 import baseConfig from '../../eslint.config.mjs';
 
+// Angular lifecycle hooks are banned app-wide: signals (`input`, `computed`,
+// `effect`, `linkedSignal`), `afterNextRender`/`afterEveryRender` and
+// `DestroyRef.onDestroy(...)` replace them. Enforced by the `no-restricted-syntax`
+// and `no-restricted-imports` entries in the non-spec `**/*.ts` block below.
+const ANGULAR_LIFECYCLE_HOOKS = [
+  'ngOnChanges',
+  'ngOnInit',
+  'ngDoCheck',
+  'ngAfterContentInit',
+  'ngAfterContentChecked',
+  'ngAfterViewInit',
+  'ngAfterViewChecked',
+  'ngOnDestroy',
+];
+
+const ANGULAR_LIFECYCLE_INTERFACES = [
+  'OnChanges',
+  'OnInit',
+  'DoCheck',
+  'AfterContentInit',
+  'AfterContentChecked',
+  'AfterViewInit',
+  'AfterViewChecked',
+  'OnDestroy',
+];
+
+// Shared by every `no-restricted-imports` entry below: flat config resolves a
+// rule last-wins per file, so a later block replaces (not extends) an earlier
+// one — the lists must be carried along wherever the rule is redefined.
+const RESTRICTED_IMPORT_PATHS = [
+  {
+    name: 'lucide-static',
+    message: 'Import icons via `@ui/icon/icons` instead, so the app bundles only the vendored SVGs.',
+  },
+  {
+    name: '@angular/core',
+    importNames: ANGULAR_LIFECYCLE_INTERFACES,
+    message: 'Angular lifecycle interfaces are banned. Use `effect()`, `afterNextRender()`, or `DestroyRef` instead.',
+  },
+];
+
 const ZERO_ARG_PROTOTYPE_METHODS = new Set([
   'entries',
   'join',
@@ -206,6 +247,42 @@ export default defineConfig([
     },
   },
   {
+    files: ['**/*.ts'],
+    // Mirrors the root config's production-code ignores (../../eslint.config.mjs)
+    // so test support files stay exempt from the bans below.
+    ignores: ['**/*.spec.ts', '**/*.test.ts', '**/*.e2e-spec.ts', '**/test-providers.ts', '**/src/generated/**'],
+    rules: {
+      // Flat config is last-wins per rule, so this block redefines both rules for
+      // its files and must carry the earlier definitions along: the root config's
+      // `as`-assertion ban and the lucide-static ban in the `**/*.ts` block above
+      // (RESTRICTED_IMPORT_PATHS). Keep the copied selectors in sync with root.
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'TSAsExpression:not([typeAnnotation.typeName.name="const"])',
+          message:
+            'Type assertions using "as" are not allowed in production code. Use explicit typing, a type guard, a typed helper, or satisfies.',
+        },
+        {
+          selector: 'TSTypeAssertion',
+          message:
+            'Angle-bracket type assertions are not allowed in production code. Use explicit typing, a type guard, a typed helper, or satisfies.',
+        },
+        {
+          selector: `MethodDefinition[key.name=/^(${ANGULAR_LIFECYCLE_HOOKS.join('|')})$/]`,
+          message:
+            'Angular lifecycle hooks are banned. Use signals (`input`, `computed`, `effect`, `linkedSignal`), `afterNextRender`/`afterEveryRender`, and `DestroyRef.onDestroy(...)` instead.',
+        },
+        {
+          selector: `TSClassImplements > Identifier[name=/^(${ANGULAR_LIFECYCLE_INTERFACES.join('|')})$/]`,
+          message:
+            'Do not implement Angular lifecycle interfaces. Use modern Angular primitives (signals, `DestroyRef`, `afterNextRender`) instead.',
+        },
+      ],
+      'no-restricted-imports': ['error', { paths: RESTRICTED_IMPORT_PATHS }],
+    },
+  },
+  {
     files: ['**/*.html'],
     extends: [prettierRecommended],
     plugins: {
@@ -268,6 +345,7 @@ export default defineConfig([
       'no-restricted-imports': [
         'error',
         {
+          paths: RESTRICTED_IMPORT_PATHS,
           patterns: [
             {
               group: ['@/features/*', '@/features/**'],

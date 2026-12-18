@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, input, OnInit, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { type FieldTree, form, FormField, FormRoot, submit } from '@angular/forms/signals';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
@@ -59,7 +59,7 @@ import { MealPlanStore } from '../../store/meal-plan.store';
   templateUrl: './compound-meal-builder-dialog.html',
   styleUrl: './compound-meal-builder-dialog.scss',
 })
-export class CompoundMealBuilderDialog implements OnInit {
+export class CompoundMealBuilderDialog {
   /** A create target or the entry being edited; passed via `options.inputs` by the dialog service. */
   readonly config = input.required<CompoundMealBuilderData>();
 
@@ -133,47 +133,8 @@ export class CompoundMealBuilderDialog implements OnInit {
         error: () => undefined,
       });
 
-    // Prefill label/macros/aisle when a Recipe/Product pick lands; user edits after
-    // the pick never re-trigger it because the guard keys on the picked source id.
-    effect(() => {
-      const rows = this.model().components;
-      let changed = false;
-      const next = rows.map(row => {
-        if (!row.sourceId || this.#appliedPrefill.get(row.id) === row.sourceId) return row;
-        if (row.source === 'recipe') {
-          const recipe = this.recipes().find(item => item.id === row.sourceId);
-          if (!recipe) return row;
-          this.#appliedPrefill.set(row.id, row.sourceId);
-          changed = true;
-          return applyRecipeToRow(row, recipe);
-        }
-        if (row.source === 'product') {
-          const product = this.products().find(item => item.id === row.sourceId);
-          if (!product) return row;
-          this.#appliedPrefill.set(row.id, row.sourceId);
-          changed = true;
-          return applyProductToRow(row, product);
-        }
-        return row;
-      });
-      if (changed) this.model.update(current => ({ ...current, components: next }));
-    });
-  }
-
-  ngOnInit(): void {
-    const config = this.config();
-    if (config.mode !== 'edit') return;
-    // Only compound entries are editable here; anything else closes the dialog.
-    if (config.entry.entryKind !== 'compound') {
-      queueMicrotask(() => this.#dialogRef.close());
-      return;
-    }
-    this.model.set(entryToBuilderModel(config.entry));
-    // Seed the prefill guard so Edit meal keeps the stored label/macros snapshot
-    // instead of re-deriving from the (possibly renamed) linked entities.
-    for (const row of this.model().components) {
-      if (row.sourceId) this.#appliedPrefill.set(row.id, row.sourceId);
-    }
+    effect(() => this.#applyRowPrefill());
+    effect(() => this.#seedEditModel());
   }
 
   protected setSource(idx: number, source: CompoundComponentSource): void {
@@ -207,6 +168,58 @@ export class CompoundMealBuilderDialog implements OnInit {
 
   protected close(): void {
     this.#dialogRef.close();
+  }
+
+  /**
+   * Prefill label/macros/aisle when a Recipe/Product pick lands; user edits after
+   * the pick never re-trigger it because the guard keys on the picked source id.
+   */
+  #applyRowPrefill(): void {
+    const rows = this.model().components;
+    let changed = false;
+    const next = rows.map(row => {
+      if (!row.sourceId || this.#appliedPrefill.get(row.id) === row.sourceId) return row;
+      if (row.source === 'recipe') {
+        const recipe = this.recipes().find(item => item.id === row.sourceId);
+        if (!recipe) return row;
+        this.#appliedPrefill.set(row.id, row.sourceId);
+        changed = true;
+        return applyRecipeToRow(row, recipe);
+      }
+      if (row.source === 'product') {
+        const product = this.products().find(item => item.id === row.sourceId);
+        if (!product) return row;
+        this.#appliedPrefill.set(row.id, row.sourceId);
+        changed = true;
+        return applyProductToRow(row, product);
+      }
+      return row;
+    });
+    if (changed) this.model.update(current => ({ ...current, components: next }));
+  }
+
+  /**
+   * Inputs land via `options.inputs` after the constructor, so the edit seed runs
+   * here instead of a lifecycle hook (banned by lint): the effect's first run
+   * happens once the `config` input has been set. It must only track `config` —
+   * reading the model back would re-run it on every user edit and re-seed over
+   * their changes.
+   */
+  #seedEditModel(): void {
+    const config = this.config();
+    if (config.mode !== 'edit') return;
+    // Only compound entries are editable here; anything else closes the dialog.
+    if (config.entry.entryKind !== 'compound') {
+      queueMicrotask(() => this.#dialogRef.close());
+      return;
+    }
+    const seeded = entryToBuilderModel(config.entry);
+    this.model.set(seeded);
+    // Seed the prefill guard so Edit meal keeps the stored label/macros snapshot
+    // instead of re-deriving from the (possibly renamed) linked entities.
+    for (const row of seeded.components) {
+      if (row.sourceId) this.#appliedPrefill.set(row.id, row.sourceId);
+    }
   }
 
   #persist(): void {
