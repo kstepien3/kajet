@@ -1,0 +1,148 @@
+<article class="compound-card surface-card" data-testid="compound-meal-card" [class.is-eating-out]="isEatingOut()">
+  <div class="compound-card-header">
+    <div class="compound-title-wrap">
+      <zen-badge class="compound-badge" color="success" data-testid="compound-badge" size="sm" variant="subtle">
+        {{ 'MEAL_PLAN.COMPOUND_BADGE' | transloco: { count: components().length } }}
+      </zen-badge>
+      <h3 class="compound-title" data-testid="compound-title">{{ titleLabel() }}</h3>
+      @if (isEatingOut()) {
+        <span class="compound-eating-out-note" data-testid="compound-eating-out-note">
+          {{ 'MEAL_PLAN.EATING_OUT_NOTE' | transloco }}
+        </span>
+      } @else if (isMacroMode()) {
+        @if (totalMacros(); as totals) {
+          <app-macro-pill class="compound-total-macros" [isMacroMode]="true" [macros]="totals" [portions]="1" />
+        }
+      }
+    </div>
+  </div>
+
+  @if (!isEatingOut()) {
+    <div class="components-panel">
+      <div class="portion-row">
+        <span class="portion-label">{{ 'MEAL_PLAN.COOK_PORTIONS_LABEL' | transloco }}</span>
+        <div class="stepper-group compact-controls">
+          <button
+            data-testid="compound-cook-decrease"
+            shape="square"
+            type="button"
+            variant="outline"
+            zen-button
+            [aria-label]="'MEAL_PLAN.COOK_DECREASE' | transloco"
+            [disabled]="cookDecreaseDisabled()"
+            (click)="decreaseCookPortions()"
+          >
+            <zen-icon [icon]="minusIcon" [size]="16" />
+          </button>
+          <span class="portion-value" data-testid="compound-cook-value">{{ cookDisplay() }}</span>
+          <button
+            data-testid="compound-cook-increase"
+            shape="square"
+            type="button"
+            variant="outline"
+            zen-button
+            [aria-label]="'MEAL_PLAN.COOK_INCREASE' | transloco"
+            (click)="increaseCookPortions()"
+          >
+            <zen-icon [icon]="plusIcon" [size]="16" />
+          </button>
+        </div>
+      </div>
+
+      <div class="component-rows">
+        @for (component of components(); track component.id) {
+          <div class="component-row" [attr.data-testid]="'compound-row-' + component.id">
+            <div class="component-info">
+              <span class="component-name" data-testid="compound-component-name">{{ component.label }}</span>
+              @if (isMacroMode()) {
+                <app-macro-pill
+                  class="component-macros"
+                  compact
+                  [isMacroMode]="true"
+                  [macros]="componentMacros()[component.id] ?? null"
+                  [portions]="component.eatGrams / 100"
+                />
+              }
+            </div>
+            <div class="stepper-group compact-controls">
+              <button
+                data-testid="compound-gram-decrease"
+                shape="square"
+                type="button"
+                variant="outline"
+                zen-button
+                [attr.aria-label]="component.label"
+                [disabled]="gramDecreaseDisabledByComponentId()[component.id]"
+                (click)="stepGrams(component.id, -1)"
+              >
+                <zen-icon [icon]="minusIcon" [size]="16" />
+              </button>
+              <span class="component-grams" data-testid="compound-gram-value">
+                {{ gramDisplays()[component.id] }} {{ 'MACROS.GRAM_UNIT' | transloco }}
+              </span>
+              <button
+                data-testid="compound-gram-increase"
+                shape="square"
+                type="button"
+                variant="outline"
+                zen-button
+                [attr.aria-label]="component.label"
+                (click)="stepGrams(component.id, 1)"
+              >
+                <zen-icon [icon]="plusIcon" [size]="16" />
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  }
+
+  <div class="compound-card-footer">
+    <div class="cook-wrap">
+      <button
+        class="compound-cook-button"
+        color="primary"
+        data-testid="compound-card-cook"
+        size="lg"
+        type="button"
+        variant="solid"
+        zen-button
+        [disabled]="cookDisabled()"
+        (click)="onCookClick()"
+      >
+        <zen-icon [icon]="chefHatIcon" [size]="18" />
+        <span>{{ 'MEAL_PLAN.COOK' | transloco }}</span>
+      </button>
+
+      @if (pickerOpen()) {
+        <div class="cook-picker" data-testid="compound-cook-picker" role="menu">
+          <p class="cook-picker-title">{{ 'MEAL_PLAN.COOK_PICKER_TITLE' | transloco }}</p>
+          @for (link of recipeLinks(); track link.component.id) {
+            <button
+              class="cook-picker-item"
+              data-testid="compound-cook-picker-item"
+              role="menuitem"
+              type="button"
+              (click)="pickCookRecipe(link)"
+            >
+              {{ link.recipe.title }}
+            </button>
+          }
+        </div>
+      }
+    </div>
+    <app-meal-more-menu
+      [allowEatingOut]="true"
+      [allowEdit]="true"
+      [eatingOut]="isEatingOut()"
+      (edit)="editMeal()"
+      (remove)="removeEntry()"
+      (toggleEatingOut)="toggleEatingOut()"
+    />
+  </div>
+
+  @if (!isEatingOut() && recipeLinks().length === 0) {
+    <p class="cook-hint" data-testid="compound-cook-hint">{{ 'MEAL_PLAN.COMPOUND_COOK_HINT' | transloco }}</p>
+  }
+</article>

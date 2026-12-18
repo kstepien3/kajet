@@ -1,48 +1,91 @@
 <div class="add-meal-dialog">
-  <zen-segmented role="tablist" [attr.aria-label]="'MEAL_PLAN.ADD_MEAL_TABS_LABEL' | transloco">
-    <button active aria-selected="true" data-testid="add-meal-tab-recipes" role="tab" type="button" zen-segmented-item>
+  <zen-segmented
+    class="tab-bar"
+    data-testid="add-meal-tabs"
+    role="tablist"
+    [attr.aria-label]="'MEAL_PLAN.ADD_MEAL_TABS_LABEL' | transloco"
+    [columns]="2"
+  >
+    <button
+      data-testid="add-meal-tab-recipes"
+      role="tab"
+      type="button"
+      zen-segmented-item
+      [active]="activeTab() === 'recipes'"
+      [attr.aria-selected]="activeTab() === 'recipes'"
+      (click)="setTab('recipes')"
+    >
       {{ 'MEAL_PLAN.TAB_RECIPES' | transloco }}
+    </button>
+    <button
+      data-testid="add-meal-tab-compound"
+      role="tab"
+      type="button"
+      zen-segmented-item
+      [active]="activeTab() === 'compound'"
+      [attr.aria-selected]="activeTab() === 'compound'"
+      (click)="setTab('compound')"
+    >
+      {{ 'MEAL_PLAN.TAB_COMPOUND' | transloco }}
     </button>
   </zen-segmented>
 
-  <zen-input
-    data-testid="add-meal-search"
-    placeholder="{{ 'MEAL_PLAN.SEARCH_RECIPES' | transloco }}"
-    type="search"
-    [ariaLabel]="'MEAL_PLAN.SEARCH_RECIPES' | transloco"
-    [prefixIcon]="searchIcon"
-    [value]="search()"
-    (valueChange)="onSearchChange($event)"
-  />
+  @if (activeTab() === 'recipes') {
+    <zen-input
+      data-testid="add-meal-search"
+      placeholder="{{ 'MEAL_PLAN.SEARCH_RECIPES' | transloco }}"
+      type="search"
+      [ariaLabel]="'MEAL_PLAN.SEARCH_RECIPES' | transloco"
+      [prefixIcon]="searchIcon"
+      [value]="search()"
+      (valueChange)="onSearchChange($event)"
+    />
 
-  @if (isLoading()) {
-    <p class="dialog-status" data-testid="add-meal-loading">{{ 'MEAL_PLAN.LOADING_RECIPES' | transloco }}</p>
-  } @else if (filteredRecipes().length === 0) {
-    <p class="dialog-status" data-testid="add-meal-empty">{{ 'MEAL_PLAN.NO_RECIPES' | transloco }}</p>
+    @if (isLoading()) {
+      <p class="dialog-status" data-testid="add-meal-loading">{{ 'MEAL_PLAN.LOADING_RECIPES' | transloco }}</p>
+    } @else if (filteredRecipes().length === 0) {
+      <p class="dialog-status" data-testid="add-meal-empty">{{ 'MEAL_PLAN.NO_RECIPES' | transloco }}</p>
+    } @else {
+      <ul class="recipe-list">
+        @for (recipe of filteredRecipes(); track recipe.id) {
+          <li>
+            <button
+              class="recipe-row"
+              data-testid="add-meal-recipe-row"
+              size="lg"
+              type="button"
+              variant="outline"
+              zen-button
+              (click)="pickRecipe(recipe)"
+            >
+              <app-recipe-photo class="recipe-photo" [imageUrl]="recipe.imageUrl ?? null" [title]="recipe.title" />
+              <span class="recipe-title">{{ recipe.title }}</span>
+              @if (recipe.totalTimeMinutes !== undefined) {
+                <span class="recipe-time">
+                  <zen-icon [icon]="clockIcon" [size]="14" />
+                  {{ 'RECIPES.TOTAL_TIME_SHORT' | transloco: { min: recipe.totalTimeMinutes } }}
+                </span>
+              }
+            </button>
+          </li>
+        }
+      </ul>
+    }
   } @else {
-    <ul class="recipe-list">
-      @for (recipe of filteredRecipes(); track recipe.id) {
-        <li>
-          <button
-            class="recipe-row"
-            data-testid="add-meal-recipe-row"
-            size="lg"
-            type="button"
-            variant="outline"
-            zen-button
-            (click)="pickRecipe(recipe)"
-          >
-            <app-recipe-photo class="recipe-photo" [imageUrl]="recipe.imageUrl ?? null" [title]="recipe.title" />
-            <span class="recipe-title">{{ recipe.title }}</span>
-            @if (recipe.totalTimeMinutes !== undefined) {
-              <span class="recipe-time">
-                <zen-icon [icon]="clockIcon" [size]="14" />
-                {{ 'RECIPES.TOTAL_TIME_SHORT' | transloco: { min: recipe.totalTimeMinutes } }}
-              </span>
-            }
-          </button>
-        </li>
-      }
-    </ul>
+    <div class="compound-tab">
+      <button
+        class="compound-tab-button"
+        color="primary"
+        data-testid="add-meal-open-compound"
+        size="lg"
+        type="button"
+        variant="solid"
+        zen-button
+        (click)="openCompoundBuilder()"
+      >
+        <zen-icon [icon]="plusIcon" [size]="18" />
+        <span>{{ 'MEAL_PLAN.COMPOUND_TITLE_NEW' | transloco }}</span>
+      </button>
+    </div>
   }
 </div>

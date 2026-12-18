@@ -7,18 +7,20 @@ import { RecipePhoto } from '@shared/components';
 import { ZenButton } from '@ui/button';
 import { ZEN_DIALOG_DATA, ZEN_DIALOG_REF, type ZenDialogRef } from '@ui/dialog';
 import { ZenIcon } from '@ui/icon';
-import { ClockIcon, SearchIcon } from '@ui/icon/icons';
+import { ClockIcon, PlusIcon, SearchIcon } from '@ui/icon/icons';
 import { ZenInput } from '@ui/input';
 import { ZenSegmented, ZenSegmentedItem } from '@ui/segmented';
 
 import { RecipesApiService } from '@/features/recipes';
 
+import { CompoundMealBuilderDialogService } from '../../services/compound-meal-builder-dialog.service';
 import { MealPlanStore } from '../../store/meal-plan.store';
 import type { AddMealToSlotData } from './add-meal-to-slot-dialog.types';
 
 /**
- * Recipe picker for one Meal Slot of one day (Slice 4A scope: Recipes tab only —
- * Compound Meal and Quick Kcal tabs arrive in Slice 4B/4C).
+ * Meal picker for one Meal Slot of one day: a Recipes tab (search + pick) and a Compound tab
+ * that hands off to the Compound Meal builder. Link / Manual / PDF / Photo tabs and Quick Kcal
+ * arrive in later slices.
  */
 @Component({
   selector: 'app-add-meal-to-slot-dialog',
@@ -29,12 +31,14 @@ import type { AddMealToSlotData } from './add-meal-to-slot-dialog.types';
 export class AddMealToSlotDialog {
   protected readonly data = this.#readDialogData();
 
+  protected readonly activeTab = signal<'recipes' | 'compound'>('recipes');
   protected readonly search = signal('');
   protected readonly recipes = signal<readonly RecipeResponse[]>([]);
   protected readonly isLoading = signal(true);
 
   protected readonly searchIcon = SearchIcon;
   protected readonly clockIcon = ClockIcon;
+  protected readonly plusIcon = PlusIcon;
 
   protected readonly filteredRecipes = computed(() => {
     const query = this.search().trim().toLowerCase();
@@ -45,6 +49,7 @@ export class AddMealToSlotDialog {
   readonly #dialogRef = inject<ZenDialogRef<void>>(ZEN_DIALOG_REF);
   readonly #recipesApi = inject(RecipesApiService);
   readonly #mealPlanStore = inject(MealPlanStore);
+  readonly #builderDialog = inject(CompoundMealBuilderDialogService);
 
   constructor() {
     this.#recipesApi
@@ -61,6 +66,17 @@ export class AddMealToSlotDialog {
 
   onSearchChange(value: string | number | null): void {
     this.search.set(typeof value === 'string' ? value : '');
+  }
+
+  setTab(tab: 'recipes' | 'compound'): void {
+    this.activeTab.set(tab);
+  }
+
+  /** Hands the slot over to the Compound Meal builder and dismisses this picker. */
+  openCompoundBuilder(): void {
+    const { planDate, slot } = this.data;
+    this.#builderDialog.openCreate(planDate, slot);
+    this.#dialogRef.close();
   }
 
   pickRecipe(recipe: RecipeResponse): void {

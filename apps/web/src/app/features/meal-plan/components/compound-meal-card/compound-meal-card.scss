@@ -1,0 +1,181 @@
+.compound-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2-5);
+  padding: var(--space-3);
+
+  &.is-eating-out {
+    opacity: 0.72;
+
+    .compound-title {
+      text-decoration: line-through;
+    }
+  }
+}
+
+.compound-card-header {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2-5);
+}
+
+.compound-title-wrap {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.compound-badge {
+  align-self: flex-start;
+}
+
+.compound-title {
+  margin: 0;
+  font-size: var(--text-body);
+  font-weight: var(--font-extrabold);
+  line-height: 1.3;
+}
+
+.compound-eating-out-note {
+  color: var(--muted-foreground);
+  font-size: var(--text-caption);
+  font-style: italic;
+}
+
+.components-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2-5);
+  border-radius: var(--radius-2xl);
+  background: var(--secondary);
+}
+
+.portion-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--border);
+}
+
+.portion-label {
+  font-size: var(--text-caption);
+  font-weight: var(--font-bold);
+}
+
+.portion-value {
+  min-width: 3.5rem;
+  font-size: var(--text-body);
+  font-weight: var(--font-extrabold);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.component-rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1-5);
+}
+
+.component-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border-radius: var(--radius-xl);
+  background: var(--card);
+}
+
+.component-info {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-0-5);
+}
+
+.component-name {
+  font-size: var(--text-caption);
+  font-weight: var(--font-bold);
+}
+
+.component-grams {
+  min-width: 4rem;
+  font-size: var(--text-caption);
+  font-weight: var(--font-extrabold);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.compound-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.cook-wrap {
+  position: relative;
+  flex: 1;
+}
+
+.compound-cook-button {
+  width: 100%;
+}
+
+.cook-picker {
+  position: absolute;
+  bottom: calc(100% + var(--space-1-5));
+  left: 0;
+  z-index: 30;
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: var(--space-0-5);
+  padding: var(--space-1-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-2xl);
+  background: var(--popover);
+  box-shadow: var(--shadow-md);
+}
+
+.cook-picker-title {
+  margin: 0;
+  padding-inline: var(--space-3);
+  color: var(--muted-foreground);
+  font-size: var(--text-caption);
+  font-weight: var(--font-bold);
+}
+
+.cook-picker-item {
+  display: flex;
+  min-height: 2.5rem;
+  align-items: center;
+  padding-inline: var(--space-3);
+  border: 0;
+  border-radius: var(--radius-xl);
+  background: transparent;
+  color: var(--popover-foreground);
+  font: inherit;
+  font-size: var(--text-caption);
+  font-weight: var(--font-bold);
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--secondary);
+  }
+}
+
+.cook-hint {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: var(--text-caption);
+}

@@ -6,6 +6,7 @@ import { ZenButton } from '@ui/button';
 import { ZenIcon } from '@ui/icon';
 import { PlusIcon } from '@ui/icon/icons';
 
+import { CompoundMealCard } from '../compound-meal-card/compound-meal-card';
 import { MealCard } from '../meal-card/meal-card';
 
 interface SlotEntryRow {
@@ -17,7 +18,7 @@ interface SlotEntryRow {
 /** One Meal Slot of the selected day: header, its Meal Plan Entries, and an Add Meal action. */
 @Component({
   selector: 'app-meal-slot-section',
-  imports: [TranslocoPipe, ZenButton, ZenIcon, MealCard],
+  imports: [TranslocoPipe, ZenButton, ZenIcon, MealCard, CompoundMealCard],
   templateUrl: './meal-slot-section.html',
   styleUrl: './meal-slot-section.scss',
 })
