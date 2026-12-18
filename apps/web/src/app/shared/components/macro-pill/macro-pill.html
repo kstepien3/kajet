@@ -1,5 +1,5 @@
 @if (shouldRender()) {
-  @if (scaledMacros(); as values) {
+  @if (formattedMacros(); as values) {
     <span class="macro-pill" data-testid="macro-pill" [class.is-compact]="compact()">
       {{ values.kcal }} {{ 'MACROS.KCAL_UNIT' | transloco }}
       @if (!compact()) {

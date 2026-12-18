@@ -116,12 +116,19 @@ export class RecipesService {
   async delete(userId: string, recipeId: string): Promise<void> {
     const existing = await this.#prisma.recipe.findFirst({
       where: { id: recipeId, ownerUserId: userId },
-      select: { id: true },
+      select: { id: true, title: true },
     });
     if (!existing) throw new NotFoundException('Recipe not found');
 
-    await this.#prisma.recipe.delete({
-      where: { id: recipeId },
+    await this.#prisma.$transaction(async tx => {
+      await tx.mealPlanEntry.updateMany({
+        where: { recipeId, userId },
+        data: { customLabel: existing.title },
+      });
+
+      await tx.recipe.delete({
+        where: { id: recipeId },
+      });
     });
   }
 

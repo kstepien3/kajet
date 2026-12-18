@@ -2,7 +2,6 @@ import { Component, computed, DestroyRef, effect, inject, signal, untracked } fr
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import { marker } from '@jsverse/transloco-keys-manager/marker';
 import {
   formatConvertedEatAmount,
   parseStepTextSegments,
@@ -10,7 +9,15 @@ import {
   scaleIngredientsForCookPortions,
 } from '@kajet/nutrition-engine';
 import { type EatUnit, EatUnitSchema, type Language, LanguageSchema } from '@kajet/shared-contracts';
-import { EquipmentIcon, MacroPill, MealSlotBadges, RecipePhoto } from '@shared/components';
+import {
+  type EatUnitOption,
+  eatUnitOptions,
+  EquipmentIcon,
+  MacroPill,
+  MealSlotBadges,
+  RecipePhoto,
+  translateEatUnitLabels,
+} from '@shared/components';
 import { ZenAlert } from '@ui/alert';
 import { ZenButton } from '@ui/button';
 import { ZenDialogService } from '@ui/dialog';
@@ -42,7 +49,7 @@ import { RecipesPaths } from '../../recipes.paths';
 import { RecipeShareService } from '../../services/recipe-share.service';
 import { RecipesApiService } from '../../services/recipes-api.service';
 import { RecipesStore } from '../../store/recipes.store';
-import type { OrderedStepView, ScaledIngredientView, UnitOption } from './recipe-detail.types';
+import type { OrderedStepView, ScaledIngredientView } from './recipe-detail.types';
 
 @Component({
   selector: 'app-recipe-detail',
@@ -79,38 +86,21 @@ export default class RecipeDetailView {
     () => this.#cookingSession.hasActiveSession() && this.#cookingSession.recipe()?.id === this.recipe()?.id
   );
 
-  protected readonly availableUnits = computed<readonly UnitOption[]>(() => {
+  protected readonly availableUnits = computed<readonly EatUnitOption[]>(() => {
     const current = this.recipe();
-    if (!current) return [];
-    const conv = current.unitConversions;
-    const options: UnitOption[] = [{ id: 'portion', labelKey: marker('RECIPES.UNIT_PORTION') }];
-
-    const hasPieces =
-      (conv.piecesPerPortion !== undefined && conv.piecesPerPortion > 0) ||
-      (conv.gramsPerPiece !== undefined &&
-        conv.gramsPerPiece > 0 &&
-        conv.gramsPerPortion !== undefined &&
-        conv.gramsPerPortion > 0);
-    if (hasPieces) options.push({ id: 'piece', labelKey: marker('RECIPES.UNIT_PIECE') });
-    if (conv.gramsPerPortion !== undefined && conv.gramsPerPortion > 0) {
-      options.push({ id: 'g', labelKey: marker('RECIPES.UNIT_G') });
-    }
-    if (conv.mlPerPortion !== undefined && conv.mlPerPortion > 0) {
-      options.push({ id: 'ml', labelKey: marker('RECIPES.UNIT_ML') });
-    }
-    return options;
+    return current ? eatUnitOptions(current.unitConversions) : [];
   });
 
   protected readonly formattedYield = computed(() => {
     const current = this.recipe();
     if (!current) return '';
     void this.#transloco.activeLang();
-    return formatConvertedEatAmount(this.portions(), this.selectedUnit(), current.unitConversions, {
-      portion: this.#transloco.translate('RECIPES.UNIT_PORTION'),
-      piece: this.#transloco.translate('RECIPES.UNIT_PIECE'),
-      g: this.#transloco.translate('RECIPES.UNIT_G'),
-      ml: this.#transloco.translate('RECIPES.UNIT_ML'),
-    });
+    return formatConvertedEatAmount(
+      this.portions(),
+      this.selectedUnit(),
+      current.unitConversions,
+      translateEatUnitLabels(this.#transloco)
+    );
   });
 
   protected readonly scaledIngredients = computed<readonly ScaledIngredientView[]>(() => {

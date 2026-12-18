@@ -1,0 +1,54 @@
+.add-meal-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2-5);
+}
+
+.dialog-status {
+  margin: 0;
+  padding: var(--space-4) var(--space-2);
+  color: var(--muted-foreground);
+  font-size: var(--text-caption);
+  text-align: center;
+}
+
+.recipe-list {
+  display: flex;
+  max-height: 24rem;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.recipe-row {
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+}
+
+.recipe-photo {
+  flex-shrink: 0;
+}
+
+.recipe-title {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-body);
+  font-weight: var(--font-bold);
+}
+
+.recipe-time {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--muted-foreground);
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+}

@@ -1,0 +1,50 @@
+.meal-plan-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.error-banner-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.meal-plan-loading {
+  padding: var(--space-6) var(--space-2);
+  color: var(--muted-foreground);
+  font-size: var(--text-caption);
+  text-align: center;
+}
+
+.day-view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.day-heading-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.day-heading-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.day-heading {
+  margin: 0;
+  font-size: var(--text-xl);
+  font-weight: var(--font-extrabold);
+  line-height: 1.25;
+  text-transform: capitalize;
+}

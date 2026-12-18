@@ -1,0 +1,37 @@
+.slot-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.slot-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.slot-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  margin: 0;
+  font-size: var(--text-body);
+  font-weight: var(--font-extrabold);
+}
+
+.slot-empty {
+  margin: 0;
+  padding: var(--space-3);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-2xl);
+  color: var(--muted-foreground);
+  font-size: var(--text-caption);
+  text-align: center;
+}
+
+.slot-entries {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}

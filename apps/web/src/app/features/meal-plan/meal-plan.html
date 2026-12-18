@@ -1,20 +1,74 @@
-<app-placeholder-page
-  [cardBody]="'PLACEHOLDERS.MEAL_PLAN_CARD_BODY' | transloco"
-  [cardTitle]="'PLACEHOLDERS.MEAL_PLAN_CARD_TITLE' | transloco"
-  [icon]="calendarIcon"
-  [subtitle]="'PLACEHOLDERS.MEAL_PLAN_SUBTITLE' | transloco"
-  [title]="'NAV.MEAL_PLAN' | transloco"
->
-  <button
-    actions
-    color="primary"
-    data-testid="meal-plan-add-recipe-button"
-    type="button"
-    variant="solid"
-    zen-button
-    (click)="openAddRecipeDialog()"
-  >
-    <zen-icon [icon]="plusIcon" [size]="18" />
-    <span>{{ 'NAV.ADD_RECIPE' | transloco }}</span>
-  </button>
-</app-placeholder-page>
+<div class="meal-plan-page">
+  <zen-page-header [title]="'NAV.MEAL_PLAN' | transloco" />
+
+  <app-week-navigator
+    [showToday]="showTodayButton()"
+    [weekLabel]="weekLabel()"
+    (goToToday)="goToToday()"
+    (nextWeek)="nextWeek()"
+    (previousWeek)="previousWeek()"
+  />
+
+  <app-day-strip [days]="dayStripDays()" (daySelected)="selectDate($event)" />
+
+  @if (store.error()) {
+    <zen-alert data-testid="meal-plan-error-alert" variant="danger">
+      <div class="error-banner-row">
+        <span>{{ store.error() | transloco }}</span>
+        <button
+          color="danger"
+          data-testid="meal-plan-retry"
+          type="button"
+          variant="outline"
+          zen-button
+          (click)="retryLoad()"
+        >
+          {{ 'MEAL_PLAN.RETRY' | transloco }}
+        </button>
+      </div>
+    </zen-alert>
+  } @else if (store.isLoading()) {
+    <div class="meal-plan-loading" data-testid="meal-plan-loading">
+      {{ 'MEAL_PLAN.LOADING' | transloco }}
+    </div>
+  } @else {
+    <div class="day-view">
+      <header class="day-heading-row">
+        <div class="day-heading-wrap">
+          <h2 class="day-heading" data-testid="day-heading">{{ dayHeading() }}</h2>
+          @if (isPastWeek()) {
+            <zen-badge color="neutral" data-testid="history-badge" size="sm" variant="subtle">
+              <zen-icon [icon]="historyIcon" [size]="14" />
+              <span>{{ 'MEAL_PLAN.HISTORY' | transloco }}</span>
+            </zen-badge>
+          }
+        </div>
+        @if (canRepeatDay()) {
+          <button
+            color="primary"
+            data-testid="repeat-day-button"
+            size="sm"
+            type="button"
+            variant="soft"
+            zen-button
+            (click)="repeatSelectedDay()"
+          >
+            <zen-icon [icon]="repeatIcon" [size]="16" />
+            <span>{{ 'MEAL_PLAN.REPEAT_DAY' | transloco }}</span>
+          </button>
+        }
+      </header>
+
+      @for (section of slotSections(); track section.slot) {
+        <app-meal-slot-section
+          [entries]="section.entries"
+          [isMacroMode]="isMacroMode()"
+          [planDate]="selectedDate()"
+          [recipesById]="recipesById()"
+          [slot]="section.slot"
+          (addMeal)="openAddMealDialog($event)"
+        />
+      }
+    </div>
+  }
+</div>

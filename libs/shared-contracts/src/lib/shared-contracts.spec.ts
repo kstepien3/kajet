@@ -1,12 +1,17 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  CompoundMealComponentSchema,
   CreateImportJobSchema,
   CreateMealPlanEntrySchema,
   CreateRecipeSchema,
   ImportedRecipeDraftSchema,
+  MealPlanEntryResponseSchema,
+  MealPlanWeekQuerySchema,
   PantryStapleSchema,
+  RepeatDaySchema,
   ShoppingListItemSchema,
+  UpdateMealPlanEntrySchema,
 } from '../index';
 
 describe('shared-contracts', () => {
@@ -121,6 +126,132 @@ describe('shared-contracts', () => {
       cookPortions: 1.3,
     });
     expect(invalid.success).toBe(false);
+  });
+
+  it('should enforce strict XOR across recipeId, components, and quickMacros', () => {
+    const base = { planDate: '2026-12-01', slot: 'breakfast' as const };
+    const recipeId = '550e8400-e29b-41d4-a716-446655440000';
+    const quickMacros = { kcal: 250, proteinG: 3, carbsG: 30, fatG: 12 };
+    const components = [
+      {
+        id: 'comp-1',
+        label: 'Stew',
+        eatGrams: 200,
+        macrosPer100g: { kcal: 140, proteinG: 14, carbsG: 6, fatG: 6.5 },
+      },
+    ];
+
+    expect(CreateMealPlanEntrySchema.safeParse({ ...base, recipeId }).success).toBe(true);
+    expect(CreateMealPlanEntrySchema.safeParse({ ...base, customLabel: 'Sunday stew', components }).success).toBe(true);
+    expect(CreateMealPlanEntrySchema.safeParse({ ...base, customLabel: 'Coffee', quickMacros }).success).toBe(true);
+
+    expect(CreateMealPlanEntrySchema.safeParse({ ...base, recipeId, quickMacros }).success).toBe(false);
+    expect(CreateMealPlanEntrySchema.safeParse({ ...base, recipeId, components }).success).toBe(false);
+    expect(CreateMealPlanEntrySchema.safeParse({ ...base, components, quickMacros }).success).toBe(false);
+    expect(CreateMealPlanEntrySchema.safeParse(base).success).toBe(false);
+  });
+
+  it('should accept deleted-recipe history rows carrying only customLabel', () => {
+    const parsed = CreateMealPlanEntrySchema.safeParse({
+      planDate: '2026-11-30',
+      slot: 'snack_other',
+      recipeId: null,
+      customLabel: "Grandma's cake",
+    });
+    expect(parsed.success).toBe(true);
+
+    expect(
+      CreateMealPlanEntrySchema.safeParse({
+        planDate: '2026-11-30',
+        slot: 'snack_other',
+        customLabel: '',
+      }).success
+    ).toBe(false);
+  });
+
+  it('should default compound component stepGrams to 25 and reject other steps', () => {
+    const component = {
+      id: 'comp-1',
+      label: 'Stew',
+      eatGrams: 200,
+      macrosPer100g: { kcal: 140, proteinG: 14, carbsG: 6, fatG: 6.5 },
+    };
+
+    expect(CompoundMealComponentSchema.parse(component).stepGrams).toBe(25);
+    expect(CompoundMealComponentSchema.safeParse({ ...component, stepGrams: 50, aisle: 'dairy' }).success).toBe(true);
+    expect(CompoundMealComponentSchema.safeParse({ ...component, stepGrams: 30 }).success).toBe(false);
+  });
+
+  it('should cap customLabel at 180 characters', () => {
+    const base = {
+      planDate: '2026-12-01',
+      slot: 'snack_other' as const,
+      quickMacros: { kcal: 250, proteinG: 3, carbsG: 30, fatG: 12 },
+    };
+
+    expect(CreateMealPlanEntrySchema.safeParse({ ...base, customLabel: 'x'.repeat(180) }).success).toBe(true);
+    expect(CreateMealPlanEntrySchema.safeParse({ ...base, customLabel: 'x'.repeat(181) }).success).toBe(false);
+  });
+
+  it('should validate partial updates while keeping the entry-shape XOR', () => {
+    expect(UpdateMealPlanEntrySchema.safeParse({ cookPortions: 2 }).success).toBe(true);
+    expect(UpdateMealPlanEntrySchema.safeParse({}).success).toBe(true);
+    expect(
+      UpdateMealPlanEntrySchema.safeParse({
+        recipeId: '550e8400-e29b-41d4-a716-446655440000',
+        quickMacros: { kcal: 250, proteinG: 3, carbsG: 30, fatG: 12 },
+      }).success
+    ).toBe(false);
+  });
+
+  it('should validate meal plan responses with derived entryKind and computed macros', () => {
+    const deletedRecipeRow = {
+      id: '550e8400-e29b-41d4-a716-446655440005',
+      userId: '550e8400-e29b-41d4-a716-446655440006',
+      householdId: null,
+      planDate: '2026-12-07',
+      slot: 'lunch_dinner',
+      recipeId: null,
+      entryKind: 'recipe',
+      cookPortions: 1.5,
+      eatPortions: 2,
+      eatUnit: 'portion',
+      eatingOut: false,
+      customLabel: "Grandma's cake",
+      quickMacros: null,
+      components: null,
+      computedMacros: null,
+      createdAt: '2026-12-01T08:00:00.000Z',
+      updatedAt: '2026-12-01T08:00:00.000Z',
+    };
+    expect(MealPlanEntryResponseSchema.safeParse(deletedRecipeRow).success).toBe(true);
+
+    const quickRow = MealPlanEntryResponseSchema.safeParse({
+      ...deletedRecipeRow,
+      id: '550e8400-e29b-41d4-a716-446655440007',
+      entryKind: 'quick',
+      customLabel: 'Coffee',
+      quickMacros: { kcal: 5, proteinG: 0.2, carbsG: 0, fatG: 0 },
+      computedMacros: { kcal: 5, proteinG: 0.2, carbsG: 0, fatG: 0 },
+    });
+    expect(quickRow.success).toBe(true);
+
+    expect(MealPlanEntryResponseSchema.safeParse({ ...deletedRecipeRow, entryKind: 'meal' }).success).toBe(false);
+  });
+
+  it('should validate the week query and repeat-day payloads', () => {
+    expect(MealPlanWeekQuerySchema.safeParse({ weekStart: '2026-12-07' }).success).toBe(true);
+    expect(MealPlanWeekQuerySchema.safeParse({ weekStart: '07-12-2026' }).success).toBe(false);
+    expect(MealPlanWeekQuerySchema.safeParse({}).success).toBe(false);
+
+    expect(
+      RepeatDaySchema.safeParse({ sourceDate: '2026-11-30', targetDate: '2026-12-07', mode: 'replace' }).success
+    ).toBe(true);
+    expect(
+      RepeatDaySchema.safeParse({ sourceDate: '2026-11-30', targetDate: '2026-12-07', mode: 'append' }).success
+    ).toBe(true);
+    expect(RepeatDaySchema.safeParse({ sourceDate: '2026-11-30', mode: 'merge' }).success).toBe(false);
+    expect(RepeatDaySchema.safeParse({ targetDate: '2026-12-07', mode: 'replace' }).success).toBe(false);
   });
 
   it('should validate imported draft, shopping aggregationKey, and PantryStaple schemas', () => {

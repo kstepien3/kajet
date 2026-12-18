@@ -20,10 +20,12 @@ import {
 } from '../index.js';
 
 describe('nutrition-engine', () => {
-  it('should round cook portions to 0.5 steps', () => {
+  it('should round cook portions to 0.5 steps clamped at a 0.5 minimum', () => {
     expect(roundToHalfStep(1.26)).toBe(1.5);
     expect(roundToHalfStep(0.2)).toBe(0.5);
-    expect(() => roundToHalfStep(0)).toThrow(RangeError);
+    expect(roundToHalfStep(0)).toBe(0.5);
+    expect(roundToHalfStep(-2)).toBe(0.5);
+    expect(() => roundToHalfStep(Number.NaN)).toThrow(RangeError);
   });
 
   it('should scale recipe ingredients by cookPortions / baseServings', () => {

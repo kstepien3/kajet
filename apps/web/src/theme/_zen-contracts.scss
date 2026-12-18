@@ -187,6 +187,13 @@
   --zen-button-height: 2.75rem;
 }
 
+.day-strip {
+  // 7-column DayStrip cells need zero horizontal padding so 7 cells fit on mobile without
+  // overflow, plus a 60px (3.75rem) tall stack for weekday, day number, and dot markers.
+  --zen-button-height: 3.75rem;
+  --zen-button-padding-inline: 0;
+}
+
 .timer-pill {
   // Cooking Mode Background Timer pill: the container div owns the paint — one rounded-full
   // surface with the inner zen-buttons kept transparent — so the jump zone and the finished

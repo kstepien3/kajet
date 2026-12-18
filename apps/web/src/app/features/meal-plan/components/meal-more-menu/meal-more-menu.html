@@ -1,0 +1,46 @@
+<div class="more-menu">
+  <button
+    data-testid="meal-more-button"
+    type="button"
+    variant="outline"
+    zen-button
+    [attr.aria-expanded]="open()"
+    [attr.aria-label]="'MEAL_PLAN.MORE_OPTIONS' | transloco"
+    (click)="toggle()"
+  >
+    <zen-icon [icon]="moreIcon" [size]="16" />
+    <span>{{ 'MEAL_PLAN.MORE' | transloco }}</span>
+  </button>
+
+  @if (open()) {
+    <div class="more-menu-popover" data-testid="meal-more-menu" role="menu">
+      @if (allowEatingOut()) {
+        <button
+          class="more-menu-item"
+          data-testid="meal-more-eating-out"
+          role="menuitem"
+          type="button"
+          variant="ghost"
+          zen-button
+          (click)="onToggleEatingOut()"
+        >
+          <zen-icon [icon]="utensilsIcon" [size]="16" />
+          <span>{{ toggleLabel() | transloco }}</span>
+        </button>
+      }
+      <button
+        class="more-menu-item"
+        color="danger"
+        data-testid="meal-more-remove"
+        role="menuitem"
+        type="button"
+        variant="ghost"
+        zen-button
+        (click)="onRemove()"
+      >
+        <zen-icon [icon]="trashIcon" [size]="16" />
+        <span>{{ 'MEAL_PLAN.REMOVE' | transloco }}</span>
+      </button>
+    </div>
+  }
+</div>

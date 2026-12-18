@@ -1,0 +1,25 @@
+.more-menu {
+  position: relative;
+}
+
+.more-menu-popover {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + var(--space-1-5));
+  z-index: 30;
+  display: flex;
+  min-width: 13rem;
+  flex-direction: column;
+  gap: var(--space-0-5);
+  padding: var(--space-1-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-2xl);
+  background: var(--popover);
+  box-shadow: var(--shadow-md);
+}
+
+.more-menu-item {
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+}

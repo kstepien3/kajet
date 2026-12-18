@@ -1,3 +1,4 @@
+import { resolvePiecesPerPortion, roundTo } from './internal.js';
 import { extractMentionedIngredientIds, sumMentionedQuantities } from './step-mentions.js';
 import type {
   AggregatedShoppingItem,
@@ -13,14 +14,9 @@ import type {
   UnitConversionTable,
 } from './types.js';
 
-function roundTo(value: number, decimals = 1): number {
-  const factor = 10 ** decimals;
-  return Math.round((value + Number.EPSILON) * factor) / factor;
-}
-
-/** Rounds a portion count to the nearest 0.5 step (minimum 0.5 for positive inputs). */
+/** Rounds a portion count to the nearest 0.5 step, clamping at a minimum of 0.5. */
 export function roundToHalfStep(value: number): number {
-  if (!Number.isFinite(value) || value <= 0) throw new RangeError('Portions must be a positive finite number');
+  if (!Number.isFinite(value)) throw new RangeError('Portions must be a finite number');
   return Math.max(0.5, Math.round(value * 2) / 2);
 }
 
@@ -187,21 +183,6 @@ function resolveIngredientGramsOrMl(ingredient: MacroCalculableIngredient): numb
   }
   const factor = UNIT_TO_GRAMS_OR_ML[ingredient.unit];
   return factor !== undefined ? ingredient.quantity * factor : null;
-}
-
-function resolvePiecesPerPortion(conversions: UnitConversionTable): number | null {
-  if (conversions.piecesPerPortion && conversions.piecesPerPortion > 0) {
-    return conversions.piecesPerPortion;
-  }
-  if (
-    conversions.gramsPerPiece &&
-    conversions.gramsPerPiece > 0 &&
-    conversions.gramsPerPortion &&
-    conversions.gramsPerPortion > 0
-  ) {
-    return conversions.gramsPerPortion / conversions.gramsPerPiece;
-  }
-  return null;
 }
 
 /**

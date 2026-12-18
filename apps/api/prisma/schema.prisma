@@ -227,21 +227,21 @@ model Recipe {
 }
 
 model MealPlanEntry {
-  id             String    @id @default(uuid()) @db.Uuid
-  userId         String    @map("user_id") @db.Uuid
-  householdId    String?   @map("household_id") @db.Uuid
-  planDate       DateTime  @map("plan_date") @db.Date
-  slot           MealSlot
-  recipeId       String?   @map("recipe_id") @db.Uuid
-  cookPortions   Float     @default(1) @map("cook_portions")
-  eatPortions    Float     @default(1) @map("eat_portions")
-  eatUnit        EatUnit   @default(portion) @map("eat_unit")
-  eatingOut      Boolean   @default(false) @map("eating_out")
-  quickKcalLabel String?   @map("quick_kcal_label")
-  quickMacros    Json?     @map("quick_macros")
-  components     Json?
-  createdAt      DateTime  @default(now()) @map("created_at")
-  updatedAt      DateTime  @updatedAt @map("updated_at")
+  id           String    @id @default(uuid()) @db.Uuid
+  userId       String    @map("user_id") @db.Uuid
+  householdId  String?   @map("household_id") @db.Uuid
+  planDate     DateTime  @map("plan_date") @db.Date
+  slot         MealSlot
+  recipeId     String?   @map("recipe_id") @db.Uuid
+  cookPortions Float     @default(1) @map("cook_portions")
+  eatPortions  Float     @default(1) @map("eat_portions")
+  eatUnit      EatUnit   @default(portion) @map("eat_unit")
+  eatingOut    Boolean   @default(false) @map("eating_out")
+  customLabel  String?   @map("custom_label")
+  quickMacros  Json?     @map("quick_macros")
+  components   Json?
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
 
   user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
   household Household? @relation(fields: [householdId], references: [id], onDelete: SetNull)

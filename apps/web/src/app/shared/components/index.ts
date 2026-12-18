@@ -1,5 +1,7 @@
 export * from './brand-logo';
+export * from './eat-unit.meta';
 export * from './equipment-icon';
+export * from './locale-format';
 export * from './macro-pill';
 export * from './meal-slot.meta';
 export * from './meal-slot-badge';

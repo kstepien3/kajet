@@ -1,0 +1,23 @@
+<div class="repeat-day-dialog">
+  <p class="repeat-day-body" data-testid="repeat-day-body">
+    {{ 'MEAL_PLAN.REPEAT_CONFIRM_BODY' | transloco }}
+  </p>
+  <div class="repeat-day-actions">
+    <button
+      color="primary"
+      data-testid="repeat-day-replace"
+      type="button"
+      variant="solid"
+      zen-button
+      (click)="choose('replace')"
+    >
+      {{ 'MEAL_PLAN.REPLACE_TODAY' | transloco }}
+    </button>
+    <button data-testid="repeat-day-append" type="button" variant="outline" zen-button (click)="choose('append')">
+      {{ 'MEAL_PLAN.ADD_TO_TODAY' | transloco }}
+    </button>
+    <button data-testid="repeat-day-cancel" type="button" variant="ghost" zen-button (click)="cancel()">
+      {{ 'COMMON.CANCEL' | transloco }}
+    </button>
+  </div>
+</div>
