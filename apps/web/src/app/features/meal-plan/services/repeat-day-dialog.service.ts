@@ -1,11 +1,11 @@
-import { inject, Injectable } from '@angular/core';
+import { inject, Service } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import type { RepeatDayMode } from '@kajet/shared-contracts';
 import { type ZenDialogRef, ZenDialogService } from '@ui/dialog';
 
 import { RepeatDayDialog } from '../components/repeat-day-dialog/repeat-day-dialog';
 
-@Injectable({ providedIn: 'root' })
+@Service()
 export class RepeatDayDialogService {
   readonly #dialog = inject(ZenDialogService);
   readonly #transloco = inject(TranslocoService);

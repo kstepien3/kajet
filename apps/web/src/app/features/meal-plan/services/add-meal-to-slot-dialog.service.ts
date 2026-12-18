@@ -1,4 +1,4 @@
-import { inject, Injectable } from '@angular/core';
+import { inject, Service } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import type { MealSlot } from '@kajet/shared-contracts';
 import { MEAL_SLOT_META } from '@shared/components';
@@ -6,7 +6,7 @@ import { type ZenDialogRef, ZenDialogService } from '@ui/dialog';
 
 import { AddMealToSlotDialog } from '../components/add-meal-to-slot-dialog/add-meal-to-slot-dialog';
 
-@Injectable({ providedIn: 'root' })
+@Service()
 export class AddMealToSlotDialogService {
   readonly #dialog = inject(ZenDialogService);
   readonly #transloco = inject(TranslocoService);
