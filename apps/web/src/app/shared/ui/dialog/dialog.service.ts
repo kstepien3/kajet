@@ -6,9 +6,9 @@ import {
   DOCUMENT,
   EnvironmentInjector,
   inject,
-  Injectable,
   InjectionToken,
   Injector,
+  Service,
   type Type,
 } from '@angular/core';
 
@@ -34,7 +34,7 @@ export class ZenDialogRef<TResult = unknown> {
   }
 }
 
-@Injectable({ providedIn: 'root' })
+@Service()
 export class ZenDialogService {
   readonly #appRef = inject(ApplicationRef);
   readonly #environmentInjector = inject(EnvironmentInjector);

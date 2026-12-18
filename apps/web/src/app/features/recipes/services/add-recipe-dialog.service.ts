@@ -1,10 +1,10 @@
-import { inject, Injectable } from '@angular/core';
+import { inject, Service } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import { type ZenDialogRef, ZenDialogService } from '@ui/dialog';
 
 import { AddRecipeDialog } from '../components/add-recipe-dialog/add-recipe-dialog';
 
-@Injectable({ providedIn: 'root' })
+@Service()
 export class AddRecipeDialogService {
   readonly #dialog = inject(ZenDialogService);
   readonly #transloco = inject(TranslocoService);
