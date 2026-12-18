@@ -17,7 +17,7 @@ export class AddMealToSlotDialogService {
       header: this.#transloco.translate('MEAL_PLAN.ADD_MEAL_TITLE', { slot: slotLabel }),
       closeLabel: this.#transloco.translate('COMMON.CLOSE'),
       size: 'md',
-      data: { planDate, slot },
+      inputs: { planDate, slot },
     });
   }
 }

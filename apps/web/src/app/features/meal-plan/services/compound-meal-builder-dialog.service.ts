@@ -19,7 +19,7 @@ export class CompoundMealBuilderDialogService {
       header: this.#transloco.translate('MEAL_PLAN.COMPOUND_TITLE_NEW'),
       closeLabel: this.#transloco.translate('COMMON.CLOSE'),
       size: 'lg',
-      data: { mode: 'create', planDate, slot },
+      inputs: { config: { mode: 'create', planDate, slot } },
     });
   }
 
@@ -28,7 +28,7 @@ export class CompoundMealBuilderDialogService {
       header: this.#transloco.translate('MEAL_PLAN.COMPOUND_TITLE_EDIT'),
       closeLabel: this.#transloco.translate('COMMON.CLOSE'),
       size: 'lg',
-      data: { mode: 'edit', entry },
+      inputs: { config: { mode: 'edit', entry } },
     });
   }
 }

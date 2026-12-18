@@ -1,5 +1,5 @@
 <div class="confirm-dialog-content">
-  <p class="confirm-dialog-message">{{ data.body }}</p>
+  <p class="confirm-dialog-message">{{ body() }}</p>
   <div class="confirm-dialog-actions">
     <button
       data-testid="cooking-session-confirm-cancel-button"
@@ -9,19 +9,19 @@
       zen-button
       (click)="cancel()"
     >
-      {{ data.cancelLabel || ('COMMON.CANCEL' | transloco) }}
+      {{ cancelLabel() || ('COMMON.CANCEL' | transloco) }}
     </button>
-    @if (data.confirmLabel) {
+    @if (confirmLabel()) {
       <button
         data-testid="cooking-session-confirm-accept-button"
         size="lg"
         type="button"
         variant="solid"
         zen-button
-        [color]="data.confirmColor ?? 'danger'"
+        [color]="confirmColor() ?? 'danger'"
         (click)="confirm()"
       >
-        {{ data.confirmLabel }}
+        {{ confirmLabel() }}
       </button>
     }
   </div>

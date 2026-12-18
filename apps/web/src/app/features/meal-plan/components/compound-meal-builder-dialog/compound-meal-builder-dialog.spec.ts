@@ -1,11 +1,12 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { ZEN_DIALOG_DATA, ZEN_DIALOG_REF, ZenDialogRef } from '@ui/dialog';
+import { ZEN_DIALOG_REF, ZenDialogRef } from '@ui/dialog';
 import { vi } from 'vitest';
 
 import { createMockRecipe } from '@/features/recipes/testing/mock-recipe';
 
+import type { CompoundMealBuilderData } from '../../models/compound-meal.types';
 import { MealPlanStore } from '../../store/meal-plan.store';
 import { createMockCompoundEntry } from '../../testing/mock-meal-plan-entry';
 import { CompoundMealBuilderDialog } from './compound-meal-builder-dialog';
@@ -19,19 +20,15 @@ const RECIPE = createMockRecipe({
 describe('CompoundMealBuilderDialog', () => {
   const closeSpy = vi.fn();
 
-  async function setup(data: unknown, weekToLoad?: string) {
+  async function setup(config: CompoundMealBuilderData, weekToLoad?: string) {
     const dialogRef = new ZenDialogRef(new Promise<void>(() => undefined), closeSpy);
     await TestBed.configureTestingModule({
       imports: [CompoundMealBuilderDialog],
-      providers: [
-        provideHttpClient(),
-        provideHttpClientTesting(),
-        { provide: ZEN_DIALOG_DATA, useValue: data },
-        { provide: ZEN_DIALOG_REF, useValue: dialogRef },
-      ],
+      providers: [provideHttpClient(), provideHttpClientTesting(), { provide: ZEN_DIALOG_REF, useValue: dialogRef }],
     }).compileComponents();
 
     const fixture = TestBed.createComponent(CompoundMealBuilderDialog);
+    fixture.componentRef.setInput('config', config);
     const httpTesting = TestBed.inject(HttpTestingController);
     fixture.detectChanges();
     await fixture.whenStable();
