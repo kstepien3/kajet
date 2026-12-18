@@ -1,11 +1,7 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { ZenButton } from '@ui/button';
-import { ZEN_DIALOG_DATA, ZEN_DIALOG_REF, ZenDialogRef } from '@ui/dialog';
-
-export interface DeleteRecipeConfirmData {
-  readonly title: string;
-}
+import { ZEN_DIALOG_REF, ZenDialogRef } from '@ui/dialog';
 
 @Component({
   selector: 'app-delete-recipe-confirm-dialog',
@@ -14,7 +10,7 @@ export interface DeleteRecipeConfirmData {
   styleUrl: './delete-recipe-confirm-dialog.scss',
 })
 export class DeleteRecipeConfirmDialog {
-  readonly data: DeleteRecipeConfirmData = this.#readDialogData();
+  readonly title = input.required<string>();
 
   readonly #dialogRef = inject<ZenDialogRef<boolean>>(ZEN_DIALOG_REF);
 
@@ -24,13 +20,5 @@ export class DeleteRecipeConfirmDialog {
 
   confirm(): void {
     this.#dialogRef.close(true);
-  }
-
-  #readDialogData(): DeleteRecipeConfirmData {
-    const raw = inject(ZEN_DIALOG_DATA);
-    if (raw && typeof raw === 'object' && 'title' in raw && typeof raw.title === 'string') {
-      return { title: raw.title };
-    }
-    return { title: '' };
   }
 }

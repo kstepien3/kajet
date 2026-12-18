@@ -1,23 +1,28 @@
 import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { ZEN_DIALOG_DATA, ZEN_DIALOG_REF } from '@ui/dialog';
+import { ZEN_DIALOG_REF } from '@ui/dialog';
 import { vi } from 'vitest';
 
-import { CookingSessionConfirmDialog } from './cooking-session-confirm-dialog';
+import { CookingSessionConfirmDialog, type SessionConfirmColor } from './cooking-session-confirm-dialog';
 
 describe('CookingSessionConfirmDialog', () => {
-  function setup(data: unknown) {
+  function setup(inputs: {
+    body: string;
+    confirmLabel?: string;
+    cancelLabel?: string;
+    confirmColor?: SessionConfirmColor;
+  }) {
     const closeSpy = vi.fn();
     TestBed.configureTestingModule({
       imports: [CookingSessionConfirmDialog],
-      providers: [
-        provideZonelessChangeDetection(),
-        { provide: ZEN_DIALOG_DATA, useValue: data },
-        { provide: ZEN_DIALOG_REF, useValue: { close: closeSpy } },
-      ],
+      providers: [provideZonelessChangeDetection(), { provide: ZEN_DIALOG_REF, useValue: { close: closeSpy } }],
     });
 
     const fixture = TestBed.createComponent(CookingSessionConfirmDialog);
+    fixture.componentRef.setInput('body', inputs.body);
+    fixture.componentRef.setInput('confirmLabel', inputs.confirmLabel ?? '');
+    fixture.componentRef.setInput('cancelLabel', inputs.cancelLabel);
+    fixture.componentRef.setInput('confirmColor', inputs.confirmColor);
     fixture.detectChanges();
     return { el: fixture.nativeElement as HTMLElement, closeSpy };
   }
@@ -74,23 +79,13 @@ describe('CookingSessionConfirmDialog', () => {
   it('should hide the accept button and keep Cancel working when the confirm label is empty', () => {
     const { el, closeSpy } = setup({ body: 'Replace the running session?', confirmLabel: '' });
 
-    // Malformed dialog data must never resolve a destructive action through a blank button.
+    // A blank confirm label never renders an accept button, so nothing destructive can
+    // resolve through it.
     expect(el.querySelector('[data-testid="cooking-session-confirm-accept-button"]')).toBeNull();
 
     const cancel = el.querySelector<HTMLButtonElement>('[data-testid="cooking-session-confirm-cancel-button"]');
     expect(cancel).not.toBeNull();
     cancel?.click();
-    expect(closeSpy).toHaveBeenCalledWith(false);
-  });
-
-  it('should fall back to an empty body with a Cancel-only action set for malformed data', () => {
-    const { el, closeSpy } = setup(null);
-
-    expect(el.querySelector('[data-testid="cooking-session-confirm-accept-button"]')).toBeNull();
-    expect(el.querySelector('[data-testid="cooking-session-confirm-cancel-button"]')).not.toBeNull();
-    expect(el.querySelector('.confirm-dialog-message')?.textContent).toBe('');
-
-    el.querySelector<HTMLButtonElement>('[data-testid="cooking-session-confirm-cancel-button"]')?.click();
     expect(closeSpy).toHaveBeenCalledWith(false);
   });
 });

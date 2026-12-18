@@ -223,15 +223,12 @@ export default class RecipeDetailView {
     const current = this.recipe();
     if (!current || this.store.isDeleting()) return;
 
-    const dialogRef = this.#dialog.open<DeleteRecipeConfirmDialog, { title: string }, boolean>(
-      DeleteRecipeConfirmDialog,
-      {
-        header: this.#transloco.translate('RECIPES.DELETE_CONFIRM_TITLE'),
-        closeLabel: this.#transloco.translate('COMMON.CLOSE'),
-        size: 'sm',
-        data: { title: current.title },
-      }
-    );
+    const dialogRef = this.#dialog.open<DeleteRecipeConfirmDialog, boolean>(DeleteRecipeConfirmDialog, {
+      header: this.#transloco.translate('RECIPES.DELETE_CONFIRM_TITLE'),
+      closeLabel: this.#transloco.translate('COMMON.CLOSE'),
+      size: 'sm',
+      inputs: { title: current.title },
+    });
 
     const confirmed = await dialogRef.closed;
     if (!confirmed) return;

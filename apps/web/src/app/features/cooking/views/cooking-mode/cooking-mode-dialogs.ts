@@ -3,8 +3,8 @@ import { marker } from '@jsverse/transloco-keys-manager/marker';
 import { ZenDialogService } from '@ui/dialog';
 
 import {
-  type CookingSessionConfirmData,
   CookingSessionConfirmDialog,
+  type SessionConfirmColor,
 } from '../../components/cooking-session-confirm-dialog/cooking-session-confirm-dialog';
 import type { StepDependencyGate } from '../../cooking-session.types';
 import { formatTimerCountdown } from '../../cooking-timer';
@@ -44,7 +44,7 @@ const DEPENDENCY_BODY_PLAIN = marker('COOKING.DEPENDENCY_CONFIRM_BODY_PLAIN');
 interface SessionConfirmOverrides {
   body?: string;
   cancelLabel?: string;
-  confirmColor?: CookingSessionConfirmData['confirmColor'];
+  confirmColor?: SessionConfirmColor;
 }
 
 /** Confirms discarding an active cooking session; resolves to whether the cook confirmed. */
@@ -62,20 +62,17 @@ export function openSessionConfirmDialog(
   keys: SessionConfirmKeys,
   overrides: SessionConfirmOverrides = {}
 ): Promise<boolean | undefined> {
-  const ref = dialog.open<CookingSessionConfirmDialog, CookingSessionConfirmData, boolean>(
-    CookingSessionConfirmDialog,
-    {
-      header: transloco.translate(keys.title),
-      closeLabel: transloco.translate('COMMON.CLOSE'),
-      size: 'sm',
-      data: {
-        body: overrides.body ?? transloco.translate(keys.body),
-        confirmLabel: transloco.translate(keys.action),
-        cancelLabel: overrides.cancelLabel,
-        confirmColor: overrides.confirmColor,
-      },
-    }
-  );
+  const ref = dialog.open<CookingSessionConfirmDialog, boolean>(CookingSessionConfirmDialog, {
+    header: transloco.translate(keys.title),
+    closeLabel: transloco.translate('COMMON.CLOSE'),
+    size: 'sm',
+    inputs: {
+      body: overrides.body ?? transloco.translate(keys.body),
+      confirmLabel: transloco.translate(keys.action),
+      cancelLabel: overrides.cancelLabel,
+      confirmColor: overrides.confirmColor,
+    },
+  });
   return ref.closed;
 }
 

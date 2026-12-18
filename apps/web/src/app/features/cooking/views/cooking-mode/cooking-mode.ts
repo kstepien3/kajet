@@ -209,7 +209,7 @@ export default class CookingModeView {
     const recipe = this.store.recipe();
     if (!recipe) return;
 
-    void this.#dialog.open<CookingNotesDialog, void, void>(CookingNotesDialog, {
+    void this.#dialog.open<CookingNotesDialog, void>(CookingNotesDialog, {
       header: this.#transloco.translate('COOKING.NOTES'),
       description: recipe.title,
       icon: StickyNoteIcon,
@@ -220,7 +220,7 @@ export default class CookingModeView {
 
   /** Opens the centered All-steps modal: a read-only snapshot of every step, current highlighted. */
   protected openAllStepsDialog(): void {
-    void this.#dialog.open<AllStepsDialog, void, void>(AllStepsDialog, {
+    void this.#dialog.open<AllStepsDialog, void>(AllStepsDialog, {
       header: this.#transloco.translate('COOKING.ALL_STEPS'),
       closeLabel: this.#transloco.translate('COMMON.CLOSE'),
       size: 'md',

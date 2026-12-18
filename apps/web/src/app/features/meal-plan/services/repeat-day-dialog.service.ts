@@ -12,7 +12,7 @@ export class RepeatDayDialogService {
 
   /** Resolves to the chosen mode, or `null` when the user cancels. */
   open(): ZenDialogRef<RepeatDayMode | null> {
-    return this.#dialog.open<RepeatDayDialog, unknown, RepeatDayMode | null>(RepeatDayDialog, {
+    return this.#dialog.open<RepeatDayDialog, RepeatDayMode | null>(RepeatDayDialog, {
       header: this.#transloco.translate('MEAL_PLAN.REPEAT_TITLE'),
       closeLabel: this.#transloco.translate('COMMON.CANCEL'),
       size: 'sm',

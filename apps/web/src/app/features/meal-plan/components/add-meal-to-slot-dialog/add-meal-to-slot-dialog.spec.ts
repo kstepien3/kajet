@@ -1,7 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { ZEN_DIALOG_DATA, ZEN_DIALOG_REF, ZenDialogRef } from '@ui/dialog';
+import { ZEN_DIALOG_REF, ZenDialogRef } from '@ui/dialog';
 import { vi } from 'vitest';
 
 import { createMockRecipe } from '@/features/recipes/testing/mock-recipe';
@@ -22,13 +22,14 @@ describe('AddMealToSlotDialog', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
-        { provide: ZEN_DIALOG_DATA, useValue: { planDate: '2026-12-14', slot: 'lunch_dinner' } },
         { provide: ZEN_DIALOG_REF, useValue: dialogRef },
         { provide: CompoundMealBuilderDialogService, useValue: { openCreate: openCreateSpy } },
       ],
     }).compileComponents();
 
     const fixture = TestBed.createComponent(AddMealToSlotDialog);
+    fixture.componentRef.setInput('planDate', '2026-12-14');
+    fixture.componentRef.setInput('slot', 'lunch_dinner');
     const httpTesting = TestBed.inject(HttpTestingController);
     fixture.detectChanges();
     await fixture.whenStable();

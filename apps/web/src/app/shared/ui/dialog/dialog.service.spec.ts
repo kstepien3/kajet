@@ -1,17 +1,17 @@
 import { Component, inject, input } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
-import { ZEN_DIALOG_DATA, ZEN_DIALOG_REF, ZenDialogRef, ZenDialogService } from './dialog.service';
+import { ZEN_DIALOG_REF, ZenDialogRef, ZenDialogService } from './dialog.service';
 
 @Component({
   selector: 'zen-test-dialog-body',
   template: `
-    <p class="dialog-message">{{ data.message }}</p>
+    <p class="dialog-message">{{ message() }}</p>
     <button class="confirm-btn" type="button" (click)="confirm()">Confirm</button>
   `,
 })
 class TestDialogContent {
-  readonly data = inject<{ message: string }>(ZEN_DIALOG_DATA);
+  readonly message = input.required<string>();
   readonly #dialogRef = inject<ZenDialogRef<string>>(ZEN_DIALOG_REF);
 
   confirm(): void {
@@ -43,7 +43,7 @@ describe('ZenDialogService', () => {
       header: 'Dynamic header',
       description: 'Dynamic description',
       size: 'sm',
-      data: { message: 'Hello dialog' },
+      inputs: { message: 'Hello dialog' },
     });
 
     const dialog = document.body.querySelector('dialog[zen-dialog]');
@@ -64,7 +64,7 @@ describe('ZenDialogService', () => {
     const ref = service.open(TestDialogContent, {
       header: 'Closable dialog',
       closeLabel: 'Close test dialog',
-      data: { message: 'Dismiss me' },
+      inputs: { message: 'Dismiss me' },
     });
 
     const closeBtn = document.body.querySelector<HTMLButtonElement>('dialog[zen-dialog] .zen-dialog-close');

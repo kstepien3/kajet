@@ -1,11 +1,10 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslocoPipe } from '@jsverse/transloco';
-import type { RecipeResponse } from '@kajet/shared-contracts';
-import { MealSlotSchema } from '@kajet/shared-contracts';
+import type { MealSlot, RecipeResponse } from '@kajet/shared-contracts';
 import { RecipePhoto } from '@shared/components';
 import { ZenButton } from '@ui/button';
-import { ZEN_DIALOG_DATA, ZEN_DIALOG_REF, type ZenDialogRef } from '@ui/dialog';
+import { ZEN_DIALOG_REF, type ZenDialogRef } from '@ui/dialog';
 import { ZenIcon } from '@ui/icon';
 import { ClockIcon, PlusIcon, SearchIcon } from '@ui/icon/icons';
 import { ZenInput } from '@ui/input';
@@ -15,7 +14,6 @@ import { RecipesApiService } from '@/features/recipes';
 
 import { CompoundMealBuilderDialogService } from '../../services/compound-meal-builder-dialog.service';
 import { MealPlanStore } from '../../store/meal-plan.store';
-import type { AddMealToSlotData } from './add-meal-to-slot-dialog.types';
 
 /**
  * Meal picker for one Meal Slot of one day: a Recipes tab (search + pick) and a Compound tab
@@ -29,7 +27,8 @@ import type { AddMealToSlotData } from './add-meal-to-slot-dialog.types';
   styleUrl: './add-meal-to-slot-dialog.scss',
 })
 export class AddMealToSlotDialog {
-  protected readonly data = this.#readDialogData();
+  readonly planDate = input.required<string>();
+  readonly slot = input.required<MealSlot>();
 
   protected readonly activeTab = signal<'recipes' | 'compound'>('recipes');
   protected readonly search = signal('');
@@ -74,16 +73,14 @@ export class AddMealToSlotDialog {
 
   /** Hands the slot over to the Compound Meal builder and dismisses this picker. */
   openCompoundBuilder(): void {
-    const { planDate, slot } = this.data;
-    this.#builderDialog.openCreate(planDate, slot);
+    this.#builderDialog.openCreate(this.planDate(), this.slot());
     this.#dialogRef.close();
   }
 
   pickRecipe(recipe: RecipeResponse): void {
-    const { planDate, slot } = this.data;
     this.#mealPlanStore.addRecipeMeal({
-      planDate,
-      slot,
+      planDate: this.planDate(),
+      slot: this.slot(),
       recipe,
       onSuccess: () => this.#dialogRef.close(),
     });
@@ -91,21 +88,5 @@ export class AddMealToSlotDialog {
 
   close(): void {
     this.#dialogRef.close();
-  }
-
-  #readDialogData(): AddMealToSlotData {
-    const raw = inject(ZEN_DIALOG_DATA);
-    if (
-      raw &&
-      typeof raw === 'object' &&
-      'planDate' in raw &&
-      typeof raw.planDate === 'string' &&
-      'slot' in raw &&
-      typeof raw.slot === 'string'
-    ) {
-      const slot = MealSlotSchema.safeParse(raw.slot);
-      if (slot.success) return { planDate: raw.planDate, slot: slot.data };
-    }
-    return { planDate: '', slot: 'breakfast' };
   }
 }

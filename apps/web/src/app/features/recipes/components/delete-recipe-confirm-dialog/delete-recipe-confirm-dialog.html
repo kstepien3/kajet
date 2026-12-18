@@ -1,6 +1,6 @@
 <div class="confirm-dialog-content">
   <p class="confirm-dialog-message">
-    {{ 'RECIPES.DELETE_CONFIRM_BODY' | transloco: { title: data.title } }}
+    {{ 'RECIPES.DELETE_CONFIRM_BODY' | transloco: { title: title() } }}
   </p>
   <div class="confirm-dialog-actions">
     <button data-testid="delete-recipe-cancel-button" type="button" variant="outline" zen-button (click)="cancel()">

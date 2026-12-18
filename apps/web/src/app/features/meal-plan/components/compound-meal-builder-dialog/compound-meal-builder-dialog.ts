@@ -1,17 +1,12 @@
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { type FieldTree, form, FormField, FormRoot, submit } from '@angular/forms/signals';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import {
-  MealPlanEntryResponseSchema,
-  MealSlotSchema,
-  type ProductResponse,
-  type RecipeResponse,
-} from '@kajet/shared-contracts';
+import { type ProductResponse, type RecipeResponse } from '@kajet/shared-contracts';
 import { applyZodSchema, errorsWhenDirtyOrTouched } from '@shared/forms';
 import { ZenAlert } from '@ui/alert';
 import { ZenButton } from '@ui/button';
-import { ZEN_DIALOG_DATA, ZEN_DIALOG_REF, type ZenDialogRef } from '@ui/dialog';
+import { ZEN_DIALOG_REF, type ZenDialogRef } from '@ui/dialog';
 import { ZenIcon } from '@ui/icon';
 import { PlusIcon, Trash2Icon } from '@ui/icon/icons';
 import { ZenInput } from '@ui/input';
@@ -64,10 +59,11 @@ import { MealPlanStore } from '../../store/meal-plan.store';
   templateUrl: './compound-meal-builder-dialog.html',
   styleUrl: './compound-meal-builder-dialog.scss',
 })
-export class CompoundMealBuilderDialog {
-  protected readonly data = this.#requireDialogData();
+export class CompoundMealBuilderDialog implements OnInit {
+  /** A create target or the entry being edited; passed via `options.inputs` by the dialog service. */
+  readonly config = input.required<CompoundMealBuilderData>();
 
-  protected readonly model = signal<CompoundMealBuilderFormModel>(this.#initialModel());
+  protected readonly model = signal<CompoundMealBuilderFormModel>(createEmptyBuilderModel());
 
   protected readonly builderForm = form(this.model, schemaPath => {
     applyZodSchema(schemaPath, createCompoundMealBuilderSchema());
@@ -122,12 +118,6 @@ export class CompoundMealBuilderDialog {
   readonly #appliedPrefill = new Map<string, string>();
 
   constructor() {
-    // Seed the prefill guard so Edit meal keeps the stored label/macros snapshot
-    // instead of re-deriving from the (possibly renamed) linked entities.
-    for (const row of this.model().components) {
-      if (row.sourceId) this.#appliedPrefill.set(row.id, row.sourceId);
-    }
-
     this.#recipesApi
       .list({})
       .pipe(takeUntilDestroyed())
@@ -168,6 +158,22 @@ export class CompoundMealBuilderDialog {
       });
       if (changed) this.model.update(current => ({ ...current, components: next }));
     });
+  }
+
+  ngOnInit(): void {
+    const config = this.config();
+    if (config.mode !== 'edit') return;
+    // Only compound entries are editable here; anything else closes the dialog.
+    if (config.entry.entryKind !== 'compound') {
+      queueMicrotask(() => this.#dialogRef.close());
+      return;
+    }
+    this.model.set(entryToBuilderModel(config.entry));
+    // Seed the prefill guard so Edit meal keeps the stored label/macros snapshot
+    // instead of re-deriving from the (possibly renamed) linked entities.
+    for (const row of this.model().components) {
+      if (row.sourceId) this.#appliedPrefill.set(row.id, row.sourceId);
+    }
   }
 
   protected setSource(idx: number, source: CompoundComponentSource): void {
@@ -212,9 +218,10 @@ export class CompoundMealBuilderDialog {
         ? trimmedLabel
         : deriveCompoundCustomLabel(components, this.#transloco.translate('MEAL_PLAN.COMPOUND_DEFAULT_LABEL'));
 
-    if (this.data.mode === 'edit') {
+    const config = this.config();
+    if (config.mode === 'edit') {
       this.#mealPlanStore.updateCompoundMeal({
-        id: this.data.entry.id,
+        id: config.entry.id,
         components,
         customLabel,
         onSuccess: () => this.#dialogRef.close(),
@@ -223,42 +230,12 @@ export class CompoundMealBuilderDialog {
     }
 
     this.#mealPlanStore.addCompoundMeal({
-      planDate: this.data.planDate,
-      slot: this.data.slot,
+      planDate: config.planDate,
+      slot: config.slot,
       components,
       customLabel,
       onSuccess: () => this.#dialogRef.close(),
     });
-  }
-
-  #initialModel(): CompoundMealBuilderFormModel {
-    return this.data.mode === 'edit' ? entryToBuilderModel(this.data.entry) : createEmptyBuilderModel();
-  }
-
-  #requireDialogData(): CompoundMealBuilderData {
-    const parsed = this.#parseDialogData();
-    if (parsed) return parsed;
-    // Malformed or non-compound edit data: leave nothing half-open.
-    queueMicrotask(() => this.#dialogRef.close());
-    return { mode: 'create', planDate: '', slot: 'breakfast' };
-  }
-
-  #parseDialogData(): CompoundMealBuilderData | null {
-    const raw: unknown = inject(ZEN_DIALOG_DATA);
-    if (!raw || typeof raw !== 'object' || !('mode' in raw)) return null;
-
-    if (raw.mode === 'edit') {
-      if (!('entry' in raw)) return null;
-      const entry = MealPlanEntryResponseSchema.safeParse(raw.entry);
-      // Only compound entries are editable here; anything else closes the dialog.
-      return entry.success && entry.data.entryKind === 'compound' ? { mode: 'edit', entry: entry.data } : null;
-    }
-
-    if (raw.mode === 'create' && 'planDate' in raw && typeof raw.planDate === 'string' && 'slot' in raw) {
-      const slot = MealSlotSchema.safeParse(raw.slot);
-      if (slot.success) return { mode: 'create', planDate: raw.planDate, slot: slot.data };
-    }
-    return null;
   }
 
   #lacksMacros(row: CompoundComponentFormRow): boolean {

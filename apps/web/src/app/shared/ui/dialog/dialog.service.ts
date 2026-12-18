@@ -17,7 +17,6 @@ import { ZenDialogHost } from './dialog-host';
 
 export type { ZenDialogOptions, ZenDialogSize } from './dialog.types';
 
-export const ZEN_DIALOG_DATA = new InjectionToken<unknown>('ZEN_DIALOG_DATA');
 export const ZEN_DIALOG_REF = new InjectionToken<ZenDialogRef<unknown>>('ZEN_DIALOG_REF');
 
 export class ZenDialogRef<TResult = unknown> {
@@ -48,9 +47,9 @@ export class ZenDialogService {
     });
   }
 
-  open<TComponent, TData = unknown, TResult = unknown>(
+  open<TComponent, TResult = unknown>(
     component: Type<TComponent>,
-    options: ZenDialogOptions<TData> = {}
+    options: ZenDialogOptions = {}
   ): ZenDialogRef<TResult> {
     const { closed, resolve: resolveClosed } = this.#closedPromise<TResult>();
 
@@ -81,7 +80,7 @@ export class ZenDialogService {
 
     const dialogRef = new ZenDialogRef<TResult>(closed, closeImmediate);
     const parentInjector = options.injector ?? this.#environmentInjector;
-    const contentInjector = this.#contentInjector(parentInjector, options.data, dialogRef);
+    const contentInjector = this.#contentInjector(parentInjector, dialogRef);
 
     hostRef = createComponent(ZenDialogHost, {
       environmentInjector: this.#environmentInjector,
@@ -113,14 +112,11 @@ export class ZenDialogService {
     return { closed, resolve };
   }
 
-  /** Child injector carrying the dialog data and ref for the content component. */
-  #contentInjector<TResult>(parent: Injector, data: unknown, dialogRef: ZenDialogRef<TResult>): Injector {
+  /** Child injector carrying the ref for the content component. */
+  #contentInjector<TResult>(parent: Injector, dialogRef: ZenDialogRef<TResult>): Injector {
     return Injector.create({
       parent,
-      providers: [
-        { provide: ZEN_DIALOG_DATA, useValue: data },
-        { provide: ZEN_DIALOG_REF, useValue: dialogRef },
-      ],
+      providers: [{ provide: ZEN_DIALOG_REF, useValue: dialogRef }],
     });
   }
 
@@ -132,7 +128,7 @@ export class ZenDialogService {
     hostRef: ComponentRef<ZenDialogHost>,
     component: Type<TComponent>,
     contentInjector: Injector,
-    options: ZenDialogOptions<unknown>,
+    options: ZenDialogOptions,
     onHostClosed: () => void
   ): void {
     hostRef.setInput('contentComponent', component);
