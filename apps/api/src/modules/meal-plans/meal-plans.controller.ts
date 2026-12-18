@@ -1,4 +1,4 @@
-import { SESSION_COOKIE_NAME } from '@core/index';
+import { SESSION_COOKIE_NAME, UNAUTHORIZED_RESPONSE_DESCRIPTION } from '@core/index';
 import { type AuthenticatedUser, CurrentUser, JwtAuthGuard } from '@modules/auth';
 import {
   Body,
@@ -49,7 +49,7 @@ export class MealPlansController {
   })
   @ZodResponse({ status: 200, description: 'Entries of the requested ISO week', type: [MealPlanEntryResponseDto] })
   @ApiResponse({ status: 400, description: 'Invalid weekStart query parameter (expected YYYY-MM-DD)' })
-  @ApiResponse({ status: 401, description: 'Missing or invalid authentication token' })
+  @ApiResponse({ status: 401, description: UNAUTHORIZED_RESPONSE_DESCRIPTION })
   listWeek(
     @CurrentUser() user: AuthenticatedUser,
     @Query() query: MealPlanWeekQueryDto
@@ -71,7 +71,7 @@ export class MealPlansController {
     status: 400,
     description: 'Invalid payload or strict XOR violation, or Quick Kcal shape not supported in Slice 4C',
   })
-  @ApiResponse({ status: 401, description: 'Missing or invalid authentication token' })
+  @ApiResponse({ status: 401, description: UNAUTHORIZED_RESPONSE_DESCRIPTION })
   @ApiResponse({
     status: 404,
     description: 'Referenced recipe or component recipe/product not found or not owned by the Member',
@@ -99,7 +99,7 @@ export class MealPlansController {
     type: [MealPlanEntryResponseDto],
   })
   @ApiResponse({ status: 400, description: 'Invalid dates, identical source/target dates, or invalid mode' })
-  @ApiResponse({ status: 401, description: 'Missing or invalid authentication token' })
+  @ApiResponse({ status: 401, description: UNAUTHORIZED_RESPONSE_DESCRIPTION })
   @ApiResponse({
     status: 404,
     description: 'A cloned component references a recipe/product that exists under another Member',
@@ -124,7 +124,7 @@ export class MealPlansController {
     description:
       'Invalid update payload, entry left without any shape or label, or the update would mix two entry shapes',
   })
-  @ApiResponse({ status: 401, description: 'Missing or invalid authentication token' })
+  @ApiResponse({ status: 401, description: UNAUTHORIZED_RESPONSE_DESCRIPTION })
   @ApiResponse({
     status: 404,
     description: 'Meal Plan Entry, replacement recipe, or component recipe/product not found',
@@ -145,7 +145,7 @@ export class MealPlansController {
   })
   @ApiResponse({ status: 204, description: 'Meal Plan Entry deleted' })
   @ApiResponse({ status: 400, description: 'Invalid entry UUID' })
-  @ApiResponse({ status: 401, description: 'Missing or invalid authentication token' })
+  @ApiResponse({ status: 401, description: UNAUTHORIZED_RESPONSE_DESCRIPTION })
   @ApiResponse({ status: 404, description: 'Meal Plan Entry not found' })
   remove(@CurrentUser() user: AuthenticatedUser, @Param('id', ParseUUIDPipe) id: string): Promise<void> {
     return this.#mealPlansService.remove(user.id, id);

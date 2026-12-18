@@ -1,0 +1,9 @@
+@if (note()) {
+  <aside class="family-note-card" data-testid="recipe-family-note">
+    <zen-icon class="family-note-icon" [icon]="stickyNoteIcon" [size]="20" />
+    <div>
+      <div class="family-note-heading">{{ 'RECIPES.FAMILY_NOTE_HEADING' | transloco }}</div>
+      <p class="family-note-body">{{ note() }}</p>
+    </div>
+  </aside>
+}

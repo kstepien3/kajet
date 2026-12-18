@@ -92,17 +92,17 @@ export const RecipeStepsSchema = z
     }
   });
 
-function validateRecipeCrossFields(
-  recipe: {
-    sourceType?: RecipeOriginType;
-    isPublic?: boolean;
-    activeTimeMinutes?: number;
-    totalTimeMinutes?: number;
-    ingredients?: readonly { id: string }[];
-    steps?: readonly { id: string; ingredientIds: readonly string[] }[];
-  },
-  ctx: z.RefinementCtx
-): void {
+/** Minimal shape shared by the cross-field validators below. */
+interface CrossFieldRecipe {
+  sourceType?: RecipeOriginType;
+  isPublic?: boolean;
+  activeTimeMinutes?: number;
+  totalTimeMinutes?: number;
+  ingredients?: readonly { id: string }[];
+  steps?: readonly { id: string; ingredientIds: readonly string[] }[];
+}
+
+function validateImportedPrivacy(recipe: CrossFieldRecipe, ctx: z.RefinementCtx): void {
   if (recipe.sourceType === 'imported' && recipe.isPublic === true) {
     ctx.addIssue({
       code: 'custom',
@@ -110,7 +110,9 @@ function validateRecipeCrossFields(
       message: 'Imported recipes are strictly private and cannot be published',
     });
   }
+}
 
+function validateTimeOrdering(recipe: CrossFieldRecipe, ctx: z.RefinementCtx): void {
   if (
     recipe.totalTimeMinutes !== undefined &&
     recipe.activeTimeMinutes !== undefined &&
@@ -122,21 +124,29 @@ function validateRecipeCrossFields(
       message: 'totalTimeMinutes cannot be less than activeTimeMinutes',
     });
   }
+}
 
-  if (recipe.ingredients && recipe.steps) {
-    const ingredientIds = new Set(recipe.ingredients.map(i => i.id));
-    for (const step of recipe.steps) {
-      for (const ingId of step.ingredientIds) {
-        if (!ingredientIds.has(ingId)) {
-          ctx.addIssue({
-            code: 'custom',
-            path: ['steps'],
-            message: `Step "${step.id}" references missing ingredientId "${ingId}"`,
-          });
-        }
+function validateStepIngredientRefs(recipe: CrossFieldRecipe, ctx: z.RefinementCtx): void {
+  if (!recipe.ingredients || !recipe.steps) return;
+
+  const ingredientIds = new Set(recipe.ingredients.map(i => i.id));
+  for (const step of recipe.steps) {
+    for (const ingId of step.ingredientIds) {
+      if (!ingredientIds.has(ingId)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['steps'],
+          message: `Step "${step.id}" references missing ingredientId "${ingId}"`,
+        });
       }
     }
   }
+}
+
+function validateRecipeCrossFields(recipe: CrossFieldRecipe, ctx: z.RefinementCtx): void {
+  validateImportedPrivacy(recipe, ctx);
+  validateTimeOrdering(recipe, ctx);
+  validateStepIngredientRefs(recipe, ctx);
 }
 
 const RecipeCoreObjectSchema = z.object({

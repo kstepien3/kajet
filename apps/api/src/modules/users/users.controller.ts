@@ -1,4 +1,4 @@
-import { SESSION_COOKIE_NAME } from '@core/index';
+import { SESSION_COOKIE_NAME, UNAUTHORIZED_RESPONSE_DESCRIPTION } from '@core/index';
 import { type AuthenticatedUser, CurrentUser, JwtAuthGuard } from '@modules/auth';
 import { Body, Controller, Get, Patch, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiCookieAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
@@ -28,7 +28,7 @@ export class UsersController {
       'and active Household summary without password credentials.',
   })
   @ZodResponse({ status: 200, description: 'Member details retrieved', type: UserProfileDto })
-  @ApiResponse({ status: 401, description: 'Missing or invalid authentication token' })
+  @ApiResponse({ status: 401, description: UNAUTHORIZED_RESPONSE_DESCRIPTION })
   @ApiResponse({ status: 404, description: 'Member not found' })
   getMe(@CurrentUser() user: AuthenticatedUser): Promise<UserProfileDto> {
     return this.#usersService.getProfile(user.id);
@@ -43,7 +43,7 @@ export class UsersController {
   })
   @ZodResponse({ status: 200, description: 'Member preferences updated', type: UserProfileDto })
   @ApiResponse({ status: 400, description: 'Invalid preference payload' })
-  @ApiResponse({ status: 401, description: 'Missing or invalid authentication token' })
+  @ApiResponse({ status: 401, description: UNAUTHORIZED_RESPONSE_DESCRIPTION })
   @ApiResponse({ status: 404, description: 'Member not found' })
   updateMe(@CurrentUser() user: AuthenticatedUser, @Body() body: UpdateUserPreferencesDto): Promise<UserProfileDto> {
     return this.#usersService.updatePreferences(user.id, body);

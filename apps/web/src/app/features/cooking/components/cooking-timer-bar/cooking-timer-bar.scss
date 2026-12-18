@@ -1,0 +1,68 @@
+// Background Timer bar: the calm sage strip pinning every started timer (prototype
+// `bg-[#EBF2EE] border-b border-[#3D6B52]/20`), tokenized via --timer-bar-*.
+.cooking-timer-bar {
+  box-sizing: border-box;
+  padding: var(--space-2-5) var(--space-4);
+  border-bottom: 1px solid var(--timer-bar-border);
+  background: var(--timer-bar-bg);
+
+  @media (width >= 48rem) {
+    padding: var(--space-2-5) var(--space-8);
+  }
+}
+
+.cooking-timer-bar-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  max-width: 48rem;
+  margin-inline: auto;
+}
+
+// One pill per started timer: the `.timer-pill` contract tier (on the pill container) owns
+// the paint — rounded-full surface, transparent inner zen-buttons — so the jump zone and the
+// finished ✕ live INSIDE the pill as siblings (no nested buttons), and dismissing never
+// triggers the jump/acknowledge tap. The ✕ zone keeps the 40px Parents Test floor via the
+// default --zen-button-height.
+.cooking-timer-pill-divider {
+  width: 1px;
+  height: 1rem;
+  align-self: center;
+  flex-shrink: 0;
+  background: color-mix(in srgb, var(--primary-foreground) 30%, transparent);
+}
+
+// The pill's visuals come from the `.timer-pill` theme tier on the pill container
+// (styling.md rule 3): feature styles own layout only, never the @ui/* host paint.
+.cooking-timer-pill-bell {
+  color: var(--timer-bar-icon);
+}
+
+.cooking-timer-pill-label {
+  font-variant-numeric: tabular-nums;
+}
+
+// Finished-unacknowledged pills flip to the primary fill (the tier's finished block) until
+// tapped; the bell follows the fill's foreground.
+.cooking-timer-pill-finished .cooking-timer-pill-bell {
+  color: var(--primary-foreground);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cooking-timer-pill-finished .cooking-timer-pill-bell {
+    animation: cooking-bell-bounce 1s ease-in-out infinite;
+  }
+}
+
+@keyframes cooking-bell-bounce {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-3px);
+  }
+}

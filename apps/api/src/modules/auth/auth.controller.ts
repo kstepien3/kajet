@@ -1,4 +1,4 @@
-import { SESSION_COOKIE_NAME } from '@core/index';
+import { SESSION_COOKIE_NAME, UNAUTHORIZED_RESPONSE_DESCRIPTION } from '@core/index';
 import { Body, Controller, Get, HttpCode, HttpStatus, Post, Req, Res, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiCookieAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import type { CookieOptions, Request, Response } from 'express';
@@ -87,7 +87,7 @@ export class AuthController {
     description: 'Returns the currently authenticated Member and active Household summary.',
   })
   @ZodResponse({ status: 200, description: 'Authenticated Member', type: UserProfileDto })
-  @ApiResponse({ status: 401, description: 'Missing or invalid authentication token' })
+  @ApiResponse({ status: 401, description: UNAUTHORIZED_RESPONSE_DESCRIPTION })
   getMe(@CurrentUser() user: AuthenticatedUser): Promise<UserProfileDto> {
     return this.#authService.getSessionUser(user.id);
   }

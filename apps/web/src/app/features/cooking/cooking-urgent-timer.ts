@@ -44,10 +44,14 @@ export function buildActiveCookingBannerView(args: {
     total: args.totalSteps,
   });
   const label = args.currentStep ? distinctStepLabel(args.currentStep.label, args.currentStepIndex + 1) : '';
+  let stepText = '';
+  if (args.currentStep) {
+    stepText = label ? `${counter}: ${label}` : counter;
+  }
   return {
     cookLink: [`/${CookingPaths.ROOT}`, args.recipe.id],
     title: args.recipe.title,
-    stepText: args.currentStep ? (label ? `${counter}: ${label}` : counter) : '',
+    stepText,
     timerChip: mostUrgentTimerChip({
       timers: args.timers,
       steps: args.steps,

@@ -24,6 +24,35 @@ function mapCustomMessageToKey(message: string): string | undefined {
   return undefined;
 }
 
+/** `too_small` per origin: strings treat a minimum of 1 as "required" (Zod trims first). */
+function mapTooSmallIssue(issue: StructuredIssue): string | undefined {
+  if (issue.origin === 'string') {
+    return issue.minimum === 1 ? marker('ERRORS.REQUIRED') : marker('ERRORS.MIN_LENGTH');
+  }
+  if (issue.origin === 'number') {
+    return issue.inclusive === false ? marker('ERRORS.MIN_EXCLUSIVE') : marker('ERRORS.MIN');
+  }
+  if (issue.origin === 'array') {
+    return issue.minimum === 1 ? marker('ERRORS.MIN_ITEMS_ONE') : marker('ERRORS.MIN_ITEMS');
+  }
+  return undefined;
+}
+
+/** `too_big` per origin: the upper-bound message for strings, numbers, and arrays. */
+function mapTooBigIssue(issue: StructuredIssue): string | undefined {
+  if (issue.origin === 'string') return marker('ERRORS.MAX_LENGTH');
+  if (issue.origin === 'number') return marker('ERRORS.MAX');
+  if (issue.origin === 'array') return marker('ERRORS.MAX_ITEMS');
+  return undefined;
+}
+
+/** `invalid_format` per format: only email and url carry dedicated messages. */
+function mapInvalidFormatIssue(issue: StructuredIssue): string | undefined {
+  if (issue.format === 'email') return marker('ERRORS.EMAIL_INVALID');
+  if (issue.format === 'url') return marker('ERRORS.URL_INVALID');
+  return undefined;
+}
+
 /**
  * Maps a Zod 4 issue to a generic, i18n-free Transloco key. Bounds are
  * exposed as `{{min}}`/`{{max}}` interpolation params on the mapped key.
@@ -31,34 +60,19 @@ function mapCustomMessageToKey(message: string): string | undefined {
 function mapIssueToKey(issue: StructuredIssue): string | undefined {
   switch (issue.code) {
     case 'too_small':
-      if (issue.origin === 'string') {
-        // Zod trims before `min(1)`, so a too-small string of minimum 1 means
-        // the field was empty (or whitespace-only): treat it as required.
-        return issue.minimum === 1 ? marker('ERRORS.REQUIRED') : marker('ERRORS.MIN_LENGTH');
-      }
-      if (issue.origin === 'number') {
-        return issue.inclusive === false ? marker('ERRORS.MIN_EXCLUSIVE') : marker('ERRORS.MIN');
-      }
-      if (issue.origin === 'array') {
-        return issue.minimum === 1 ? marker('ERRORS.MIN_ITEMS_ONE') : marker('ERRORS.MIN_ITEMS');
-      }
-      return undefined;
+      return mapTooSmallIssue(issue);
     case 'too_big':
-      if (issue.origin === 'string') return marker('ERRORS.MAX_LENGTH');
-      if (issue.origin === 'number') return marker('ERRORS.MAX');
-      if (issue.origin === 'array') return marker('ERRORS.MAX_ITEMS');
-      return undefined;
+      return mapTooBigIssue(issue);
     case 'invalid_type':
       // `.int()` failures report expected "int" (format "safeint"); any other
       // wrong-type issue is a defensive fallback to the required message.
-      if (issue.expected === 'int' || issue.format === 'safeint') return marker('ERRORS.INTEGER');
-      return marker('ERRORS.REQUIRED');
+      return issue.expected === 'int' || issue.format === 'safeint'
+        ? marker('ERRORS.INTEGER')
+        : marker('ERRORS.REQUIRED');
     case 'invalid_value':
       return marker('ERRORS.INVALID_VALUE');
     case 'invalid_format':
-      if (issue.format === 'email') return marker('ERRORS.EMAIL_INVALID');
-      if (issue.format === 'url') return marker('ERRORS.URL_INVALID');
-      return undefined;
+      return mapInvalidFormatIssue(issue);
     case 'custom':
       return mapCustomMessageToKey(issue.message);
     default:

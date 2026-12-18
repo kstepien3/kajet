@@ -234,7 +234,7 @@ export default defineConfig([
         },
       ],
       '@angular-eslint/template/button-has-type': ['warn', { ignoreWithDirectives: ['zen-button', 'zen-btn'] }],
-      '@angular-eslint/template/cyclomatic-complexity': ['warn', { maxComplexity: 10 }],
+      '@angular-eslint/template/cyclomatic-complexity': ['error', { maxComplexity: 10, variant: 'modified' }],
       '@angular-eslint/template/eqeqeq': 'error',
       '@angular-eslint/template/label-has-associated-control': [
         'error',
@@ -246,6 +246,13 @@ export default defineConfig([
       '@angular-eslint/template/prefer-ngsrc': 'warn',
       '@angular-eslint/template/prefer-self-closing-tags': 'warn',
       '@angular-eslint/template/use-track-by-function': 'warn',
+      'max-lines': [
+        'error',
+        {
+          max: 300,
+          skipBlankLines: true,
+        },
+      ],
       'prettier/prettier': [
         'error',
         {

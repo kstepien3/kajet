@@ -38,14 +38,12 @@ export function buildDependencyBannerView(
 ): DependencyBannerView {
   const remaining = banner.remainingSeconds;
   const hasLabel = label.length > 0;
-  const key =
-    remaining === null
-      ? hasLabel
-        ? keys.labeled
-        : keys.plain
-      : hasLabel
-        ? keys.labeledWithTimer
-        : keys.plainWithTimer;
+  let key: string;
+  if (remaining === null) {
+    key = hasLabel ? keys.labeled : keys.plain;
+  } else {
+    key = hasLabel ? keys.labeledWithTimer : keys.plainWithTimer;
+  }
   const text = translate(key, {
     number: banner.dependencyStepNumber,
     label,

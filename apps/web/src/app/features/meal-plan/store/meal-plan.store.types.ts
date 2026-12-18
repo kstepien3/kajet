@@ -1,4 +1,13 @@
-import type { MealPlanEntryResponse, UpdateMealPlanEntryInput } from '@kajet/shared-contracts';
+import type { MacroTotals } from '@kajet/nutrition-engine';
+import type {
+  CompoundMealComponent,
+  EatUnit,
+  MealPlanEntryResponse,
+  MealSlot,
+  RecipeResponse,
+  RepeatDayMode,
+  UpdateMealPlanEntryInput,
+} from '@kajet/shared-contracts';
 
 export interface MealPlanState {
   /** Monday `YYYY-MM-DD` of the loaded ISO week, or `null` before the first successful load. */
@@ -30,4 +39,66 @@ export interface EntryPatchMachine {
   rollbackToServer: (id: string) => void;
   cancelPending: (id: string) => void;
   queueOptimisticPatch: (id: string, next: MealPlanEntryResponse, payload: UpdateMealPlanEntryInput) => void;
+}
+
+/** Parameters of the store's `addRecipeMeal` action. */
+export interface MealPlanAddRecipeParams {
+  planDate: string;
+  slot: MealSlot;
+  recipe: RecipeResponse;
+  onSuccess?: (entry: MealPlanEntryResponse) => void;
+}
+
+/** Parameters of the store's `addCompoundMeal` action. */
+export interface MealPlanAddCompoundParams {
+  planDate: string;
+  slot: MealSlot;
+  components: readonly CompoundMealComponent[];
+  /** Meal title; the builder derives a default from component labels when blank. */
+  customLabel?: string;
+  onSuccess?: (entry: MealPlanEntryResponse) => void;
+}
+
+/** Parameters of the store's `updateCompoundMeal` action. */
+export interface MealPlanUpdateCompoundParams {
+  id: string;
+  components: readonly CompoundMealComponent[];
+  customLabel?: string;
+  onSuccess?: (entry: MealPlanEntryResponse) => void;
+}
+
+/** Parameters of the store's `repeatDay` action. */
+export interface MealPlanRepeatDayParams {
+  sourceDate: string;
+  targetDate: string;
+  mode: RepeatDayMode;
+  onSuccess?: () => void;
+}
+
+/**
+ * Signal-accessor view of the state the method factories read and mutate (the MealPlanStore
+ * itself satisfies it), so every factory takes narrow, typed deps instead of the store.
+ */
+export interface MealPlanMethodSources {
+  patch: (partial: Partial<MealPlanState>) => void;
+  entries: () => readonly MealPlanEntryResponse[];
+  entriesByDate: () => Record<string, readonly MealPlanEntryResponse[]>;
+  weekStart: () => string | null;
+}
+
+/** The store's full `withMethods` surface, assembled from the factories in `meal-plan.store.methods`. */
+export interface MealPlanMethods {
+  loadWeek: (weekStart: string) => void;
+  dayEntries: (date: string) => readonly MealPlanEntryResponse[];
+  dayMacros: (date: string, recipesById: Readonly<Record<string, RecipeResponse>>) => MacroTotals;
+  addRecipeMeal: (params: MealPlanAddRecipeParams) => void;
+  addCompoundMeal: (params: MealPlanAddCompoundParams) => void;
+  updateCompoundMeal: (params: MealPlanUpdateCompoundParams) => void;
+  stepComponentGrams: (id: string, componentId: string, direction: 1 | -1) => void;
+  removeEntry: (id: string) => void;
+  toggleEatingOut: (id: string, eatingOut: boolean) => void;
+  stepCookPortions: (id: string, direction: 1 | -1) => void;
+  stepEatPortions: (id: string, direction: 1 | -1) => void;
+  setEatUnit: (id: string, eatUnit: EatUnit, eatPortions: number) => void;
+  repeatDay: (params: MealPlanRepeatDayParams) => void;
 }

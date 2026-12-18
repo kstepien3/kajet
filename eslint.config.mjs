@@ -5,11 +5,21 @@ import { defineConfig } from 'eslint/config';
 import { importX } from 'eslint-plugin-import-x';
 import prettierRecommended from 'eslint-plugin-prettier/recommended';
 import simpleImportSort from 'eslint-plugin-simple-import-sort';
+import sonarjs from 'eslint-plugin-sonarjs';
 import unicorn from 'eslint-plugin-unicorn';
 import unusedImports from 'eslint-plugin-unused-imports';
 import tseslint from 'typescript-eslint';
 
 import { kajetRulesPlugin } from './eslint-rules/index.mjs';
+
+/*
+ * ESLint resolves a file's config starting from the file's own directory, so
+ * e2e files are linted through apps/web-e2e and apps/api-e2e configs whose
+ * base path is that project folder. Relative ignore patterns like
+ * 'apps/web-e2e/**' resolve against that folder and never match. A function
+ * matcher receives the absolute file path and works regardless of base path.
+ */
+const isE2eTestFile = filePath => /[\\/]apps[\\/](?:web|api)-e2e[\\/]/.test(filePath);
 
 export default defineConfig([
   ...nx.configs['flat/base'],
@@ -199,6 +209,46 @@ export default defineConfig([
     },
   },
   {
+    // Selected eslint-plugin-sonarjs rules: function/constructor length, complexity
+    // and code quality. The full `sonarjs.configs.recommended` preset is deliberately
+    // not enabled.
+    files: ['**/*.ts'],
+    ignores: ['**/*.spec.ts', '**/*.test.ts', 'apps/web-e2e/**', 'apps/api-e2e/**', isE2eTestFile],
+    plugins: {
+      sonarjs,
+    },
+    rules: {
+      // --- Function/constructor length and complexity ---
+      'max-lines-per-function': [
+        'error',
+        {
+          max: 45,
+          skipBlankLines: true,
+          skipComments: true,
+        },
+      ],
+      'sonarjs/cognitive-complexity': ['error', 12],
+      'sonarjs/no-identical-functions': 'error',
+      'sonarjs/no-duplicate-string': ['warn', { threshold: 4 }],
+
+      // --- Bug detection ---
+      'sonarjs/no-all-duplicated-branches': 'error',
+      'sonarjs/no-identical-conditions': 'error',
+      'sonarjs/no-identical-expressions': 'error',
+      'sonarjs/no-collection-size-mischeck': 'error',
+      'sonarjs/no-element-overwrite': 'error',
+
+      // --- Readability and reducing redundant logic ---
+      'sonarjs/no-collapsible-if': 'error',
+      'sonarjs/prefer-single-boolean-return': 'error',
+      'sonarjs/no-redundant-boolean': 'error',
+      'sonarjs/no-inverted-boolean-check': 'error',
+      'sonarjs/no-nested-conditional': 'error',
+      'sonarjs/no-redundant-jump': 'error',
+      'sonarjs/no-gratuitous-expressions': 'error',
+    },
+  },
+  {
     // Repo-wide custom rules live under the `kajetShared` namespace. The app
     // configs (`apps/web`, ...) reserve the `kajet` name for their own
     // app-specific rules; ESLint rejects redefining the same plugin name with a
@@ -212,7 +262,7 @@ export default defineConfig([
   },
   {
     files: ['**/*.ts'],
-    ignores: ['**/*.spec.ts', '**/*.test.ts', '**/*.e2e-spec.ts', 'apps/*-e2e/**'],
+    ignores: ['**/*.spec.ts', '**/*.test.ts', '**/*.e2e-spec.ts', 'apps/*-e2e/**', isE2eTestFile],
     plugins: { kajetShared: kajetRulesPlugin },
     rules: {
       'kajetShared/no-top-level-class-helpers': [
@@ -233,6 +283,7 @@ export default defineConfig([
       '**/test-providers.ts',
       '**/src/generated/**',
       'apps/*-e2e/**',
+      isE2eTestFile,
     ],
     rules: {
       'no-restricted-syntax': [

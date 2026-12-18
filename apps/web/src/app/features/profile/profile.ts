@@ -78,19 +78,7 @@ export default class ProfileView {
   readonly isDirty = computed(() => {
     const current = this.model();
     const saved = this.#modelFromUser(this.#authStore.user());
-    const macroGoalsDirty =
-      this.isMacroMode() &&
-      (this.#normalizeGoalValue(current.dailyKcalGoal) !== saved.dailyKcalGoal ||
-        this.#normalizeGoalValue(current.dailyProteinGoal) !== saved.dailyProteinGoal ||
-        this.#normalizeGoalValue(current.dailyCarbsGoal) !== saved.dailyCarbsGoal ||
-        this.#normalizeGoalValue(current.dailyFatGoal) !== saved.dailyFatGoal);
-
-    return (
-      current.displayName.trim() !== saved.displayName ||
-      current.language !== saved.language ||
-      current.unitSystem !== saved.unitSystem ||
-      macroGoalsDirty
-    );
+    return this.#identityFieldsDirty(current, saved) || this.#macroGoalsDirty(current, saved);
   });
 
   protected readonly homeIcon = HomeIcon;
@@ -156,6 +144,24 @@ export default class ProfileView {
 
   logout(): void {
     this.#authStore.logout();
+  }
+
+  #identityFieldsDirty(current: ProfileFormModel, saved: ProfileFormModel): boolean {
+    return (
+      current.displayName.trim() !== saved.displayName ||
+      current.language !== saved.language ||
+      current.unitSystem !== saved.unitSystem
+    );
+  }
+
+  #macroGoalsDirty(current: ProfileFormModel, saved: ProfileFormModel): boolean {
+    return (
+      this.isMacroMode() &&
+      (this.#normalizeGoalValue(current.dailyKcalGoal) !== saved.dailyKcalGoal ||
+        this.#normalizeGoalValue(current.dailyProteinGoal) !== saved.dailyProteinGoal ||
+        this.#normalizeGoalValue(current.dailyCarbsGoal) !== saved.dailyCarbsGoal ||
+        this.#normalizeGoalValue(current.dailyFatGoal) !== saved.dailyFatGoal)
+    );
   }
 
   #modelFromUser(user: UserProfile | null): ProfileFormModel {
