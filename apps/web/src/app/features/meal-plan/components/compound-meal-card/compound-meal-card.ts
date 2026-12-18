@@ -17,7 +17,8 @@ import { ChefHatIcon, MinusIcon, PlusIcon } from '@ui/icon/icons';
 import { AudioCueService, CookingPaths } from '@/features/cooking';
 
 import { MealPlanPaths } from '../../meal-plan.paths';
-import { deriveCompoundCustomLabel, resolveComponentMacrosPer100g } from '../../models/compound-meal.form';
+import { deriveCompoundCustomLabel } from '../../models/compound-meal.form';
+import { resolveComponentMacrosPer100g } from '../../models/compound-meal.macros';
 import { createMeasureFormatter } from '../../models/meal-plan-format';
 import { CompoundMealBuilderDialogService } from '../../services/compound-meal-builder-dialog.service';
 import { MealPlanStore } from '../../store/meal-plan.store';

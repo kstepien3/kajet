@@ -8,7 +8,7 @@ import { vi } from 'vitest';
 
 import { createMockRecipe } from '@/features/recipes/testing/mock-recipe';
 
-import { resolveComponentMacrosPer100g } from '../models/compound-meal.form';
+import { resolveComponentMacrosPer100g } from '../models/compound-meal.macros';
 import { createMockCompoundEntry, createMockMealPlanEntry } from '../testing/mock-meal-plan-entry';
 import { MealPlanStore } from './meal-plan.store';
 
@@ -265,7 +265,7 @@ describe('MealPlanStore compound meals', () => {
       const { store, httpTesting } = setup();
       loadCompound(store);
 
-      expect(store.dayMacros('2026-12-14')).toEqual(calculateCompoundMealMacros(compound.components ?? []));
+      expect(store.dayMacros('2026-12-14', {})).toEqual(calculateCompoundMealMacros(compound.components ?? []));
       httpTesting.verify();
     });
 
@@ -320,8 +320,8 @@ describe('MealPlanStore compound meals', () => {
       });
       loadCompound(store, entry);
 
-      // No catalogue passed: the linked component contributes zero, potatoes still count.
-      expect(store.dayMacros('2026-12-14')).toEqual({ kcal: 154, proteinG: 4, carbsG: 34, fatG: 0.2 });
+      // Empty catalogue passed: the linked component contributes zero, potatoes still count.
+      expect(store.dayMacros('2026-12-14', {})).toEqual({ kcal: 154, proteinG: 4, carbsG: 34, fatG: 0.2 });
       httpTesting.verify();
     });
 
@@ -362,7 +362,7 @@ describe('MealPlanStore compound meals', () => {
       const stepped = (compound.components ?? []).map(component =>
         component.id === 'comp-goulash' ? { ...component, eatGrams: 150 } : component
       );
-      expect(store.dayMacros('2026-12-14')).toEqual(calculateCompoundMealMacros(stepped));
+      expect(store.dayMacros('2026-12-14', {})).toEqual(calculateCompoundMealMacros(stepped));
 
       vi.advanceTimersByTime(300);
       httpTesting.expectOne(`/api/meal-plans/${compound.id}`).flush(compound);
@@ -373,7 +373,7 @@ describe('MealPlanStore compound meals', () => {
       const { store, httpTesting } = setup();
       loadCompound(store, { ...compound, eatingOut: true });
 
-      expect(store.dayMacros('2026-12-14')).toEqual({ kcal: 0, proteinG: 0, carbsG: 0, fatG: 0 });
+      expect(store.dayMacros('2026-12-14', {})).toEqual({ kcal: 0, proteinG: 0, carbsG: 0, fatG: 0 });
       httpTesting.verify();
     });
   });

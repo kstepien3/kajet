@@ -52,6 +52,7 @@ describe('MealPlanStore', () => {
       expect(store.dayEntries('2026-12-14')).toEqual([oatmeal, deleted]);
       expect(store.dayEntries('2026-12-15')).toEqual([shakshuka]);
       expect(store.dayEntries('2026-12-16')).toEqual([]);
+      expect(store.dayMacros('2026-12-14', {})).toEqual({ kcal: 390, proteinG: 22, carbsG: 26, fatG: 21 });
       httpTesting.verify();
     });
 
@@ -63,6 +64,22 @@ describe('MealPlanStore', () => {
       expectWeekGet(httpTesting).flush([snack, oatmeal, deleted]);
 
       expect(store.dayEntries('2026-12-14').map(entry => entry.slot)).toEqual(['breakfast', 'supper', 'snack_other']);
+      httpTesting.verify();
+    });
+
+    it('should zero eating-out entries and skip null macros in day totals', () => {
+      const { store, httpTesting } = setup();
+      const eatingOut = createMockMealPlanEntry({
+        id: '55555555-5555-4555-8555-555555555555',
+        slot: 'snack_other',
+        eatingOut: true,
+        computedMacros: { kcal: 0, proteinG: 0, carbsG: 0, fatG: 0 },
+      });
+
+      store.loadWeek('2026-12-14');
+      expectWeekGet(httpTesting).flush([oatmeal, deleted, eatingOut]);
+
+      expect(store.dayMacros('2026-12-14', {})).toEqual({ kcal: 390, proteinG: 22, carbsG: 26, fatG: 21 });
       httpTesting.verify();
     });
 

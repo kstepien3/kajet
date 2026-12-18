@@ -44,6 +44,16 @@ export function createEntryPatchMachine(deps: EntryPatchMachineDeps): EntryPatch
     serverById.set(entry.id, entry);
   };
 
+  const dropServer = (id: string): void => {
+    serverById.delete(id);
+  };
+
+  /** Restores the entry to its last confirmed server snapshot — the rollback for failed mutations. */
+  const rollbackToServer = (id: string): void => {
+    const snapshot = serverById.get(id);
+    if (snapshot) replaceEntry(id, snapshot);
+  };
+
   const cancelPending = (id: string): void => {
     const current = pending.get(id);
     if (current?.timer) clearTimeout(current.timer);
@@ -80,8 +90,7 @@ export function createEntryPatchMachine(deps: EntryPatchMachineDeps): EntryPatch
       },
       error: () => {
         pending.delete(id);
-        const snapshot = serverById.get(id);
-        if (snapshot) replaceEntry(id, snapshot);
+        rollbackToServer(id);
         toast.error(updateFailedMessage());
       },
     });
@@ -100,5 +109,5 @@ export function createEntryPatchMachine(deps: EntryPatchMachineDeps): EntryPatch
     schedulePatch(id);
   };
 
-  return { serverById, syncServerSnapshot, confirmServer, cancelPending, queueOptimisticPatch };
+  return { syncServerSnapshot, confirmServer, dropServer, rollbackToServer, cancelPending, queueOptimisticPatch };
 }

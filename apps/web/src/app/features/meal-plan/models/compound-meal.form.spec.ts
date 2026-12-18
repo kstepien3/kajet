@@ -12,10 +12,10 @@ import {
   createEmptyComponentRow,
   deriveCompoundCustomLabel,
   entryToBuilderModel,
-  macrosPer100gFromRecipe,
   toCompoundComponents,
   withComponentSource,
 } from './compound-meal.form';
+import { macrosPer100gFromRecipe } from './compound-meal.macros';
 import type { CompoundComponentFormRow, CompoundMealBuilderFormModel } from './compound-meal.types';
 
 function createMockProduct(overrides: Partial<ProductResponse> = {}): ProductResponse {

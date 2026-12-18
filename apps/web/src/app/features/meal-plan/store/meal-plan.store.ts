@@ -21,7 +21,7 @@ import { concatMap, EMPTY, mergeMap, pipe, switchMap, tap } from 'rxjs';
 
 import { signalStoreDevtools } from '@/core/devtools';
 
-import { resolveComponentMacrosPer100g } from '../models/compound-meal.form';
+import { resolveComponentMacrosPer100g } from '../models/compound-meal.macros';
 import { isoWeekStartString } from '../models/meal-plan-date';
 import { MealPlansApiService } from '../services/meal-plans-api.service';
 import { createEntryPatchMachine } from './meal-plan.store.optimistic';
@@ -89,7 +89,7 @@ export const MealPlanStore = signalStore(
         patchState(store, { entries: store.entries().map(entry => (entry.id === id ? next : entry)) });
       };
 
-      const { serverById, syncServerSnapshot, confirmServer, cancelPending, queueOptimisticPatch } =
+      const { syncServerSnapshot, confirmServer, dropServer, rollbackToServer, cancelPending, queueOptimisticPatch } =
         createEntryPatchMachine({
           mealPlansApi,
           toast,
@@ -162,7 +162,7 @@ export const MealPlanStore = signalStore(
             return mealPlansApi.remove(id).pipe(
               tapResponse({
                 next: () => {
-                  serverById.delete(id);
+                  dropServer(id);
                   toast.success(transloco.translate(MEAL_PLAN_MESSAGES.mealRemoved));
                 },
                 error: () => {
@@ -190,7 +190,7 @@ export const MealPlanStore = signalStore(
                   next: targetEntries => {
                     if (isoWeekStartString(params.targetDate) === store.weekStart()) {
                       const replaced = store.entries().filter(entry => entry.planDate === params.targetDate);
-                      for (const entry of replaced) serverById.delete(entry.id);
+                      for (const entry of replaced) dropServer(entry.id);
                       for (const entry of targetEntries) confirmServer(entry);
                       patchState(store, {
                         entries: [
@@ -221,14 +221,10 @@ export const MealPlanStore = signalStore(
         },
 
         /**
-         * Day totals. Compound entries sum their live (optimistically steppable)
-         * components, resolving each component's per-100g macros through the shared
-         * policy (`resolveComponentMacrosPer100g`): live recipe macros from
-         * `recipesById` — the same catalogue the card renders from — first, the stored
-         * snapshot as fallback, zero when neither resolves. Every other kind uses the
-         * server-computed `computedMacros` snapshot.
+         * Day totals. Compound entries resolve live component macros through the shared
+         * policy (`resolveComponentMacrosPer100g`); other kinds use `computedMacros`.
          */
-        dayMacros(date: string, recipesById: Readonly<Record<string, RecipeResponse>> = {}): MacroTotals {
+        dayMacros(date: string, recipesById: Readonly<Record<string, RecipeResponse>>): MacroTotals {
           const day = store.entriesByDate()[date] ?? [];
           return calculateDailyMacros(
             day.map(entry =>
@@ -316,8 +312,7 @@ export const MealPlanStore = signalStore(
               params.onSuccess?.(saved);
             },
             error: () => {
-              const snapshot = serverById.get(params.id);
-              if (snapshot) replaceEntry(params.id, snapshot);
+              rollbackToServer(params.id);
               toast.error(transloco.translate(MEAL_PLAN_ERROR_KEYS.updateFailed));
             },
           });
