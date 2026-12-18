@@ -20,6 +20,7 @@ import type { App } from 'supertest/types';
 export interface MealPlansE2EContext {
   app: INestApplication<App>;
   http: ReturnType<typeof request>;
+  prisma: PrismaService;
   registerUser: (displayName: string) => Promise<AuthSession>;
   cleanup: () => Promise<void>;
 }
@@ -62,9 +63,11 @@ export async function setup(): Promise<MealPlansE2EContext> {
   return {
     app,
     http,
+    prisma,
     registerUser,
     cleanup: async (): Promise<void> => {
       if (createdUserIds.length > 0) {
+        await prisma.product.deleteMany({ where: { ownerUserId: { in: createdUserIds } } });
         await prisma.recipe.deleteMany({ where: { ownerUserId: { in: createdUserIds } } });
         await prisma.user.deleteMany({ where: { id: { in: createdUserIds } } });
       }
