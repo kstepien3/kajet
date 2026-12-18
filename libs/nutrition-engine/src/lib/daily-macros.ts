@@ -1,5 +1,12 @@
 import { resolvePiecesPerPortion, roundTo } from './internal.js';
-import type { DailyMacroEntry, EatUnit, MacroTotals, UnitConversionTable } from './types.js';
+import { sumMacros } from './scaling.js';
+import type {
+  CompoundMealMacroComponent,
+  DailyMacroEntry,
+  EatUnit,
+  MacroTotals,
+  UnitConversionTable,
+} from './types.js';
 
 /** Meal-plan math: direct Eat Unit stepping, unit conversion, and daily macro totals. */
 
@@ -94,11 +101,48 @@ export function availableEatUnits(conversions: UnitConversionTable): readonly Ea
   return units;
 }
 
+/** Scales one component's macros to its eaten grams, zeroing non-finite macro fields. */
+function scaleComponentMacros(macros: MacroTotals | null | undefined, eatGrams: number): MacroTotals | null {
+  if (!macros || !Number.isFinite(eatGrams) || eatGrams < 0) return null;
+
+  const factor = eatGrams / 100;
+  return {
+    kcal: Number.isFinite(macros.kcal) ? Math.round(macros.kcal * factor) : 0,
+    proteinG: Number.isFinite(macros.proteinG) ? roundTo(macros.proteinG * factor, 1) : 0,
+    carbsG: Number.isFinite(macros.carbsG) ? roundTo(macros.carbsG * factor, 1) : 0,
+    fatG: Number.isFinite(macros.fatG) ? roundTo(macros.fatG * factor, 1) : 0,
+  };
+}
+
 /**
- * Sums personal macro contributions across a day's Meal Plan Entries.
- * Entries flagged `eatingOut` and entries without macros (e.g. recipes with
- * `cachedPerPortionMacros === null` or deleted-recipe history rows) contribute
- * zero, and non-finite values are treated as zero, so daily totals never become NaN.
+ * Sums a Compound Meal's personal macros from each component's `eatGrams` and
+ * `macrosPer100g`, completely independent of the entry's `cookPortions`.
+ *
+ * Components whose `macrosPer100g` is unresolved (absent or `null`, e.g. a
+ * recipe-linked component without cached macros) and components with non-finite
+ * or negative `eatGrams` contribute zero — the sum never becomes NaN and never
+ * throws, mirroring `calculateDailyMacros`. Per-component rounding matches
+ * `calculateMacrosFromPer100` (kcal to whole kcal, grams to 0.1 g), then the
+ * sum is rounded like any `MacroTotals`.
+ */
+export function calculateCompoundMealMacros(components: readonly CompoundMealMacroComponent[]): MacroTotals {
+  const contributions: MacroTotals[] = [];
+
+  for (const component of components) {
+    const macros = scaleComponentMacros(component.macrosPer100g, component.eatGrams);
+    if (macros) contributions.push(macros);
+  }
+
+  return sumMacros(contributions);
+}
+
+/**
+ * Sums personal macro contributions across a day's Meal Plan Entries. Compound
+ * entries without pre-computed `macros` contribute their components summed via
+ * `calculateCompoundMealMacros`. Entries flagged `eatingOut` and entries without
+ * macros (e.g. recipes with `cachedPerPortionMacros === null` or deleted-recipe
+ * history rows) contribute zero, and non-finite values are treated as zero, so
+ * daily totals never become NaN.
  */
 export function calculateDailyMacros(entries: readonly DailyMacroEntry[]): MacroTotals {
   let kcal = 0;
@@ -107,11 +151,15 @@ export function calculateDailyMacros(entries: readonly DailyMacroEntry[]): Macro
   let fatG = 0;
 
   for (const entry of entries) {
-    if (entry.eatingOut || !entry.macros) continue;
-    kcal += Number.isFinite(entry.macros.kcal) ? entry.macros.kcal : 0;
-    proteinG += Number.isFinite(entry.macros.proteinG) ? entry.macros.proteinG : 0;
-    carbsG += Number.isFinite(entry.macros.carbsG) ? entry.macros.carbsG : 0;
-    fatG += Number.isFinite(entry.macros.fatG) ? entry.macros.fatG : 0;
+    if (entry.eatingOut) continue;
+
+    const macros = entry.macros ?? (entry.components ? calculateCompoundMealMacros(entry.components) : null);
+    if (!macros) continue;
+
+    kcal += Number.isFinite(macros.kcal) ? macros.kcal : 0;
+    proteinG += Number.isFinite(macros.proteinG) ? macros.proteinG : 0;
+    carbsG += Number.isFinite(macros.carbsG) ? macros.carbsG : 0;
+    fatG += Number.isFinite(macros.fatG) ? macros.fatG : 0;
   }
 
   return {
