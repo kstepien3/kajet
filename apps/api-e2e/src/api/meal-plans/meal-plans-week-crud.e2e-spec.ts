@@ -66,7 +66,7 @@ describe('MealPlans weekly fetch and entry CRUD (E2E)', () => {
     }
   });
 
-  it('should support recipe entry CRUD with contract defaults, scaled computedMacros, and 4A shape rejections', async () => {
+  it('should support recipe entry CRUD with contract defaults, scaled computedMacros, and Quick Kcal shape rejections', async () => {
     const { http, registerUser, cleanup } = await setup();
 
     try {
@@ -99,16 +99,6 @@ describe('MealPlans weekly fetch and entry CRUD (E2E)', () => {
           planDate: '2027-01-04',
           slot: 'breakfast',
           recipeId: oatsId,
-          components: [{ id: 'comp-1', label: 'Oats', eatGrams: 100, recipeId: oatsId }],
-        })
-        .expect(400);
-
-      await http
-        .post('/api/meal-plans')
-        .set('Authorization', `Bearer ${token}`)
-        .send({
-          planDate: '2027-01-04',
-          slot: 'breakfast',
           components: [{ id: 'comp-1', label: 'Oats', eatGrams: 100, recipeId: oatsId }],
         })
         .expect(400);

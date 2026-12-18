@@ -1,55 +1,23 @@
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 
 import { EatUnit, MealSlot, Prisma } from '../../generated/prisma/client';
-import type { MealPlanEntryRecord } from './meal-plan.mapper';
 import { MealPlansService } from './meal-plans.service';
-
-const USER_ID = '550e8400-e29b-41d4-a716-446655440001';
-const OTHER_USER_ID = '550e8400-e29b-41d4-a716-446655440002';
-const ENTRY_ID = '550e8400-e29b-41d4-a716-446655440020';
-const RECIPE_ID = '550e8400-e29b-41d4-a716-446655440010';
-const MONDAY = new Date('2027-01-04T00:00:00.000Z');
-const SUNDAY = new Date('2027-01-10T00:00:00.000Z');
-const TUESDAY = new Date('2027-01-05T00:00:00.000Z');
-const MONDAY_NOW = new Date('2027-01-04T09:00:00.000Z');
-
-function makeEntryRecord(overrides?: Partial<MealPlanEntryRecord>): MealPlanEntryRecord {
-  return {
-    id: ENTRY_ID,
-    userId: USER_ID,
-    householdId: null,
-    planDate: MONDAY,
-    slot: MealSlot.breakfast,
-    recipeId: RECIPE_ID,
-    cookPortions: 1,
-    eatPortions: 1,
-    eatUnit: EatUnit.portion,
-    eatingOut: false,
-    customLabel: null,
-    quickMacros: null,
-    components: null,
-    createdAt: MONDAY_NOW,
-    updatedAt: MONDAY_NOW,
-    recipe: {
-      cachedPerPortionMacros: { kcal: 240, proteinG: 9.8, carbsG: 37.8, fatG: 5.5 },
-      unitConversions: { gramsPerPortion: 250 },
-    },
-    ...overrides,
-  };
-}
+import { ENTRY_ID, makeEntryRecord, MONDAY, OTHER_USER_ID, RECIPE_ID, SUNDAY, TUESDAY, USER_ID } from './test-fixtures';
 
 function setup() {
   const entryMocks = { findMany: vi.fn(), findFirst: vi.fn(), create: vi.fn(), update: vi.fn(), deleteMany: vi.fn() };
-  const recipeMocks = { findFirst: vi.fn() };
+  const recipeMocks = { findFirst: vi.fn(), findMany: vi.fn() };
+  const productMocks = { findMany: vi.fn() };
   const txEntryMocks = { findMany: vi.fn(), deleteMany: vi.fn(), createMany: vi.fn() };
   const tx = { mealPlanEntry: txEntryMocks };
   const prisma = {
     mealPlanEntry: entryMocks,
     recipe: recipeMocks,
+    product: productMocks,
     $transaction: vi.fn((callback: (client: typeof tx) => Promise<unknown>) => callback(tx)),
   };
   const service = new MealPlansService(prisma as never);
-  return { service, entryMocks, recipeMocks, txEntryMocks };
+  return { service, entryMocks, recipeMocks, productMocks, txEntryMocks };
 }
 
 describe('MealPlansService', () => {
@@ -67,28 +35,8 @@ describe('MealPlansService', () => {
     );
   });
 
-  it('should reject compound and quick entry shapes until Slice 4B/4C without touching the database', async () => {
-    const { service, entryMocks, recipeMocks } = setup();
-
-    const componentsRejection = service.create(USER_ID, {
-      planDate: '2027-01-04',
-      slot: 'breakfast',
-      cookPortions: 1,
-      eatPortions: 1,
-      eatUnit: 'portion',
-      eatingOut: false,
-      saveQuickAsProduct: false,
-      components: [
-        {
-          id: 'comp-1',
-          label: 'Oats',
-          eatGrams: 100,
-          stepGrams: 25,
-          recipeId: RECIPE_ID,
-        },
-      ],
-    });
-    await expect(componentsRejection).rejects.toThrow(BadRequestException);
+  it('should reject quick entry shapes until Slice 4C without touching the database', async () => {
+    const { service, entryMocks, recipeMocks, productMocks } = setup();
 
     const quickRejection = service.create(USER_ID, {
       planDate: '2027-01-04',
@@ -116,6 +64,8 @@ describe('MealPlansService', () => {
 
     expect(entryMocks.create).not.toHaveBeenCalled();
     expect(recipeMocks.findFirst).not.toHaveBeenCalled();
+    expect(recipeMocks.findMany).not.toHaveBeenCalled();
+    expect(productMocks.findMany).not.toHaveBeenCalled();
   });
 
   it('should reject create when recipeId is not owned by the user and 404 on update of foreign entries', async () => {
