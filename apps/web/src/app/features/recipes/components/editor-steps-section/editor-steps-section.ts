@@ -2,6 +2,7 @@ import { Component, computed, inject, input, output, viewChildren } from '@angul
 import { type FieldTree, FormField } from '@angular/forms/signals';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import type { StepMentionIngredientInput } from '@kajet/nutrition-engine';
+import { errorsWhenDirtyOrTouched } from '@shared/forms';
 import { ZenAlert } from '@ui/alert';
 import { ZenButton } from '@ui/button';
 import { ZenChip } from '@ui/chip';
@@ -11,7 +12,6 @@ import { ZenInput } from '@ui/input';
 import { ZenSelect } from '@ui/select';
 import { ZenSwitch } from '@ui/switch';
 
-import { errorsWhenDirtyOrTouched } from '../../models/recipe-editor.field-errors';
 import { secondsToTimeInput, timeInputToSeconds } from '../../models/recipe-editor.form';
 import type { RecipeStepFormRow } from '../../models/recipe-editor.types';
 import { StepMentionInput } from '../step-mention-input/step-mention-input';

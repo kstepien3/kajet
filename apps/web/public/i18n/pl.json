@@ -120,6 +120,7 @@
     "POT": "Garnek"
   },
   "ERRORS": {
+    "COMPOUND_COMPONENT_REF_REQUIRED": "Wybierz przepis lub produkt albo wpisz makroskładniki na 100 g",
     "EMAIL_INVALID": "Podaj poprawny adres e-mail",
     "IMPORTED_RECIPE_PRIVATE": "Zaimportowane przepisy są prywatne i nie mogą być opublikowane",
     "INGREDIENT_NAME_REQUIRED": "Nazwa składnika jest wymagana",
@@ -176,6 +177,7 @@
     "ADD_MEAL_TABS_LABEL": "Źródła posiłków",
     "ADD_MEAL_TITLE": "Dodaj posiłek: {{ slot }}",
     "ADD_TO_TODAY": "Dodaj do dziś",
+    "COMPOUND_UPDATED": "Zaktualizowano posiłek",
     "COOK": "Gotuj",
     "COOK_DECREASE": "Zmniejsz liczbę porcji do ugotowania",
     "COOK_INCREASE": "Zwiększ liczbę porcji do ugotowania",

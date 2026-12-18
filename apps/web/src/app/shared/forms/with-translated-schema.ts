@@ -9,6 +9,10 @@ const CUSTOM_MESSAGE_KEY_MAP: ReadonlyMap<string, string> = new Map([
   ['totalTimeMinutes cannot be less than activeTimeMinutes', marker('ERRORS.TOTAL_TIME_BELOW_ACTIVE')],
   ['Imported recipes are strictly private and cannot be published', marker('ERRORS.IMPORTED_RECIPE_PRIVATE')],
   ['Ingredient requires either productId or customName', marker('ERRORS.INGREDIENT_NAME_REQUIRED')],
+  [
+    'Compound meal component requires recipeId, productId, or macrosPer100g',
+    marker('ERRORS.COMPOUND_COMPONENT_REF_REQUIRED'),
+  ],
 ]);
 
 function mapCustomMessageToKey(message: string): string | undefined {

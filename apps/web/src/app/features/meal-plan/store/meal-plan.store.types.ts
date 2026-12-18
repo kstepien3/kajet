@@ -18,3 +18,12 @@ export interface PendingEntryPatch {
   timer: ReturnType<typeof setTimeout> | null;
   inFlight: boolean;
 }
+
+/** Primitives `createEntryPatchMachine` exposes to the store's mutations. */
+export interface EntryPatchMachine {
+  /** Last confirmed server state per entry id — the rollback target for failed mutations. */
+  serverById: Map<string, MealPlanEntryResponse>;
+  syncServerSnapshot: (list: readonly MealPlanEntryResponse[]) => void;
+  cancelPending: (id: string) => void;
+  queueOptimisticPatch: (id: string, next: MealPlanEntryResponse, payload: UpdateMealPlanEntryInput) => void;
+}

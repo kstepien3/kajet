@@ -120,6 +120,7 @@
     "POT": "Pot"
   },
   "ERRORS": {
+    "COMPOUND_COMPONENT_REF_REQUIRED": "Pick a recipe or product, or enter macros per 100 g",
     "EMAIL_INVALID": "Enter a valid email address",
     "IMPORTED_RECIPE_PRIVATE": "Imported recipes are strictly private and cannot be published",
     "INGREDIENT_NAME_REQUIRED": "Ingredient name is required",
@@ -176,6 +177,7 @@
     "ADD_MEAL_TABS_LABEL": "Meal sources",
     "ADD_MEAL_TITLE": "Add meal to {{ slot }}",
     "ADD_TO_TODAY": "Add to today",
+    "COMPOUND_UPDATED": "Meal updated",
     "COOK": "Cook",
     "COOK_DECREASE": "Decrease cook portions",
     "COOK_INCREASE": "Increase cook portions",
