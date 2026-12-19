@@ -7,7 +7,9 @@ import type { MealPlanEntryResponse } from '@kajet/shared-contracts';
 import { createMeasureFormatter, injectActiveLocale } from '@shared/components';
 import { ZenBadge } from '@ui/badge';
 
-import type { MacroFooterBar, MacroFooterGoals } from './macro-footer.types';
+import { ProfilePaths } from '@/features/profile/profile.paths';
+
+import type { MacroFooterBar, MacroFooterDescriptor, MacroFooterGoals } from './macro-footer.types';
 
 /**
  * Compact 1-row 4-bar day-totals footer (Kcal, P, C, F) docked inside the shell's
@@ -24,7 +26,7 @@ import type { MacroFooterBar, MacroFooterGoals } from './macro-footer.types';
 export class MacroFooter {
   readonly entries = input.required<readonly MealPlanEntryResponse[]>();
   readonly goals = input<MacroFooterGoals | null>(null);
-  readonly profilePath = input('/profile');
+  readonly profilePath = input(`/${ProfilePaths.ROOT}`);
 
   protected readonly isGoalsUnset = computed(() => {
     const goals = this.goals();
@@ -59,57 +61,48 @@ export class MacroFooter {
     const goals = this.goals();
     const format = this.fmt();
     const gramUnit = this.#transloco.translate('MACROS.GRAM_UNIT');
-    const unset = this.isGoalsUnset();
+    const activeGoals = this.isGoalsUnset() ? null : goals;
 
-    return [
-      this.#buildBar(
-        'kcal',
-        this.#labelKeys.kcal,
-        this.#labelKeys.kcal,
-        totals.kcal,
-        unset ? null : (goals?.kcal ?? null),
-        '',
-        format
-      ),
-      this.#buildBar(
-        'protein',
-        this.#labelKeys.protein,
-        'MACROS.PROTEIN_SHORT',
-        totals.proteinG,
-        unset ? null : (goals?.proteinG ?? null),
-        gramUnit,
-        format
-      ),
-      this.#buildBar(
-        'carbs',
-        this.#labelKeys.carbs,
-        'MACROS.CARBS_SHORT',
-        totals.carbsG,
-        unset ? null : (goals?.carbsG ?? null),
-        gramUnit,
-        format
-      ),
-      this.#buildBar(
-        'fat',
-        this.#labelKeys.fat,
-        'MACROS.FAT_SHORT',
-        totals.fatG,
-        unset ? null : (goals?.fatG ?? null),
-        gramUnit,
-        format
-      ),
+    const descriptors: readonly MacroFooterDescriptor[] = [
+      {
+        id: 'kcal',
+        labelKey: this.#labelKeys.kcal,
+        shortLabelKey: this.#labelKeys.kcal,
+        value: totals.kcal,
+        goal: activeGoals?.kcal ?? null,
+        unit: '',
+      },
+      {
+        id: 'protein',
+        labelKey: this.#labelKeys.protein,
+        shortLabelKey: 'MACROS.PROTEIN_SHORT',
+        value: totals.proteinG,
+        goal: activeGoals?.proteinG ?? null,
+        unit: gramUnit,
+      },
+      {
+        id: 'carbs',
+        labelKey: this.#labelKeys.carbs,
+        shortLabelKey: 'MACROS.CARBS_SHORT',
+        value: totals.carbsG,
+        goal: activeGoals?.carbsG ?? null,
+        unit: gramUnit,
+      },
+      {
+        id: 'fat',
+        labelKey: this.#labelKeys.fat,
+        shortLabelKey: 'MACROS.FAT_SHORT',
+        value: totals.fatG,
+        goal: activeGoals?.fatG ?? null,
+        unit: gramUnit,
+      },
     ];
+
+    return descriptors.map(descriptor => this.#buildBar(descriptor, format));
   }
 
-  #buildBar(
-    id: MacroFooterBar['id'],
-    labelKey: string,
-    shortLabelKey: string,
-    value: number,
-    goal: number | null,
-    unit: string,
-    format: (value: number) => string
-  ): MacroFooterBar {
+  #buildBar(descriptor: MacroFooterDescriptor, format: (value: number) => string): MacroFooterBar {
+    const { id, labelKey, shortLabelKey, value, goal, unit } = descriptor;
     const valueText = goal === null ? `${format(value)}${unit}` : `${format(value)}/${format(goal)}${unit}`;
     const fillPercent = goal !== null && goal > 0 ? Math.min(100, Math.round((value / goal) * 100)) : 0;
     return { id, labelKey, shortLabelKey, valueText, fillPercent, isOver: goal !== null && value > goal };

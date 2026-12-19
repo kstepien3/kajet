@@ -16,3 +16,13 @@ export interface MacroFooterBar {
   readonly fillPercent: number;
   readonly isOver: boolean;
 }
+
+/** Per-macro inputs (labels, day value, goal, unit) feeding one `MacroFooterBar`. */
+export interface MacroFooterDescriptor {
+  readonly id: MacroFooterBar['id'];
+  readonly labelKey: string;
+  readonly shortLabelKey: string;
+  readonly value: number;
+  readonly goal: number | null;
+  readonly unit: string;
+}

@@ -15,7 +15,7 @@ import {
   confirmDiscardCookingSession,
   CookingSessionStore,
 } from '@/features/cooking';
-import { MacroFooter, type MacroFooterGoals, MealPlanStore } from '@/features/meal-plan';
+import { MacroFooter, type MacroFooterGoals, MealPlanPaths, MealPlanStore } from '@/features/meal-plan';
 import { ProfilePaths } from '@/features/profile/profile.paths';
 import { AddRecipeDialogService } from '@/features/recipes';
 
@@ -37,7 +37,9 @@ export default class KajetShell {
   readonly isUpdatingMode = computed(() => this.#authStore.isUpdatingProfile());
 
   /** Docked MacroFooter: Meal Plan route + Macro Mode only (Slice 4C). */
-  readonly showMacroFooter = computed(() => this.isMacroMode() && this.#currentUrl().startsWith('/meal-plan'));
+  readonly showMacroFooter = computed(
+    () => this.isMacroMode() && this.#currentUrl().startsWith(`/${MealPlanPaths.ROOT}`)
+  );
 
   readonly macroFooterGoals = computed<MacroFooterGoals>(() => {
     const user = this.#authStore.user();
