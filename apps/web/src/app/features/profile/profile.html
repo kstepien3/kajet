@@ -110,6 +110,12 @@
         }
       </zen-card>
 
+      @if (isMacroMode()) {
+        <zen-card class="profile-card">
+          <app-profile-quick-products-section />
+        </zen-card>
+      }
+
       <app-profile-session-card class="profile-card" (logout)="logout()" />
     </div>
   </div>

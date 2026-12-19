@@ -1,0 +1,55 @@
+<section class="saved-products" data-testid="saved-quick-products-section">
+  <h2 class="saved-products-title" data-testid="saved-products-title">
+    <zen-icon class="saved-products-title-icon" [icon]="zapIcon" [size]="16" />
+    <span>{{ 'PROFILE.QUICK_PRODUCTS_TITLE' | transloco }}</span>
+  </h2>
+
+  @if (isLoading()) {
+    <p class="saved-products-status" data-testid="saved-products-loading">
+      {{ 'MEAL_PLAN.LOADING_PRODUCTS' | transloco }}
+    </p>
+  } @else if (products().length === 0) {
+    <p class="saved-products-status" data-testid="saved-products-empty">
+      {{ 'PROFILE.QUICK_PRODUCTS_EMPTY' | transloco }}
+    </p>
+  } @else {
+    <ul class="saved-product-list">
+      @for (row of productRows(); track row.product.id) {
+        <li class="saved-product-row" data-testid="saved-product-row">
+          <div class="saved-product-info">
+            <span class="saved-product-name">{{ row.product.name }}</span>
+            <span class="saved-product-macros">
+              {{ row.kcal }}
+              {{ 'MEAL_PLAN.QUICK_PER_SERVING' | transloco }}
+            </span>
+          </div>
+          <div class="saved-product-actions">
+            <button
+              color="primary"
+              data-testid="saved-product-add"
+              size="sm"
+              type="button"
+              variant="soft"
+              zen-button
+              (click)="addToToday(row.product)"
+            >
+              {{ 'PROFILE.QUICK_ADD_TODAY' | transloco }}
+            </button>
+            <button
+              color="danger"
+              data-testid="saved-product-remove"
+              size="sm"
+              type="button"
+              variant="outline"
+              zen-button
+              [attr.aria-label]="'MEAL_PLAN.REMOVE' | transloco"
+              (click)="removeProduct(row.product)"
+            >
+              <zen-icon [icon]="trashIcon" [size]="16" />
+            </button>
+          </div>
+        </li>
+      }
+    </ul>
+  }
+</section>

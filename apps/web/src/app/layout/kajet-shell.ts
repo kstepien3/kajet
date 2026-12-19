@@ -1,8 +1,11 @@
 import { Component, computed, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { AppShell } from '@shared/layouts/app-shell';
 import { ZenDialogService } from '@ui/dialog';
 import { ZenToastService } from '@ui/toast';
+import { filter, map, startWith } from 'rxjs';
 
 import { AuthStore } from '@/core/auth';
 import {
@@ -12,6 +15,7 @@ import {
   confirmDiscardCookingSession,
   CookingSessionStore,
 } from '@/features/cooking';
+import { MacroFooter, type MacroFooterGoals, MealPlanStore } from '@/features/meal-plan';
 import { ProfilePaths } from '@/features/profile/profile.paths';
 import { AddRecipeDialogService } from '@/features/recipes';
 
@@ -19,7 +23,7 @@ import { DESKTOP_NAV_ITEMS, MOBILE_BOTTOM_NAV_ITEMS } from './kajet-shell.consta
 
 @Component({
   selector: 'app-kajet-shell',
-  imports: [ActiveCookingBanner, AppShell, TranslocoPipe],
+  imports: [ActiveCookingBanner, AppShell, MacroFooter, TranslocoPipe],
   templateUrl: './kajet-shell.html',
 })
 export default class KajetShell {
@@ -31,6 +35,22 @@ export default class KajetShell {
   readonly hasActiveHousehold = computed(() => this.#authStore.activeHousehold() !== null);
   readonly isMacroMode = computed(() => this.#authStore.isMacroMode());
   readonly isUpdatingMode = computed(() => this.#authStore.isUpdatingProfile());
+
+  /** Docked MacroFooter: Meal Plan route + Macro Mode only (Slice 4C). */
+  readonly showMacroFooter = computed(() => this.isMacroMode() && this.#currentUrl().startsWith('/meal-plan'));
+
+  readonly macroFooterGoals = computed<MacroFooterGoals>(() => {
+    const user = this.#authStore.user();
+    return {
+      kcal: user?.dailyKcalGoal ?? null,
+      proteinG: user?.dailyProteinGoal ?? null,
+      carbsG: user?.dailyCarbsGoal ?? null,
+      fatG: user?.dailyFatGoal ?? null,
+    };
+  });
+
+  readonly selectedDayEntries = computed(() => this.#mealPlanStore.selectedDayEntries());
+
   readonly activeCookingBanner = computed<ActiveCookingBannerView | null>(() => {
     if (!this.#cookingSession.hasActiveSession()) return null;
     void this.#transloco.activeLang();
@@ -49,9 +69,20 @@ export default class KajetShell {
   readonly #authStore = inject(AuthStore);
   readonly #addRecipeDialog = inject(AddRecipeDialogService);
   readonly #cookingSession = inject(CookingSessionStore);
+  readonly #mealPlanStore = inject(MealPlanStore);
   readonly #dialog = inject(ZenDialogService);
+  readonly #router = inject(Router);
   readonly #toast = inject(ZenToastService);
   readonly #transloco = inject(TranslocoService);
+
+  readonly #currentUrl = toSignal(
+    this.#router.events.pipe(
+      filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+      map(event => event.urlAfterRedirects),
+      startWith(this.#router.url)
+    ),
+    { initialValue: this.#router.url }
+  );
 
   constructor() {
     this.#cookingSession.hydratePersistedSession();

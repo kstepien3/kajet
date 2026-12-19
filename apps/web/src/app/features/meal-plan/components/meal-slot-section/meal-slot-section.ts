@@ -8,6 +8,7 @@ import { PlusIcon } from '@ui/icon/icons';
 
 import { CompoundMealCard } from '../compound-meal-card/compound-meal-card';
 import { MealCard } from '../meal-card/meal-card';
+import { QuickKcalCard } from '../quick-kcal-card/quick-kcal-card';
 
 interface SlotEntryRow {
   readonly entry: MealPlanEntryResponse;
@@ -18,7 +19,7 @@ interface SlotEntryRow {
 /** One Meal Slot of the selected day: header, its Meal Plan Entries, and an Add Meal action. */
 @Component({
   selector: 'app-meal-slot-section',
-  imports: [TranslocoPipe, ZenButton, ZenIcon, MealCard, CompoundMealCard],
+  imports: [TranslocoPipe, ZenButton, ZenIcon, MealCard, CompoundMealCard, QuickKcalCard],
   templateUrl: './meal-slot-section.html',
   styleUrl: './meal-slot-section.scss',
 })
@@ -37,9 +38,12 @@ export class MealSlotSection {
   protected readonly slotMeta = computed(() => MEAL_SLOT_META[this.slot()]);
 
   protected readonly rows = computed<readonly SlotEntryRow[]>(() =>
-    this.entries().map(entry => ({
-      entry,
-      recipe: entry.recipeId === null ? null : (this.recipesById()[entry.recipeId] ?? null),
-    }))
+    this.entries()
+      // Simple Mode hides Quick Kcal rows entirely (Parents Test).
+      .filter(entry => this.isMacroMode() || entry.entryKind !== 'quick')
+      .map(entry => ({
+        entry,
+        recipe: entry.recipeId === null ? null : (this.recipesById()[entry.recipeId] ?? null),
+      }))
   );
 }

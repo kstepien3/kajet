@@ -1,0 +1,124 @@
+:host {
+  display: block;
+}
+
+// Docked 1-row 4-bar day-totals strip (prototype "kompaktowy dolny pasek bilansu dnia").
+.macro-footer {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3-5);
+}
+
+.macro-footer-bars {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2) var(--space-4);
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.macro-footer-bar {
+  min-width: 0;
+}
+
+.bar-labels {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1);
+  margin-bottom: var(--space-1-5);
+  font-size: var(--text-2xs);
+  font-weight: var(--font-bold);
+  line-height: 1;
+}
+
+.bar-label {
+  overflow: hidden;
+  color: var(--muted-foreground);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// Prototype: short labels (Kcal, P, C, F) on phones, full labels from sm up.
+.bar-label-short {
+  display: inline;
+}
+
+.bar-label-full {
+  display: none;
+}
+
+.bar-value {
+  color: var(--foreground);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+
+  &.is-over {
+    color: var(--primary);
+  }
+}
+
+.bar-track {
+  height: 0.375rem;
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  background: var(--muted);
+}
+
+.bar-fill {
+  height: 100%;
+  border-radius: var(--radius-xl);
+  background: var(--foreground);
+  transition: width 200ms ease;
+}
+
+// Prototype: warm-paper zap tile marking the row as a Quick Kcal entry.
+.macro-footer-bar[data-macro='kcal'] .bar-fill {
+  background: var(--foreground);
+}
+
+.macro-footer-bar[data-macro='kcal'].is-over .bar-fill {
+  background: var(--primary);
+}
+
+.macro-footer-bar[data-macro='protein'] .bar-fill {
+  background: var(--primary);
+}
+
+.macro-footer-bar[data-macro='carbs'] .bar-fill {
+  background: var(--sage);
+}
+
+.macro-footer-bar[data-macro='fat'] .bar-fill {
+  background: var(--warning);
+}
+
+.set-goals-link {
+  flex-shrink: 0;
+  color: var(--primary);
+  font-size: var(--text-xs);
+  font-weight: var(--font-extrabold);
+  text-decoration: none;
+  min-height: 2.5rem;
+  display: inline-flex;
+  align-items: center;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.macros-note {
+  flex-shrink: 0;
+}
+
+@media (width >= 40rem) {
+  .bar-label-short {
+    display: none;
+  }
+
+  .bar-label-full {
+    display: inline;
+  }
+}

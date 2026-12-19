@@ -4,7 +4,7 @@
     data-testid="add-meal-tabs"
     role="tablist"
     [attr.aria-label]="'MEAL_PLAN.ADD_MEAL_TABS_LABEL' | transloco"
-    [columns]="2"
+    [columns]="segmentedColumns()"
   >
     <button
       data-testid="add-meal-tab-recipes"
@@ -28,6 +28,19 @@
     >
       {{ 'MEAL_PLAN.TAB_COMPOUND' | transloco }}
     </button>
+    @if (showQuickTab()) {
+      <button
+        data-testid="add-meal-tab-quick"
+        role="tab"
+        type="button"
+        zen-segmented-item
+        [active]="activeTab() === 'quick'"
+        [attr.aria-selected]="activeTab() === 'quick'"
+        (click)="setTab('quick')"
+      >
+        {{ 'MEAL_PLAN.TAB_QUICK' | transloco }}
+      </button>
+    }
   </zen-segmented>
 
   @if (activeTab() === 'recipes') {
@@ -71,6 +84,13 @@
         }
       </ul>
     }
+  } @else if (activeTab() === 'quick') {
+    <app-quick-kcal-section
+      data-testid="add-meal-quick-section"
+      [planDate]="planDate()"
+      [slot]="slot()"
+      (done)="close()"
+    />
   } @else {
     <div class="compound-tab">
       <button
