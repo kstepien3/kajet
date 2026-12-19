@@ -36,8 +36,10 @@
   }
 
   @if (hasMissingMacros()) {
-    <zen-badge class="macros-note" color="neutral" data-testid="macro-footer-macros-note" size="sm" variant="subtle">
-      {{ 'MEAL_PLAN.FOOTER_MACROS_MISSING' | transloco }}
-    </zen-badge>
+    <div class="macros-note-row">
+      <zen-badge class="macros-note" color="neutral" data-testid="macro-footer-macros-note" size="sm" variant="subtle">
+        {{ 'MEAL_PLAN.FOOTER_MACROS_MISSING' | transloco }}
+      </zen-badge>
+    </div>
   }
 </div>
