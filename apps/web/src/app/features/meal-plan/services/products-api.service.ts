@@ -5,16 +5,22 @@ import type { ProductResponse } from '@kajet/shared-contracts';
 import type { Observable } from 'rxjs';
 
 /**
- * Read-only seam for Member-owned Products backing the Compound Meal builder's product
- * picker (GET /api/products, name-ascending). Write endpoints arrive with Slice 4C's
- * Quick Kcal reuse.
+ * Member-owned personal Products seam: the Compound Meal builder's product picker, the
+ * Quick Kcal tab's saved-products list (Slice 4C), and the Profile's Saved Quick
+ * Products section. `list` filters server-side by a case-insensitive name substring.
  */
 @Service()
 export class ProductsApiService {
   readonly #apiBase = environment.api;
   readonly #http = inject(HttpClient);
 
-  list(): Observable<ProductResponse[]> {
-    return this.#http.get<ProductResponse[]>(`${this.#apiBase}/products`);
+  /** Personal Products ordered by name; `search` narrows to a name substring when given. */
+  list(search?: string): Observable<ProductResponse[]> {
+    const params: Record<string, string> = search ? { search } : {};
+    return this.#http.get<ProductResponse[]>(`${this.#apiBase}/products`, { params });
+  }
+
+  remove(id: string): Observable<void> {
+    return this.#http.delete<void>(`${this.#apiBase}/products/${id}`);
   }
 }
