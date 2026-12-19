@@ -7,7 +7,6 @@ import { MealSlotSchema } from '@kajet/shared-contracts';
 import { createMeasureFormatter, injectActiveLocale, MEAL_SLOT_OPTIONS } from '@shared/components';
 import { applyZodSchema } from '@shared/forms';
 import { ZenButton } from '@ui/button';
-import { ZenIcon } from '@ui/icon';
 import { SearchIcon } from '@ui/icon/icons';
 import { ZenInput } from '@ui/input';
 import { ZenSelect } from '@ui/select';
@@ -29,7 +28,7 @@ import { MealPlanStore } from '../../store/meal-plan.store';
  */
 @Component({
   selector: 'app-quick-kcal-section',
-  imports: [TranslocoPipe, FormRoot, FormField, ZenButton, ZenIcon, ZenInput, ZenSelect, ZenSwitch],
+  imports: [TranslocoPipe, FormRoot, FormField, ZenButton, ZenInput, ZenSelect, ZenSwitch],
   templateUrl: './quick-kcal-section.html',
   styleUrl: './quick-kcal-section.scss',
 })
