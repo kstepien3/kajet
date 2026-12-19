@@ -41,10 +41,10 @@ export class AddMealToSlotDialog {
   protected readonly recipes = signal<readonly RecipeResponse[]>([]);
   protected readonly isLoading = signal(true);
 
-  /** The Quick Kcal tab is Macro Mode exclusive (Parents Test: Simple Mode stays macro-free). */
-  protected readonly showQuickTab = computed(() => this.#authStore.isMacroMode());
+  /** Macro Mode gate: shows the Quick Kcal tab and the kcal meta on recipe rows (Parents Test). */
+  protected readonly isMacroMode = computed(() => this.#authStore.isMacroMode());
 
-  protected readonly segmentedColumns = computed<2 | 3>(() => (this.showQuickTab() ? 3 : 2));
+  protected readonly segmentedColumns = computed<2 | 3>(() => (this.isMacroMode() ? 3 : 2));
 
   protected readonly searchIcon = SearchIcon;
   protected readonly clockIcon = ClockIcon;

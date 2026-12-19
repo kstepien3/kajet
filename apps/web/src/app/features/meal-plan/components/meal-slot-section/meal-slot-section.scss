@@ -16,15 +16,24 @@
   align-items: center;
   gap: var(--space-1-5);
   margin: 0;
-  font-size: var(--text-body);
-  font-weight: var(--font-extrabold);
+  color: var(--muted-foreground);
+  font-size: var(--text-xs);
+  font-weight: var(--font-bold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.slot-add-link {
+  // Parents Test floor; the link variant ships no box of its own.
+  min-height: 2.5rem;
 }
 
 .slot-empty {
   margin: 0;
   padding: var(--space-3);
   border: 1px dashed var(--border);
-  border-radius: var(--radius-2xl);
+  border-radius: var(--radius-3xl);
+  background: color-mix(in srgb, var(--card) 70%, transparent);
   color: var(--muted-foreground);
   font-size: var(--text-caption);
   text-align: center;

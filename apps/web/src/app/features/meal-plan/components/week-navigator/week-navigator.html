@@ -12,6 +12,7 @@
   </button>
 
   <div class="week-label-wrap">
+    <span class="week-prefix">{{ 'MEAL_PLAN.WEEK_PREFIX' | transloco }}</span>
     <span class="week-label" data-testid="week-range-label">{{ weekLabel() }}</span>
     @if (showToday()) {
       <button

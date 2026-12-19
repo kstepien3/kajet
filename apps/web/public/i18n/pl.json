@@ -175,8 +175,10 @@
   "MEAL_PLAN": {
     "ADD_ANOTHER": "Dodaj kolejny",
     "ADD_MEAL": "Dodaj posiłek",
+    "ADD_MEAL_SUBTITLE": "Listy zakupów aktualizują się automatycznie",
     "ADD_MEAL_TABS_LABEL": "Źródła posiłków",
     "ADD_MEAL_TITLE": "Dodaj posiłek: {{ slot }}",
+    "ADD_SHORT": "Dodaj",
     "ADD_TO_TODAY": "Dodaj do dziś",
     "COMPONENT_ADD": "Dodaj składnik",
     "COMPONENT_AISLE": "Sekcja",
@@ -261,7 +263,8 @@
     "TAB_COMPOUND": "Złożony",
     "TAB_QUICK": "Szybkie kcal",
     "TAB_RECIPES": "Przepisy",
-    "TODAY": "Dziś"
+    "TODAY": "Dziś",
+    "WEEK_PREFIX": "Tydzień:"
   },
   "MEAL_SLOT": {
     "ALL": "Wszystkie",

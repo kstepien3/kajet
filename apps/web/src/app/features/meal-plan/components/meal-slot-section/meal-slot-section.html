@@ -1,15 +1,15 @@
 <section class="slot-section" data-testid="meal-slot-section" [attr.data-slot]="slot()">
   <header class="slot-header">
     <h2 class="slot-title">
-      <zen-icon [icon]="slotMeta().icon" [size]="16" />
       <span>{{ slotMeta().labelKey | transloco }}</span>
     </h2>
     <button
-      color="neutral"
+      class="slot-add-link"
+      color="primary"
       data-testid="slot-add-meal"
       size="sm"
       type="button"
-      variant="outline"
+      variant="link"
       zen-button
       (click)="addMeal.emit(slot())"
     >

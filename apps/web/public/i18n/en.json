@@ -175,8 +175,10 @@
   "MEAL_PLAN": {
     "ADD_ANOTHER": "Add another",
     "ADD_MEAL": "Add meal",
+    "ADD_MEAL_SUBTITLE": "Shopping lists update automatically",
     "ADD_MEAL_TABS_LABEL": "Meal sources",
     "ADD_MEAL_TITLE": "Add meal to {{ slot }}",
+    "ADD_SHORT": "Add",
     "ADD_TO_TODAY": "Add to today",
     "COMPONENT_ADD": "Add component",
     "COMPONENT_AISLE": "Aisle",
@@ -261,7 +263,8 @@
     "TAB_COMPOUND": "Compound",
     "TAB_QUICK": "Quick Kcal",
     "TAB_RECIPES": "Recipes",
-    "TODAY": "Today"
+    "TODAY": "Today",
+    "WEEK_PREFIX": "Week:"
   },
   "MEAL_SLOT": {
     "ALL": "All",

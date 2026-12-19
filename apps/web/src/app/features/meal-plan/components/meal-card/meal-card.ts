@@ -15,7 +15,7 @@ import {
 import { ZenBadge } from '@ui/badge';
 import { ZenButton } from '@ui/button';
 import { ZenIcon } from '@ui/icon';
-import { ChefHatIcon, ClockIcon, MinusIcon, PlusIcon, Trash2Icon } from '@ui/icon/icons';
+import { ChefHatIcon, ClockIcon, FlameIcon, MinusIcon, PlusIcon, ShoppingBasketIcon, Trash2Icon } from '@ui/icon/icons';
 import { ZenSelect } from '@ui/select';
 
 import { AudioCueService, CookingPaths } from '@/features/cooking';
@@ -51,8 +51,10 @@ export class MealCard {
 
   protected readonly chefHatIcon = ChefHatIcon;
   protected readonly clockIcon = ClockIcon;
+  protected readonly flameIcon = FlameIcon;
   protected readonly minusIcon = MinusIcon;
   protected readonly plusIcon = PlusIcon;
+  protected readonly basketIcon = ShoppingBasketIcon;
   protected readonly trashIcon = Trash2Icon;
 
   protected readonly locale = injectActiveLocale();

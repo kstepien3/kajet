@@ -20,11 +20,12 @@
   backdrop-filter: blur(12px);
 }
 
-// Prototype: gap-2 between bars on phones, gap-4 from sm up.
+// Prototype: gap-2 between bars on phones, gap-4 from sm up. Standardized: one 12px
+// column gap on every viewport so the dock reads identically on phone and desktop.
 .macro-footer-bars {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--space-2);
+  gap: var(--space-3);
   flex: 1 1 auto;
   min-width: 0;
 }
@@ -149,10 +150,6 @@
 }
 
 @media (width >= 40rem) {
-  .macro-footer-bars {
-    gap: var(--space-2) var(--space-4);
-  }
-
   .bar-label-short {
     display: none;
   }

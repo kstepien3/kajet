@@ -1,4 +1,5 @@
 <div class="add-meal-dialog">
+  <p class="dialog-subtitle">{{ 'MEAL_PLAN.ADD_MEAL_SUBTITLE' | transloco }}</p>
   <zen-segmented
     class="tab-bar"
     data-testid="add-meal-tabs"
@@ -28,7 +29,7 @@
     >
       {{ 'MEAL_PLAN.TAB_COMPOUND' | transloco }}
     </button>
-    @if (showQuickTab()) {
+    @if (isMacroMode()) {
       <button
         data-testid="add-meal-tab-quick"
         role="tab"
@@ -72,13 +73,21 @@
               (click)="pickRecipe(recipe)"
             >
               <app-recipe-photo class="recipe-photo" [imageUrl]="recipe.imageUrl ?? null" [title]="recipe.title" />
-              <span class="recipe-title">{{ recipe.title }}</span>
-              @if (recipe.totalTimeMinutes !== undefined) {
-                <span class="recipe-time">
-                  <zen-icon [icon]="clockIcon" [size]="14" />
-                  {{ 'RECIPES.TOTAL_TIME_SHORT' | transloco: { min: recipe.totalTimeMinutes } }}
+              <span class="recipe-title-wrap">
+                <span class="recipe-title">{{ recipe.title }}</span>
+                <span class="recipe-meta">
+                  @if (recipe.totalTimeMinutes !== undefined) {
+                    <span class="recipe-time">
+                      <zen-icon [icon]="clockIcon" [size]="14" />
+                      {{ 'RECIPES.TOTAL_TIME_SHORT' | transloco: { min: recipe.totalTimeMinutes } }}
+                    </span>
+                  }
+                  @if (isMacroMode() && recipe.perPortionMacrosOverride?.kcal; as kcal) {
+                    <span class="recipe-kcal">{{ kcal }} {{ 'MACROS.KCAL_UNIT' | transloco }}</span>
+                  }
                 </span>
-              }
+              </span>
+              <span aria-hidden="true" class="recipe-add-pill">{{ 'MEAL_PLAN.ADD_SHORT' | transloco }}</span>
             </button>
           </li>
         }

@@ -1,5 +1,12 @@
 @use 'mixins';
 
+// Prototype meal-plan language: the compound-meal count badge reads in the sans body
+// face, unlike the default monospace zen-badge (the pill look stays; only the face changes).
+// (A custom property set to `inherit` would inherit the *mono contract*, so name the face.)
+.compound-badge {
+  --zen-badge-font-family: var(--font-sans);
+}
+
 .meal-slot-badge {
   --zen-badge-font-family: inherit;
   --zen-badge-sm-padding: var(--space-0-5) var(--space-2);

@@ -23,6 +23,16 @@
     background: transparent;
   }
 
+  &.is-plain {
+    padding: 0;
+    border-radius: 0;
+    background: transparent;
+
+    &.is-empty {
+      background: transparent;
+    }
+  }
+
   &.is-empty {
     background: var(--muted);
     color: var(--muted-foreground);

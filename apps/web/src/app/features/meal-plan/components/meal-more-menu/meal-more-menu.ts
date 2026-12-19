@@ -20,6 +20,8 @@ export class MealMoreMenu {
   readonly allowEatingOut = input(true, { transform: booleanAttribute });
   /** Shows the Edit meal item; only Compound Meal cards pass it (recipe cards stay unchanged). */
   readonly allowEdit = input(false, { transform: booleanAttribute });
+  /** Prototype language: bare ⋮ square trigger in the card corner instead of a labeled button. */
+  readonly iconOnly = input(false, { transform: booleanAttribute });
 
   readonly toggleEatingOut = output<void>();
   readonly remove = output<void>();
