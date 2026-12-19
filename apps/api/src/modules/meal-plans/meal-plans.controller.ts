@@ -44,8 +44,8 @@ export class MealPlansController {
       'the requested `weekStart`, ordered by plan date then Meal Slot chronology (breakfast, lunch_dinner, supper, ' +
       'snack_other). Each entry exposes derived `entryKind` and personal `computedMacros`: recipe entries scale the ' +
       "recipe's cached per-portion macros by `eatPortions`/`eatUnit`; Compound Meal entries sum their components " +
-      '(null only when no component resolves). Both are zeroed for `Eating Out` entries and null when macros are ' +
-      'unavailable.',
+      '(null only when no component resolves); Quick Kcal entries return their manual per-serving `quickMacros` ' +
+      'snapshot as-is. Both are zeroed for `Eating Out` entries and null when macros are unavailable.',
   })
   @ZodResponse({ status: 200, description: 'Entries of the requested ISO week', type: [MealPlanEntryResponseDto] })
   @ApiResponse({ status: 400, description: 'Invalid weekStart query parameter (expected YYYY-MM-DD)' })
@@ -61,15 +61,19 @@ export class MealPlansController {
   @ApiOperation({
     summary: 'Create a Meal Plan Entry',
     description:
-      'Creates a recipe-backed or Compound Meal Meal Plan Entry for the authenticated Member with strict XOR ' +
-      'across `recipeId`/`components`/`quickMacros` (contract-enforced). Compound Meal components are validated ' +
-      'for ownership: every referenced `recipeId`/`productId` must exist and be owned by the Member (404 otherwise). ' +
-      'Quick Kcal creation is rejected with 400 until Slice 4C; a label-only row is accepted as deleted-recipe history.',
+      'Creates a recipe-backed, Compound Meal, or Quick Kcal Meal Plan Entry for the authenticated Member with ' +
+      'strict XOR across `recipeId`/`components`/`quickMacros` (contract-enforced). Compound Meal components are ' +
+      'validated for ownership: every referenced `recipeId`/`productId` must exist and be owned by the Member ' +
+      '(404 otherwise). `saveQuickAsProduct: true` atomically snapshots the Quick Kcal macros into a personal ' +
+      "Product (`source: 'personal'`, `defaultUnit: 'pcs'`, `gramsPerPiece: 100`, so per-100g === per-serving) " +
+      'named after `customLabel` inside the same transaction as the entry; it requires both `quickMacros` and ' +
+      '`customLabel` (400 otherwise). A label-only row is accepted as deleted-recipe history.',
   })
   @ZodResponse({ status: 201, description: 'Meal Plan Entry created', type: MealPlanEntryResponseDto })
   @ApiResponse({
     status: 400,
-    description: 'Invalid payload or strict XOR violation, or Quick Kcal shape not supported in Slice 4C',
+    description:
+      'Invalid payload, strict XOR violation, or saveQuickAsProduct without quickMacros/customLabel to snapshot',
   })
   @ApiResponse({ status: 401, description: UNAUTHORIZED_RESPONSE_DESCRIPTION })
   @ApiResponse({
@@ -112,17 +116,20 @@ export class MealPlansController {
   @ApiOperation({
     summary: 'Update a Meal Plan Entry',
     description:
-      'Partially updates an owned Meal Plan Entry (portions, eat unit, Eating Out, slot, plan date, label, and — ' +
-      'for the inline gram steppers — a replacement `components` array for Compound Meal entries). ' +
+      'Partially updates an owned Meal Plan Entry (portions, eat unit, Eating Out, slot, plan date, label, a ' +
+      'replacement `quickMacros` snapshot for Quick Kcal entries, and — for the inline gram steppers — a ' +
+      'replacement `components` array for Compound Meal entries). ' +
       "Ownership-checked (404 for other Members' entries), strict-XOR safe against the stored shape (adding " +
-      '`components` to a recipe-backed row or vice versa is a 400), and component references are ownership-validated. ' +
+      '`components` or `quickMacros` to a recipe-backed row or vice versa is a 400), and component references are ' +
+      'ownership-validated. `saveQuickAsProduct` is create-only (400 on update). ' +
       'Clearing `recipeId` requires a `customLabel` so the row stays a readable deleted-recipe history entry.',
   })
   @ZodResponse({ status: 200, description: 'Meal Plan Entry updated', type: MealPlanEntryResponseDto })
   @ApiResponse({
     status: 400,
     description:
-      'Invalid update payload, entry left without any shape or label, or the update would mix two entry shapes',
+      'Invalid update payload, entry left without any shape or label, the update would mix two entry shapes, or ' +
+      'saveQuickAsProduct was passed on update',
   })
   @ApiResponse({ status: 401, description: UNAUTHORIZED_RESPONSE_DESCRIPTION })
   @ApiResponse({

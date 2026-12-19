@@ -35,39 +35,6 @@ describe('MealPlansService', () => {
     );
   });
 
-  it('should reject quick entry shapes until Slice 4C without touching the database', async () => {
-    const { service, entryMocks, recipeMocks, productMocks } = setup();
-
-    const quickRejection = service.create(USER_ID, {
-      planDate: '2027-01-04',
-      slot: 'breakfast',
-      cookPortions: 1,
-      eatPortions: 1,
-      eatUnit: 'portion',
-      eatingOut: false,
-      saveQuickAsProduct: false,
-      quickMacros: { kcal: 250, proteinG: 10, carbsG: 30, fatG: 8 },
-    });
-    await expect(quickRejection).rejects.toThrow(BadRequestException);
-
-    const saveProductRejection = service.create(USER_ID, {
-      planDate: '2027-01-04',
-      slot: 'breakfast',
-      cookPortions: 1,
-      eatPortions: 1,
-      eatUnit: 'portion',
-      eatingOut: false,
-      saveQuickAsProduct: true,
-      customLabel: 'Coffee',
-    });
-    await expect(saveProductRejection).rejects.toThrow(BadRequestException);
-
-    expect(entryMocks.create).not.toHaveBeenCalled();
-    expect(recipeMocks.findFirst).not.toHaveBeenCalled();
-    expect(recipeMocks.findMany).not.toHaveBeenCalled();
-    expect(productMocks.findMany).not.toHaveBeenCalled();
-  });
-
   it('should reject create when recipeId is not owned by the user and 404 on update of foreign entries', async () => {
     const { service, entryMocks, recipeMocks } = setup();
     recipeMocks.findFirst.mockResolvedValueOnce(null);
