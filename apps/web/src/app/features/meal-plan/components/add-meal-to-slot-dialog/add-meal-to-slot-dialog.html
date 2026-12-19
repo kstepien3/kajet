@@ -64,7 +64,7 @@
         @for (recipe of filteredRecipes(); track recipe.id) {
           <li>
             <button
-              class="recipe-row"
+              class="recipe-row recipe-picker-row"
               data-testid="add-meal-recipe-row"
               size="lg"
               type="button"
@@ -83,6 +83,7 @@
                     </span>
                   }
                   @if (isMacroMode() && recipe.perPortionMacrosOverride?.kcal; as kcal) {
+                    <span aria-hidden="true" class="recipe-meta-dot">·</span>
                     <span class="recipe-kcal">{{ kcal }} {{ 'MACROS.KCAL_UNIT' | transloco }}</span>
                   }
                 </span>
