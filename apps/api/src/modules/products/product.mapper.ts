@@ -1,6 +1,14 @@
-import type { ProductResponse } from '@kajet/shared-contracts';
+import type {
+  IngredientUnit as ContractIngredientUnit,
+  ProductResponse,
+  SupermarketAisle as ContractSupermarketAisle,
+} from '@kajet/shared-contracts';
 
-import { Prisma } from '../../generated/prisma/client';
+import { IngredientUnit, Prisma, SupermarketAisle } from '../../generated/prisma/client';
+
+export const CONTRACT_TO_INGREDIENT_UNIT: Record<ContractIngredientUnit, IngredientUnit> = IngredientUnit;
+
+export const CONTRACT_TO_SUPERMARKET_AISLE: Record<ContractSupermarketAisle, SupermarketAisle> = SupermarketAisle;
 
 export const PRODUCT_SELECT = {
   id: true,

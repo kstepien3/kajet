@@ -2,6 +2,7 @@ import type { MacroTotals } from '@kajet/nutrition-engine';
 import type {
   CompoundMealComponent,
   EatUnit,
+  MacroProfile,
   MealPlanEntryResponse,
   MealSlot,
   RecipeResponse,
@@ -16,6 +17,8 @@ export interface MealPlanState {
   isLoading: boolean;
   /** Translated-error i18n key for the last week-load failure; `null` when healthy. */
   error: string | null;
+  /** The Planner's selected day (`YYYY-MM-DD`), synced by the view for the docked MacroFooter. */
+  selectedDate: string | null;
 }
 
 /**
@@ -59,6 +62,19 @@ export interface MealPlanAddCompoundParams {
   onSuccess?: (entry: MealPlanEntryResponse) => void;
 }
 
+/** Parameters of the store's `addQuickMeal` action (Quick Kcal manual entry or 1-tap product log). */
+export interface MealPlanAddQuickParams {
+  planDate: string;
+  slot: MealSlot;
+  /** Snapshotted per-serving macros; quick entries never scale by portions. */
+  quickMacros: MacroProfile;
+  /** Entry title; doubles as the saved Product name when `saveQuickAsProduct` is set. */
+  customLabel?: string;
+  /** Atomically creates a personal Product from `quickMacros` + `customLabel` server-side. */
+  saveQuickAsProduct?: boolean;
+  onSuccess?: (entry: MealPlanEntryResponse) => void;
+}
+
 /** Parameters of the store's `updateCompoundMeal` action. */
 export interface MealPlanUpdateCompoundParams {
   id: string;
@@ -93,7 +109,13 @@ export interface MealPlanMethods {
   dayMacros: (date: string, recipesById: Readonly<Record<string, RecipeResponse>>) => MacroTotals;
   addRecipeMeal: (params: MealPlanAddRecipeParams) => void;
   addCompoundMeal: (params: MealPlanAddCompoundParams) => void;
+  addQuickMeal: (params: MealPlanAddQuickParams) => void;
   updateCompoundMeal: (params: MealPlanUpdateCompoundParams) => void;
+  updateQuickMacros: (
+    id: string,
+    quickMacros: MacroProfile,
+    onSuccess?: (entry: MealPlanEntryResponse) => void
+  ) => void;
   stepComponentGrams: (id: string, componentId: string, direction: 1 | -1) => void;
   removeEntry: (id: string) => void;
   toggleEatingOut: (id: string, eatingOut: boolean) => void;
@@ -101,4 +123,5 @@ export interface MealPlanMethods {
   stepEatPortions: (id: string, direction: 1 | -1) => void;
   setEatUnit: (id: string, eatUnit: EatUnit, eatPortions: number) => void;
   repeatDay: (params: MealPlanRepeatDayParams) => void;
+  setSelectedDate: (date: string) => void;
 }

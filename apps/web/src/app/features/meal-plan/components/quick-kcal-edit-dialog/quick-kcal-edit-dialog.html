@@ -1,0 +1,69 @@
+<form
+  class="quick-edit-dialog"
+  data-testid="quick-kcal-edit-dialog"
+  novalidate
+  [formRoot]="macrosForm"
+  (submit)="onSubmit(); $event.preventDefault()"
+>
+  <div class="macros-grid">
+    <zen-input
+      data-testid="quick-edit-kcal"
+      id="quick-edit-kcal"
+      step="any"
+      type="number"
+      [formField]="kcalField"
+      [label]="'MEAL_PLAN.MACRO_KCAL' | transloco"
+    />
+    <zen-input
+      data-testid="quick-edit-protein"
+      id="quick-edit-protein"
+      step="any"
+      type="number"
+      [formField]="proteinField"
+      [label]="'MEAL_PLAN.MACRO_PROTEIN' | transloco"
+    />
+    <zen-input
+      data-testid="quick-edit-carbs"
+      id="quick-edit-carbs"
+      step="any"
+      type="number"
+      [formField]="carbsField"
+      [label]="'MEAL_PLAN.MACRO_CARBS' | transloco"
+    />
+    <zen-input
+      data-testid="quick-edit-fat"
+      id="quick-edit-fat"
+      step="any"
+      type="number"
+      [formField]="fatField"
+      [label]="'MEAL_PLAN.MACRO_FAT' | transloco"
+    />
+  </div>
+
+  @for (error of fieldErrors(); track $index) {
+    <zen-alert data-testid="quick-edit-error" size="sm" variant="danger">{{ error.message }}</zen-alert>
+  }
+
+  <div class="edit-footer">
+    <button
+      color="neutral"
+      data-testid="quick-edit-cancel"
+      type="button"
+      variant="outline"
+      zen-button
+      (click)="close()"
+    >
+      {{ 'COMMON.CANCEL' | transloco }}
+    </button>
+    <button
+      color="primary"
+      data-testid="quick-edit-save"
+      type="submit"
+      variant="solid"
+      zen-button
+      [disabled]="macrosForm().invalid()"
+    >
+      {{ 'COMMON.SAVE' | transloco }}
+    </button>
+  </div>
+</form>

@@ -2,6 +2,7 @@ import { PrismaService, toPrismaJson } from '@core/index';
 import type {
   CompoundMealComponent,
   CreateMealPlanEntryInput,
+  MacroProfile,
   MealPlanEntryResponse,
   MealPlanWeekQuery,
   RepeatDayInput,
@@ -9,7 +10,7 @@ import type {
 } from '@kajet/shared-contracts';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 
-import { Prisma } from '../../generated/prisma/client';
+import { IngredientUnit, Prisma, ProductSource, SupermarketAisle } from '../../generated/prisma/client';
 import { CONTRACT_TO_MEAL_SLOT } from '../recipes/recipe.mapper';
 import {
   collectComponentReferenceIds,
@@ -23,6 +24,12 @@ import {
   parsePlanDate,
   parseStoredComponents,
 } from './meal-plan.mapper';
+
+/** The label + macros `saveQuickAsProduct` snapshots into a personal Product (issue #54). */
+interface QuickSaveSnapshot {
+  name: string;
+  macros: MacroProfile;
+}
 
 @Injectable()
 export class MealPlansService {
@@ -44,23 +51,16 @@ export class MealPlansService {
   }
 
   async create(userId: string, input: CreateMealPlanEntryInput): Promise<MealPlanEntryResponse> {
-    this.#assertNoQuickKcalShape(input);
     if (input.recipeId) await this.#assertRecipeOwnership(userId, input.recipeId);
     await this.#assertComponentOwnership(userId, input.components);
 
+    if (input.saveQuickAsProduct) {
+      const snapshot = this.#assertQuickSaveSnapshot(input);
+      return this.#createQuickEntryWithProduct(userId, input, snapshot);
+    }
+
     const created = await this.#prisma.mealPlanEntry.create({
-      data: {
-        userId,
-        planDate: parsePlanDate(input.planDate),
-        slot: CONTRACT_TO_MEAL_SLOT[input.slot],
-        recipeId: input.recipeId ?? null,
-        cookPortions: input.cookPortions,
-        eatPortions: input.eatPortions,
-        eatUnit: CONTRACT_TO_EAT_UNIT[input.eatUnit],
-        eatingOut: input.eatingOut,
-        customLabel: input.customLabel ?? null,
-        components: this.#componentsToWrite(input.components),
-      },
+      data: this.#entryWriteData(userId, input),
       select: MEAL_PLAN_ENTRY_SELECT,
     });
 
@@ -74,7 +74,9 @@ export class MealPlansService {
     });
     if (!existing) throw new NotFoundException(this.#entryNotFoundMessage);
 
-    this.#assertNoQuickKcalShape(input);
+    if (input.saveQuickAsProduct) {
+      throw new BadRequestException('saveQuickAsProduct is only supported when creating a Meal Plan Entry');
+    }
     if (input.recipeId) await this.#assertRecipeOwnership(userId, input.recipeId);
     await this.#assertComponentOwnership(userId, input.components);
     this.#assertUpdatedShapeConsistent(input, existing);
@@ -128,8 +130,8 @@ export class MealPlansService {
             eatUnit: entry.eatUnit,
             eatingOut: entry.eatingOut,
             customLabel: entry.customLabel,
-            quickMacros: this.#toCopyableJson(entry.quickMacros),
-            components: this.#toCopyableJson(entry.components),
+            quickMacros: this.#jsonToWrite(entry.quickMacros),
+            components: this.#jsonToWrite(entry.components),
           })),
         });
       }
@@ -143,9 +145,78 @@ export class MealPlansService {
     return this.#mapRecords(userId, targetRecords);
   }
 
-  /** Copies a stored JSONB value into a write input, mapping SQL NULL to `Prisma.DbNull`. */
-  #toCopyableJson(value: Prisma.JsonValue): Prisma.NullableJsonNullValueInput | Prisma.InputJsonValue {
-    return value === null ? Prisma.DbNull : toPrismaJson(value);
+  /** Maps an absent, SQL-null, or present JSONB value into Prisma write input (SQL NULL for absent/null). */
+  #jsonToWrite(value: Prisma.JsonValue | null | undefined): Prisma.NullableJsonNullValueInput | Prisma.InputJsonValue {
+    return value === undefined || value === null ? Prisma.DbNull : toPrismaJson(value);
+  }
+
+  /** Maps a create input onto the Prisma write data shared by the plain and transactional Quick paths. */
+  #entryWriteData(userId: string, input: CreateMealPlanEntryInput): Prisma.MealPlanEntryUncheckedCreateInput {
+    return {
+      userId,
+      planDate: parsePlanDate(input.planDate),
+      slot: CONTRACT_TO_MEAL_SLOT[input.slot],
+      recipeId: input.recipeId ?? null,
+      cookPortions: input.cookPortions,
+      eatPortions: input.eatPortions,
+      eatUnit: CONTRACT_TO_EAT_UNIT[input.eatUnit],
+      eatingOut: input.eatingOut,
+      customLabel: input.customLabel ?? null,
+      quickMacros: this.#jsonToWrite(input.quickMacros),
+      components: this.#componentsToWrite(input.components),
+    };
+  }
+
+  /**
+   * Issue #54 (G10): atomically snapshots the Quick Kcal macros into a personal
+   * Product (`defaultUnit: 'pcs'`, `gramsPerPiece: 100`, so per-100g === per-serving)
+   * and creates the Meal Plan Entry inside one transaction, so a failed entry
+   * write can never leave an orphan Product behind.
+   */
+  async #createQuickEntryWithProduct(
+    userId: string,
+    input: CreateMealPlanEntryInput,
+    snapshot: QuickSaveSnapshot
+  ): Promise<MealPlanEntryResponse> {
+    const created = await this.#prisma.$transaction(async tx => {
+      await tx.product.create({
+        data: {
+          source: ProductSource.personal,
+          ownerUserId: userId,
+          name: snapshot.name,
+          brand: null,
+          aisle: SupermarketAisle.other,
+          defaultUnit: IngredientUnit.pcs,
+          gramsPerPiece: 100,
+          kcalPer100: snapshot.macros.kcal,
+          proteinPer100: snapshot.macros.proteinG,
+          carbsPer100: snapshot.macros.carbsG,
+          fatPer100: snapshot.macros.fatG,
+        },
+      });
+
+      return tx.mealPlanEntry.create({
+        data: this.#entryWriteData(userId, input),
+        select: MEAL_PLAN_ENTRY_SELECT,
+      });
+    });
+
+    return this.#mapRecord(userId, created);
+  }
+
+  /**
+   * `saveQuickAsProduct` (issue #54) snapshots the Quick Kcal macros into a
+   * personal Product named after the entry's label: both the macros and the
+   * label are required, and the check runs before any write.
+   */
+  #assertQuickSaveSnapshot(input: CreateMealPlanEntryInput): QuickSaveSnapshot {
+    if (!input.quickMacros) {
+      throw new BadRequestException('saveQuickAsProduct requires quickMacros to snapshot into the Product');
+    }
+    if (!input.customLabel) {
+      throw new BadRequestException('saveQuickAsProduct requires a customLabel naming the saved Product');
+    }
+    return { name: input.customLabel, macros: input.quickMacros };
   }
 
   /** Persists validated components, normalizing an absent or empty array to SQL NULL (a Compound Meal needs >= 1 component). */
@@ -167,6 +238,7 @@ export class MealPlansService {
       ...(input.eatUnit !== undefined ? { eatUnit: CONTRACT_TO_EAT_UNIT[input.eatUnit] } : {}),
       ...(input.eatingOut !== undefined ? { eatingOut: input.eatingOut } : {}),
       ...(input.customLabel !== undefined ? { customLabel: input.customLabel } : {}),
+      ...(input.quickMacros !== undefined ? { quickMacros: this.#jsonToWrite(input.quickMacros) } : {}),
       ...(input.components !== undefined ? { components: this.#componentsToWrite(input.components) } : {}),
     };
   }
@@ -174,17 +246,19 @@ export class MealPlansService {
   /**
    * Merges the update input with the stored row and enforces ADR-0003's strict XOR
    * against the RESULTING shape (the contract can only see the input): adding
-   * `components` to a recipe-backed row or vice versa is a 400, and an update that
-   * would leave no shape still requires a `customLabel` (deleted-recipe history).
+   * `components` or `quickMacros` to a recipe-backed row (or vice versa) is a 400,
+   * and an update that would leave no shape still requires a `customLabel`
+   * (deleted-recipe history).
    */
   #assertUpdatedShapeConsistent(input: UpdateMealPlanEntryInput, existing: MealPlanEntryRecord): void {
     const nextRecipeId = input.recipeId !== undefined ? input.recipeId : existing.recipeId;
     const nextComponents = input.components !== undefined ? input.components : existing.components;
+    const nextQuickMacros = input.quickMacros !== undefined ? input.quickMacros : existing.quickMacros;
     const nextCustomLabel = input.customLabel ?? existing.customLabel;
     const nextShapeCount =
       (nextRecipeId !== null ? 1 : 0) +
       (Array.isArray(nextComponents) && nextComponents.length > 0 ? 1 : 0) +
-      (existing.quickMacros !== null ? 1 : 0);
+      (nextQuickMacros !== null ? 1 : 0);
     if (nextShapeCount > 1) {
       throw new BadRequestException('MealPlanEntry accepts at most one of recipeId, components, or quickMacros');
     }
@@ -279,16 +353,6 @@ export class MealPlansService {
       if (found.some(product => product.ownerUserId !== null && product.ownerUserId !== userId)) {
         throw new NotFoundException('Product not found');
       }
-    }
-  }
-
-  /** Quick Kcal shapes (Slice 4C) are still rejected with a clear 400; Compound Meals are supported as of Slice 4B. */
-  #assertNoQuickKcalShape(input: { quickMacros?: unknown; saveQuickAsProduct?: boolean }): void {
-    if (input.quickMacros) {
-      throw new BadRequestException('Quick Kcal entries are not supported yet (Slice 4C)');
-    }
-    if (input.saveQuickAsProduct) {
-      throw new BadRequestException('Saving Quick Kcal as a Product is not supported yet (Slice 4C)');
     }
   }
 

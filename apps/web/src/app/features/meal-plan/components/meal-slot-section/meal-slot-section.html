@@ -14,7 +14,7 @@
       (click)="addMeal.emit(slot())"
     >
       <zen-icon [icon]="plusIcon" [size]="16" />
-      @if (entries().length > 0) {
+      @if (rows().length > 0) {
         <span>{{ 'MEAL_PLAN.ADD_ANOTHER' | transloco }}</span>
       } @else {
         <span>{{ 'MEAL_PLAN.ADD_MEAL' | transloco }}</span>
@@ -22,7 +22,7 @@
     </button>
   </header>
 
-  @if (entries().length === 0) {
+  @if (rows().length === 0) {
     <p class="slot-empty" data-testid="slot-empty">{{ 'MEAL_PLAN.SLOT_EMPTY' | transloco }}</p>
   } @else {
     <div class="slot-entries">
@@ -34,6 +34,8 @@
             [planDate]="planDate()"
             [recipesById]="recipesById()"
           />
+        } @else if (row.entry.entryKind === 'quick') {
+          <app-quick-kcal-card [entry]="row.entry" [isMacroMode]="isMacroMode()" />
         } @else {
           <app-meal-card
             [entry]="row.entry"

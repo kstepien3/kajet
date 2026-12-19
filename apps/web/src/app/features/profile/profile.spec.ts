@@ -40,6 +40,7 @@ describe('ProfileView', () => {
 
     const fixture = TestBed.createComponent(ProfileView);
     await fixture.whenStable();
+    flushSavedProductsFetches(httpTesting);
 
     return {
       fixture,
@@ -51,6 +52,16 @@ describe('ProfileView', () => {
       toastService,
       navigateSpy,
     };
+  }
+
+  /**
+   * Macro Mode mounts the saved Quick Products section, which fetches personal
+   * Products; answer that request so `httpTesting.verify()` stays clean.
+   */
+  function flushSavedProductsFetches(httpTesting: HttpTestingController): void {
+    for (const req of httpTesting.match(r => r.method === 'GET' && r.url === '/api/products')) {
+      req.flush([]);
+    }
   }
 
   it('should hide daily macro goals in Simple Mode and reveal them in Macro Mode', async () => {
@@ -70,6 +81,7 @@ describe('ProfileView', () => {
     expect(req.request.body).toEqual({ appMode: 'macro' });
     req.flush({ ...sampleUser, appMode: 'macro' });
     await fixture.whenStable();
+    flushSavedProductsFetches(httpTesting);
 
     expect(el.querySelector('[data-testid="profile-macro-goals-card"]')).not.toBeNull();
     httpTesting.verify();

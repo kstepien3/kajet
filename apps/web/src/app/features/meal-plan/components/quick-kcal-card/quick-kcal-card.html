@@ -1,0 +1,42 @@
+@if (isMacroMode()) {
+  <article class="quick-card surface-card" data-testid="quick-kcal-card">
+    <div class="quick-card-main">
+      <span aria-hidden="true" class="quick-card-icon">
+        <zen-icon [icon]="zapIcon" [size]="18" />
+      </span>
+      <div class="quick-card-titles">
+        <h3 class="quick-card-title" data-testid="quick-kcal-title">{{ entry().customLabel }}</h3>
+        @if (entry().computedMacros; as macros) {
+          <app-macro-pill [isMacroMode]="true" [macros]="macros" [portions]="1" />
+        }
+      </div>
+    </div>
+
+    <div class="quick-card-actions">
+      <button
+        color="neutral"
+        data-testid="quick-kcal-edit"
+        shape="square"
+        type="button"
+        variant="soft"
+        zen-button
+        [attr.aria-label]="'MEAL_PLAN.QUICK_EDIT_MACROS' | transloco"
+        (click)="editEntry()"
+      >
+        <zen-icon [icon]="pencilIcon" [size]="16" />
+      </button>
+      <button
+        color="danger"
+        data-testid="quick-kcal-remove"
+        shape="square"
+        type="button"
+        variant="ghost"
+        zen-button
+        [attr.aria-label]="'MEAL_PLAN.REMOVE' | transloco"
+        (click)="removeEntry()"
+      >
+        <zen-icon [icon]="trashIcon" [size]="16" />
+      </button>
+    </div>
+  </article>
+}

@@ -8,7 +8,7 @@ import { ZenAlert } from '@ui/alert';
 import { ZenBadge } from '@ui/badge';
 import { ZenButton } from '@ui/button';
 import { ZenIcon } from '@ui/icon';
-import { HistoryIcon, RepeatIcon } from '@ui/icon/icons';
+import { HistoryIcon, RepeatIcon, ZapIcon } from '@ui/icon/icons';
 import { ZenPageHeader } from '@ui/page-header';
 import { ZenToastService } from '@ui/toast';
 import { firstValueFrom } from 'rxjs';
@@ -70,6 +70,7 @@ export default class MealPlanView {
 
   protected readonly repeatIcon = RepeatIcon;
   protected readonly historyIcon = HistoryIcon;
+  protected readonly zapIcon = ZapIcon;
 
   protected readonly weekStart = computed(() => isoWeekStartString(this.selectedDate()));
 
@@ -97,7 +98,9 @@ export default class MealPlanView {
       this.selectedDate(),
       this.today(),
       this.locale(),
-      dateString => this.store.dayEntries(dateString).length
+      // Simple Mode counts recipe/compound meals only; Quick Kcal rows stay hidden.
+      dateString =>
+        this.store.dayEntries(dateString).filter(entry => this.isMacroMode() || entry.entryKind !== 'quick').length
     )
   );
 
@@ -129,6 +132,10 @@ export default class MealPlanView {
   constructor() {
     effect(() => {
       this.store.loadWeek(this.weekStart());
+    });
+    // Keep the store's selected day in sync for the docked MacroFooter.
+    effect(() => {
+      this.store.setSelectedDate(this.selectedDate());
     });
     this.#recipesApi.list({}).subscribe({
       next: recipes => {
@@ -162,6 +169,11 @@ export default class MealPlanView {
 
   protected openAddMealDialog(slot: SlotSection['slot']): void {
     this.#addMealDialog.open(this.selectedDate(), slot);
+  }
+
+  /** Day-header Quick Kcal shortcut (Macro Mode only): opens the picker on the Quick tab. */
+  protected openQuickKcalDialog(): void {
+    this.#addMealDialog.openQuick(this.selectedDate());
   }
 
   protected async repeatSelectedDay(): Promise<void> {

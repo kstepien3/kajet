@@ -1,0 +1,45 @@
+<div
+  class="macro-footer surface-card"
+  data-testid="macro-footer"
+  [attr.aria-label]="'MEAL_PLAN.FOOTER_ARIA_LABEL' | transloco"
+>
+  <div class="macro-footer-bars">
+    @for (bar of bars(); track bar.id) {
+      <div
+        class="macro-footer-bar"
+        data-testid="macro-footer-bar"
+        [attr.data-macro]="bar.id"
+        [class.is-over]="bar.isOver"
+      >
+        <div class="bar-labels">
+          <span class="bar-label">
+            <span class="bar-label-short">{{ bar.shortLabelKey | transloco }}</span>
+            <span class="bar-label-full">{{ bar.labelKey | transloco }}</span>
+          </span>
+          <span class="bar-value" data-testid="macro-footer-value" [class.is-over]="bar.isOver">
+            {{ bar.valueText }}
+          </span>
+        </div>
+        @if (!isGoalsUnset()) {
+          <div class="bar-track">
+            <div class="bar-fill" [style.width.%]="bar.fillPercent"></div>
+          </div>
+        }
+      </div>
+    }
+  </div>
+
+  @if (isGoalsUnset()) {
+    <a class="set-goals-link" data-testid="macro-footer-set-goals" [routerLink]="profilePath()">
+      {{ 'MEAL_PLAN.FOOTER_SET_GOALS' | transloco }}
+    </a>
+  }
+
+  @if (hasMissingMacros()) {
+    <div class="macros-note-row">
+      <zen-badge class="macros-note" color="neutral" data-testid="macro-footer-macros-note" size="sm" variant="subtle">
+        {{ 'MEAL_PLAN.FOOTER_MACROS_MISSING' | transloco }}
+      </zen-badge>
+    </div>
+  }
+</div>

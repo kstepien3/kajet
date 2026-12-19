@@ -1,4 +1,4 @@
-import type { CompoundMealComponent } from '@kajet/shared-contracts';
+import type { CompoundMealComponent, MacroProfile } from '@kajet/shared-contracts';
 
 import { MealSlot } from '../../generated/prisma/client';
 import type { MealPlanEntryRecord } from './meal-plan.mapper';
@@ -12,6 +12,9 @@ export const MONDAY = new Date('2027-01-04T00:00:00.000Z');
 export const SUNDAY = new Date('2027-01-10T00:00:00.000Z');
 export const TUESDAY = new Date('2027-01-05T00:00:00.000Z');
 export const MONDAY_NOW = new Date('2027-01-04T09:00:00.000Z');
+
+/** A Quick Kcal entry's manual per-serving macro snapshot, as stored on `quickMacros`. */
+export const QUICK_MACROS: MacroProfile = { kcal: 250, proteinG: 10, carbsG: 30, fatG: 8 };
 
 /** The oats recipe's cached per-portion macros as stored on the referenced recipe row. */
 export const OATS_RECIPE_ROW = {
@@ -75,6 +78,16 @@ export function makeCompoundRecord(overrides?: Partial<MealPlanEntryRecord>): Me
     recipeId: null,
     recipe: null,
     components: COMPOUND_COMPONENTS,
+    ...overrides,
+  });
+}
+
+export function makeQuickRecord(overrides?: Partial<MealPlanEntryRecord>): MealPlanEntryRecord {
+  return makeEntryRecord({
+    recipeId: null,
+    recipe: null,
+    customLabel: 'Protein bar',
+    quickMacros: QUICK_MACROS,
     ...overrides,
   });
 }

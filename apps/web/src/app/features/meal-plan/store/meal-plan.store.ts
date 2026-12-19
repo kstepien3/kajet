@@ -23,6 +23,7 @@ const initialState: MealPlanState = {
   entries: [],
   isLoading: false,
   error: null,
+  selectedDate: null,
 };
 
 function sortBySlotChronology(entries: readonly MealPlanEntryResponse[]): MealPlanEntryResponse[] {
@@ -32,7 +33,7 @@ function sortBySlotChronology(entries: readonly MealPlanEntryResponse[]): MealPl
 export const MealPlanStore = signalStore(
   { providedIn: 'root' },
   withState(initialState),
-  withComputed(({ entries }) => ({
+  withComputed(({ entries, selectedDate }) => ({
     /** Entries grouped by local `YYYY-MM-DD`, each day sorted by Meal Slot chronology. */
     entriesByDate: computed<Record<string, readonly MealPlanEntryResponse[]>>(() => {
       const grouped: Record<string, MealPlanEntryResponse[]> = {};
@@ -43,6 +44,12 @@ export const MealPlanStore = signalStore(
         grouped[date] = sortBySlotChronology(grouped[date]);
       }
       return grouped;
+    }),
+    /** The selected day's entries, feeding the docked MacroFooter on the Meal Plan route. */
+    selectedDayEntries: computed<readonly MealPlanEntryResponse[]>(() => {
+      const date = selectedDate();
+      if (!date) return [];
+      return sortBySlotChronology(entries().filter(entry => entry.planDate === date));
     }),
   })),
   withMethods(

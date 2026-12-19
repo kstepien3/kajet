@@ -187,10 +187,11 @@ const ZERO_MACROS: MacroProfile = { kcal: 0, proteinG: 0, carbsG: 0, fatG: 0 };
 
 /**
  * Personal macros for one entry: recipe per-portion macros scaled by
- * `eatPortions`/`eatUnit`, or a Compound Meal's components summed via
- * `calculateCompoundMealMacros` (see `computeCompoundEntryMacros`). `Eating Out`
- * entries zero out for every entry kind (matching `calculateDailyMacros`
- * semantics); Quick entries stay `null` until Slice 4C.
+ * `eatPortions`/`eatUnit`, a Compound Meal's components summed via
+ * `calculateCompoundMealMacros` (see `computeCompoundEntryMacros`), or a Quick
+ * Kcal entry's manual per-serving `quickMacros` snapshot as-is (matching the
+ * engine's `calculateDailyMacros`, which consumes entry macros precomputed).
+ * `Eating Out` entries zero out for every entry kind.
  */
 export function computeEntryMacros(
   record: MealPlanEntryRecord,
@@ -200,7 +201,7 @@ export function computeEntryMacros(
 
   const entryKind = deriveEntryKind(record);
   if (entryKind === 'compound') return computeCompoundEntryMacros(record, componentRecipes);
-  if (entryKind !== 'recipe') return null;
+  if (entryKind === 'quick') return parseQuickMacrosJson(record.quickMacros);
 
   const cachedMacros = record.recipe?.cachedPerPortionMacros ?? null;
   if (cachedMacros === null) return null;

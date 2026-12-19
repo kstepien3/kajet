@@ -43,20 +43,36 @@
             </zen-badge>
           }
         </div>
-        @if (canRepeatDay()) {
-          <button
-            color="primary"
-            data-testid="repeat-day-button"
-            size="sm"
-            type="button"
-            variant="soft"
-            zen-button
-            (click)="repeatSelectedDay()"
-          >
-            <zen-icon [icon]="repeatIcon" [size]="16" />
-            <span>{{ 'MEAL_PLAN.REPEAT_DAY' | transloco }}</span>
-          </button>
-        }
+        <div class="day-actions">
+          @if (canRepeatDay()) {
+            <button
+              color="success"
+              data-testid="repeat-day-button"
+              size="sm"
+              type="button"
+              variant="solid"
+              zen-button
+              (click)="repeatSelectedDay()"
+            >
+              <zen-icon [icon]="repeatIcon" [size]="16" />
+              <span>{{ 'MEAL_PLAN.REPEAT_DAY' | transloco }}</span>
+            </button>
+          }
+          @if (isMacroMode()) {
+            <button
+              color="neutral"
+              data-testid="quick-kcal-shortcut"
+              size="sm"
+              type="button"
+              variant="outline"
+              zen-button
+              (click)="openQuickKcalDialog()"
+            >
+              <zen-icon [color]="'var(--primary)'" [icon]="zapIcon" [size]="16" />
+              <span>{{ 'MEAL_PLAN.QUICK_TITLE' | transloco }}</span>
+            </button>
+          }
+        </div>
       </header>
 
       @for (section of slotSections(); track section.slot) {

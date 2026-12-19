@@ -1,0 +1,125 @@
+<form
+  class="quick-section"
+  data-testid="quick-kcal-form"
+  novalidate
+  [formRoot]="quickForm"
+  (submit)="onSubmit(); $event.preventDefault()"
+>
+  <zen-input
+    data-testid="quick-name"
+    id="quick-name"
+    [formField]="nameField"
+    [label]="'MEAL_PLAN.QUICK_NAME_LABEL' | transloco"
+    [placeholder]="'MEAL_PLAN.QUICK_NAME_PLACEHOLDER' | transloco"
+  />
+
+  <zen-select
+    data-testid="quick-slot"
+    [label]="'MEAL_SLOT.LABEL' | transloco"
+    [value]="model().slot"
+    (valueChange)="onSlotChange($event)"
+  >
+    @for (option of mealSlotOptions; track option.id) {
+      <option [value]="option.id">{{ option.labelKey | transloco }}</option>
+    }
+  </zen-select>
+
+  <div class="quick-macros-grid">
+    <zen-input
+      data-testid="quick-kcal"
+      id="quick-kcal"
+      step="any"
+      type="number"
+      [formField]="kcalField"
+      [label]="'MEAL_PLAN.MACRO_KCAL' | transloco"
+    />
+    <zen-input
+      data-testid="quick-protein"
+      id="quick-protein"
+      step="any"
+      type="number"
+      [formField]="proteinField"
+      [label]="'MEAL_PLAN.MACRO_PROTEIN' | transloco"
+    />
+    <zen-input
+      data-testid="quick-carbs"
+      id="quick-carbs"
+      step="any"
+      type="number"
+      [formField]="carbsField"
+      [label]="'MEAL_PLAN.MACRO_CARBS' | transloco"
+    />
+    <zen-input
+      data-testid="quick-fat"
+      id="quick-fat"
+      step="any"
+      type="number"
+      [formField]="fatField"
+      [label]="'MEAL_PLAN.MACRO_FAT' | transloco"
+    />
+  </div>
+
+  <zen-switch
+    data-testid="quick-save-for-future"
+    id="quick-save-for-future"
+    [formField]="saveField"
+    [label]="'MEAL_PLAN.QUICK_SAVE_FOR_FUTURE' | transloco"
+  />
+
+  <button
+    class="quick-submit"
+    color="primary"
+    data-testid="quick-form-submit"
+    size="lg"
+    type="submit"
+    variant="solid"
+    zen-button
+  >
+    {{ 'MEAL_PLAN.QUICK_SUBMIT' | transloco }}
+  </button>
+</form>
+
+<section class="quick-products" data-testid="quick-products">
+  <h3 class="quick-products-title">{{ 'MEAL_PLAN.QUICK_SAVED_TITLE' | transloco }}</h3>
+
+  <zen-input
+    data-testid="quick-product-search"
+    type="search"
+    [ariaLabel]="'MEAL_PLAN.QUICK_SEARCH_PRODUCTS' | transloco"
+    [placeholder]="'MEAL_PLAN.QUICK_SEARCH_PRODUCTS' | transloco"
+    [prefixIcon]="searchIcon"
+    (valueChange)="onSearchChange($event)"
+  />
+
+  @if (isLoadingProducts()) {
+    <p class="quick-products-status" data-testid="quick-products-loading">
+      {{ 'MEAL_PLAN.LOADING_PRODUCTS' | transloco }}
+    </p>
+  } @else if (products().length === 0) {
+    <p class="quick-products-status" data-testid="quick-products-empty">
+      {{ 'MEAL_PLAN.QUICK_NO_PRODUCTS' | transloco }}
+    </p>
+  } @else {
+    <ul class="quick-product-list">
+      @for (row of productRows(); track row.product.id) {
+        <li>
+          <button
+            class="quick-product-row"
+            data-testid="quick-product-row"
+            size="lg"
+            type="button"
+            variant="outline"
+            zen-button
+            (click)="logProduct(row.product)"
+          >
+            <span class="quick-product-name">{{ row.product.name }}</span>
+            <span class="quick-product-macros">
+              {{ row.kcal }}
+              {{ 'MEAL_PLAN.QUICK_PER_SERVING' | transloco }}
+            </span>
+          </button>
+        </li>
+      }
+    </ul>
+  }
+</section>

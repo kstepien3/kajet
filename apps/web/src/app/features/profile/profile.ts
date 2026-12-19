@@ -26,6 +26,7 @@ import { AppLanguage } from '@/core/translations';
 import { ProfileIdentitySection } from './components/profile-identity-section/profile-identity-section';
 import { ProfileMacroGoalsSection } from './components/profile-macro-goals-section/profile-macro-goals-section';
 import { ProfilePreferencesSection } from './components/profile-preferences-section/profile-preferences-section';
+import { ProfileQuickProductsSection } from './components/profile-quick-products-section/profile-quick-products-section';
 import { ProfileSessionCard } from './components/profile-session-card/profile-session-card';
 import type { ProfileFormModel } from './profile.types';
 
@@ -49,6 +50,7 @@ import type { ProfileFormModel } from './profile.types';
     ProfileIdentitySection,
     ProfilePreferencesSection,
     ProfileMacroGoalsSection,
+    ProfileQuickProductsSection,
     ProfileSessionCard,
   ],
 })

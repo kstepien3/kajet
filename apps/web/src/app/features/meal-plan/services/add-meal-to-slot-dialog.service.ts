@@ -20,4 +20,17 @@ export class AddMealToSlotDialogService {
       inputs: { planDate, slot },
     });
   }
+
+  /**
+   * The day-header Quick Kcal shortcut (Macro Mode only): opens the picker on the Quick
+   * tab, pre-selecting the Snack slot as the one-tap target.
+   */
+  openQuick(planDate: string): ZenDialogRef<void> {
+    return this.#dialog.open(AddMealToSlotDialog, {
+      header: this.#transloco.translate('MEAL_PLAN.QUICK_TITLE'),
+      closeLabel: this.#transloco.translate('COMMON.CLOSE'),
+      size: 'md',
+      inputs: { planDate, slot: 'snack_other', initialTab: 'quick' },
+    });
+  }
 }
