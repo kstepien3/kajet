@@ -19,7 +19,7 @@
           <span class="today-mark" [class.is-selected]="day.isSelected"></span>
         }
         @if (day.mealCount > 0) {
-          <span class="meal-dot"></span>
+          <span class="meal-dot" [class.is-selected]="day.isSelected"></span>
         }
       </span>
     </button>

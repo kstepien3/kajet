@@ -46,11 +46,11 @@
         <div class="day-actions">
           @if (canRepeatDay()) {
             <button
-              color="primary"
+              color="success"
               data-testid="repeat-day-button"
               size="sm"
               type="button"
-              variant="soft"
+              variant="solid"
               zen-button
               (click)="repeatSelectedDay()"
             >
@@ -60,15 +60,15 @@
           }
           @if (isMacroMode()) {
             <button
-              color="primary"
+              color="neutral"
               data-testid="quick-kcal-shortcut"
               size="sm"
               type="button"
-              variant="solid"
+              variant="outline"
               zen-button
               (click)="openQuickKcalDialog()"
             >
-              <zen-icon [icon]="zapIcon" [size]="16" />
+              <zen-icon [color]="'var(--primary)'" [icon]="zapIcon" [size]="16" />
               <span>{{ 'MEAL_PLAN.QUICK_TITLE' | transloco }}</span>
             </button>
           }
