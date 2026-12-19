@@ -9,7 +9,6 @@ import { ZenBadge } from '@ui/badge';
 import { ZenButton } from '@ui/button';
 import { ZenIcon } from '@ui/icon';
 import { HistoryIcon, RepeatIcon, ZapIcon } from '@ui/icon/icons';
-import { ZenPageHeader } from '@ui/page-header';
 import { ZenToastService } from '@ui/toast';
 import { firstValueFrom } from 'rxjs';
 
@@ -44,17 +43,7 @@ interface SlotSection {
  */
 @Component({
   selector: 'app-meal-plan',
-  imports: [
-    TranslocoPipe,
-    ZenPageHeader,
-    ZenAlert,
-    ZenBadge,
-    ZenButton,
-    ZenIcon,
-    WeekNavigator,
-    DayStrip,
-    MealSlotSection,
-  ],
+  imports: [TranslocoPipe, ZenAlert, ZenBadge, ZenButton, ZenIcon, WeekNavigator, DayStrip, MealSlotSection],
   templateUrl: './meal-plan.html',
   styleUrl: './meal-plan.scss',
 })

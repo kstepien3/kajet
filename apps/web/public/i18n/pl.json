@@ -256,7 +256,7 @@
     "REPLACE_TODAY": "Zastąp dziś",
     "RETRY": "Ponów",
     "SEARCH_RECIPES": "Szukaj przepisów",
-    "SLOT_EMPTY": "Brak zaplanowanego posiłku",
+    "SLOT_EMPTY": "Brak zaplanowanego posiłku ({{ slot }})",
     "SOURCE_ADHOC": "Ad-hoc",
     "SOURCE_PRODUCT": "Produkt",
     "SOURCE_RECIPE": "Przepis",

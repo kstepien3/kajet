@@ -256,7 +256,7 @@
     "REPLACE_TODAY": "Replace today",
     "RETRY": "Retry",
     "SEARCH_RECIPES": "Search recipes",
-    "SLOT_EMPTY": "No meal planned",
+    "SLOT_EMPTY": "No meal planned ({{ slot }})",
     "SOURCE_ADHOC": "Ad-hoc",
     "SOURCE_PRODUCT": "Product",
     "SOURCE_RECIPE": "Recipe",

@@ -1,5 +1,7 @@
 <div class="meal-plan-page">
-  <zen-page-header [title]="'NAV.MEAL_PLAN' | transloco" />
+  <!-- The prototype planner starts at the week navigator; the page keeps an h1 for
+       screen readers only. -->
+  <h1 class="visually-hidden">{{ 'NAV.MEAL_PLAN' | transloco }}</h1>
 
   <app-week-navigator
     [showToday]="showTodayButton()"

@@ -105,9 +105,12 @@ describe('MealPlanView', () => {
     await fixture.whenStable();
 
     const filledLabel = el.querySelector('[data-slot="breakfast"] [data-testid="slot-add-meal"]')?.textContent;
-    const emptyLabel = el.querySelector('[data-slot="lunch_dinner"] [data-testid="slot-add-meal"]')?.textContent;
+    const emptyHeaderLink = el.querySelector('[data-slot="lunch_dinner"] [data-testid="slot-add-meal"]');
+    const emptyBoxButton = el.querySelector('[data-slot="lunch_dinner"] [data-testid="slot-empty-add-meal"]');
     expect(filledLabel).toContain('Add another');
-    expect(emptyLabel).toContain('Add meal');
+    // Empty slots move the trigger into the dashed box (prototype language).
+    expect(emptyHeaderLink).toBeNull();
+    expect(emptyBoxButton?.textContent).toContain('Add meal');
     httpTesting.verify();
   });
 

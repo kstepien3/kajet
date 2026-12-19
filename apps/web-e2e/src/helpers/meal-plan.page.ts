@@ -145,8 +145,12 @@ export class MealPlanPage {
     return this.slotSections.nth(SLOT_ORDER.indexOf(slot));
   }
 
+  /**
+   * The slot's add-meal trigger: the header "Add another" link when the slot has meals,
+   * the in-box "Add meal" button when it is empty (prototype empty-slot language).
+   */
   slotAddMealButton(slot: MealSlotId): Locator {
-    return this.slotSection(slot).getByTestId('slot-add-meal');
+    return this.slotSection(slot).locator('[data-testid="slot-add-meal"], [data-testid="slot-empty-add-meal"]');
   }
 
   slotEmpty(slot: MealSlotId): Locator {

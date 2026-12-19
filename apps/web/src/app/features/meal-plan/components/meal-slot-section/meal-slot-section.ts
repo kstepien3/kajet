@@ -1,5 +1,5 @@
-import { Component, computed, input, output } from '@angular/core';
-import { TranslocoPipe } from '@jsverse/transloco';
+import { Component, computed, inject, input, output } from '@angular/core';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import type { MealPlanEntryResponse, MealSlot, RecipeResponse } from '@kajet/shared-contracts';
 import { MEAL_SLOT_META } from '@shared/components';
 import { ZenButton } from '@ui/button';
@@ -37,6 +37,11 @@ export class MealSlotSection {
 
   protected readonly slotMeta = computed(() => MEAL_SLOT_META[this.slot()]);
 
+  /** Prototype language: the empty-slot message names the slot in lowercase parentheses. */
+  protected readonly slotNameLower = computed(() =>
+    this.#transloco.translate(MEAL_SLOT_META[this.slot()].labelKey).toLowerCase()
+  );
+
   protected readonly rows = computed<readonly SlotEntryRow[]>(() =>
     this.entries()
       // Simple Mode hides Quick Kcal rows entirely (Parents Test).
@@ -46,4 +51,6 @@ export class MealSlotSection {
         recipe: entry.recipeId === null ? null : (this.recipesById()[entry.recipeId] ?? null),
       }))
   );
+
+  readonly #transloco = inject(TranslocoService);
 }
