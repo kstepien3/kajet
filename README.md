@@ -21,6 +21,97 @@
 
 Nx module boundaries are enforced in `eslint.config.mjs` using `scope:web`, `scope:api`, `scope:shared`, `type:contracts`, and `type:domain` tags.
 
+## Self-Hosting with Docker
+
+Kajet ships as a single container (`ghcr.io/kstepien3/kajet`) serving both the NestJS API and the Angular PWA on port `3000`, with PostgreSQL and Redis as companion services.
+
+Create a `compose.yaml` file and a matching `.env` file, then start the stack:
+
+```yaml
+# compose.yaml
+services:
+  kajet:
+    image: ghcr.io/kstepien3/kajet:latest
+    container_name: kajet
+    restart: unless-stopped
+    ports:
+      - '${PORT:-3000}:3000'
+    environment:
+      KAJET_EDITION: self-hosted
+      PORT: 3000
+      DATABASE_URL: postgresql://${POSTGRES_USER:-kajet}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-kajet}
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET_PATH: /app/storage/jwt.secret
+      # Optional: set an explicit secret (min 32 chars) instead of auto-generating JWT_SECRET_PATH
+      # JWT_SECRET: ${JWT_SECRET}
+      # Optional: public origin when served behind a reverse proxy (comma-separated)
+      # FRONTEND_URL: https://kajet.example.com
+      # SWAGGER_ENABLED: 'false'
+    volumes:
+      - kajet_storage:/app/storage
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:19-alpine
+    container_name: kajet-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-kajet}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-kajet}
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB']
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: kajet-redis
+    restart: unless-stopped
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  kajet_storage:
+  postgres_data:
+  redis_data:
+```
+
+```sh
+# .env
+POSTGRES_USER=kajet
+POSTGRES_PASSWORD=change-me-to-a-strong-password
+POSTGRES_DB=kajet
+PORT=3000
+```
+
+```sh
+# Start Kajet in the background
+docker compose up -d
+
+# Follow application logs
+docker compose logs -f kajet
+
+# Upgrade to the latest release
+docker compose pull && docker compose up -d
+```
+
+- **Image tags:** Use `:latest` for the latest stable release, `:x.y.z` / `:x.y` to pin a version, or `:edge` for builds from `main`.
+- **JWT secret persistence:** In `self-hosted` mode, leaving `JWT_SECRET` unset auto-generates a secret at `JWT_SECRET_PATH` (`/app/storage/jwt.secret`); keep the `kajet_storage` volume so sessions survive container restarts.
+- **Pre-MVP note:** `apps/api/prisma/migrations/` has not been generated yet. Before deploying to production, the initial `0_init` migration will be included because the container entrypoint runs `prisma migrate deploy` on startup.
+
 ## Local Development
 
 ### Prerequisites

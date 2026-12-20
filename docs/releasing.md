@@ -16,7 +16,7 @@ Kajet uses a **Trunk-Based Development** release pipeline (`main <- feat/*`) orc
    - `ai-release-notes` and `docker-release` run in parallel:
      - `ai-release-notes` (`contents: write`, `pull-requests: read`, `models: read`) calls the GitHub Models API (`https://models.github.ai/inference/chat/completions`, model `openai/gpt-4.1-mini`) using commits and merged PRs since the previous published tag plus the raw changelog. It updates the draft release body in English and appends the raw changelog inside a collapsed `<details>` block. If the API call fails or returns invalid/empty output, it logs a `::warning::` and keeps the raw `release-please` changelog so the release is never blocked.
      - `docker-release` (`contents: read`, `packages: write`) builds the `linux/amd64` image from `Dockerfile` and pushes it to GHCR (`ghcr.io/kstepien3/kajet`) with tags `x.y.z`, `x.y`, and `latest`.
-   - `publish-release` (`contents: write`) runs only after both `ai-release-notes` and `docker-release` succeed, publishing the draft release via `gh release edit <tag> --draft=false`.
+   - `publish-release` (`contents: write`, `pull-requests: write`) runs only after both `ai-release-notes` and `docker-release` succeed, publishing the draft release via `gh release edit <tag> --draft=false`. Because draft releases do not create a Git tag yet, `release-please` can immediately open a premature Release PR in the same run; `publish-release` closes any open `autorelease: pending` PR on `release-please--branches--main*` and deletes its branch so a clean Release PR is opened on the next releasable commit.
 
 ## Docker Tags
 
