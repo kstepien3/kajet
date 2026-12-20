@@ -1,4 +1,4 @@
-@use 'app/features/meal-plan/components/quick-macros-grid' as macros-grid;
+@use 'theme/mixins';
 
 .quick-section {
   display: flex;
@@ -7,7 +7,7 @@
 }
 
 .quick-macros-grid {
-  @include macros-grid.grid;
+  @include mixins.macros-grid;
 }
 
 .quick-submit {

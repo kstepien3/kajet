@@ -1,4 +1,4 @@
-@use 'app/features/meal-plan/components/quick-macros-grid' as macros-grid;
+@use 'theme/mixins';
 
 .quick-edit-dialog {
   display: flex;
@@ -7,7 +7,7 @@
 }
 
 .macros-grid {
-  @include macros-grid.grid;
+  @include mixins.macros-grid;
 }
 
 .edit-footer {

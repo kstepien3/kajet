@@ -1,4 +1,5 @@
 import { Component, computed, DestroyRef, effect, inject, input, output, signal, untracked } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { type FieldTree, form, FormField, FormRoot, submit } from '@angular/forms/signals';
 import { TranslocoPipe } from '@jsverse/transloco';
 import type { MealSlot, ProductResponse } from '@kajet/shared-contracts';
@@ -17,7 +18,7 @@ import {
   type QuickKcalFormModel,
   quickMacrosModelToMacros,
 } from '../../models/quick-kcal.form';
-import { loadSavedQuickProducts, quickProductServingMacros, toQuickProductRow } from '../../models/saved-quick-product';
+import { quickProductServingMacros, toQuickProductRow } from '../../models/saved-quick-product';
 import { ProductsApiService } from '../../services/products-api.service';
 import { MealPlanStore } from '../../store/meal-plan.store';
 
@@ -132,11 +133,15 @@ export class QuickKcalSection {
   }
 
   #loadProducts(search?: string): void {
-    loadSavedQuickProducts(
-      this.#productsApi,
-      this.#destroyRef,
-      { products: this.products, isLoading: this.isLoadingProducts },
-      search
-    );
+    this.#productsApi
+      .list(search)
+      .pipe(takeUntilDestroyed(this.#destroyRef))
+      .subscribe({
+        next: products => {
+          this.products.set(products);
+          this.isLoadingProducts.set(false);
+        },
+        error: () => this.isLoadingProducts.set(false),
+      });
   }
 }

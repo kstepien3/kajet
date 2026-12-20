@@ -9,7 +9,6 @@ import { Trash2Icon, ZapIcon } from '@ui/icon/icons';
 import { ZenToastService } from '@ui/toast';
 
 import {
-  loadSavedQuickProducts,
   MealPlanStore,
   ProductsApiService,
   quickProductServingMacros,
@@ -50,10 +49,7 @@ export class ProfileQuickProductsSection {
   readonly #destroyRef = inject(DestroyRef);
 
   constructor() {
-    loadSavedQuickProducts(this.#productsApi, this.#destroyRef, {
-      products: this.products,
-      isLoading: this.isLoading,
-    });
+    this.#loadProducts();
   }
 
   /** One-tap logging to Today (Snack slot): a quick entry with the product's snapshotted macros. */
@@ -73,6 +69,19 @@ export class ProfileQuickProductsSection {
       .subscribe({
         next: () => this.products.update(list => list.filter(item => item.id !== product.id)),
         error: () => this.#toast.error(this.#transloco.translate('ERRORS.PRODUCT_DELETE_FAILED')),
+      });
+  }
+
+  #loadProducts(): void {
+    this.#productsApi
+      .list()
+      .pipe(takeUntilDestroyed(this.#destroyRef))
+      .subscribe({
+        next: products => {
+          this.products.set(products);
+          this.isLoading.set(false);
+        },
+        error: () => this.isLoading.set(false),
       });
   }
 }
