@@ -1,0 +1,159 @@
+:host {
+  display: block;
+}
+
+// Docked 1-row 4-bar day-totals strip (prototype "kompaktowy dolny pasek bilansu dnia").
+// Prototype floats it over scrolling content (bg-white/95, hairline border, shadow-lg,
+// backdrop-blur-md): the sticky dock needs an opaque-enough surface or the page shows
+// through the bars.
+.macro-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3-5);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-2xl);
+  background: color-mix(in srgb, var(--card) 95%, transparent);
+  box-shadow: var(--shadow-md);
+  backdrop-filter: blur(12px);
+}
+
+// Prototype: gap-2 between bars on phones, gap-4 from sm up. Standardized: one 12px
+// column gap on every viewport so the dock reads identically on phone and desktop.
+.macro-footer-bars {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-3);
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.macro-footer-bar {
+  min-width: 0;
+}
+
+.bar-labels {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1);
+  margin-bottom: var(--space-1-5);
+  font-size: var(--text-2xs);
+  font-weight: var(--font-bold);
+  line-height: 1;
+}
+
+.bar-label {
+  overflow: hidden;
+  color: var(--muted-foreground);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// Prototype: short labels (Kcal, P, C, F) on phones, full labels from sm up.
+.bar-label-short {
+  display: inline;
+}
+
+.bar-label-full {
+  display: none;
+}
+
+.bar-value {
+  color: var(--foreground);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+
+  &.is-over {
+    color: var(--primary);
+  }
+}
+
+.bar-track {
+  height: 0.375rem;
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  background: var(--muted);
+}
+
+.bar-fill {
+  height: 100%;
+  border-radius: var(--radius-xl);
+  background: var(--foreground);
+  transition: width 200ms ease;
+}
+
+.macro-footer-bar[data-macro='kcal'] .bar-fill {
+  background: var(--foreground);
+}
+
+.macro-footer-bar[data-macro='kcal'].is-over .bar-fill {
+  background: var(--primary);
+}
+
+.macro-footer-bar[data-macro='protein'] .bar-fill {
+  background: var(--primary);
+}
+
+.macro-footer-bar[data-macro='carbs'] .bar-fill {
+  background: var(--sage);
+}
+
+.macro-footer-bar[data-macro='fat'] .bar-fill {
+  background: var(--warning);
+}
+
+.set-goals-link {
+  flex-shrink: 0;
+  color: var(--primary);
+  font-size: var(--text-xs);
+  font-weight: var(--font-extrabold);
+  text-decoration: none;
+  min-height: 2.5rem;
+  display: inline-flex;
+  align-items: center;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.macros-note {
+  flex-shrink: 0;
+}
+
+// Phones: the missing-macros note takes its own line so the 1-row 4-bar strip
+// never gets squeezed by it (the bars stay full-width, prototype-faithful).
+// The wrapper takes the line; the badge pill keeps its intrinsic width inside.
+.macros-note-row {
+  display: flex;
+}
+
+@media (width < 40rem) {
+  .macros-note-row {
+    flex-basis: 100%;
+  }
+}
+
+// Phones: the mandated Kcal/P/C/F labels no longer fit beside an `val/goal` pair on one
+// line (the prototype gets away with single-letter labels), so the label stacks above
+// the value inside each bar — the 4 bars themselves stay one row.
+@media (width < 40rem) {
+  .bar-labels {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-0-5);
+  }
+}
+
+@media (width >= 40rem) {
+  .bar-label-short {
+    display: none;
+  }
+
+  .bar-label-full {
+    display: inline;
+  }
+}

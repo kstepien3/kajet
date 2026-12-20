@@ -44,9 +44,14 @@
   }
 }
 
+// Prototype: sage dot on unselected cells, white dot on the selected (primary) cell.
 .meal-dot {
   width: 0.375rem;
   height: 0.375rem;
   border-radius: var(--radius-full);
   background: var(--sage);
+
+  &.is-selected {
+    background: var(--primary-foreground);
+  }
 }

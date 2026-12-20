@@ -4,8 +4,8 @@
 
 .more-menu-popover {
   position: absolute;
+  top: calc(100% + var(--space-1-5));
   right: 0;
-  bottom: calc(100% + var(--space-1-5));
   z-index: 30;
   display: flex;
   min-width: 13rem;

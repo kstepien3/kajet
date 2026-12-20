@@ -1,5 +1,5 @@
-import { Component, computed, input, output } from '@angular/core';
-import { TranslocoPipe } from '@jsverse/transloco';
+import { Component, computed, inject, input, output } from '@angular/core';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import type { MealPlanEntryResponse, MealSlot, RecipeResponse } from '@kajet/shared-contracts';
 import { MEAL_SLOT_META } from '@shared/components';
 import { ZenButton } from '@ui/button';
@@ -8,6 +8,7 @@ import { PlusIcon } from '@ui/icon/icons';
 
 import { CompoundMealCard } from '../compound-meal-card/compound-meal-card';
 import { MealCard } from '../meal-card/meal-card';
+import { QuickKcalCard } from '../quick-kcal-card/quick-kcal-card';
 
 interface SlotEntryRow {
   readonly entry: MealPlanEntryResponse;
@@ -18,7 +19,7 @@ interface SlotEntryRow {
 /** One Meal Slot of the selected day: header, its Meal Plan Entries, and an Add Meal action. */
 @Component({
   selector: 'app-meal-slot-section',
-  imports: [TranslocoPipe, ZenButton, ZenIcon, MealCard, CompoundMealCard],
+  imports: [TranslocoPipe, ZenButton, ZenIcon, MealCard, CompoundMealCard, QuickKcalCard],
   templateUrl: './meal-slot-section.html',
   styleUrl: './meal-slot-section.scss',
 })
@@ -36,10 +37,20 @@ export class MealSlotSection {
 
   protected readonly slotMeta = computed(() => MEAL_SLOT_META[this.slot()]);
 
-  protected readonly rows = computed<readonly SlotEntryRow[]>(() =>
-    this.entries().map(entry => ({
-      entry,
-      recipe: entry.recipeId === null ? null : (this.recipesById()[entry.recipeId] ?? null),
-    }))
+  /** Prototype language: the empty-slot message names the slot in lowercase parentheses. */
+  protected readonly slotNameLower = computed(() =>
+    this.#transloco.translate(MEAL_SLOT_META[this.slot()].labelKey).toLowerCase()
   );
+
+  protected readonly rows = computed<readonly SlotEntryRow[]>(() =>
+    this.entries()
+      // Simple Mode hides Quick Kcal rows entirely (Parents Test).
+      .filter(entry => this.isMacroMode() || entry.entryKind !== 'quick')
+      .map(entry => ({
+        entry,
+        recipe: entry.recipeId === null ? null : (this.recipesById()[entry.recipeId] ?? null),
+      }))
+  );
+
+  readonly #transloco = inject(TranslocoService);
 }

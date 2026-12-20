@@ -1,5 +1,7 @@
 <div class="meal-plan-page">
-  <zen-page-header [title]="'NAV.MEAL_PLAN' | transloco" />
+  <!-- The prototype planner starts at the week navigator; the page keeps an h1 for
+       screen readers only. -->
+  <h1 class="visually-hidden">{{ 'NAV.MEAL_PLAN' | transloco }}</h1>
 
   <app-week-navigator
     [showToday]="showTodayButton()"
@@ -43,20 +45,36 @@
             </zen-badge>
           }
         </div>
-        @if (canRepeatDay()) {
-          <button
-            color="primary"
-            data-testid="repeat-day-button"
-            size="sm"
-            type="button"
-            variant="soft"
-            zen-button
-            (click)="repeatSelectedDay()"
-          >
-            <zen-icon [icon]="repeatIcon" [size]="16" />
-            <span>{{ 'MEAL_PLAN.REPEAT_DAY' | transloco }}</span>
-          </button>
-        }
+        <div class="day-actions">
+          @if (canRepeatDay()) {
+            <button
+              color="success"
+              data-testid="repeat-day-button"
+              size="sm"
+              type="button"
+              variant="solid"
+              zen-button
+              (click)="repeatSelectedDay()"
+            >
+              <zen-icon [icon]="repeatIcon" [size]="16" />
+              <span>{{ 'MEAL_PLAN.REPEAT_DAY' | transloco }}</span>
+            </button>
+          }
+          @if (isMacroMode()) {
+            <button
+              color="neutral"
+              data-testid="quick-kcal-shortcut"
+              size="sm"
+              type="button"
+              variant="outline"
+              zen-button
+              (click)="openQuickKcalDialog()"
+            >
+              <zen-icon [color]="'var(--primary)'" [icon]="zapIcon" [size]="16" />
+              <span>{{ 'MEAL_PLAN.QUICK_TITLE' | transloco }}</span>
+            </button>
+          }
+        </div>
       </header>
 
       @for (section of slotSections(); track section.slot) {

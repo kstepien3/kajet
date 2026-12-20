@@ -17,6 +17,7 @@ import { resolveComponentMacrosPer100g } from '../models/compound-meal.macros';
 import { isoWeekStartString } from '../models/meal-plan-date';
 import type { MealPlansApiService } from '../services/meal-plans-api.service';
 import { createEntryPatchMachine } from './meal-plan.store.optimistic';
+import { createAddQuickMeal, createUpdateQuickMacros } from './meal-plan.store.quick.methods';
 import type {
   EntryPatchMachine,
   MealPlanAddCompoundParams,
@@ -386,9 +387,12 @@ export function createMealPlanMethods(deps: {
     ...portionActions,
     addRecipeMeal: params => addRecipeMeal(params),
     addCompoundMeal: createAddCompoundMeal({ sources, mealPlansApi, toast, transloco, machine }),
+    addQuickMeal: createAddQuickMeal({ sources, mealPlansApi, toast, transloco, machine }),
     updateCompoundMeal: createUpdateCompoundMeal({ sources, mealPlansApi, toast, transloco, machine, replaceEntry }),
+    updateQuickMacros: createUpdateQuickMacros({ sources, mealPlansApi, toast, transloco, machine, replaceEntry }),
     stepComponentGrams: createGramStepper({ sources, machine }),
     removeEntry: id => removeEntry(id),
     repeatDay: params => repeatDay(params),
+    setSelectedDate: date => sources.patch({ selectedDate: date }),
   };
 }

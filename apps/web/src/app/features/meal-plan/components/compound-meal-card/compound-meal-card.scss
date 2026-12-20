@@ -2,7 +2,10 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-2-5);
-  padding: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-3xl);
+  background: var(--card);
 
   &.is-eating-out {
     opacity: 0.72;
@@ -17,6 +20,12 @@
   display: flex;
   align-items: flex-start;
   gap: var(--space-2-5);
+}
+
+.compound-photo {
+  flex-shrink: 0;
+  inline-size: 4rem;
+  block-size: 4rem;
 }
 
 .compound-title-wrap {
@@ -49,8 +58,9 @@
   flex-direction: column;
   gap: var(--space-2);
   padding: var(--space-2-5);
+  border: 1px solid var(--border);
   border-radius: var(--radius-2xl);
-  background: var(--secondary);
+  background: color-mix(in srgb, var(--card) 55%, var(--secondary));
 }
 
 .portion-row {
@@ -64,8 +74,17 @@
 }
 
 .portion-label {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
   font-size: var(--text-caption);
   font-weight: var(--font-bold);
+}
+
+.portion-label-cook {
+  color: var(--sage);
 }
 
 .portion-value {
@@ -79,7 +98,6 @@
 .component-rows {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1-5);
 }
 
 .component-row {
@@ -88,9 +106,11 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
-  padding: var(--space-2);
-  border-radius: var(--radius-xl);
-  background: var(--card);
+  padding: var(--space-2) 0;
+
+  & + .component-row {
+    border-top: 1px solid var(--border);
+  }
 }
 
 .component-info {
@@ -117,26 +137,31 @@
 .compound-card-footer {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: var(--space-2);
 }
 
 .cook-wrap {
   position: relative;
-  flex: 1;
+  flex: 0 1 auto;
 }
 
 .compound-cook-button {
-  width: 100%;
+  width: auto;
 }
 
 .cook-picker {
   position: absolute;
+  right: 0;
   bottom: calc(100% + var(--space-1-5));
-  left: 0;
   z-index: 30;
   display: flex;
-  width: 100%;
+
+  // The right-aligned Cook button is narrow; the picker keeps its own readable
+  // column instead of inheriting the button's width.
+  inline-size: max-content;
+  min-inline-size: 12rem;
+  max-inline-size: min(20rem, 78vw);
   flex-direction: column;
   gap: var(--space-0-5);
   padding: var(--space-1-5);

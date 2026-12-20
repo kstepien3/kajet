@@ -8,11 +8,11 @@ import type {
   MealPlanEntryResponse,
   RecipeResponse,
 } from '@kajet/shared-contracts';
-import { MacroPill } from '@shared/components';
+import { MacroPill, RecipePhoto } from '@shared/components';
 import { ZenBadge } from '@ui/badge';
 import { ZenButton } from '@ui/button';
 import { ZenIcon } from '@ui/icon';
-import { ChefHatIcon, MinusIcon, PlusIcon } from '@ui/icon/icons';
+import { ChefHatIcon, MinusIcon, PlusIcon, ShoppingBasketIcon } from '@ui/icon/icons';
 
 import { AudioCueService, CookingPaths } from '@/features/cooking';
 
@@ -38,7 +38,7 @@ interface RecipeLink {
  */
 @Component({
   selector: 'app-compound-meal-card',
-  imports: [TranslocoPipe, MacroPill, ZenBadge, ZenButton, ZenIcon, MealMoreMenu],
+  imports: [TranslocoPipe, MacroPill, RecipePhoto, ZenBadge, ZenButton, ZenIcon, MealMoreMenu],
   templateUrl: './compound-meal-card.html',
   styleUrl: './compound-meal-card.scss',
   host: {
@@ -133,6 +133,7 @@ export class CompoundMealCard {
   protected readonly chefHatIcon = ChefHatIcon;
   protected readonly minusIcon = MinusIcon;
   protected readonly plusIcon = PlusIcon;
+  protected readonly basketIcon = ShoppingBasketIcon;
 
   readonly #elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
   readonly #router = inject(Router);

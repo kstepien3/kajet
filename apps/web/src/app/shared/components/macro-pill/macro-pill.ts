@@ -16,6 +16,8 @@ export class MacroPill {
   readonly isMacroMode = input(false, { transform: booleanAttribute });
   readonly portions = input<number>(1);
   readonly compact = input(false, { transform: booleanAttribute });
+  /** Plain rust text instead of the filled pill (prototype meal-plan card language). */
+  readonly plain = input(false, { transform: booleanAttribute });
 
   protected readonly scaledMacros = computed<MacroProfile | null>(() => {
     const base = this.macros();

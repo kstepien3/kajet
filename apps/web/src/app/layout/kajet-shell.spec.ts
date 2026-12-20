@@ -31,7 +31,7 @@ describe('KajetShell', () => {
     },
   });
 
-  async function setup(options: { waitStable?: boolean } = {}) {
+  async function setup(options: { waitStable?: boolean; appMode?: 'simple' | 'macro' } = {}) {
     history.replaceState(null, '');
     await TestBed.configureTestingModule({
       imports: [KajetShell],
@@ -46,7 +46,7 @@ describe('KajetShell', () => {
     const httpTesting = TestBed.inject(HttpTestingController);
     const toastService = TestBed.inject(ZenToastService);
     const hydratePromise = firstValueFrom(authStore.hydrateSession());
-    httpTesting.expectOne('/api/auth/me').flush(sampleUser);
+    httpTesting.expectOne('/api/auth/me').flush({ ...sampleUser, appMode: options.appMode ?? sampleUser.appMode });
     await hydratePromise;
 
     const mount = async (): Promise<ComponentFixture<KajetShell>> => {
@@ -247,5 +247,22 @@ describe('KajetShell', () => {
     expect(el.querySelector('[data-testid="cooking-banner"]')).toBeNull();
     expect(window.localStorage.getItem(COOKING_SESSION_STORAGE_KEY)).toBeNull();
     httpTesting.verify();
+  });
+
+  it('should show MacroFooter only on the exact Meal Plan route in Macro Mode', async () => {
+    const { fixture, router } = await setup({ appMode: 'macro' });
+    router.resetConfig([
+      { path: 'meal-plan', component: CookRouteStub },
+      { path: 'meal-plan-other', component: CookRouteStub },
+      { path: 'cook/:id', component: CookRouteStub },
+    ]);
+
+    await router.navigateByUrl('/meal-plan?date=2026-12-20');
+    await fixture.whenStable();
+    expect(fixture.componentInstance.showMacroFooter()).toBe(true);
+
+    await router.navigateByUrl('/meal-plan-other');
+    await fixture.whenStable();
+    expect(fixture.componentInstance.showMacroFooter()).toBe(false);
   });
 });

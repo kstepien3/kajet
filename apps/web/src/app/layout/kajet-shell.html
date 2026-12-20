@@ -20,4 +20,12 @@
       (dismiss)="dismissCookingSession()"
     />
   }
+  @if (showMacroFooter()) {
+    <app-macro-footer
+      shell-dock
+      [entries]="selectedDayEntries()"
+      [goals]="macroFooterGoals()"
+      [profilePath]="profilePath"
+    />
+  }
 </zen-app-shell>

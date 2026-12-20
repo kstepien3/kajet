@@ -187,6 +187,17 @@
   --zen-button-height: 2.75rem;
 }
 
+.recipe-picker-row {
+  // AddMealToSlotDialog recipe rows: the prototype's warm-paper card rows
+  // (`bg-[#FAF8F4]` + hairline border + rounded-2xl) as zen-button outline tiers.
+  --zen-button-bg: color-mix(in srgb, var(--card) 45%, var(--secondary));
+  --zen-button-border-color: var(--border);
+  --zen-button-border-radius: var(--radius-2xl);
+  --zen-button-padding-inline: var(--space-4);
+  // 4rem photo tile plus symmetric breathing room.
+  --zen-button-height: 5.5rem;
+}
+
 .day-strip {
   // 7-column DayStrip cells need zero horizontal padding so 7 cells fit on mobile without
   // overflow, plus a 60px (3.75rem) tall stack for weekday, day number, and dot markers.

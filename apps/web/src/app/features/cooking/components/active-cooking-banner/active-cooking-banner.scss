@@ -6,11 +6,12 @@
 
 // Card surface distinct from the page background: the calm but visible dock card. The tap
 // target is the whole link (all but the ✕), so the card itself carries no click handling.
+// The gap to whatever docks below (the macro bar) is owned solely by the shell's
+// `.shell-dock-slot` gap — no margin here, so mobile and desktop stay identical.
 .cooking-banner {
   display: flex;
   align-items: center;
   gap: var(--space-1);
-  margin-bottom: var(--space-4);
 
   // Symmetric breathing room for the ✕: the link's left inset is `--space-4`, so the dismiss
   // button's hover surface stops a `--space-4` short of the banner's right border.
@@ -19,13 +20,6 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-2xl, 1rem);
   box-shadow: var(--shadow-sm);
-}
-
-@media (width <= 48rem) {
-  // The mobile dock offset (bottom-nav clearance) already provides the breathing room.
-  .cooking-banner {
-    margin-bottom: 0;
-  }
 }
 
 // Parents Test: the whole-banner tap target (the link) stays >= 40px tall.

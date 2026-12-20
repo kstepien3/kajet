@@ -31,11 +31,17 @@
   display: flex;
   max-height: 24rem;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: var(--space-3);
   margin: 0;
   padding: 0;
   overflow-y: auto;
   list-style: none;
+}
+
+.dialog-subtitle {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: var(--text-caption);
 }
 
 .recipe-row {
@@ -46,16 +52,36 @@
 
 .recipe-photo {
   flex-shrink: 0;
+  inline-size: 4rem;
+  block-size: 4rem;
+}
+
+.recipe-title-wrap {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-0-5);
 }
 
 .recipe-title {
-  min-width: 0;
-  flex: 1;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: var(--text-body);
-  font-weight: var(--font-bold);
+  font-weight: var(--font-extrabold);
+}
+
+.recipe-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+}
+
+.recipe-meta-dot {
+  color: var(--muted-foreground);
+  font-size: var(--text-caption);
 }
 
 .recipe-time {
@@ -66,4 +92,21 @@
   color: var(--muted-foreground);
   font-size: var(--text-caption);
   font-variant-numeric: tabular-nums;
+}
+
+.recipe-kcal {
+  color: var(--muted-foreground);
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.recipe-add-pill {
+  flex-shrink: 0;
+  margin-left: auto;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--primary) 12%, transparent);
+  color: var(--primary);
+  font-size: var(--text-xs);
+  font-weight: var(--font-extrabold);
 }

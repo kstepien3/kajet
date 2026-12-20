@@ -2,8 +2,10 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { ZEN_DIALOG_REF, ZenDialogRef } from '@ui/dialog';
+import { firstValueFrom } from 'rxjs';
 import { vi } from 'vitest';
 
+import { AuthStore, createMockUserProfile } from '@/core';
 import { createMockRecipe } from '@/features/recipes/testing/mock-recipe';
 
 import { CompoundMealBuilderDialogService } from '../../services/compound-meal-builder-dialog.service';
@@ -102,6 +104,24 @@ describe('AddMealToSlotDialog', () => {
     createReq.flush(createMockMealPlanEntry({ recipeId: recipe.id }));
 
     expect(closeSpy).toHaveBeenCalled();
+    httpTesting.verify();
+  });
+
+  it('should display cachedPerPortionMacros kcal in Macro Mode when no override is set', async () => {
+    const { fixture, el, httpTesting } = await setup();
+    const authStore = TestBed.inject(AuthStore);
+    const hydratePromise = firstValueFrom(authStore.hydrateSession());
+    httpTesting.expectOne('/api/auth/me').flush(createMockUserProfile({ appMode: 'macro' }));
+    await hydratePromise;
+    const recipe = createMockRecipe({
+      title: 'Cached Macro Bowl',
+      perPortionMacrosOverride: null,
+      cachedPerPortionMacros: { kcal: 420, proteinG: 30, carbsG: 40, fatG: 12 },
+    });
+    httpTesting.expectOne(req => req.method === 'GET' && req.url === '/api/recipes').flush([recipe]);
+    await fixture.whenStable();
+
+    expect(el.querySelector('[data-testid="add-meal-recipe-row"]')?.textContent).toContain('420');
     httpTesting.verify();
   });
 });

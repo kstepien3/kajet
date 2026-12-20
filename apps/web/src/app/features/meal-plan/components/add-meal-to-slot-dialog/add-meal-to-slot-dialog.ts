@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslocoPipe } from '@jsverse/transloco';
 import type { MealSlot, RecipeResponse } from '@kajet/shared-contracts';
@@ -10,30 +10,41 @@ import { ClockIcon, PlusIcon, SearchIcon } from '@ui/icon/icons';
 import { ZenInput } from '@ui/input';
 import { ZenSegmented, ZenSegmentedItem } from '@ui/segmented';
 
+import { AuthStore } from '@/core/auth';
 import { RecipesApiService } from '@/features/recipes';
 
 import { CompoundMealBuilderDialogService } from '../../services/compound-meal-builder-dialog.service';
 import { MealPlanStore } from '../../store/meal-plan.store';
+import { QuickKcalSection } from '../quick-kcal-section/quick-kcal-section';
+
+type AddMealTab = 'recipes' | 'compound' | 'quick';
 
 /**
- * Meal picker for one Meal Slot of one day: a Recipes tab (search + pick) and a Compound tab
- * that hands off to the Compound Meal builder. Link / Manual / PDF / Photo tabs and Quick Kcal
- * arrive in later slices.
+ * Meal picker for one Meal Slot of one day: a Recipes tab (search + pick), a Compound tab
+ * that hands off to the Compound Meal builder, and — in Macro Mode only — a Quick Kcal tab
+ * (manual kcal entry, saved personal products, one-tap logging).
  */
 @Component({
   selector: 'app-add-meal-to-slot-dialog',
-  imports: [TranslocoPipe, RecipePhoto, ZenButton, ZenIcon, ZenInput, ZenSegmented, ZenSegmentedItem],
+  imports: [TranslocoPipe, RecipePhoto, ZenButton, ZenIcon, ZenInput, ZenSegmented, ZenSegmentedItem, QuickKcalSection],
   templateUrl: './add-meal-to-slot-dialog.html',
   styleUrl: './add-meal-to-slot-dialog.scss',
 })
 export class AddMealToSlotDialog {
   readonly planDate = input.required<string>();
   readonly slot = input.required<MealSlot>();
+  /** Tab the day-header Quick Kcal shortcut opens the dialog on. */
+  readonly initialTab = input<AddMealTab>('recipes');
 
-  protected readonly activeTab = signal<'recipes' | 'compound'>('recipes');
+  protected readonly activeTab = signal<AddMealTab>('recipes');
   protected readonly search = signal('');
   protected readonly recipes = signal<readonly RecipeResponse[]>([]);
   protected readonly isLoading = signal(true);
+
+  /** Macro Mode gate: shows the Quick Kcal tab and the kcal meta on recipe rows (Parents Test). */
+  protected readonly isMacroMode = computed(() => this.#authStore.isMacroMode());
+
+  protected readonly segmentedColumns = computed<2 | 3>(() => (this.isMacroMode() ? 3 : 2));
 
   protected readonly searchIcon = SearchIcon;
   protected readonly clockIcon = ClockIcon;
@@ -49,6 +60,7 @@ export class AddMealToSlotDialog {
   readonly #recipesApi = inject(RecipesApiService);
   readonly #mealPlanStore = inject(MealPlanStore);
   readonly #builderDialog = inject(CompoundMealBuilderDialogService);
+  readonly #authStore = inject(AuthStore);
 
   constructor() {
     this.#recipesApi
@@ -61,13 +73,23 @@ export class AddMealToSlotDialog {
         },
         error: () => this.isLoading.set(false),
       });
+
+    /**
+     * Inputs land via `options.inputs` after the constructor, so the initial tab is
+     * seeded in an effect (lifecycle hooks are banned by lint); it only tracks the input.
+     */
+    effect(() => {
+      const initialTab = this.initialTab();
+      if (initialTab === 'quick' && !this.#authStore.isMacroMode()) return;
+      this.activeTab.set(initialTab);
+    });
   }
 
   onSearchChange(value: string | number | null): void {
     this.search.set(typeof value === 'string' ? value : '');
   }
 
-  setTab(tab: 'recipes' | 'compound'): void {
+  setTab(tab: AddMealTab): void {
     this.activeTab.set(tab);
   }
 

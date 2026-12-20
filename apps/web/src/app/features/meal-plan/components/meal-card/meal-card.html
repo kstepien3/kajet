@@ -35,7 +35,7 @@
             </span>
             @if (isMacroMode()) {
               @if (entry().computedMacros; as macros) {
-                <app-macro-pill [isMacroMode]="true" [macros]="macros" [portions]="1" />
+                <app-macro-pill [isMacroMode]="true" [macros]="macros" [plain]="true" [portions]="1" />
               } @else {
                 <zen-badge color="neutral" data-testid="meal-card-macros-unavailable" size="sm" variant="subtle">
                   {{ 'MEAL_PLAN.MACROS_UNAVAILABLE' | transloco }}
@@ -45,12 +45,21 @@
           }
         </div>
       </div>
+      <app-meal-more-menu
+        [allowEatingOut]="true"
+        [eatingOut]="isEatingOut()"
+        (remove)="removeEntry()"
+        (toggleEatingOut)="toggleEatingOut()"
+      />
     </div>
 
     @if (!isEatingOut()) {
       <div class="portions-panel">
         <div class="portion-row">
-          <span class="portion-label">{{ 'MEAL_PLAN.COOK_PORTIONS_LABEL' | transloco }}</span>
+          <span class="portion-label portion-label-cook">
+            <zen-icon [icon]="basketIcon" [size]="14" />
+            {{ 'MEAL_PLAN.COOK_PORTIONS_LABEL' | transloco }}
+          </span>
           <div class="stepper-group compact-controls">
             <button
               data-testid="meal-cook-decrease"
@@ -82,7 +91,10 @@
         @if (isMacroMode()) {
           <div class="portion-row eat-row" data-testid="meal-eat-row">
             <div class="eat-label-wrap">
-              <span class="portion-label eat-label">{{ 'MEAL_PLAN.EAT_PORTIONS_LABEL' | transloco }}</span>
+              <span class="portion-label portion-label-eat">
+                <zen-icon [icon]="flameIcon" [size]="14" />
+                {{ 'MEAL_PLAN.EAT_PORTIONS_LABEL' | transloco }}
+              </span>
               @if (showUnitSelect()) {
                 <zen-select
                   class="eat-unit-select"
@@ -143,12 +155,6 @@
         <zen-icon [icon]="chefHatIcon" [size]="18" />
         <span>{{ 'MEAL_PLAN.COOK' | transloco }}</span>
       </button>
-      <app-meal-more-menu
-        [allowEatingOut]="true"
-        [eatingOut]="isEatingOut()"
-        (remove)="removeEntry()"
-        (toggleEatingOut)="toggleEatingOut()"
-      />
     </div>
   }
 </article>

@@ -1,5 +1,6 @@
 <article class="compound-card surface-card" data-testid="compound-meal-card" [class.is-eating-out]="isEatingOut()">
   <div class="compound-card-header">
+    <app-recipe-photo class="compound-photo" [imageUrl]="null" [title]="titleLabel()" />
     <div class="compound-title-wrap">
       <zen-badge class="compound-badge" color="success" data-testid="compound-badge" size="sm" variant="subtle">
         {{ 'MEAL_PLAN.COMPOUND_BADGE' | transloco: { count: components().length } }}
@@ -11,16 +12,33 @@
         </span>
       } @else if (isMacroMode()) {
         @if (totalMacros(); as totals) {
-          <app-macro-pill class="compound-total-macros" [isMacroMode]="true" [macros]="totals" [portions]="1" />
+          <app-macro-pill
+            class="compound-total-macros"
+            [isMacroMode]="true"
+            [macros]="totals"
+            [plain]="true"
+            [portions]="1"
+          />
         }
       }
     </div>
+    <app-meal-more-menu
+      [allowEatingOut]="true"
+      [allowEdit]="true"
+      [eatingOut]="isEatingOut()"
+      (edit)="editMeal()"
+      (remove)="removeEntry()"
+      (toggleEatingOut)="toggleEatingOut()"
+    />
   </div>
 
   @if (!isEatingOut()) {
     <div class="components-panel">
       <div class="portion-row">
-        <span class="portion-label">{{ 'MEAL_PLAN.COOK_PORTIONS_LABEL' | transloco }}</span>
+        <span class="portion-label portion-label-cook">
+          <zen-icon [icon]="basketIcon" [size]="14" />
+          {{ 'MEAL_PLAN.COOK_PORTIONS_LABEL' | transloco }}
+        </span>
         <div class="stepper-group compact-controls">
           <button
             data-testid="compound-cook-decrease"
@@ -57,9 +75,9 @@
               @if (isMacroMode()) {
                 <app-macro-pill
                   class="component-macros"
-                  compact
                   [isMacroMode]="true"
                   [macros]="componentMacros()[component.id] ?? null"
+                  [plain]="true"
                   [portions]="component.eatGrams / 100"
                 />
               }
@@ -132,14 +150,6 @@
         </div>
       }
     </div>
-    <app-meal-more-menu
-      [allowEatingOut]="true"
-      [allowEdit]="true"
-      [eatingOut]="isEatingOut()"
-      (edit)="editMeal()"
-      (remove)="removeEntry()"
-      (toggleEatingOut)="toggleEatingOut()"
-    />
   </div>
 
   @if (isEatingOut()) {

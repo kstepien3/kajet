@@ -1,0 +1,67 @@
+@use 'theme/mixins';
+
+.quick-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.quick-macros-grid {
+  @include mixins.macros-grid;
+}
+
+.quick-submit {
+  width: 100%;
+}
+
+.quick-products {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-block-start: var(--space-4);
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--border);
+}
+
+.quick-products-title {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: var(--text-caption);
+  font-weight: var(--font-extrabold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.quick-products-status {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: var(--text-caption);
+}
+
+.quick-product-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.quick-product-row {
+  width: 100%;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.quick-product-name {
+  font-weight: var(--font-bold);
+  text-align: start;
+}
+
+.quick-product-macros {
+  color: var(--primary);
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--font-bold);
+  white-space: nowrap;
+}
