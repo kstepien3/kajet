@@ -14,11 +14,10 @@ import { IngredientUnit, Prisma, ProductSource, SupermarketAisle } from '../../g
 import { CONTRACT_TO_MEAL_SLOT } from '../recipes/recipe.mapper';
 import {
   collectComponentReferenceIds,
-  type ComponentRecipeMacros,
-  type ComponentRecipeMacroSource,
   CONTRACT_TO_EAT_UNIT,
   isoWeekWindow,
-  mapMealPlanEntryToResponse,
+  mapMealPlanEntryRecords,
+  MEAL_PLAN_ENTRY_NOT_FOUND_MESSAGE,
   MEAL_PLAN_ENTRY_SELECT,
   type MealPlanEntryRecord,
   parsePlanDate,
@@ -34,7 +33,6 @@ interface QuickSaveSnapshot {
 @Injectable()
 export class MealPlansService {
   readonly #prisma: PrismaService;
-  readonly #entryNotFoundMessage = 'Meal plan entry not found';
 
   constructor(prisma: PrismaService) {
     this.#prisma = prisma;
@@ -47,7 +45,7 @@ export class MealPlansService {
       orderBy: [{ planDate: 'asc' }, { slot: 'asc' }],
       select: MEAL_PLAN_ENTRY_SELECT,
     });
-    return this.#mapRecords(userId, records);
+    return mapMealPlanEntryRecords(this.#prisma, userId, records);
   }
 
   async create(userId: string, input: CreateMealPlanEntryInput): Promise<MealPlanEntryResponse> {
@@ -72,7 +70,7 @@ export class MealPlansService {
       where: { id: entryId, userId },
       select: MEAL_PLAN_ENTRY_SELECT,
     });
-    if (!existing) throw new NotFoundException(this.#entryNotFoundMessage);
+    if (!existing) throw new NotFoundException(MEAL_PLAN_ENTRY_NOT_FOUND_MESSAGE);
 
     if (input.saveQuickAsProduct) {
       throw new BadRequestException('saveQuickAsProduct is only supported when creating a Meal Plan Entry');
@@ -94,7 +92,7 @@ export class MealPlansService {
     const deleted = await this.#prisma.mealPlanEntry.deleteMany({
       where: { id: entryId, userId },
     });
-    if (deleted.count === 0) throw new NotFoundException(this.#entryNotFoundMessage);
+    if (deleted.count === 0) throw new NotFoundException(MEAL_PLAN_ENTRY_NOT_FOUND_MESSAGE);
   }
 
   async repeatDay(userId: string, input: RepeatDayInput): Promise<MealPlanEntryResponse[]> {
@@ -142,7 +140,7 @@ export class MealPlansService {
       orderBy: { slot: 'asc' },
       select: MEAL_PLAN_ENTRY_SELECT,
     });
-    return this.#mapRecords(userId, targetRecords);
+    return mapMealPlanEntryRecords(this.#prisma, userId, targetRecords);
   }
 
   /** Maps an absent, SQL-null, or present JSONB value into Prisma write input (SQL NULL for absent/null). */
@@ -269,26 +267,9 @@ export class MealPlansService {
     }
   }
 
-  /** Maps records to responses, resolving Compound Meal component recipes once per batch (Member-owned references only). */
-  async #mapRecords(userId: string, records: readonly MealPlanEntryRecord[]): Promise<MealPlanEntryResponse[]> {
-    if (records.length === 0) return [];
-
-    const components = records.flatMap(record => parseStoredComponents(record.components) ?? []);
-    const { recipeIds } = collectComponentReferenceIds(components);
-    if (recipeIds.length === 0) return records.map(record => mapMealPlanEntryToResponse(record));
-
-    const recipes = await this.#prisma.recipe.findMany({
-      where: { id: { in: recipeIds }, ownerUserId: userId },
-      select: { id: true, cachedPerPortionMacros: true, unitConversions: true },
-    });
-    const componentRecipes: ComponentRecipeMacros = new Map<string, ComponentRecipeMacroSource>(
-      recipes.map(recipe => [recipe.id, recipe])
-    );
-    return records.map(record => mapMealPlanEntryToResponse(record, componentRecipes));
-  }
-
+  /** Maps a single record to its response through the shared batch mapper. */
   async #mapRecord(userId: string, record: MealPlanEntryRecord): Promise<MealPlanEntryResponse> {
-    const [response] = await this.#mapRecords(userId, [record]);
+    const [response] = await mapMealPlanEntryRecords(this.#prisma, userId, [record]);
     return response;
   }
 

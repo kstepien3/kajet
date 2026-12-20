@@ -1,6 +1,7 @@
 import { PrismaService } from '@core/index';
 import {
   buildSuggestedDayPlan,
+  type LighterSwapTarget,
   rankLighterSwaps,
   rankSlotSuggestions,
   type RecentlyPlannedRecipe,
@@ -26,19 +27,17 @@ import { BadRequestException, Injectable, NotFoundException } from '@nestjs/comm
 import { AppMode, EatUnit, Prisma } from '../../generated/prisma/client';
 import { CONTRACT_TO_MEAL_SLOT, MEAL_SLOT_TO_CONTRACT } from '../recipes/recipe.mapper';
 import {
-  collectComponentReferenceIds,
-  type ComponentRecipeMacros,
-  type ComponentRecipeMacroSource,
   computeEntryMacros,
   deriveEntryKind,
   EAT_UNIT_TO_CONTRACT,
   LIGHTER_TARGET_SELECT,
   type LighterTargetRecord,
-  mapMealPlanEntryToResponse,
+  loadComponentRecipeMacros,
+  mapMealPlanEntryRecords,
+  MEAL_PLAN_ENTRY_NOT_FOUND_MESSAGE,
   MEAL_PLAN_ENTRY_SELECT,
   type MealPlanEntryRecord,
   parsePlanDate,
-  parseStoredComponents,
 } from './meal-plan.mapper';
 
 /**
@@ -66,7 +65,7 @@ export class MealPlansSuggestionsService {
     const planDate = parsePlanDate(query.date);
     const [recipes, dayEntries, varietyEntries] = await Promise.all([
       this.#loadOwnedRecipes(userId),
-      this.#loadEntries(userId, planDate, planDate),
+      this.#loadEntries(userId, planDate),
       this.#loadVarietyWindowEntries(userId, planDate),
     ]);
 
@@ -92,11 +91,11 @@ export class MealPlansSuggestionsService {
       where: { id: query.entryId, userId },
       select: LIGHTER_TARGET_SELECT,
     });
-    if (!record) throw new NotFoundException('Meal plan entry not found');
+    if (!record) throw new NotFoundException(MEAL_PLAN_ENTRY_NOT_FOUND_MESSAGE);
     const target = this.#assertSwapTarget(record);
 
     const [dayEntries, recipes, user] = await Promise.all([
-      this.#loadEntries(userId, record.planDate, record.planDate),
+      this.#loadEntries(userId, record.planDate),
       this.#loadOwnedRecipes(userId),
       this.#loadUserGoals(userId),
     ]);
@@ -106,17 +105,7 @@ export class MealPlansSuggestionsService {
     const dailyKcalGoal = user.appMode === AppMode.macro ? user.dailyKcalGoal : null;
 
     const candidates = rankLighterSwaps({
-      target: {
-        recipeId: target.recipeId,
-        title: target.title,
-        imageUrl: target.imageUrl,
-        totalTimeMinutes: target.totalTimeMinutes,
-        currentKcal: target.currentKcal,
-        eatPortions: record.eatPortions,
-        eatUnit: EAT_UNIT_TO_CONTRACT[record.eatUnit],
-        unitConversions: UnitConversionsSchema.safeParse(record.recipe?.unitConversions ?? {}).data ?? {},
-        perPortionMacros: target.perPortionMacros,
-      },
+      target,
       candidates: recipes,
       dailyKcal,
       dailyKcalGoal,
@@ -140,7 +129,7 @@ export class MealPlansSuggestionsService {
     const [recipes, user, dayEntries, varietyEntries] = await Promise.all([
       this.#loadOwnedRecipes(userId),
       this.#loadUserGoals(userId),
-      this.#loadEntries(userId, planDate, planDate),
+      this.#loadEntries(userId, planDate),
       this.#loadVarietyWindowEntries(userId, planDate),
     ]);
 
@@ -176,7 +165,7 @@ export class MealPlansSuggestionsService {
       orderBy: [{ slot: 'asc' }],
       select: MEAL_PLAN_ENTRY_SELECT,
     });
-    return this.#mapRecords(userId, records);
+    return mapMealPlanEntryRecords(this.#prisma, userId, records);
   }
 
   /**
@@ -232,19 +221,12 @@ export class MealPlansSuggestionsService {
   }
 
   /**
-   * Validates the Lighter Swap target against the swap-eligible shape: an active
-   * recipe entry with cached macros. `Eating Out`, Compound Meal, Quick Kcal,
-   * deleted-recipe history (recipeId cleared by `SetNull`), and null-macro
-   * recipes are all 400 rejections.
+   * Validates the Lighter Swap target against the swap-eligible shape and builds the
+   * engine's target: an active recipe entry with cached macros. `Eating Out`, Compound
+   * Meal, Quick Kcal, deleted-recipe history (recipeId cleared by `SetNull`), and
+   * null-macro recipes are all 400 rejections.
    */
-  #assertSwapTarget(record: LighterTargetRecord): {
-    recipeId: string;
-    title: string;
-    imageUrl: string | null;
-    totalTimeMinutes: number;
-    currentKcal: number;
-    perPortionMacros: MacroProfile;
-  } {
+  #assertSwapTarget(record: LighterTargetRecord): LighterSwapTarget {
     if (record.eatingOut) {
       throw new BadRequestException('Eating Out entries cannot be swapped to lighter alternatives');
     }
@@ -265,12 +247,16 @@ export class MealPlansSuggestionsService {
       throw new BadRequestException('Entries without resolved recipe macros cannot be swapped');
     }
 
+    const unitConversions = UnitConversionsSchema.safeParse(record.recipe.unitConversions ?? {});
     return {
       recipeId: record.recipeId,
       title: record.recipe.title,
       imageUrl: record.recipe.imageUrl,
       totalTimeMinutes: record.recipe.totalTimeMinutes,
       currentKcal: computed.kcal,
+      eatPortions: record.eatPortions,
+      eatUnit: EAT_UNIT_TO_CONTRACT[record.eatUnit],
+      unitConversions: unitConversions.success ? unitConversions.data : {},
       perPortionMacros,
     };
   }
@@ -307,9 +293,9 @@ export class MealPlansSuggestionsService {
     }));
   }
 
-  #loadEntries(userId: string, start: Date, end: Date): Promise<MealPlanEntryRecord[]> {
+  #loadEntries(userId: string, planDate: Date): Promise<MealPlanEntryRecord[]> {
     return this.#prisma.mealPlanEntry.findMany({
-      where: { userId, planDate: { gte: start, lte: end } },
+      where: { userId, planDate },
       select: MEAL_PLAN_ENTRY_SELECT,
     });
   }
@@ -359,36 +345,10 @@ export class MealPlansSuggestionsService {
   async #resolveEntryMacros(userId: string, records: readonly MealPlanEntryRecord[]): Promise<MacroProfile[]> {
     if (records.length === 0) return [];
 
-    const components = records.flatMap(record => parseStoredComponents(record.components) ?? []);
-    const { recipeIds } = collectComponentReferenceIds(components);
-    let componentRecipes: ComponentRecipeMacros | undefined;
-    if (recipeIds.length > 0) {
-      const recipes = await this.#prisma.recipe.findMany({
-        where: { id: { in: recipeIds }, ownerUserId: userId },
-        select: { id: true, cachedPerPortionMacros: true, unitConversions: true },
-      });
-      componentRecipes = new Map<string, ComponentRecipeMacroSource>(recipes.map(recipe => [recipe.id, recipe]));
-    }
-
+    const componentRecipes = await loadComponentRecipeMacros(this.#prisma, userId, records);
     return records.flatMap(record => {
       const macros = computeEntryMacros(record, componentRecipes);
       return macros === null ? [] : [macros];
     });
-  }
-
-  /** Maps persisted records to responses, resolving Compound Meal component recipes once per batch (Member-owned references only). */
-  async #mapRecords(userId: string, records: readonly MealPlanEntryRecord[]): Promise<MealPlanEntryResponse[]> {
-    if (records.length === 0) return [];
-
-    const components = records.flatMap(record => parseStoredComponents(record.components) ?? []);
-    const { recipeIds } = collectComponentReferenceIds(components);
-    if (recipeIds.length === 0) return records.map(record => mapMealPlanEntryToResponse(record));
-
-    const recipes = await this.#prisma.recipe.findMany({
-      where: { id: { in: recipeIds }, ownerUserId: userId },
-      select: { id: true, cachedPerPortionMacros: true, unitConversions: true },
-    });
-    const componentRecipes: ComponentRecipeMacros = new Map(recipes.map(recipe => [recipe.id, recipe]));
-    return records.map(record => mapMealPlanEntryToResponse(record, componentRecipes));
   }
 }
