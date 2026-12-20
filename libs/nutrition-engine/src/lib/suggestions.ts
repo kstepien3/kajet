@@ -13,6 +13,7 @@ import type {
   SuggestedDayMode,
   SuggestedDayPick,
   SuggestedDayPlan,
+  SuggestedRecipeDisplay,
 } from './types.js';
 
 /**
@@ -43,6 +44,11 @@ function compareIds(left: string, right: string): number {
   return left < right ? -1 : 1;
 }
 
+/**
+ * Defensive fallbacks for direct library consumers: the API level always sends
+ * explicit values because `SlotSuggestionQuerySchema` applies the contract
+ * defaults (`limit: 10`, `seed: 0`), so these only guard standalone engine calls.
+ */
 function resolveLimit(limit: number | undefined): number {
   if (limit === undefined) return 10;
   if (!Number.isInteger(limit) || limit < 1) throw new RangeError('limit must be a positive integer');
@@ -130,7 +136,7 @@ function buildLighterSwapCandidate(
   input: RankLighterSwapsInput,
   kind: LighterSwapCandidate['kind'],
   recipeId: string,
-  display: { title: string; imageUrl: string | null; totalTimeMinutes: number },
+  display: Pick<SuggestedRecipeDisplay, 'title' | 'imageUrl' | 'totalTimeMinutes'>,
   macros: MacroTotals
 ): LighterSwapCandidate {
   const kcalSaved = input.target.currentKcal - macros.kcal;

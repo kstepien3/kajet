@@ -102,7 +102,15 @@ export interface DailyMacroEntry {
 
 /* --- Smart Suggestions (Slice 5, #71/#72) --- */
 
-/** One owned Recipe as the suggestion engine sees it. */
+/** Recipe display fields shared by every Smart Suggestions output shape. */
+export interface SuggestedRecipeDisplay {
+  recipeId: string;
+  title: string;
+  imageUrl: string | null;
+  totalTimeMinutes: number;
+}
+
+/** One owned Recipe as the suggestion engine sees it (`id` mirrors the Recipe row's primary key). */
 export interface SuggestableRecipe {
   id: string;
   title: string;
@@ -124,11 +132,7 @@ export interface RecentlyPlannedRecipe {
 export type SuggestedDayMode = 'replace' | 'fill_empty';
 
 /** One ranked Slot Suggestion item, mirroring the shared `SlotSuggestionItemSchema`. */
-export interface SlotSuggestionItem {
-  recipeId: string;
-  title: string;
-  imageUrl: string | null;
-  totalTimeMinutes: number;
+export interface SlotSuggestionItem extends SuggestedRecipeDisplay {
   baseServings: number;
   matchesSlot: boolean;
   alreadyPlannedToday: boolean;
@@ -155,11 +159,7 @@ export interface RankSlotSuggestionsInput {
   seed?: number;
 }
 
-export interface LighterSwapTarget {
-  recipeId: string;
-  title: string;
-  imageUrl: string | null;
-  totalTimeMinutes: number;
+export interface LighterSwapTarget extends SuggestedRecipeDisplay {
   /** Current personal kcal of the target entry (resolved macros at its Eat Portions). */
   currentKcal: number;
   eatPortions: number;
@@ -181,12 +181,8 @@ export interface RankLighterSwapsInput {
 }
 
 /** One Lighter Swap candidate, mirroring the shared `LighterSwapCandidateSchema`. */
-export interface LighterSwapCandidate {
+export interface LighterSwapCandidate extends SuggestedRecipeDisplay {
   kind: 'self_reduction' | 'recipe';
-  recipeId: string;
-  title: string;
-  imageUrl: string | null;
-  totalTimeMinutes: number;
   /** Always `1` — swaps reset the Eat Portions. */
   eatPortions: number;
   /** Always `'portion'` — swaps reset the Eat Unit. */
@@ -227,12 +223,8 @@ export interface BuildSuggestedDayPlanInput {
 }
 
 /** One suggested Meal Plan Entry pick, mirroring the shared `SuggestedDayPickSchema`. */
-export interface SuggestedDayPick {
+export interface SuggestedDayPick extends SuggestedRecipeDisplay {
   slot: MealSlot;
-  recipeId: string;
-  title: string;
-  imageUrl: string | null;
-  totalTimeMinutes: number;
   /** `roundToHalfStep(baseServings)` — the default Cook Portions. */
   cookPortions: number;
   /** Always `1` with `eatUnit: 'portion'` — the default Eat Portions. */
