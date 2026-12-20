@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
 import { AppModule } from '@api/app.module';
+import { Prisma } from '@api/generated/prisma/client';
 import { HttpExceptionFilter, PrismaService } from '@core/index';
 import {
   type AuthSession,
@@ -9,6 +10,7 @@ import {
   makeCreateRecipePayload,
   type MealPlanEntryResponse,
   MealPlanEntryResponseSchema,
+  type MealSlot,
   RecipeResponseSchema,
 } from '@kajet/shared-contracts';
 import type { INestApplication } from '@nestjs/common';
@@ -138,4 +140,47 @@ export async function createEntry(
 ): Promise<MealPlanEntryResponse> {
   const res = await http.post('/api/meal-plans').set('Authorization', `Bearer ${token}`).send(payload).expect(201);
   return MealPlanEntryResponseSchema.parse(res.body);
+}
+
+export interface SeedSuggestionRecipeOptions {
+  title: string;
+  /** Cached per-portion kcal; `null` stores SQL NULL (macros unavailable). */
+  kcal: number | null;
+  defaultSlots?: MealSlot[];
+  baseServings?: number;
+}
+
+/** Creates a recipe through the API, then pins its cached per-portion macros for deterministic suggestion tests. */
+export async function seedSuggestionRecipe(
+  context: MealPlansE2EContext,
+  token: string,
+  options: SeedSuggestionRecipeOptions
+): Promise<string> {
+  const id = await createRecipe(
+    context.http,
+    token,
+    makeCreateRecipePayload({
+      title: options.title,
+      defaultSlots: options.defaultSlots ?? [],
+      baseServings: options.baseServings ?? 2,
+    })
+  );
+  await context.prisma.recipe.update({
+    where: { id },
+    data: {
+      cachedPerPortionMacros:
+        options.kcal === null ? Prisma.DbNull : { kcal: options.kcal, proteinG: 10, carbsG: 20, fatG: 5 },
+    },
+  });
+  return id;
+}
+
+/** Sets the Member's app mode and daily kcal goal directly for suggestion-mode tests. */
+export async function setUserModeAndGoal(
+  prisma: PrismaService,
+  userId: string,
+  appMode: 'simple' | 'macro',
+  dailyKcalGoal: number | null
+): Promise<void> {
+  await prisma.user.update({ where: { id: userId }, data: { appMode, dailyKcalGoal } });
 }
