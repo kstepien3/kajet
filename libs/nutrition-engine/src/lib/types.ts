@@ -213,6 +213,13 @@ export interface BuildSuggestedDayPlanInput {
    * `replace` ignores them because applying the plan deletes the existing entries.
    */
   existingDayMacros?: MacroTotals;
+  /**
+   * Recipe ids already planned on the suggested day (any slot). `fill_empty` excludes them
+   * from candidate picks — applying the plan keeps the existing entries, so re-picking one
+   * would be a same-day duplicate. `replace` deliberately ignores them: applying the plan
+   * deletes the day's entries first, so reusing them is not a duplicate.
+   */
+  existingRecipeIds?: readonly string[];
   /** Recipes planned inside the 3-day variety window before the suggested day (Simple Mode). */
   recentlyPlanned?: readonly RecentlyPlannedRecipe[];
   /** Shuffle seed for deterministic tie-breaks; defaults to 0. */

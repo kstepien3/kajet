@@ -277,7 +277,9 @@ function resolveDayTotals(
  * `dailyKcalGoal` selects Macro Mode — deprioritizing null-macro recipes and
  * picking slot-fitting, non-duplicate recipes closest to the remaining budget;
  * a null goal selects Simple Mode — `defaultSlots` priority, no same-day
- * duplicates, and the 3-day variety window. Every pick defaults to
+ * duplicates, and the 3-day variety window. In `fill_empty` mode,
+ * `existingRecipeIds` are excluded from every pick because applying the plan
+ * keeps the day's existing entries. Every pick defaults to
  * `cookPortions = roundToHalfStep(baseServings)`, `eatPortions: 1`,
  * `eatUnit: 'portion'`.
  */
@@ -292,7 +294,9 @@ export function buildSuggestedDayPlan(input: BuildSuggestedDayPlanInput): Sugges
   const recentDaysAgo = resolveRecentDaysAgo(input.recentlyPlanned);
   let remainingBudget = resolveRemainingBudget(input.mode, input.dailyKcalGoal, input.existingDayMacros);
 
-  const usedRecipeIds = new Set<string>();
+  // `fill_empty` keeps the day's existing entries, so their recipes must never be
+  // re-picked; `replace` deletes them on apply, so existing recipes stay eligible.
+  const usedRecipeIds = new Set<string>(input.mode === 'fill_empty' ? (input.existingRecipeIds ?? []) : []);
   const picks: SuggestedDayPick[] = [];
   const missingMacroSlots: MealSlot[] = [];
 

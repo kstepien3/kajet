@@ -201,6 +201,59 @@ describe('buildSuggestedDayPlan', () => {
     expect(new Set(recipeIds).size).toBe(2);
   });
 
+  it('should never re-pick a recipe already planned on the day in fill_empty mode (Simple Mode)', () => {
+    const plan = buildSuggestedDayPlan({
+      mode: 'fill_empty',
+      recipes: [
+        recipe({ id: 'r-planned-toast', defaultSlots: ['lunch_dinner'] }),
+        recipe({ id: 'r-fresh-oat', defaultSlots: [] }),
+      ],
+      occupiedSlots: ['breakfast'],
+      existingRecipeIds: ['r-planned-toast'],
+      dailyKcalGoal: null,
+    });
+
+    expect(plan.picks.map(pick => [pick.slot, pick.recipeId])).toEqual([['lunch_dinner', 'r-fresh-oat']]);
+  });
+
+  it('should never re-pick a recipe already planned on the day in fill_empty mode (Macro Mode)', () => {
+    const plan = buildSuggestedDayPlan({
+      mode: 'fill_empty',
+      recipes: [
+        recipe({
+          id: 'r-planned-soup',
+          defaultSlots: ['supper'],
+          cachedPerPortionMacros: { kcal: 950, proteinG: 30, carbsG: 90, fatG: 40 },
+        }),
+        recipe({
+          id: 'r-fresh-salad',
+          defaultSlots: [],
+          cachedPerPortionMacros: { kcal: 300, proteinG: 10, carbsG: 30, fatG: 10 },
+        }),
+      ],
+      occupiedSlots: ['breakfast'],
+      existingRecipeIds: ['r-planned-soup'],
+      dailyKcalGoal: 1000,
+      existingDayMacros: { kcal: 400, proteinG: 20, carbsG: 50, fatG: 15 },
+    });
+
+    expect(plan.picks.map(pick => [pick.slot, pick.recipeId])).toEqual([['lunch_dinner', 'r-fresh-salad']]);
+  });
+
+  it('should allow re-picking a recipe already planned on the day in replace mode', () => {
+    const plan = buildSuggestedDayPlan({
+      mode: 'replace',
+      recipes: [
+        recipe({ id: 'r-planned-oat', defaultSlots: ['breakfast'] }),
+        recipe({ id: 'r-toast', defaultSlots: [] }),
+      ],
+      existingRecipeIds: ['r-planned-oat'],
+      dailyKcalGoal: null,
+    });
+
+    expect(plan.picks[0]).toMatchObject({ slot: 'breakfast', recipeId: 'r-planned-oat' });
+  });
+
   it('should keep the whole plan deterministic for the same seed', () => {
     const recipes = Array.from({ length: 6 }, (_, index) => recipe({ id: `r-${index}` }));
 
