@@ -47,6 +47,23 @@ export const MEAL_PLAN_ENTRY_SELECT = {
 
 export type MealPlanEntryRecord = Prisma.MealPlanEntryGetPayload<{ select: typeof MEAL_PLAN_ENTRY_SELECT }>;
 
+/** Entry select for the Lighter Swap target, enriched with the recipe display fields the response needs. */
+export const LIGHTER_TARGET_SELECT = {
+  ...MEAL_PLAN_ENTRY_SELECT,
+  recipe: {
+    select: {
+      id: true,
+      title: true,
+      imageUrl: true,
+      totalTimeMinutes: true,
+      unitConversions: true,
+      cachedPerPortionMacros: true,
+    },
+  },
+} satisfies Prisma.MealPlanEntrySelect;
+
+export type LighterTargetRecord = Prisma.MealPlanEntryGetPayload<{ select: typeof LIGHTER_TARGET_SELECT }>;
+
 export const CONTRACT_TO_EAT_UNIT: Record<ContractEatUnit, EatUnit> = EatUnit;
 
 export const EAT_UNIT_TO_CONTRACT: Record<EatUnit, ContractEatUnit> = EatUnitSchema.enum;
