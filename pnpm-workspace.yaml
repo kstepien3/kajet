@@ -1,5 +1,6 @@
 autoInstallPeers: true
-onlyBuiltDependencies:
-  - '@prisma/engines'
-  - nx
-  - prisma
+allowBuilds:
+  '@prisma/engines': true
+  '@scarf/scarf': false
+  nx: true
+  prisma: true

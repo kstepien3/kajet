@@ -16,7 +16,8 @@ COPY . .
 
 RUN pnpm exec prisma generate --config apps/api/prisma7.config.ts \
   && pnpm exec nx run-many -t build -p web,api \
-  && pnpm exec nx run api:prune
+  && pnpm exec nx run api:prune \
+  && node -e "const fs=require('fs');const r=JSON.parse(fs.readFileSync('package.json','utf8'));const d=JSON.parse(fs.readFileSync('dist/apps/api/package.json','utf8'));if(r.packageManager)d.packageManager=r.packageManager;if(d.pnpm){delete d.pnpm.neverBuiltDependencies;delete d.pnpm.onlyBuiltDependencies;if(!Object.keys(d.pnpm).length)delete d.pnpm;}fs.writeFileSync('dist/apps/api/package.json',JSON.stringify(d,null,2)+'\n');"
 
 # Stage 2: Single-container production runtime (NestJS API + @nestjs/serve-static SPA)
 FROM node:24-bookworm-slim AS production
@@ -39,7 +40,9 @@ COPY --from=builder /workspace/dist/apps/api/pnpm-lock.yaml ./pnpm-lock.yaml
 COPY --from=builder /workspace/dist/apps/api/pnpm-workspace.yaml ./pnpm-workspace.yaml
 COPY --from=builder /workspace/dist/apps/api/workspace_modules ./workspace_modules
 
-RUN pnpm install --prod --frozen-lockfile
+RUN grep -q '^allowBuilds:' pnpm-workspace.yaml \
+    || printf "\nallowBuilds:\n  '@prisma/engines': true\n  '@scarf/scarf': false\n  prisma: true\n" >> pnpm-workspace.yaml \
+  && pnpm install --prod --frozen-lockfile
 
 COPY --from=builder /workspace/dist/apps/api/main.js ./main.js
 COPY --from=builder /workspace/dist/apps/api/assets ./assets

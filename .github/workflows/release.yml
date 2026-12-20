@@ -246,6 +246,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      pull-requests: write
     steps:
       - name: Publish draft release
         env:
@@ -253,3 +254,30 @@ jobs:
           GH_REPO: ${{ github.repository }}
           TAG_NAME: ${{ needs.release-please.outputs.tag_name }}
         run: gh release edit "$TAG_NAME" --draft=false
+
+      - name: Close premature release-please PR
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          TAG_NAME: ${{ needs.release-please.outputs.tag_name }}
+        run: |
+          set -euo pipefail
+
+          PREMATURE_PRS="$(gh pr list \
+            --state open \
+            --base main \
+            --label 'autorelease: pending' \
+            --json number,headRefName \
+            --jq '.[] | select(.headRefName | startswith("release-please--branches--main")) | .number')"
+
+          if [ -z "$PREMATURE_PRS" ]; then
+            echo "No premature release-please PR found."
+            exit 0
+          fi
+
+          for PR_NUMBER in $PREMATURE_PRS; do
+            echo "Closing premature release-please PR #${PR_NUMBER} after publishing ${TAG_NAME}."
+            gh pr close "$PR_NUMBER" \
+              --delete-branch \
+              --comment "Closing premature Release PR opened while ${TAG_NAME} was still a draft release. A fresh Release PR will be created automatically on the next releasable commit (feat:/fix:/perf:/revert:)."
+          done
