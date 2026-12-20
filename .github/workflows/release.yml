@@ -1,0 +1,254 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release-please:
+    name: Version, Changelog & Draft Release
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
+      version: ${{ steps.release.outputs.version }}
+      major: ${{ steps.release.outputs.major }}
+      minor: ${{ steps.release.outputs.minor }}
+    steps:
+      - name: Run release-please
+        id: release
+        uses: googleapis/release-please-action@5c625bfb5d1ff62eadeeb3772007f7f66fdcf071 # v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+  ai-release-notes:
+    name: Generate AI Release Notes
+    needs: [release-please]
+    if: needs.release-please.outputs.release_created == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      models: read
+    steps:
+      - name: Checkout repository history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+
+      - name: Generate release notes via GitHub Models
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          TAG_NAME: ${{ needs.release-please.outputs.tag_name }}
+          VERSION: ${{ needs.release-please.outputs.version }}
+          GITHUB_MODEL: openai/gpt-4.1-mini
+        run: |
+          set -euo pipefail
+
+          IMAGE_REF="ghcr.io/${GH_REPO,,}"
+          RAW_BODY="$(gh release view "$TAG_NAME" --json body --jq '.body // ""' 2>/dev/null || true)"
+          PREV_TAG="$(gh release list --exclude-drafts --limit 1 --json tagName --jq '.[0].tagName // ""' 2>/dev/null || true)"
+
+          if [ -n "$PREV_TAG" ] && git rev-parse --verify "refs/tags/${PREV_TAG}" >/dev/null 2>&1; then
+            COMMITS="$(git log "${PREV_TAG}..HEAD" --no-merges --pretty=format:'- %s (%h)')"
+            PREV_PUBLISHED_AT="$(gh release view "$PREV_TAG" --json publishedAt --jq '.publishedAt // ""' 2>/dev/null || true)"
+          else
+            COMMITS="$(git log -n 50 --no-merges --pretty=format:'- %s (%h)')"
+            PREV_PUBLISHED_AT=""
+          fi
+
+          if [ -n "$PREV_PUBLISHED_AT" ]; then
+            PRS="$(gh pr list --state merged --base main --limit 50 --json number,title,mergedAt 2>/dev/null \
+              | jq -r --arg since "$PREV_PUBLISHED_AT" 'map(select(.mergedAt > $since)) | map("- #\(.number) \(.title)") | join("\n")' 2>/dev/null || true)"
+          else
+            PRS="$(gh pr list --state merged --base main --limit 30 --json number,title \
+              --jq 'map("- #\(.number) \(.title)") | join("\n")' 2>/dev/null || true)"
+          fi
+
+          SYSTEM_PROMPT="You are a technical writer crafting concise, engaging GitHub release notes in English for Kajet (an open-source, self-hosted family cookbook, step-by-step cooking assistant, weekly meal planner, and shared shopping list). Write strictly in English. Ground every statement in the provided commits, merged pull requests, and raw changelog—never invent features or fixes. Structure the output cleanly in GitHub-flavored Markdown with these sections (skip What's New or Fixes & Improvements if empty):
+          ## Highlights
+          A short, upbeat 1-2 sentence summary of the release.
+          ## What's New
+          Bullet points of user-facing features and notable enhancements.
+          ## Fixes & Improvements
+          Bullet points of bug fixes, reliability, or performance improvements.
+          ## Docker Upgrade Notes
+          A brief upgrade command pulling \`${IMAGE_REF}:${VERSION}\` (or \`:latest\`), plus any migration, environment variable, or breaking-change callouts if present in the input."
+
+          USER_PROMPT="$(printf 'Release: %s\nPrevious tag: %s\n\n### Commits\n%s\n\n### Merged Pull Requests\n%s\n\n### Raw Changelog\n%s\n' \
+            "$TAG_NAME" \
+            "${PREV_TAG:-none (first release)}" \
+            "${COMMITS:-none}" \
+            "${PRS:-none}" \
+            "${RAW_BODY:-none}")"
+
+          REQUEST_FILE="$(mktemp)"
+          RESPONSE_FILE="$(mktemp)"
+          FINAL_NOTES_FILE="$(mktemp)"
+          trap 'rm -f "$REQUEST_FILE" "$RESPONSE_FILE" "$FINAL_NOTES_FILE"' EXIT
+
+          jq -n \
+            --arg model "$GITHUB_MODEL" \
+            --arg system "$SYSTEM_PROMPT" \
+            --arg user "$USER_PROMPT" \
+            '{
+              model: $model,
+              messages: [
+                { role: "system", content: $system },
+                { role: "user", content: $user }
+              ],
+              temperature: 0.4,
+              max_tokens: 1200
+            }' > "$REQUEST_FILE"
+
+          HTTP_CODE=""
+          if ! HTTP_CODE="$(curl -sS --max-time 60 \
+            -o "$RESPONSE_FILE" \
+            -w '%{http_code}' \
+            -X POST "https://models.github.ai/inference/chat/completions" \
+            -H "Accept: application/vnd.github+json" \
+            -H "Content-Type: application/json" \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            --data-binary "@${REQUEST_FILE}")"; then
+            echo "::warning::GitHub Models request failed; keeping raw release-please changelog."
+            exit 0
+          fi
+
+          if [ "$HTTP_CODE" != "200" ]; then
+            echo "::warning::GitHub Models returned HTTP ${HTTP_CODE}; keeping raw release-please changelog."
+            exit 0
+          fi
+
+          if ! AI_NOTES="$(jq -er '.choices[0].message.content | select(type == "string" and length > 0)' "$RESPONSE_FILE")"; then
+            echo "::warning::GitHub Models returned an empty or invalid response; keeping raw release-please changelog."
+            exit 0
+          fi
+
+          {
+            printf '%s\n' "$AI_NOTES"
+            if [ -n "$RAW_BODY" ]; then
+              printf '\n<details>\n<summary>Full Changelog</summary>\n\n%s\n\n</details>\n' "$RAW_BODY"
+            fi
+          } > "$FINAL_NOTES_FILE"
+
+          gh release edit "$TAG_NAME" --notes-file "$FINAL_NOTES_FILE"
+
+  docker-release:
+    name: Build & Push Docker Release Image
+    needs: [release-please]
+    if: needs.release-please.outputs.release_created == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Log in to GHCR
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract Docker metadata
+        id: meta
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6
+        with:
+          images: ghcr.io/${{ github.repository }}
+          tags: |
+            type=raw,value=${{ needs.release-please.outputs.version }}
+            type=raw,value=${{ needs.release-please.outputs.major }}.${{ needs.release-please.outputs.minor }}
+            type=raw,value=latest
+          labels: |
+            org.opencontainers.image.version=${{ needs.release-please.outputs.version }}
+
+      - name: Set up Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
+
+      - name: Build and push image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
+        with:
+          context: .
+          file: ./Dockerfile
+          platforms: linux/amd64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  docker-edge:
+    name: Build & Push Docker Edge Image
+    needs: [release-please]
+    if: >-
+      ${{ !cancelled() && (
+        (github.event_name == 'push' && needs.release-please.result == 'success' && needs.release-please.outputs.release_created != 'true')
+        || github.event_name == 'workflow_dispatch'
+      ) }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Log in to GHCR
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract Docker metadata
+        id: meta
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6
+        with:
+          images: ghcr.io/${{ github.repository }}
+          tags: |
+            type=raw,value=edge
+
+      - name: Set up Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
+
+      - name: Build and push edge image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
+        with:
+          context: .
+          file: ./Dockerfile
+          platforms: linux/amd64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  publish-release:
+    name: Publish GitHub Release
+    needs: [release-please, ai-release-notes, docker-release]
+    if: needs.release-please.outputs.release_created == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Publish draft release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          TAG_NAME: ${{ needs.release-please.outputs.tag_name }}
+        run: gh release edit "$TAG_NAME" --draft=false
