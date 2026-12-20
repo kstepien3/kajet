@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { computed, inject } from '@angular/core';
+import { computed, inject, isDevMode } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslocoService } from '@jsverse/transloco';
 import type {
@@ -25,6 +25,36 @@ import { AuthApiService } from '../services/auth-api.service';
 import { UsersApiService } from '../services/users-api.service';
 
 export const LANGUAGE_STORAGE_KEY = 'kajet_language';
+// Dev-only Bearer fallback for proxies/WebViews (e.g. OpenChamber iOS) that drop Set-Cookie/Cookie.
+export const DEV_ACCESS_TOKEN_STORAGE_KEY = 'kajet_dev_access_token';
+
+/** Reads the dev-only Bearer token from sessionStorage; always returns null in production. */
+export function readDevAccessToken(): string | null {
+  if (!isDevMode() || typeof sessionStorage === 'undefined') return null;
+  try {
+    return sessionStorage.getItem(DEV_ACCESS_TOKEN_STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function saveDevAccessToken(token: string): void {
+  if (!isDevMode() || typeof sessionStorage === 'undefined') return;
+  try {
+    sessionStorage.setItem(DEV_ACCESS_TOKEN_STORAGE_KEY, token);
+  } catch {
+    // Ignore storage failures in restricted WebViews
+  }
+}
+
+function clearDevAccessToken(): void {
+  if (!isDevMode() || typeof sessionStorage === 'undefined') return;
+  try {
+    sessionStorage.removeItem(DEV_ACCESS_TOKEN_STORAGE_KEY);
+  } catch {
+    // Ignore storage failures in restricted WebViews
+  }
+}
 
 interface AuthState {
   isAuthenticated: boolean;
@@ -82,6 +112,7 @@ function createSessionHelpers(
       syncLanguage(user.language);
     },
     clearSession: (): void => {
+      clearDevAccessToken();
       patch({ user: null, isAuthenticated: false, isInitialized: true, isLoading: false, isUpdatingProfile: false });
     },
   };
@@ -106,6 +137,7 @@ function createAuthMethod<TPayload>(deps: {
         deps.requestFn(payload).pipe(
           tapResponse({
             next: session => {
+              saveDevAccessToken(session.accessToken);
               deps.applyAuthenticatedUser(session.user);
               const targetUrl = isSafeReturnUrl(redirectUrl) ? redirectUrl : '/';
               void deps.router.navigateByUrl(targetUrl);

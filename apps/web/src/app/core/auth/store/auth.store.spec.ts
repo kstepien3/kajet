@@ -10,10 +10,14 @@ import { vi } from 'vitest';
 
 import { createMockUserProfile } from '@/core';
 
-import { AuthStore } from './auth.store';
+import { AuthStore, DEV_ACCESS_TOKEN_STORAGE_KEY } from './auth.store';
 
 describe('AuthStore', () => {
   const sampleProfile = createMockUserProfile();
+
+  afterEach(() => {
+    sessionStorage.removeItem(DEV_ACCESS_TOKEN_STORAGE_KEY);
+  });
 
   function setup() {
     TestBed.configureTestingModule({
@@ -97,6 +101,7 @@ describe('AuthStore', () => {
 
     expect(store.isAuthenticated()).toBe(true);
     expect(store.user()).toEqual(sampleProfile);
+    expect(sessionStorage.getItem(DEV_ACCESS_TOKEN_STORAGE_KEY)).toBe('jwt-token');
     expect(navigateByUrlSpy).toHaveBeenCalledWith('/recipes');
     httpTesting.verify();
   });
@@ -186,6 +191,7 @@ describe('AuthStore', () => {
 
     expect(store.isAuthenticated()).toBe(false);
     expect(store.user()).toBeNull();
+    expect(sessionStorage.getItem(DEV_ACCESS_TOKEN_STORAGE_KEY)).toBeNull();
     expect(navigateSpy).toHaveBeenCalledWith(['/', 'login']);
     httpTesting.verify();
   });
