@@ -5,7 +5,7 @@ import angular from 'angular-eslint';
 import { defineConfig } from 'eslint/config';
 import { createTypeScriptImportResolver } from 'eslint-import-resolver-typescript';
 import prettierRecommended from 'eslint-plugin-prettier/recommended';
-import baseConfig from '../../eslint.config.mjs';
+import baseConfig, { PRODUCTION_CODE_IGNORES, PRODUCTION_RESTRICTED_SYNTAX } from '../../eslint.config.mjs';
 
 // Angular lifecycle hooks are banned app-wide: signals (`input`, `computed`,
 // `effect`, `linkedSignal`), `afterNextRender`/`afterEveryRender` and
@@ -220,17 +220,7 @@ export default defineConfig([
       '@angular-eslint/prefer-signals': 'warn',
       '@angular-eslint/prefer-standalone': 'warn',
       'kajet/no-long-computed': 'warn',
-      'no-restricted-imports': [
-        'error',
-        {
-          paths: [
-            {
-              name: 'lucide-static',
-              message: 'Import icons via `@ui/icon/icons` instead, so the app bundles only the vendored SVGs.',
-            },
-          ],
-        },
-      ],
+      'no-restricted-imports': ['error', { paths: RESTRICTED_IMPORT_PATHS }],
     },
   },
   {
@@ -248,26 +238,13 @@ export default defineConfig([
   },
   {
     files: ['**/*.ts'],
-    // Mirrors the root config's production-code ignores (../../eslint.config.mjs)
-    // so test support files stay exempt from the bans below.
-    ignores: ['**/*.spec.ts', '**/*.test.ts', '**/*.e2e-spec.ts', '**/test-providers.ts', '**/src/generated/**'],
+    ignores: PRODUCTION_CODE_IGNORES,
     rules: {
-      // Flat config is last-wins per rule, so this block redefines both rules for
-      // its files and must carry the earlier definitions along: the root config's
-      // `as`-assertion ban and the lucide-static ban in the `**/*.ts` block above
-      // (RESTRICTED_IMPORT_PATHS). Keep the copied selectors in sync with root.
+      // Flat config is last-wins per rule, so this block spreads the shared root
+      // selectors alongside the Angular lifecycle bans and carries RESTRICTED_IMPORT_PATHS.
       'no-restricted-syntax': [
         'error',
-        {
-          selector: 'TSAsExpression:not([typeAnnotation.typeName.name="const"])',
-          message:
-            'Type assertions using "as" are not allowed in production code. Use explicit typing, a type guard, a typed helper, or satisfies.',
-        },
-        {
-          selector: 'TSTypeAssertion',
-          message:
-            'Angle-bracket type assertions are not allowed in production code. Use explicit typing, a type guard, a typed helper, or satisfies.',
-        },
+        ...PRODUCTION_RESTRICTED_SYNTAX,
         {
           selector: `MethodDefinition[key.name=/^(${ANGULAR_LIFECYCLE_HOOKS.join('|')})$/]`,
           message:
@@ -340,7 +317,8 @@ export default defineConfig([
     },
   },
   {
-    files: ['src/app/app.routes.ts'],
+    files: ['src/app/app.routes.ts', 'src/app/layout/*.constants.ts', 'src/app/core/**/*.ts'],
+    ignores: ['**/*.spec.ts', '**/*.test.ts'],
     rules: {
       'no-restricted-imports': [
         'error',
@@ -348,7 +326,12 @@ export default defineConfig([
           paths: RESTRICTED_IMPORT_PATHS,
           patterns: [
             {
-              group: ['@/features/*', '@/features/**'],
+              regex: '^@/features/[^/]+$',
+              message:
+                'Import *Paths directly from `@/features/<feature>/<feature>.paths` so feature barrels stay out of the eager bundle.',
+            },
+            {
+              group: ['@/features/**'],
               allowImportNamePattern: 'Paths$',
               message:
                 'Lazy-load features via `loadComponent` / `loadChildren`; only `*Paths` enums may be imported statically.',

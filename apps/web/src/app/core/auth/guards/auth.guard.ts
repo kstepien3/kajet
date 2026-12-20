@@ -1,7 +1,7 @@
 import { inject } from '@angular/core';
 import { type CanActivateFn, Router } from '@angular/router';
 
-import { AuthPaths } from '@/features/auth';
+import { AuthPaths } from '@/features/auth/auth.paths';
 
 import { RETURN_URL } from '../auth.constants';
 import { AuthStore } from '../store/auth.store';

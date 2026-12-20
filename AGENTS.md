@@ -8,6 +8,7 @@ Open-source family cookbook, step-by-step cooking assistant, weekly meal planner
 - **Architecture decisions:** Read [`docs/adr/`](docs/adr/) before changing ORM, recipe ownership/sharing, Open-Core isolation, portion semantics, API validation, or theme/UI boundaries.
 - **Testing rules:** Read [`docs/architecture/testing.md`](docs/architecture/testing.md) before writing, editing, or reviewing unit, integration, API E2E, or Playwright tests.
 - **Frontend styling & Parents Test:** Read [`docs/architecture/styling.md`](docs/architecture/styling.md) before editing styles, theme tokens, or `@ui/*` primitives.
+- **UI reference prototypes & screenshots:** `docs/reference/` is **gitignored** (git-aware search skips it) and holds local prototype `.tsx` files plus `docs/reference/screenshots/`; list it directly and use the file map in [`docs/architecture/styling.md`](docs/architecture/styling.md) when matching UI/UX parity.
 - **Frontend feature structure:** Read [`docs/architecture/features.md`](docs/architecture/features.md) before creating features, routes, stores, or i18n keys in `apps/web`.
 - **Backend modules & contracts:** Read [`docs/architecture/api.md`](docs/architecture/api.md) before adding NestJS modules, endpoints, Prisma JSONB writes, or AI import pipelines in `apps/api`.
 - **Issue tracker & triage:** Issues live in GitHub (`kstepien3/kajet` via `gh` CLI); see [`docs/agents/issue-tracker.md`](docs/agents/issue-tracker.md) and [`docs/agents/triage-labels.md`](docs/agents/triage-labels.md).

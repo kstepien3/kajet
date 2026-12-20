@@ -21,6 +21,29 @@ import { kajetRulesPlugin } from './eslint-rules/index.mjs';
  */
 const isE2eTestFile = filePath => /[\\/]apps[\\/](?:web|api)-e2e[\\/]/.test(filePath);
 
+export const PRODUCTION_CODE_IGNORES = [
+  '**/*.spec.ts',
+  '**/*.test.ts',
+  '**/*.e2e-spec.ts',
+  '**/test-providers.ts',
+  '**/src/generated/**',
+  'apps/*-e2e/**',
+  isE2eTestFile,
+];
+
+export const PRODUCTION_RESTRICTED_SYNTAX = [
+  {
+    selector: 'TSAsExpression:not([typeAnnotation.typeName.name="const"])',
+    message:
+      'Type assertions using "as" are not allowed in production code. Use explicit typing, a type guard, a typed helper, or satisfies.',
+  },
+  {
+    selector: 'TSTypeAssertion',
+    message:
+      'Angle-bracket type assertions are not allowed in production code. Use explicit typing, a type guard, a typed helper, or satisfies.',
+  },
+];
+
 export default defineConfig([
   ...nx.configs['flat/base'],
   ...nx.configs['flat/typescript'],
@@ -276,29 +299,9 @@ export default defineConfig([
   },
   {
     files: ['**/src/**/*.ts'],
-    ignores: [
-      '**/*.spec.ts',
-      '**/*.test.ts',
-      '**/*.e2e-spec.ts',
-      '**/test-providers.ts',
-      '**/src/generated/**',
-      'apps/*-e2e/**',
-      isE2eTestFile,
-    ],
+    ignores: PRODUCTION_CODE_IGNORES,
     rules: {
-      'no-restricted-syntax': [
-        'error',
-        {
-          selector: 'TSAsExpression:not([typeAnnotation.typeName.name="const"])',
-          message:
-            'Type assertions using "as" are not allowed in production code. Use explicit typing, a type guard, a typed helper, or satisfies.',
-        },
-        {
-          selector: 'TSTypeAssertion',
-          message:
-            'Angle-bracket type assertions are not allowed in production code. Use explicit typing, a type guard, a typed helper, or satisfies.',
-        },
-      ],
+      'no-restricted-syntax': ['error', ...PRODUCTION_RESTRICTED_SYNTAX],
     },
   },
   {
