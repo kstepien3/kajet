@@ -86,6 +86,42 @@ describe('MealPlans Suggest Day preview and apply (E2E)', () => {
     }
   });
 
+  it('should exclude recipes already planned on the day from fill_empty preview picks', async () => {
+    const context = await setup();
+    const { http, registerUser, prisma, cleanup } = context;
+
+    try {
+      const alice = await registerUser('Alice');
+      await setUserModeAndGoal(prisma, alice.user.id, 'macro', 1000);
+      const plannedDish = await seedSuggestionRecipe(context, alice.accessToken, {
+        title: 'Planned Dish',
+        kcal: 300,
+        defaultSlots: ['lunch_dinner'],
+      });
+      const freshDish = await seedSuggestionRecipe(context, alice.accessToken, { title: 'Fresh Dish', kcal: 300 });
+
+      await createEntry(http, alice.accessToken, {
+        planDate: PLAN_DATE,
+        slot: 'breakfast',
+        recipeId: plannedDish,
+      });
+
+      const res = await http
+        .post('/api/meal-plans/suggestions/day')
+        .set('Authorization', `Bearer ${alice.accessToken}`)
+        .send({ planDate: PLAN_DATE, mode: 'fill_empty', seed: 0 })
+        .expect(200);
+      const body = SuggestDayResponseSchema.parse(res.body);
+
+      expect(body.occupiedSlots).toEqual(['breakfast']);
+      expect(body.picks).toHaveLength(1);
+      expect(body.picks[0]).toMatchObject({ slot: 'lunch_dinner', recipeId: freshDish });
+      expect(body.picks.map(pick => pick.recipeId)).not.toContain(plannedDish);
+    } finally {
+      await cleanup();
+    }
+  });
+
   it('should pass null goals in Simple Mode even when a daily kcal goal is set', async () => {
     const context = await setup();
     const { http, registerUser, prisma, cleanup } = context;

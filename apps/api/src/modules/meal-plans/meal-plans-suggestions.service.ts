@@ -151,6 +151,7 @@ export class MealPlansSuggestionsService {
       occupiedSlots: dayEntries.map(entry => MEAL_SLOT_TO_CONTRACT[entry.slot]),
       dailyKcalGoal: user.appMode === AppMode.macro ? user.dailyKcalGoal : null,
       existingDayMacros,
+      existingRecipeIds: this.#plannedRecipeIds(dayEntries),
       recentlyPlanned: this.#varietyRecipes(varietyEntries, planDate),
       seed: input.seed,
     });
