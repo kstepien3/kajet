@@ -18,7 +18,7 @@ import { catchError, concatMap, map, type Observable, of, pipe, switchMap, take,
 import { signalStoreDevtools } from '@/core/devtools';
 import { LocalStorageService } from '@/core/storage';
 import { AppLanguage } from '@/core/translations';
-import { AuthPaths } from '@/features/auth';
+import { AuthPaths } from '@/features/auth/auth.paths';
 
 import { isSafeReturnUrl } from '../guards/auth.guard';
 import { AuthApiService } from '../services/auth-api.service';

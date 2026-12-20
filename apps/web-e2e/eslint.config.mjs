@@ -6,8 +6,9 @@ const eslintConfig = [
   ...baseConfig,
   {
     files: ['**/*.ts', '**/*.js'],
-    // Override or add rules here
-    rules: {},
+    rules: {
+      'playwright/no-wait-for-timeout': 'error',
+    },
   },
 ];
 

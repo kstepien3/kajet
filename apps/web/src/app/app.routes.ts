@@ -1,13 +1,13 @@
 import type { Route } from '@angular/router';
 
 import { authGuard } from '@/core/auth';
-import { AuthPaths } from '@/features/auth';
-import { CookingPaths } from '@/features/cooking';
 // Paths-only deep imports: importing the feature barrels here would re-export
 // their page components into the eager route graph and defeat loadComponent.
+import { AuthPaths } from '@/features/auth/auth.paths';
+import { CookingPaths } from '@/features/cooking/cooking.paths';
 import { MealPlanPaths } from '@/features/meal-plan/meal-plan.paths';
 import { ProfilePaths } from '@/features/profile/profile.paths';
-import { RecipesPaths } from '@/features/recipes';
+import { RecipesPaths } from '@/features/recipes/recipes.paths';
 import { ShoppingListPaths } from '@/features/shopping-list/shopping-list.paths';
 
 const AUTH_ROUTE_PATHS: ReadonlySet<string> = new Set([AuthPaths.LOGIN, AuthPaths.REGISTER]);

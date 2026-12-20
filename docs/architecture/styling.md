@@ -30,6 +30,22 @@
 ## The Parents Test Requirements
 
 - **Minimum `40px` (`2.5rem`) touch targets** on interactive controls (`button[zen-button]` default height, `zen-chip[size="md"]`, `zen-input`, `zen-select`, switches; Cooking Mode primary actions may opt into `48px` / `3rem` via `size="lg"`). Opt-in prototype tiers: Cooking Mode footer action-bar buttons `54px` (the `.action-bar` theme contract re-declares `--zen-button-height` on the nav), Kartka CTAs `56px` (`size="xl"`), and portion steppers `44px` (`.compact-controls`). `zen-chip[size="sm"]` (`1.75rem`) is an explicit compact exception.
-- **Explicit text labels alongside icons** on navigation, toolbars, and primary actions.
+- **Explicit text labels alongside icons** on navigation, toolbars, and primary actions. Exception: card-level overflow triggers (`⋮` menu button) and compact icon-only Quick Kcal row actions may omit visible text when given a translated `aria-label`.
 - **Button/menu alternatives for every gesture** (never rely on swipe-only or hover-only interactions).
 - **Vendored Icons:** Import icons exclusively from `@ui/icon/icons` (`lucide-static/icons/*.svg` re-exported in PascalCase, enforced by ESLint).
+
+---
+
+## UI Reference Prototypes & Screenshots (`docs/reference/`, gitignored)
+
+`docs/reference/` is listed in `.gitignore` so git-aware search tools skip it by default. When implementing or auditing UI screens, list `docs/reference/` and `docs/reference/screenshots/` directly (when present locally):
+
+| Path                                         | Scope                                                                                                    |
+| :------------------------------------------- | :------------------------------------------------------------------------------------------------------- |
+| `docs/reference/prototype.tsx`               | Canonical for weekly meal planner, dual-portion cards, compound meals, Quick Kcal, and `MacroFooter`.    |
+| `docs/reference/prototype-recipes.tsx`       | Canonical for Cookbook list, "Kartka z Kajetu" detail card, and full Recipe Editor.                      |
+| `docs/reference/prototype-cooking-mode.tsx`  | Canonical for Cooking Mode (`/cook/:id`), timers, and step dependencies.                                 |
+| `docs/reference/screenshots/`                | Reference PNG captures of the prototype UI for visual-parity checks (e.g. planner cards, empty slots).   |
+| `docs/reference/kajet_rodzinny_zeszyt_*.tsx` | Byte-identical copy of `prototype-recipes.tsx` (contains only a placeholder planner — not for Slice 4+). |
+
+Before opening a UI PR, verify live rendered parity against the relevant prototype and screenshots at both **390px** (mobile) and **1440px** (desktop).

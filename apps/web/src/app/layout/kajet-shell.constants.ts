@@ -6,7 +6,7 @@ import { BookOpenIcon, CalendarDaysIcon, PlusIcon, ShoppingBasketIcon, UserRound
 // out of the shell's statically-imported graph.
 import { MealPlanPaths } from '@/features/meal-plan/meal-plan.paths';
 import { ProfilePaths } from '@/features/profile/profile.paths';
-import { RecipesPaths } from '@/features/recipes';
+import { RecipesPaths } from '@/features/recipes/recipes.paths';
 import { ShoppingListPaths } from '@/features/shopping-list/shopping-list.paths';
 
 export const DESKTOP_NAV_ITEMS: readonly ShellNavItem[] = [

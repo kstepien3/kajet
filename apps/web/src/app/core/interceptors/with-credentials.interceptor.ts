@@ -5,7 +5,7 @@ import { environment } from '@env/environment';
 import { catchError, throwError } from 'rxjs';
 
 import { AuthStore, RETURN_URL } from '@/core/auth';
-import { AuthPaths } from '@/features/auth';
+import { AuthPaths } from '@/features/auth/auth.paths';
 
 const AUTH_SESSION_BYPASS_PATHS = [
   `auth/${AuthPaths.LOGIN}`,
