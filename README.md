@@ -64,4 +64,5 @@ pnpm services:down
 - [`CLAUDE.md`](CLAUDE.md) — Claude Code entrypoint importing `AGENTS.md`
 - [`GLOSSARY.md`](GLOSSARY.md) — Canonical domain glossary and avoided synonyms
 - [`docs/adr/`](docs/adr/) — Architecture Decision Records
+- [`docs/releasing.md`](docs/releasing.md) — Automated Trunk-Based release pipeline, AI release notes, and GHCR Docker tags
 - [`LICENSE`](LICENSE) — `AGPL-3.0-only` open-core license

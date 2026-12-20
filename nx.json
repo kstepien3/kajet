@@ -85,10 +85,5 @@
       "style": "scss",
       "unitTestRunner": "vitest-angular"
     }
-  },
-  "release": {
-    "version": {
-      "preVersionCommand": "pnpm exec nx run-many -t build"
-    }
   }
 }
