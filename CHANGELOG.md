@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.2](https://github.com/kstepien3/kajet/compare/v0.1.1...v0.1.2) (2026-12-20)
+
+
+### Bug Fixes
+
+* **docker:** allow prisma build scripts in pnpm 12 and clean up premature draft release PR ([#76](https://github.com/kstepien3/kajet/issues/76)) ([49e9e2d](https://github.com/kstepien3/kajet/commit/49e9e2d0b20f498705c42d802ebdbef1b3941a3d))
+
 ## [0.1.1](https://github.com/kstepien3/kajet/compare/v0.1.0...v0.1.1) (2026-12-20)
 
 
