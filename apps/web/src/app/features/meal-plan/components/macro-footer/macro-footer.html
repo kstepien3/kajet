@@ -20,7 +20,7 @@
             {{ bar.valueText }}
           </span>
         </div>
-        @if (!isGoalsUnset()) {
+        @if (bar.hasGoal) {
           <div class="bar-track">
             <div class="bar-fill" [style.width.%]="bar.fillPercent"></div>
           </div>
@@ -29,7 +29,7 @@
     }
   </div>
 
-  @if (isGoalsUnset()) {
+  @if (hasUnsetGoals()) {
     <a class="set-goals-link" data-testid="macro-footer-set-goals" [routerLink]="profilePath()">
       {{ 'MEAL_PLAN.FOOTER_SET_GOALS' | transloco }}
     </a>

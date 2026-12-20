@@ -27,6 +27,7 @@ export class ProductsService {
   async list(userId: string, query: ProductQuery = {}): Promise<ProductResponse[]> {
     const records = await this.#prisma.product.findMany({
       where: {
+        source: ProductSource.personal,
         ownerUserId: userId,
         ...(query.search !== undefined ? { name: { contains: query.search, mode: Prisma.QueryMode.insensitive } } : {}),
       },
@@ -69,7 +70,7 @@ export class ProductsService {
    */
   async remove(userId: string, productId: string): Promise<void> {
     const deleted = await this.#prisma.product.deleteMany({
-      where: { id: productId, ownerUserId: userId },
+      where: { id: productId, source: ProductSource.personal, ownerUserId: userId },
     });
     if (deleted.count === 0) throw new NotFoundException('Product not found');
   }

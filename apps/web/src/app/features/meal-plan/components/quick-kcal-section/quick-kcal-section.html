@@ -116,7 +116,7 @@
             <span class="quick-product-name">{{ row.product.name }}</span>
             <span class="quick-product-macros">
               {{ row.kcal }}
-              {{ 'MEAL_PLAN.QUICK_PER_SERVING' | transloco }}
+              {{ row.unitLabelKey | transloco }}
             </span>
           </button>
         </li>

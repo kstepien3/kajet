@@ -8,7 +8,14 @@ import { ZenIcon } from '@ui/icon';
 import { Trash2Icon, ZapIcon } from '@ui/icon/icons';
 import { ZenToastService } from '@ui/toast';
 
-import { MealPlanStore, ProductsApiService, todayLocalString } from '@/features/meal-plan';
+import {
+  loadSavedQuickProducts,
+  MealPlanStore,
+  ProductsApiService,
+  quickProductServingMacros,
+  todayLocalString,
+  toQuickProductRow,
+} from '@/features/meal-plan';
 
 /**
  * Profile's saved personal Products list (Macro Mode only, Slice 4C): each row offers a
@@ -31,9 +38,9 @@ export class ProfileQuickProductsSection {
   protected readonly locale = injectActiveLocale();
   protected readonly fmt = computed(() => createMeasureFormatter(this.locale()));
 
-  /** Rows with the snapshotted per-serving kcal pre-formatted (no method calls in templates). */
+  /** Rows with pre-formatted kcal, accurate serving vs 100 g unit label, and snapshotted macros. */
   protected readonly productRows = computed(() =>
-    this.products().map(product => ({ product, kcal: this.fmt()(product.macrosPer100g.kcal) }))
+    this.products().map(product => toQuickProductRow(product, this.fmt()))
   );
 
   readonly #productsApi = inject(ProductsApiService);
@@ -43,7 +50,10 @@ export class ProfileQuickProductsSection {
   readonly #destroyRef = inject(DestroyRef);
 
   constructor() {
-    this.#loadProducts();
+    loadSavedQuickProducts(this.#productsApi, this.#destroyRef, {
+      products: this.products,
+      isLoading: this.isLoading,
+    });
   }
 
   /** One-tap logging to Today (Snack slot): a quick entry with the product's snapshotted macros. */
@@ -51,7 +61,7 @@ export class ProfileQuickProductsSection {
     this.#mealPlanStore.addQuickMeal({
       planDate: todayLocalString(),
       slot: 'snack_other',
-      quickMacros: product.macrosPer100g,
+      quickMacros: quickProductServingMacros(product),
       customLabel: product.name,
     });
   }
@@ -63,19 +73,6 @@ export class ProfileQuickProductsSection {
       .subscribe({
         next: () => this.products.update(list => list.filter(item => item.id !== product.id)),
         error: () => this.#toast.error(this.#transloco.translate('ERRORS.PRODUCT_DELETE_FAILED')),
-      });
-  }
-
-  #loadProducts(): void {
-    this.#productsApi
-      .list()
-      .pipe(takeUntilDestroyed(this.#destroyRef))
-      .subscribe({
-        next: products => {
-          this.products.set(products);
-          this.isLoading.set(false);
-        },
-        error: () => this.isLoading.set(false),
       });
   }
 }

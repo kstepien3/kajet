@@ -6,13 +6,10 @@
     zen-button
     [attr.aria-expanded]="open()"
     [attr.aria-label]="'MEAL_PLAN.MORE_OPTIONS' | transloco"
-    [shape]="iconOnly() ? 'square' : 'default'"
     (click)="toggle()"
   >
     <zen-icon [icon]="moreIcon" [size]="16" />
-    @if (!iconOnly()) {
-      <span>{{ 'MEAL_PLAN.MORE' | transloco }}</span>
-    }
+    <span>{{ 'MEAL_PLAN.MORE' | transloco }}</span>
   </button>
 
   @if (open()) {

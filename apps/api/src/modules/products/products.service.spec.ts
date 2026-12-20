@@ -38,7 +38,7 @@ describe('ProductsService', () => {
     const products = await service.list(USER_ID);
 
     expect(productMocks.findMany).toHaveBeenCalledWith({
-      where: { ownerUserId: USER_ID },
+      where: { source: ProductSource.personal, ownerUserId: USER_ID },
       orderBy: { name: 'asc' },
       select: PRODUCT_SELECT,
     });
@@ -64,7 +64,11 @@ describe('ProductsService', () => {
 
     expect(productMocks.findMany).toHaveBeenCalledWith(
       expect.objectContaining({
-        where: { ownerUserId: USER_ID, name: { contains: 'greek', mode: Prisma.QueryMode.insensitive } },
+        where: {
+          source: ProductSource.personal,
+          ownerUserId: USER_ID,
+          name: { contains: 'greek', mode: Prisma.QueryMode.insensitive },
+        },
       })
     );
   });
@@ -112,7 +116,7 @@ describe('ProductsService', () => {
 
     await expect(service.remove(USER_ID, '550e8400-e29b-41d4-a716-446655440030')).rejects.toThrow(NotFoundException);
     expect(productMocks.deleteMany).toHaveBeenCalledWith({
-      where: { id: '550e8400-e29b-41d4-a716-446655440030', ownerUserId: USER_ID },
+      where: { id: '550e8400-e29b-41d4-a716-446655440030', source: ProductSource.personal, ownerUserId: USER_ID },
     });
 
     productMocks.deleteMany.mockResolvedValueOnce({ count: 1 });

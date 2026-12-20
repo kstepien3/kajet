@@ -13,6 +13,7 @@ export interface MacroFooterBar {
   readonly shortLabelKey: string;
   /** `Intl.NumberFormat`-formatted `val`, or `val/goal` plus unit when goals exist. */
   readonly valueText: string;
+  readonly hasGoal: boolean;
   readonly fillPercent: number;
   readonly isOver: boolean;
 }

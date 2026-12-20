@@ -24,7 +24,7 @@ const LATTE: ProductResponse = {
 };
 
 describe('ProfileQuickProductsSection', () => {
-  async function setup() {
+  async function setup(products: readonly ProductResponse[] = [PROTEIN_BAR, LATTE]) {
     await TestBed.configureTestingModule({
       imports: [ProfileQuickProductsSection],
       providers: [provideHttpClient(), provideHttpClientTesting()],
@@ -35,7 +35,7 @@ describe('ProfileQuickProductsSection', () => {
     fixture.detectChanges();
     await fixture.whenStable();
 
-    httpTesting.expectOne(req => req.method === 'GET' && req.url === '/api/products').flush([PROTEIN_BAR, LATTE]);
+    httpTesting.expectOne(req => req.method === 'GET' && req.url === '/api/products').flush([...products]);
     await fixture.whenStable();
 
     return { fixture, el: fixture.nativeElement as HTMLElement, httpTesting };
@@ -98,14 +98,14 @@ describe('ProfileQuickProductsSection', () => {
   });
 
   it('should delete a saved product and drop it from the list', async () => {
-    const { el, httpTesting } = await setup();
+    const { fixture, el, httpTesting } = await setup();
 
     click(el, 'saved-product-remove');
 
     const req = httpTesting.expectOne(`/api/products/${PROTEIN_BAR.id}`);
     expect(req.request.method).toBe('DELETE');
     req.flush(null, { status: 204, statusText: 'No Content' });
-    await new Promise(resolve => setTimeout(resolve, 0));
+    await fixture.whenStable();
 
     const rows = el.querySelectorAll('[data-testid="saved-product-row"]');
     expect(rows).toHaveLength(1);
@@ -114,36 +114,51 @@ describe('ProfileQuickProductsSection', () => {
   });
 
   it('should keep the product in the list when deletion fails', async () => {
-    const { el, httpTesting } = await setup();
+    const { fixture, el, httpTesting } = await setup();
 
     click(el, 'saved-product-remove');
 
     httpTesting
       .expectOne(`/api/products/${PROTEIN_BAR.id}`)
       .flush({ message: 'boom' }, { status: 500, statusText: 'Server Error' });
-    await new Promise(resolve => setTimeout(resolve, 0));
+    await fixture.whenStable();
 
     expect(el.querySelectorAll('[data-testid="saved-product-row"]')).toHaveLength(2);
     httpTesting.verify();
   });
 
   it('should show an empty-state note when there are no saved products', async () => {
-    TestBed.resetTestingModule();
-    TestBed.configureTestingModule({
-      imports: [ProfileQuickProductsSection],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
-    });
-    const fixture = TestBed.createComponent(ProfileQuickProductsSection);
-    const httpTesting = TestBed.inject(HttpTestingController);
-    fixture.detectChanges();
-    await fixture.whenStable();
+    const { el, httpTesting } = await setup([]);
 
-    httpTesting.expectOne(req => req.method === 'GET' && req.url === '/api/products').flush([]);
-    await fixture.whenStable();
-
-    const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('[data-testid="saved-product-row"]')).toBeNull();
     expect(el.querySelector('[data-testid="saved-products-empty"]')).not.toBeNull();
     httpTesting.verify();
+  });
+
+  it('should label gram-based personal products per 100 g and scale non-100g pieces', async () => {
+    const gramProduct: ProductResponse = {
+      ...PROTEIN_BAR,
+      id: '66666666-6666-4666-8666-666666666666',
+      name: 'Greek yogurt',
+      defaultUnit: 'g',
+      gramsPerPiece: null,
+      macrosPer100g: { kcal: 59, proteinG: 10, carbsG: 3.6, fatG: 0.4 },
+    };
+    const halfPieceProduct: ProductResponse = {
+      ...PROTEIN_BAR,
+      id: '55555555-5555-4555-8555-555555555555',
+      name: 'Mini bar',
+      defaultUnit: 'pcs',
+      gramsPerPiece: 50,
+      macrosPer100g: { kcal: 400, proteinG: 20, carbsG: 40, fatG: 16 },
+    };
+
+    const { el } = await setup([gramProduct, halfPieceProduct]);
+    const rows = el.querySelectorAll('[data-testid="saved-product-row"]');
+    expect(rows[0]?.textContent).toContain('59');
+    expect(rows[0]?.textContent).toContain('100 g');
+    expect(rows[0]?.textContent).not.toContain('1 pcs');
+    expect(rows[1]?.textContent).toContain('200');
+    expect(rows[1]?.textContent).toContain('1 pcs');
   });
 });

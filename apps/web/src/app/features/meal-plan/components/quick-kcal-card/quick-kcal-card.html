@@ -16,7 +16,6 @@
       <button
         color="neutral"
         data-testid="quick-kcal-edit"
-        shape="square"
         type="button"
         variant="outline"
         zen-button
@@ -24,18 +23,18 @@
         (click)="editEntry()"
       >
         <zen-icon [icon]="pencilIcon" [size]="16" />
+        <span>{{ 'COMMON.EDIT' | transloco }}</span>
       </button>
       <button
         color="danger"
         data-testid="quick-kcal-remove"
-        shape="square"
         type="button"
         variant="outline"
         zen-button
-        [attr.aria-label]="'MEAL_PLAN.REMOVE' | transloco"
         (click)="removeEntry()"
       >
         <zen-icon [icon]="trashIcon" [size]="16" />
+        <span>{{ 'MEAL_PLAN.REMOVE' | transloco }}</span>
       </button>
     </div>
   </article>

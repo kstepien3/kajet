@@ -42,6 +42,7 @@
     "CANCEL": "Cancel",
     "CLOSE": "Close",
     "DISMISS": "Dismiss notification",
+    "EDIT": "Edit",
     "HOUSEHOLD": "Household",
     "LOGOUT": "Sign out",
     "SAVE": "Save"
@@ -242,6 +243,7 @@
     "QUICK_NAME_LABEL": "Name",
     "QUICK_NAME_PLACEHOLDER": "e.g. Protein bar, Latte",
     "QUICK_NO_PRODUCTS": "No saved products yet — add one from the form above.",
+    "QUICK_PER_100G": "kcal / 100 g",
     "QUICK_PER_SERVING": "kcal / serving · 1 pcs",
     "QUICK_SAVED_TITLE": "Saved products",
     "QUICK_SAVE_FOR_FUTURE": "Save for future use",

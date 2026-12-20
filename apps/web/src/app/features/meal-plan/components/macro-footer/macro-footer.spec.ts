@@ -70,9 +70,18 @@ describe('MacroFooter', () => {
     const { el } = await setup(null, [quickEntry()]);
 
     expect(valueTexts(el)).toEqual(['210', '20g', '18g', '7g']);
+    expect(el.querySelectorAll('.bar-track')).toHaveLength(0);
     const link = el.querySelector<HTMLAnchorElement>('[data-testid="macro-footer-set-goals"]');
     expect(link).not.toBeNull();
     expect(link?.getAttribute('href')).toBe('/profile');
+  });
+
+  it('should show a progress track only on set goals and still link Set goals when some goals are unset', async () => {
+    const { el } = await setup({ kcal: 1850, proteinG: null, carbsG: null, fatG: null }, [quickEntry()]);
+
+    expect(valueTexts(el)).toEqual(['210/1,850', '20g', '18g', '7g']);
+    expect(el.querySelectorAll('.bar-track')).toHaveLength(1);
+    expect(el.querySelector('[data-testid="macro-footer-set-goals"]')).not.toBeNull();
   });
 
   it('should surface a compact note when an active meal lacks macros', async () => {

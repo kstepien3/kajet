@@ -42,6 +42,7 @@
     "CANCEL": "Anuluj",
     "CLOSE": "Zamknij",
     "DISMISS": "Zamknij powiadomienie",
+    "EDIT": "Edytuj",
     "HOUSEHOLD": "Gospodarstwo domowe",
     "LOGOUT": "Wyloguj się",
     "SAVE": "Zapisz"
@@ -242,6 +243,7 @@
     "QUICK_NAME_LABEL": "Nazwa",
     "QUICK_NAME_PLACEHOLDER": "np. baton proteinowy, latte",
     "QUICK_NO_PRODUCTS": "Brak zapisanych produktów — dodaj jeden z formularza powyżej.",
+    "QUICK_PER_100G": "kcal / 100 g",
     "QUICK_PER_SERVING": "kcal / porcja · 1 szt.",
     "QUICK_SAVED_TITLE": "Zapisane produkty",
     "QUICK_SAVE_FOR_FUTURE": "Zapisz na przyszłość",

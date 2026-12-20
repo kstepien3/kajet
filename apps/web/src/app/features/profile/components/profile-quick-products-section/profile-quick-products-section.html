@@ -20,7 +20,7 @@
             <span class="saved-product-name">{{ row.product.name }}</span>
             <span class="saved-product-macros">
               {{ row.kcal }}
-              {{ 'MEAL_PLAN.QUICK_PER_SERVING' | transloco }}
+              {{ row.unitLabelKey | transloco }}
             </span>
           </div>
           <div class="saved-product-actions">
@@ -42,10 +42,10 @@
               type="button"
               variant="outline"
               zen-button
-              [attr.aria-label]="'MEAL_PLAN.REMOVE' | transloco"
               (click)="removeProduct(row.product)"
             >
               <zen-icon [icon]="trashIcon" [size]="16" />
+              <span>{{ 'MEAL_PLAN.REMOVE' | transloco }}</span>
             </button>
           </div>
         </li>

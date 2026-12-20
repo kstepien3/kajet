@@ -28,9 +28,10 @@ export class MacroFooter {
   readonly goals = input<MacroFooterGoals | null>(null);
   readonly profilePath = input(`/${ProfilePaths.ROOT}`);
 
-  protected readonly isGoalsUnset = computed(() => {
+  protected readonly hasUnsetGoals = computed(() => {
     const goals = this.goals();
-    return !goals || (goals.kcal === null && goals.proteinG === null && goals.carbsG === null && goals.fatG === null);
+    if (!goals) return true;
+    return goals.kcal === null || goals.proteinG === null || goals.carbsG === null || goals.fatG === null;
   });
 
   protected readonly hasMissingMacros = computed(() =>
@@ -61,7 +62,6 @@ export class MacroFooter {
     const goals = this.goals();
     const format = this.fmt();
     const gramUnit = this.#transloco.translate('MACROS.GRAM_UNIT');
-    const activeGoals = this.isGoalsUnset() ? null : goals;
 
     const descriptors: readonly MacroFooterDescriptor[] = [
       {
@@ -69,7 +69,7 @@ export class MacroFooter {
         labelKey: this.#labelKeys.kcal,
         shortLabelKey: this.#labelKeys.kcal,
         value: totals.kcal,
-        goal: activeGoals?.kcal ?? null,
+        goal: goals?.kcal ?? null,
         unit: '',
       },
       {
@@ -77,7 +77,7 @@ export class MacroFooter {
         labelKey: this.#labelKeys.protein,
         shortLabelKey: 'MACROS.PROTEIN_SHORT',
         value: totals.proteinG,
-        goal: activeGoals?.proteinG ?? null,
+        goal: goals?.proteinG ?? null,
         unit: gramUnit,
       },
       {
@@ -85,7 +85,7 @@ export class MacroFooter {
         labelKey: this.#labelKeys.carbs,
         shortLabelKey: 'MACROS.CARBS_SHORT',
         value: totals.carbsG,
-        goal: activeGoals?.carbsG ?? null,
+        goal: goals?.carbsG ?? null,
         unit: gramUnit,
       },
       {
@@ -93,7 +93,7 @@ export class MacroFooter {
         labelKey: this.#labelKeys.fat,
         shortLabelKey: 'MACROS.FAT_SHORT',
         value: totals.fatG,
-        goal: activeGoals?.fatG ?? null,
+        goal: goals?.fatG ?? null,
         unit: gramUnit,
       },
     ];
@@ -104,7 +104,8 @@ export class MacroFooter {
   #buildBar(descriptor: MacroFooterDescriptor, format: (value: number) => string): MacroFooterBar {
     const { id, labelKey, shortLabelKey, value, goal, unit } = descriptor;
     const valueText = goal === null ? `${format(value)}${unit}` : `${format(value)}/${format(goal)}${unit}`;
+    const hasGoal = goal !== null;
     const fillPercent = goal !== null && goal > 0 ? Math.min(100, Math.round((value / goal) * 100)) : 0;
-    return { id, labelKey, shortLabelKey, valueText, fillPercent, isOver: goal !== null && value > goal };
+    return { id, labelKey, shortLabelKey, valueText, hasGoal, fillPercent, isOver: goal !== null && value > goal };
   }
 }

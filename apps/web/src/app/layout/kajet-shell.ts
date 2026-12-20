@@ -36,10 +36,12 @@ export default class KajetShell {
   readonly isMacroMode = computed(() => this.#authStore.isMacroMode());
   readonly isUpdatingMode = computed(() => this.#authStore.isUpdatingProfile());
 
-  /** Docked MacroFooter: Meal Plan route + Macro Mode only (Slice 4C). */
-  readonly showMacroFooter = computed(
-    () => this.isMacroMode() && this.#currentUrl().startsWith(`/${MealPlanPaths.ROOT}`)
-  );
+  /** Docked MacroFooter: exact Meal Plan route (ignoring query/hash) + Macro Mode only (Slice 4C). */
+  readonly showMacroFooter = computed(() => {
+    if (!this.isMacroMode()) return false;
+    const path = this.#currentUrl().split(/[?#]/, 1)[0];
+    return path === `/${MealPlanPaths.ROOT}`;
+  });
 
   readonly macroFooterGoals = computed<MacroFooterGoals>(() => {
     const user = this.#authStore.user();

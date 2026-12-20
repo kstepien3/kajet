@@ -147,4 +147,36 @@ describe('QuickKcalSection', () => {
     expect(el.querySelector('[data-testid="quick-products-empty"]')).not.toBeNull();
     httpTesting.verify();
   });
+
+  it('should display gram-based products per 100 g and scale non-100g piece products when logged', async () => {
+    const gramProduct: ProductResponse = {
+      ...PRODUCT,
+      id: '66666666-6666-4666-8666-666666666666',
+      name: 'Greek yogurt',
+      defaultUnit: 'g',
+      gramsPerPiece: null,
+      macrosPer100g: { kcal: 59, proteinG: 10, carbsG: 3.6, fatG: 0.4 },
+    };
+    const miniBar: ProductResponse = {
+      ...PRODUCT,
+      id: '55555555-5555-4555-8555-555555555555',
+      name: 'Mini bar',
+      defaultUnit: 'pcs',
+      gramsPerPiece: 50,
+      macrosPer100g: { kcal: 400, proteinG: 20, carbsG: 40, fatG: 16 },
+    };
+
+    const { el, httpTesting } = await setup([gramProduct, miniBar]);
+    const rows = el.querySelectorAll<HTMLButtonElement>('[data-testid="quick-product-row"]');
+    expect(rows[0]?.textContent).toContain('100 g');
+    expect(rows[0]?.textContent).not.toContain('1 pcs');
+    expect(rows[1]?.textContent).toContain('200');
+    expect(rows[1]?.textContent).toContain('1 pcs');
+
+    rows[1]?.click();
+    const req = httpTesting.expectOne(pending => pending.method === 'POST' && pending.url === '/api/meal-plans');
+    expect(req.request.body.quickMacros).toEqual({ kcal: 200, proteinG: 10, carbsG: 20, fatG: 8 });
+    req.flush(createMockMealPlanEntry({ entryKind: 'quick', recipeId: null }));
+    httpTesting.verify();
+  });
 });

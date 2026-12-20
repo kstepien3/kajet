@@ -23,14 +23,18 @@ export interface QuickMacrosFormModel {
 
 const NON_NEGATIVE = z.number().nonnegative();
 
+const QUICK_MACROS_FIELDS = {
+  kcal: NON_NEGATIVE,
+  proteinG: NON_NEGATIVE,
+  carbsG: NON_NEGATIVE,
+  fatG: NON_NEGATIVE,
+};
+
 /** Mirrors `CreateMealPlanEntrySchema`'s quick-entry fields for the manual-entry form. */
 export function createQuickKcalFormSchema(): z.ZodType<QuickKcalFormModel, object> {
   return z.object({
     name: z.string().trim().min(1).max(180),
-    kcal: NON_NEGATIVE,
-    proteinG: NON_NEGATIVE,
-    carbsG: NON_NEGATIVE,
-    fatG: NON_NEGATIVE,
+    ...QUICK_MACROS_FIELDS,
     slot: MealSlotSchema,
     saveQuickAsProduct: z.boolean(),
   });
@@ -38,12 +42,7 @@ export function createQuickKcalFormSchema(): z.ZodType<QuickKcalFormModel, objec
 
 /** The four macro fields the Quick Kcal card's compact Edit action patches. */
 export function createQuickMacrosFormSchema(): z.ZodType<QuickMacrosFormModel, object> {
-  return z.object({
-    kcal: NON_NEGATIVE,
-    proteinG: NON_NEGATIVE,
-    carbsG: NON_NEGATIVE,
-    fatG: NON_NEGATIVE,
-  });
+  return z.object(QUICK_MACROS_FIELDS);
 }
 
 /** Maps a validated macros model onto the entry's `quickMacros` profile (no portion scaling). */
@@ -58,11 +57,5 @@ export function quickMacrosModelToMacros(model: QuickMacrosFormModel): MacroProf
 
 /** Seeds the edit dialog's model from an entry's stored `quickMacros` snapshot. */
 export function entryToQuickMacrosModel(entry: { quickMacros: MacroProfile | null }): QuickMacrosFormModel {
-  const macros = entry.quickMacros;
-  return {
-    kcal: macros ? macros.kcal : 0,
-    proteinG: macros ? macros.proteinG : 0,
-    carbsG: macros ? macros.carbsG : 0,
-    fatG: macros ? macros.fatG : 0,
-  };
+  return entry.quickMacros ? { ...entry.quickMacros } : { kcal: 0, proteinG: 0, carbsG: 0, fatG: 0 };
 }

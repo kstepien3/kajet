@@ -82,7 +82,10 @@
                       {{ 'RECIPES.TOTAL_TIME_SHORT' | transloco: { min: recipe.totalTimeMinutes } }}
                     </span>
                   }
-                  @if (isMacroMode() && recipe.perPortionMacrosOverride?.kcal; as kcal) {
+                  @if (
+                    isMacroMode() && (recipe.cachedPerPortionMacros?.kcal ?? recipe.perPortionMacrosOverride?.kcal);
+                    as kcal
+                  ) {
                     <span aria-hidden="true" class="recipe-meta-dot">·</span>
                     <span class="recipe-kcal">{{ kcal }} {{ 'MACROS.KCAL_UNIT' | transloco }}</span>
                   }

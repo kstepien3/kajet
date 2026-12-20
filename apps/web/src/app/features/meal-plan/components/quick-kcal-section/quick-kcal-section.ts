@@ -1,5 +1,4 @@
 import { Component, computed, DestroyRef, effect, inject, input, output, signal, untracked } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { type FieldTree, form, FormField, FormRoot, submit } from '@angular/forms/signals';
 import { TranslocoPipe } from '@jsverse/transloco';
 import type { MealSlot, ProductResponse } from '@kajet/shared-contracts';
@@ -18,6 +17,7 @@ import {
   type QuickKcalFormModel,
   quickMacrosModelToMacros,
 } from '../../models/quick-kcal.form';
+import { loadSavedQuickProducts, quickProductServingMacros, toQuickProductRow } from '../../models/saved-quick-product';
 import { ProductsApiService } from '../../services/products-api.service';
 import { MealPlanStore } from '../../store/meal-plan.store';
 
@@ -25,7 +25,8 @@ import { MealPlanStore } from '../../store/meal-plan.store';
  * The Quick Kcal tab of the Add-Meal dialog (Macro Mode only): a manual `kcal/P/C/F`
  * entry form validated by `createQuickKcalFormSchema` through Signal Forms, optionally
  * saved as a reusable personal Product, plus the searchable saved-products list for
- * one-tap logging (never rendered as grams — always `X kcal / serving · 1 pcs`).
+ * one-tap logging (per-serving `pcs` products as `X kcal / serving · 1 pcs`, gram-based
+ * products as `X kcal / 100 g`).
  */
 @Component({
   selector: 'app-quick-kcal-section',
@@ -69,9 +70,9 @@ export class QuickKcalSection {
   protected readonly locale = injectActiveLocale();
   protected readonly fmt = computed(() => createMeasureFormatter(this.locale()));
 
-  /** Rows with the snapshotted per-serving kcal pre-formatted (no method calls in templates). */
+  /** Rows with pre-formatted kcal, accurate serving vs 100 g unit label, and snapshotted macros. */
   protected readonly productRows = computed(() =>
-    this.products().map(product => ({ product, kcal: this.fmt()(product.macrosPer100g.kcal) }))
+    this.products().map(product => toQuickProductRow(product, this.fmt()))
   );
 
   readonly #mealPlanStore = inject(MealPlanStore);
@@ -109,7 +110,7 @@ export class QuickKcalSection {
     this.#mealPlanStore.addQuickMeal({
       planDate: this.planDate(),
       slot: this.model().slot,
-      quickMacros: product.macrosPer100g,
+      quickMacros: quickProductServingMacros(product),
       customLabel: product.name,
       onSuccess: () => this.done.emit(),
     });
@@ -131,15 +132,11 @@ export class QuickKcalSection {
   }
 
   #loadProducts(search?: string): void {
-    this.#productsApi
-      .list(search)
-      .pipe(takeUntilDestroyed(this.#destroyRef))
-      .subscribe({
-        next: products => {
-          this.products.set(products);
-          this.isLoadingProducts.set(false);
-        },
-        error: () => this.isLoadingProducts.set(false),
-      });
+    loadSavedQuickProducts(
+      this.#productsApi,
+      this.#destroyRef,
+      { products: this.products, isLoading: this.isLoadingProducts },
+      search
+    );
   }
 }
