@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.1.2](https://github.com/kstepien3/kajet/compare/v0.1.1...v0.1.2) (2026-12-20)
+
+
+### Features
+
+* **api:** add NestJS API app and configure web proxy ([9d7bb74](https://github.com/kstepien3/kajet/commit/9d7bb7457642ddc65b793f6b69acd0adc5926d1f))
+* **api:** Slice 1A — Member Auth, Atomic Default Household & DB Invariants ([#8](https://github.com/kstepien3/kajet/issues/8)) ([#12](https://github.com/kstepien3/kajet/issues/12)) ([51a533f](https://github.com/kstepien3/kajet/commit/51a533f3496ec973211ec5d5f2134c2f417baaac))
+* **cooking:** Slice 3 — Cooking Mode, Step Dependencies & Active Cooking Banner ([#46](https://github.com/kstepien3/kajet/issues/46)) ([0f72db2](https://github.com/kstepien3/kajet/commit/0f72db2b9c9657f44bc8043d311f602517d45748))
+* **meal-plan:** Slice 4A — Weekly ISO Planner, Dual-Portion Recipe Cards, Repeat Day & Cooking Launch ([#52](https://github.com/kstepien3/kajet/issues/52)) ([#57](https://github.com/kstepien3/kajet/issues/57)) ([7b7d8f9](https://github.com/kstepien3/kajet/commit/7b7d8f9d13a099d78205ef8e7c39b8459c8c0ff7))
+* **meal-plan:** Slice 4B — Compound Meals: Component Math, Builder/Edit Dialog, 25 g Steppers & Cooking Picker ([#53](https://github.com/kstepien3/kajet/issues/53)) ([#60](https://github.com/kstepien3/kajet/issues/60)) ([ebd6f4d](https://github.com/kstepien3/kajet/commit/ebd6f4de060b6fa37997b4995d8faa24da91d318))
+* **recipes:** Slice 2 — Recipe Contracts, CRUD API, Cookbook Grid & Kartka z Kajetu ([#22](https://github.com/kstepien3/kajet/issues/22), [#23](https://github.com/kstepien3/kajet/issues/23)) ([#35](https://github.com/kstepien3/kajet/issues/35)) ([fda5254](https://github.com/kstepien3/kajet/commit/fda5254b48270166c9227fa327f805cb49d0b1de))
+* **web:** add Angular web app and prepare NestJS workspace ([113fe38](https://github.com/kstepien3/kajet/commit/113fe388d8fd6c3df499d960f35cb877028397aa))
+* **web:** Slice 1B — Responsive App Shell, @ui/* Parents Test Primitives, Simple/Macro Mode & Profile ([#9](https://github.com/kstepien3/kajet/issues/9)) ([#13](https://github.com/kstepien3/kajet/issues/13)) ([483f4ad](https://github.com/kstepien3/kajet/commit/483f4ad0dc735e0a878027d012f20a0629bb7f17))
+
+
+### Bug Fixes
+
+* **web:** drop the visible "Więcej" label from the meal-card More button ([#66](https://github.com/kstepien3/kajet/issues/66)) ([c712006](https://github.com/kstepien3/kajet/commit/c712006df4b0c4e1cda7154b9ba1027dbdc16ed1))
+
 ## [0.1.1](https://github.com/kstepien3/kajet/compare/v0.1.0...v0.1.1) (2026-12-20)
 
 
