@@ -5,6 +5,7 @@ export * from './lib/nutrition';
 export * from './lib/product';
 export * from './lib/recipe';
 export * from './lib/shopping';
+export * from './lib/suggestions';
 export * from './lib/testing/recipe-fixtures';
 export * from './lib/units';
 export * from './lib/url';
