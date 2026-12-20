@@ -92,8 +92,9 @@ export async function listMealPlanWeek(page: Page, weekStart: string): Promise<M
   return MealPlanEntryResponseSchema.array().parse(await response.json());
 }
 
+/** Seeds a per-serving personal Quick Product (`defaultUnit: 'pcs'`, `gramsPerPiece: 100`, matching `saveQuickAsProduct`). */
 export function personalProductPayload(name: string, macros: MacroProfile): CreatePersonalProductInput {
-  return CreatePersonalProductSchema.parse({ name, macrosPer100g: macros });
+  return CreatePersonalProductSchema.parse({ name, defaultUnit: 'pcs', gramsPerPiece: 100, macrosPer100g: macros });
 }
 
 export async function createPersonalProduct(page: Page, input: CreatePersonalProductInput): Promise<ProductResponse> {
