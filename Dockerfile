@@ -27,8 +27,7 @@ WORKDIR /app
 RUN corepack enable \
   && apt-get update \
   && apt-get install -y --no-install-recommends ca-certificates \
-  && rm -rf /var/lib/apt/lists/* \
-  && npm install -g prisma@7.10.1
+  && rm -rf /var/lib/apt/lists/*
 
 ENV NODE_ENV=production \
     PORT=3000 \
