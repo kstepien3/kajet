@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.3](https://github.com/kstepien3/kajet/compare/v0.1.2...v0.1.3) (2026-12-21)
+
+
+### Bug Fixes
+
+* **docker:** declare prisma in api dependencies for prisma7.config.ts ([#80](https://github.com/kstepien3/kajet/issues/80)) ([d42ea2d](https://github.com/kstepien3/kajet/commit/d42ea2d6234f6b97b315e0aa42b7b4e469dcac64))
+
 ## [0.1.2](https://github.com/kstepien3/kajet/compare/v0.1.1...v0.1.2) (2026-12-20)
 
 
