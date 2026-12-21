@@ -1,6 +1,6 @@
 {
   "name": "@kajet/api",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "private": true,
   "dependencies": {
     "@nestjs/common": "^12.0.0",
