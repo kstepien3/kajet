@@ -33,7 +33,8 @@ RUN corepack enable \
 ENV NODE_ENV=production \
     PORT=3000 \
     KAJET_EDITION=self-hosted \
-    WEB_DIST_PATH=/app/public
+    WEB_DIST_PATH=/app/public \
+    NODE_PATH=/usr/local/lib/node_modules
 
 COPY --from=builder /workspace/dist/apps/api/package.json ./package.json
 COPY --from=builder /workspace/dist/apps/api/pnpm-lock.yaml ./pnpm-lock.yaml
