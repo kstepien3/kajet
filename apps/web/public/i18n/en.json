@@ -233,6 +233,7 @@
     "MACRO_PROTEIN": "Protein (g)",
     "MEAL_ADDED": "Added “{{ title }}” to your plan",
     "MEAL_REMOVED": "Meal removed from plan",
+    "MEAL_SWAPPED": "Swapped to “{{ title }}”",
     "MORE_OPTIONS": "More options",
     "NEXT_WEEK": "Next week",
     "NO_RECIPES": "No recipes found",
