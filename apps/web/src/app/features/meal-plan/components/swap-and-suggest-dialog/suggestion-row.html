@@ -25,16 +25,16 @@
       @if (row().kcalText) {
         <span class="row-kcal">{{ row().kcalText }}</span>
       }
+      @if (row().savingsText) {
+        <span class="row-savings" data-testid="swap-suggest-savings" [class.is-fits-goal]="row().fitsDailyGoal">
+          {{ row().savingsText }}
+        </span>
+      }
       @if (row().cueText) {
         <span class="row-cue">{{ row().cueText }}</span>
       }
     </span>
   </span>
-  @if (row().savingsText) {
-    <span class="row-savings" data-testid="swap-suggest-savings" [class.is-fits-goal]="row().fitsDailyGoal">
-      {{ row().savingsText }}
-    </span>
-  }
   @if (row().actionLabel) {
     <span class="row-action">{{ row().actionLabel }}</span>
   }
