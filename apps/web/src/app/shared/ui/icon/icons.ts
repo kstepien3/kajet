@@ -48,6 +48,7 @@ export { default as PenLineIcon } from 'lucide-static/icons/pen-line.svg';
 export { default as PencilIcon } from 'lucide-static/icons/pencil.svg';
 export { default as PlayIcon } from 'lucide-static/icons/play.svg';
 export { default as PlusIcon } from 'lucide-static/icons/plus.svg';
+export { default as RefreshCwIcon } from 'lucide-static/icons/refresh-cw.svg';
 export { default as RepeatIcon } from 'lucide-static/icons/repeat.svg';
 export { default as RotateCcwIcon } from 'lucide-static/icons/rotate-ccw.svg';
 export { default as ScaleIcon } from 'lucide-static/icons/scale.svg';

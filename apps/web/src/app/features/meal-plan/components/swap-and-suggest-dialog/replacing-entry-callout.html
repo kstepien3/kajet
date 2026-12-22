@@ -1,0 +1,30 @@
+<div class="replacing-callout" data-testid="swap-suggest-callout">
+  <div class="callout-head">
+    <span class="callout-label">
+      <zen-icon [icon]="refreshIcon" [size]="14" />
+      {{ label() }}
+    </span>
+    @if (targets().length > 1) {
+      <zen-select
+        class="callout-target-select"
+        data-testid="swap-suggest-target-select"
+        [ariaLabel]="'MEAL_PLAN.LIGHTER_TARGET_ARIA' | transloco"
+        [value]="selectedTargetId() ?? ''"
+        (valueChange)="onTargetChange($event)"
+      >
+        @for (target of targets(); track target.entryId) {
+          <option [value]="target.entryId">{{ target.label }}</option>
+        }
+      </zen-select>
+    }
+  </div>
+  <div class="callout-entry">
+    <app-recipe-photo class="callout-photo" [imageUrl]="imageUrl()" [title]="title()" />
+    <span class="callout-entry-main">
+      <span class="callout-entry-title" data-testid="swap-suggest-callout-title">{{ title() }}</span>
+      @if (kcalLine()) {
+        <span class="callout-kcal" data-testid="swap-suggest-callout-kcal">{{ kcalLine() }}</span>
+      }
+    </span>
+  </div>
+</div>
