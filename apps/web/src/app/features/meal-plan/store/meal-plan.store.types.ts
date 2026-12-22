@@ -91,6 +91,16 @@ export interface MealPlanRepeatDayParams {
   onSuccess?: () => void;
 }
 
+/** Parameters of the store's `swapEntry` action (Swap & Lighter Swap recipe picks). */
+export interface MealPlanSwapEntryParams {
+  id: string;
+  /** The Recipe the entry swaps to. */
+  recipeId: string;
+  /** The new Recipe's title, shown in the success toast. */
+  title: string;
+  onSuccess?: (entry: MealPlanEntryResponse) => void;
+}
+
 /**
  * Signal-accessor view of the state the method factories read and mutate (the MealPlanStore
  * itself satisfies it), so every factory takes narrow, typed deps instead of the store.
@@ -111,6 +121,7 @@ export interface MealPlanMethods {
   addCompoundMeal: (params: MealPlanAddCompoundParams) => void;
   addQuickMeal: (params: MealPlanAddQuickParams) => void;
   updateCompoundMeal: (params: MealPlanUpdateCompoundParams) => void;
+  swapEntry: (params: MealPlanSwapEntryParams) => void;
   updateQuickMacros: (
     id: string,
     quickMacros: MacroProfile,
