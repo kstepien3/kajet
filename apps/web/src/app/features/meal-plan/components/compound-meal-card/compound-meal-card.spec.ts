@@ -10,6 +10,7 @@ import { AudioCueService } from '@/features/cooking';
 import { createMockRecipe } from '@/features/recipes/testing/mock-recipe';
 
 import { CompoundMealBuilderDialogService } from '../../services/compound-meal-builder-dialog.service';
+import { SwapAndSuggestDialogService } from '../../services/swap-and-suggest-dialog.service';
 import { MealPlanStore } from '../../store/meal-plan.store';
 import { createMockCompoundEntry } from '../../testing/mock-meal-plan-entry';
 import { CompoundMealCard } from './compound-meal-card';
@@ -18,10 +19,18 @@ const GOULASH = createMockRecipe({ title: 'Beef goulash' });
 const SLAW = createMockRecipe({ title: 'Coleslaw' });
 
 describe('CompoundMealCard', () => {
+  const openSwap = vi.fn();
+
   async function setup(entryOverrides: Partial<MealPlanEntryResponse> = {}, isMacroMode = false) {
+    openSwap.mockReset();
     await TestBed.configureTestingModule({
       imports: [CompoundMealCard],
-      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        { provide: SwapAndSuggestDialogService, useValue: { openSwap } },
+      ],
     }).compileComponents();
 
     const fixture = TestBed.createComponent(CompoundMealCard);
@@ -234,6 +243,36 @@ describe('CompoundMealCard', () => {
     expect(el.querySelector('[data-testid="compound-cook-hint"]')?.textContent?.trim()).toBe(
       'Cooking Mode is unavailable while this meal is marked as Eating Out.'
     );
+    httpTesting.verify();
+  });
+
+  it('should render a Swap button beside Cook and open swap mode with the right args', async () => {
+    const { el, fixture, httpTesting } = await setup();
+    const entry = createMockCompoundEntry();
+
+    expect(el.querySelector('[data-testid="compound-card-swap"]')).not.toBeNull();
+
+    click(el, 'compound-card-swap');
+    await fixture.whenStable();
+
+    expect(openSwap).toHaveBeenCalledWith('2026-12-14', entry.id, entry.slot);
+    httpTesting.verify();
+  });
+
+  it('should keep Swap enabled on Eating Out compound cards', async () => {
+    const { el, fixture, httpTesting } = await setup();
+    const entry = createMockCompoundEntry({ eatingOut: true });
+    fixture.componentRef.setInput('entry', entry);
+    fixture.detectChanges();
+
+    const swapButton = el.querySelector<HTMLButtonElement>('[data-testid="compound-card-swap"]');
+    expect(swapButton).not.toBeNull();
+    expect(swapButton?.disabled).toBe(false);
+
+    swapButton?.click();
+    await fixture.whenStable();
+
+    expect(openSwap).toHaveBeenCalledWith('2026-12-14', entry.id, entry.slot);
     httpTesting.verify();
   });
 

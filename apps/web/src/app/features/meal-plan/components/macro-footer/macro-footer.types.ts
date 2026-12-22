@@ -27,3 +27,12 @@ export interface MacroFooterDescriptor {
   readonly goal: number | null;
   readonly unit: string;
 }
+
+/**
+ * The over-limit Lighter Swap trigger (issue #73): the highest-kcal qualifying Recipe entry
+ * of the selected day plus how far the day sits over its kcal goal. `null` hides the trigger.
+ */
+export interface MacroFooterLighterTrigger {
+  readonly entryId: string;
+  readonly overKcal: number;
+}

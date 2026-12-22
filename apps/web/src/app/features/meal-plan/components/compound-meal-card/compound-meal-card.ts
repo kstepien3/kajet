@@ -12,7 +12,7 @@ import { MacroPill, RecipePhoto } from '@shared/components';
 import { ZenBadge } from '@ui/badge';
 import { ZenButton } from '@ui/button';
 import { ZenIcon } from '@ui/icon';
-import { ChefHatIcon, MinusIcon, PlusIcon, ShoppingBasketIcon } from '@ui/icon/icons';
+import { ChefHatIcon, MinusIcon, PlusIcon, RefreshCwIcon, ShoppingBasketIcon } from '@ui/icon/icons';
 
 import { AudioCueService, CookingPaths } from '@/features/cooking';
 
@@ -21,6 +21,7 @@ import { deriveCompoundCustomLabel } from '../../models/compound-meal.form';
 import { resolveComponentMacrosPer100g } from '../../models/compound-meal.macros';
 import { createMeasureFormatter } from '../../models/meal-plan-format';
 import { CompoundMealBuilderDialogService } from '../../services/compound-meal-builder-dialog.service';
+import { SwapAndSuggestDialogService } from '../../services/swap-and-suggest-dialog.service';
 import { MealPlanStore } from '../../store/meal-plan.store';
 import { MealMoreMenu } from '../meal-more-menu/meal-more-menu';
 
@@ -134,12 +135,14 @@ export class CompoundMealCard {
   protected readonly minusIcon = MinusIcon;
   protected readonly plusIcon = PlusIcon;
   protected readonly basketIcon = ShoppingBasketIcon;
+  protected readonly refreshCwIcon = RefreshCwIcon;
 
   readonly #elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
   readonly #router = inject(Router);
   readonly #audioCue = inject(AudioCueService);
   readonly #transloco = inject(TranslocoService);
   readonly #builderDialog = inject(CompoundMealBuilderDialogService);
+  readonly #swapAndSuggest = inject(SwapAndSuggestDialogService);
   readonly #store = inject(MealPlanStore);
 
   stepGrams(componentId: string, direction: 1 | -1): void {
@@ -187,6 +190,12 @@ export class CompoundMealCard {
     if (target instanceof Node && !this.#elementRef.nativeElement.contains(target)) {
       this.pickerOpen.set(false);
     }
+  }
+
+  /** Slice 5B swap (issue #73): offered on Compound Meal cards, Eating Out ones included. */
+  protected swapEntry(): void {
+    const entry = this.entry();
+    this.#swapAndSuggest.openSwap(this.planDate(), entry.id, entry.slot);
   }
 
   /** Launches Cooking Mode with the existing launch-state contract (`history.state`). */

@@ -120,6 +120,52 @@
   }
 }
 
+// Slice 5B over-limit trigger (issue #73): one element per breakpoint — the phone top bar
+// (prototype v1 "cieniutka belka") and the desktop inline pill beside the bars. Feature
+// styles own layout only; the terracotta paint comes from the zen-button solid-primary
+// variant and both keep the zen-button default touch-target height (Parents Test floor).
+.lighter-topbar,
+.lighter-inline {
+  flex-shrink: 0;
+  font-size: var(--text-xs);
+  font-weight: var(--font-bold);
+}
+
+.lighter-topbar {
+  display: none;
+  justify-content: space-between;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.lighter-topbar-over,
+.lighter-topbar-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+}
+
+.lighter-inline {
+  display: none;
+  align-items: center;
+  gap: var(--space-1-5);
+}
+
+// Phones: the trigger takes the footer's top edge as a full-width strip and sits above
+// the 1-row 4-bar grid (`order: -1`), so the bars keep their row untouched.
+@media (width < 40rem) {
+  .lighter-topbar {
+    display: inline-flex;
+    order: -1;
+  }
+}
+
+@media (width >= 40rem) {
+  .lighter-inline {
+    display: inline-flex;
+  }
+}
+
 .macros-note {
   flex-shrink: 0;
 }
