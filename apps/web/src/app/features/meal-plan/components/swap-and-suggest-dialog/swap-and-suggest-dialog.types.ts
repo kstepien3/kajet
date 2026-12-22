@@ -41,13 +41,20 @@ export interface LighterTargetOption {
   readonly label: string;
 }
 
-/** Translation and formatting hooks the row view model borrows from the dialog. */
-export interface RowViewModelDeps {
+/**
+ * Translation and formatting hooks both row view-model builders borrow from the dialog.
+ * `kcalText` composes the localized 'N kcal' string; call sites gate it behind `isMacroMode()`
+ * so Simple Mode can never leak calorie values.
+ */
+export interface ViewModelDeps {
   readonly translate: (key: string, params?: Record<string, string | number>) => string;
   readonly isMacroMode: () => boolean;
   readonly timeText: (minutes: number) => string;
   readonly kcalText: (kcal: number) => string;
 }
+
+/** Translation and formatting hooks the row view model borrows from the dialog. */
+export type RowViewModelDeps = ViewModelDeps;
 
 /**
  * Slot/Swap candidate row builder (Sibling `swap-and-suggest-dialog.rows.ts`): variety cues
@@ -59,11 +66,8 @@ export interface RowViewModel {
 }
 
 /** Translation and formatting hooks the lighter view model borrows from the dialog. */
-export interface LighterViewModelDeps {
-  readonly translate: (key: string, params?: Record<string, string | number>) => string;
-  readonly isMacroMode: () => boolean;
+export interface LighterViewModelDeps extends ViewModelDeps {
   readonly formatNumber: (value: number) => string;
-  readonly timeText: (minutes: number) => string;
   readonly slotLabel: (slot: MealSlot) => string;
   readonly entryTitle: (entry: MealPlanEntryResponse) => string;
 }
