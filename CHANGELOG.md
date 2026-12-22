@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.2.0](https://github.com/kstepien3/kajet/compare/v0.1.3...v0.2.0) (2026-12-22)
+
+
+### Features
+
+* Slice 5A — smart suggestions (contracts, engine, API endpoints) ([#78](https://github.com/kstepien3/kajet/issues/78)) ([b688b68](https://github.com/kstepien3/kajet/commit/b688b6857badaefd29cb22faf3df68721d6b0783))
+
+
+### Bug Fixes
+
+* **web:** disable double-tap zoom on mobile via touch-action: manipulation ([#83](https://github.com/kstepien3/kajet/issues/83)) ([a4ce2bb](https://github.com/kstepien3/kajet/commit/a4ce2bb15f98c4cd6820fe62a725eab59d747654))
+
 ## [0.1.3](https://github.com/kstepien3/kajet/compare/v0.1.2...v0.1.3) (2026-12-21)
 
 
