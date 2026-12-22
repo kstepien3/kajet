@@ -5,9 +5,9 @@ Kajet uses a **Trunk-Based Development** release pipeline (`main <- feat/*`) orc
 ## How a Release Happens
 
 1. **Merge changes to `main`** via Squash Merge using [Conventional Commits](https://www.conventionalcommits.org/) in PR titles (enforced by `.commitlintrc`).
-   - Pre-1.0 versioning rules (`bump-minor-pre-major: true`, `bump-patch-for-minor-pre-major: true`):
-     - `feat:` / `fix:` / `perf:` / `revert:` → patch bump (`0.1.0` → `0.1.1`)
-     - `feat!:` / `BREAKING CHANGE:` → minor bump (`0.1.0` → `0.2.0`)
+   - Pre-1.0 versioning rules (`bump-minor-pre-major: true`, `bump-patch-for-minor-pre-major: false`):
+     - `fix:` / `perf:` / `revert:` → patch bump (`0.1.3` → `0.1.4`)
+     - `feat:` / `feat!:` / `BREAKING CHANGE:` → minor bump (`0.1.3` → `0.2.0`); breaking changes stay below `1.0.0` while pre-1.0
      - `chore:`, `docs:`, `refactor:`, `style:`, `test:`, `build:`, `ci:` → hidden from changelog (no release bump on their own)
    - Commits without a Conventional Commit prefix (for example `Slice 4C: ...`) are ignored by `release-please`.
 2. **`release-please` maintains a Release PR** against `main`. Merging more commits updates that same PR with the next version, `CHANGELOG.md`, `.release-please-manifest.json`, root `package.json`, and synced workspace package versions (`apps/api/package.json`, `libs/nutrition-engine/package.json`, `libs/shared-contracts/package.json`).
