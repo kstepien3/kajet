@@ -157,7 +157,7 @@ export class MealCard {
   }
 
   /** Slice 5B swap (issue #73): offered on Recipe cards, Eating Out ones included. */
-  protected swapEntry(): void {
+  protected openSwapDialog(): void {
     const entry = this.entry();
     this.#swapAndSuggest.openSwap(this.planDate(), entry.id, entry.slot);
   }
