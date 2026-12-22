@@ -135,6 +135,22 @@ describe('SwapAndSuggestDialog swap mode', () => {
     httpTesting.verify();
   });
 
+  it('should not render the lighter retarget select in swap mode even with multiple qualifying entries', async () => {
+    const secondEntry = createMockMealPlanEntry({
+      id: '33333333-3333-4333-8333-333333333333',
+      planDate: '2026-12-14',
+      slot: 'supper',
+      recipeId: SLOT_MATCH_ID,
+      entryKind: 'recipe',
+      computedMacros: { kcal: 300, proteinG: 20, carbsG: 30, fatG: 10 },
+    });
+    const { el, httpTesting } = await setupSwap(ENTRY_ID, [recipeEntry(), secondEntry]);
+
+    expect(el.querySelector('[data-testid="swap-suggest-callout"]')).not.toBeNull();
+    expect(el.querySelector('[data-testid="swap-suggest-target-select"]')).toBeNull();
+    httpTesting.verify();
+  });
+
   it('should hide the current kcal line and row kcal in Simple Mode', async () => {
     const { el, httpTesting } = await setupSwap(ENTRY_ID, [recipeEntry()], false);
 
