@@ -253,6 +253,26 @@ describe('shared-contracts', () => {
     ).toBe(false);
   });
 
+  it('should let a Compound Meal to Recipe swap clear components and customLabel', () => {
+    const swap = UpdateMealPlanEntrySchema.safeParse({
+      recipeId: '550e8400-e29b-41d4-a716-446655440000',
+      components: null,
+      customLabel: null,
+    });
+    expect(swap.success).toBe(true);
+    expect(swap.success && swap.data.customLabel).toBeNull();
+
+    expect(UpdateMealPlanEntrySchema.safeParse({ customLabel: null }).success).toBe(true);
+    expect(UpdateMealPlanEntrySchema.safeParse({ customLabel: '' }).success).toBe(false);
+    expect(
+      UpdateMealPlanEntrySchema.safeParse({
+        recipeId: '550e8400-e29b-41d4-a716-446655440000',
+        components: null,
+        quickMacros: { kcal: 250, proteinG: 3, carbsG: 30, fatG: 12 },
+      }).success
+    ).toBe(false);
+  });
+
   it('should validate meal plan responses with derived entryKind and computed macros', () => {
     const deletedRecipeRow = {
       id: '550e8400-e29b-41d4-a716-446655440005',

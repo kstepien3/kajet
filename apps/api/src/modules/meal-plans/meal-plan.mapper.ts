@@ -1,3 +1,4 @@
+import type { PrismaService } from '@core/index';
 import {
   calculateCompoundMealMacros,
   calculateRecipeMealMacros,
@@ -47,9 +48,29 @@ export const MEAL_PLAN_ENTRY_SELECT = {
 
 export type MealPlanEntryRecord = Prisma.MealPlanEntryGetPayload<{ select: typeof MEAL_PLAN_ENTRY_SELECT }>;
 
+/** Entry select for the Lighter Swap target, enriched with the recipe display fields the response needs. */
+export const LIGHTER_TARGET_SELECT = {
+  ...MEAL_PLAN_ENTRY_SELECT,
+  recipe: {
+    select: {
+      id: true,
+      title: true,
+      imageUrl: true,
+      totalTimeMinutes: true,
+      unitConversions: true,
+      cachedPerPortionMacros: true,
+    },
+  },
+} satisfies Prisma.MealPlanEntrySelect;
+
+export type LighterTargetRecord = Prisma.MealPlanEntryGetPayload<{ select: typeof LIGHTER_TARGET_SELECT }>;
+
 export const CONTRACT_TO_EAT_UNIT: Record<ContractEatUnit, EatUnit> = EatUnit;
 
 export const EAT_UNIT_TO_CONTRACT: Record<EatUnit, ContractEatUnit> = EatUnitSchema.enum;
+
+/** The single 404 message for missing or foreign Meal Plan Entries, shared by both meal-plans services. */
+export const MEAL_PLAN_ENTRY_NOT_FOUND_MESSAGE = 'Meal plan entry not found';
 
 /** Parses a contract `YYYY-MM-DD` plan date into the UTC-midnight `Date` stored by `@db.Date`. */
 export function parsePlanDate(value: string): Date {
@@ -125,6 +146,28 @@ export function collectComponentReferenceIds(components: readonly CompoundMealCo
     if (component.productId) productIds.add(component.productId);
   }
   return { recipeIds: [...recipeIds], productIds: [...productIds] };
+}
+
+/**
+ * Resolves the Member-owned component-recipe macro sources referenced across a batch of
+ * entries in one query, or `undefined` when no entry references a component recipe.
+ * Shared by response mapping and day-macro resolution so both perform the same
+ * batched lookup once per call.
+ */
+export async function loadComponentRecipeMacros(
+  prisma: Pick<PrismaService, 'recipe'>,
+  userId: string,
+  records: readonly MealPlanEntryRecord[]
+): Promise<ComponentRecipeMacros | undefined> {
+  const components = records.flatMap(record => parseStoredComponents(record.components) ?? []);
+  const { recipeIds } = collectComponentReferenceIds(components);
+  if (recipeIds.length === 0) return undefined;
+
+  const recipes = await prisma.recipe.findMany({
+    where: { id: { in: recipeIds }, ownerUserId: userId },
+    select: { id: true, cachedPerPortionMacros: true, unitConversions: true },
+  });
+  return new Map<string, ComponentRecipeMacroSource>(recipes.map(recipe => [recipe.id, recipe]));
 }
 
 /**
@@ -240,4 +283,19 @@ export function mapMealPlanEntryToResponse(
     createdAt: record.createdAt.toISOString(),
     updatedAt: record.updatedAt.toISOString(),
   };
+}
+
+/**
+ * Maps persisted records to responses, resolving Compound Meal component recipes once per
+ * batch (Member-owned references only). Shared by both meal-plans services so the batched
+ * component lookup exists in one place.
+ */
+export async function mapMealPlanEntryRecords(
+  prisma: Pick<PrismaService, 'recipe'>,
+  userId: string,
+  records: readonly MealPlanEntryRecord[]
+): Promise<MealPlanEntryResponse[]> {
+  if (records.length === 0) return [];
+  const componentRecipes = await loadComponentRecipeMacros(prisma, userId, records);
+  return records.map(record => mapMealPlanEntryToResponse(record, componentRecipes));
 }

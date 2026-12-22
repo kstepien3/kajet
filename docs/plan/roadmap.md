@@ -232,39 +232,43 @@ Before implementing each slice, resolve or explicitly decide on the following de
 
 ### Slice 5: Smart Suggestions — Slot Suggest, Lighter Swap & Suggest Day
 
-**Goal:** Help users fill empty days effortlessly and stay within macro goals without guilt via Slot Suggestions, the `Swap` modal (showing which meal is being replaced + calorie savings), unobtrusive over-limit recovery (`+X kcal · Lighter`), and `Suggest Day`.
+**Goal:** Help users fill empty days effortlessly and stay within macro goals without guilt via Slot Suggestions, the `Swap` modal (showing which meal is being replaced + calorie savings), unobtrusive over-limit recovery (`+X kcal · Lighter`), and `Suggest Day`. Finalized in **#71**; contracts, pure engine, and docs delivered by **Slice 5A (#72)**, planner UI by **5B (#73)** / **5C (#74)**.
 
 #### 1. User Story & Acceptance Criteria
 
 - **Story:** As a user planning meals or exceeding my calorie target, I want Kajet to suggest fitting recipes for a single slot or a full day, and offer Lighter Swaps showing exact calorie savings so I can adjust my plan in two taps.
 - **Acceptance Criteria:**
-  1. Empty slot placeholder `Suggest` button opens suggestions prioritizing recipes whose `defaultSlots` include the slot (falling back to all recipes if fewer than 3 match).
-  2. Clicking `Swap` on any meal card opens the Swap modal clearly displaying the **`Replacing (<slot>)`** callout card (thumbnail, title, current kcal in `Macro Mode`) and candidate replacements.
-  3. When daily `kcal > dailyKcalGoal` in `Macro Mode`, the Macro Footer shows a compact, non-intrusive trigger (`+X kcal over goal · Suggest lighter` on mobile / `+X kcal · Lighter` inline on desktop) targeting the highest-calorie recipe meal of the day.
+  1. Empty slot placeholder `Suggest` button opens **Slot Suggestions** prioritizing recipes whose `defaultSlots` include the slot (falling back to all owned Recipes when fewer than 3 match, flagged `usedFallback`), deprioritizing recipes already planned on the selected day and then recipes planned in the previous 3 days (`planDate - 3d .. planDate - 1d`), with ties broken deterministically by an optional `seed` driving the `Shuffle` button (same `seed` → identical order).
+  2. Clicking `Swap` on any **Recipe** or **Compound Meal** card opens the Swap modal clearly displaying the **`Replacing (<slot>)`** callout card (thumbnail, title, current kcal in `Macro Mode`) and candidate replacements. Applying a swap preserves `Cook Portions`, resets `Eat Portions` to `1 portion` and `eatingOut: false`, and converts a Compound Meal to a Recipe entry by sending `{ recipeId, components: null, customLabel: null }` — `UpdateMealPlanEntrySchema.customLabel` becomes nullable-optional so the swap clears `components`/`customLabel` cleanly while `ADR-0003` strict XOR stays intact. Deleted-recipe history rows and `Quick Kcal` cards never show `Swap`.
+  3. When daily `kcal > dailyKcalGoal` in `Macro Mode`, the Macro Footer shows a compact, non-intrusive trigger (`+X kcal over goal · Suggest lighter` on mobile / `+X kcal · Lighter` inline on desktop) targeting the highest-calorie active Recipe entry of the day (`!eatingOut && entryKind === 'recipe' && recipeId !== null && computedMacros !== null`).
   4. Inside the **Lighter Swap** modal:
      - If the day has >1 swappable recipe meals, a `<select>` lets the user pick _which_ meal to replace without closing the modal.
      - Displays `Currently: X kcal · need to cut at least Y kcal`.
-     - Lists lower-calorie alternatives (including a 1-portion variant of the current recipe if `eatPortions > 1`) sorted by calorie savings with `−X kcal` badges (highlighted in sage green `#3D6B52` when the swap brings the day under goal).
-  5. Clicking **Suggest Day** opens a 4-slot preview tailored to the user's `dailyKcalGoal` (in `Macro Mode`, or balanced variety in `Simple Mode`) with 1-click **Apply Full Day** (replacing or filling the selected day's slots).
+     - Lists candidates sorted by calorie savings (`kcalSaved` descending, deterministic `recipeId` tie-break) with `−X kcal` badges, strictly lower kcal than the target (`< currentKcal`), including a `self_reduction` candidate (`eatPortions: 1`, `eatUnit: 'portion'`) only when `resolveEatPortionMultiplier(eatPortions, eatUnit, unitConversions) > 1` and 1-portion kcal is strictly lower; Recipes with `cachedPerPortionMacros === null` are excluded from comparisons entirely.
+     - Badges highlight in sage green `#3D6B52` (`fitsDailyGoal`) when `dailyKcalGoal !== null && dailyKcal - kcalSaved <= dailyKcalGoal`; with no candidates, a friendly empty state prompts the Member to add lighter Recipes.
+  5. Clicking **Suggest Day** (available in both modes) opens a preview with `Shuffle`, tailored to the user's `dailyKcalGoal` in `Macro Mode` (balanced variety in `Simple Mode`). When the selected day already has meals, an inline **Replace full day** vs **Fill empty slots only** toggle appears: `fill_empty` previews only slots not in `occupiedSlots`, tailored to the remaining budget (`dailyGoals.kcal - existingDayMacros.kcal`), while `replace` evaluates all 4 canonical slots against the full goal. **Apply** posts the exact previewed `{ slot, recipeId }[]` array and persists it in one atomic Prisma `$transaction` (ownership verified per `recipeId`; occupied slots skipped when they became concurrently occupied in `fill_empty`), defaulting each pick to `cookPortions = roundToHalfStep(recipe.baseServings)`, `eatPortions: 1`, `eatUnit: 'portion'`, `eatingOut: false`.
 
 #### 2. Scope Across Nx Projects
 
-- **`libs/shared-contracts`:** Add `suggestions.ts` (`SlotSuggestionQuerySchema`, `LighterSwapQuerySchema`, `LighterSwapCandidateSchema`, `SuggestDayResponseSchema`, `ApplySuggestedDaySchema`).
-- **`libs/nutrition-engine`:** Implement `rankSlotSuggestions`, `rankLighterSwaps` (supporting reduced-portion self-swap + lower-kcal recipes + `fitsDailyGoal` flag), and `buildSuggestedDayPlan` (greedy/knapsack slot matching against `dailyGoals`).
-- **`apps/api`:** Extend `MealPlansModule` with `GET /api/meal-plans/suggestions/slot`, `GET /api/meal-plans/suggestions/lighter`, `POST /api/meal-plans/suggestions/day`, `POST /api/meal-plans/suggestions/day/apply`.
+- **`libs/shared-contracts`:**
+  - Add `suggestions.ts` (`SlotSuggestionQuerySchema`, `SlotSuggestionItemSchema`, `SlotSuggestionResponseSchema`, `LighterSwapQuerySchema`, `LighterSwapCandidateKindSchema`, `LighterSwapCandidateSchema`, `LighterSwapResponseSchema`, `SuggestDayModeSchema`, `SuggestDayRequestSchema`, `SuggestedDayPickSchema`, `SuggestDayResponseSchema`, `ApplySuggestedDaySchema` with `.min(1)` picks and unique-slot `.superRefine`).
+  - Update `meal-plan.ts`: make `UpdateMealPlanEntrySchema.customLabel` nullable-optional so Compound → Recipe swaps can clear `components` and `customLabel` together (`ADR-0003` strict XOR unchanged).
+- **`libs/nutrition-engine`:** Add `suggestions.ts` (pure ESM, zero framework/Node deps): `rankSlotSuggestions` (`defaultSlots` priority, `< 3` fallback, same-day & 3-day variety penalties, seeded `Shuffle` tie-breaks), `rankLighterSwaps` (`self_reduction` when eat multiplier `> 1`, strict `< currentKcal` filter, null-macro exclusion, `kcalSaved` + `fitsDailyGoal`), and `buildSuggestedDayPlan` (`replace` vs `fill_empty` slot evaluation, remaining-budget goal fit in `Macro Mode`, `defaultSlots` priority + variety + `seed` in `Simple Mode`, default applied portions).
+- **`apps/api`:** Extend `MealPlansModule` with `GET /api/meal-plans/suggestions/slot`, `GET /api/meal-plans/suggestions/lighter`, `POST /api/meal-plans/suggestions/day`, `POST /api/meal-plans/suggestions/day/apply` (single `$transaction`, server-side `roundToHalfStep(baseServings)`), and ensure `MealPlansService.update` handles the Compound → Recipe swap payload.
 - **`apps/web`:** Build `SwapAndSuggestDialog` (Add-to-Slot, Slot-Suggest, Swap, Lighter Swap modes), `SuggestDayDialog`, and wire the over-limit trigger inside `MacroFooter`.
 
 #### 3. Edge Cases & Prototype Gaps
 
-- What if the user has only 1–2 recipes in their Kajet? Return graceful empty/partial state prompting `"Add more recipes to get lighter alternatives"` instead of an empty blank modal.
-- `Simple Mode` users clicking `Suggest` or `Suggest Day` must see recipe suggestions _without_ any `kcal` or `−X kcal` badges.
+- What if the user has only 1–2 recipes in their Kajet? Slot Suggestions fall back to all owned Recipes (`usedFallback`); Lighter Swap shows a friendly empty state prompting `"Add more recipes to get lighter alternatives"` instead of a blank modal.
+- `Simple Mode` users clicking `Suggest` or `Suggest Day` must see recipe suggestions _without_ any `kcal`, `−X kcal`, or goal-fit badges (macros hidden per the Parents Test); the `+X kcal · Lighter` trigger stays strictly `Macro Mode`-only inside `MacroFooter`.
 - Replacing a meal preserves `slot` and resets `eatPortions: 1, eatUnit: 'portion'` (or updates via `PATCH /api/meal-plans/:id`).
+- `self_reduction` appears only when the eat multiplier is `> 1` (multiplier `<= 1` already means 1 portion or less — nothing to reduce); null-macro Recipes are deprioritized (never excluded) in `Macro Mode` `Suggest Day` so a day can still be filled when macros are unavailable.
 
 #### 4. Definition of Done
 
-- Unit tests: `nutrition-engine` lighter-swap ranking (including `eatPortions > 1` self-reduction) & full-day builder; `MealPlansService` suggestion endpoints.
-- API E2E: Lighter swap candidates strictly lower kcal than target meal; Apply Day replaces/populates slots atomically.
-- Web E2E: Trigger over-limit banner -> switch target meal in Lighter Swap `<select>` -> apply swap -> verify Macro Footer drops below goal.
+- Unit tests: `nutrition-engine` ranking (`defaultSlots` priority, `< 3` fallback, 3-day variety window, `seed` determinism, `self_reduction` when multiplier `> 1` / absent when `<= 1`, strict `< currentKcal` + null-macro exclusion, `fitsDailyGoal`, `fill_empty` remaining budget, default portions); `shared-contracts` suggestion schemas + nullable `customLabel` swap payload; `MealPlansService` suggestion endpoints.
+- API E2E (`apps/api-e2e` on `kajet_e2e`): ownership isolation across all 4 endpoints; Lighter swap candidates strictly lower kcal; `replace` vs `fill_empty` atomic apply including concurrent occupied-slot guard and foreign `recipeId` 404; Compound → Recipe swap clearing `components`/`customLabel`.
+- Web E2E: Trigger over-limit banner -> switch target meal in Lighter Swap `<select>` -> apply swap -> verify Macro Footer drops below goal; `Suggest Day` (`Fill empty` & `Replace`) -> verify planner state.
 
 ---
 

@@ -101,8 +101,16 @@ A fast manual calorie and macro entry on a Meal Plan Entry that can optionally b
 _Avoid_: Manual calories, Ad-hoc entry, Custom log
 
 **Lighter Swap**:
-A swap suggestion highlighting calorie savings (`-X kcal`) when replacing an over-target Meal Plan Entry.
+A swap suggestion highlighting calorie savings (`-X kcal`) when replacing an over-target Meal Plan Entry. Includes a `1 portion` self-reduction candidate when the entry's eat multiplier is above `1`, and never compares against Recipes with unavailable macros.
 _Avoid_: Diet alternative, Substitute
+
+**Slot Suggestion**:
+A deterministic, seeded ranking of owned **Recipes** offered for a single **Meal Slot**: Recipes whose `defaultSlots` include the slot come first (all owned Recipes join the pool as a fallback when fewer than 3 match), Recipes already planned on the selected day and within the previous 3 days are deprioritized, and a `seed` reshuffles ties deterministically (`Shuffle`). Available in both **Simple Mode** and **Macro Mode**.
+_Avoid_: Recipe picker, Auto-fill, Smart add
+
+**Suggest Day**:
+A generator proposing a full day of meals across the four **Meal Slots** — **Replace full day** or **Fill empty slots only** against the remaining macro budget — that applies exactly the previewed `{ slot, recipeId }[]` picks. Available in both **Simple Mode** and **Macro Mode**; macro totals, goal-fit details, and the over-limit **Lighter Swap** trigger stay **Macro Mode**-only.
+_Avoid_: Auto-plan, Magic day, Meal generator
 
 ### Shopping & Pantry
 

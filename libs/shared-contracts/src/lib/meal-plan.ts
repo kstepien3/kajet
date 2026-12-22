@@ -10,7 +10,7 @@ export type MealSlot = z.infer<typeof MealSlotSchema>;
 export const MealPlanEntryKindSchema = z.enum(['recipe', 'compound', 'quick']);
 export type MealPlanEntryKind = z.infer<typeof MealPlanEntryKindSchema>;
 
-const DateStringSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Expected YYYY-MM-DD');
+export const DateStringSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Expected YYYY-MM-DD');
 
 export const CompoundMealComponentSchema = z
   .object({
@@ -71,12 +71,18 @@ export const CreateMealPlanEntrySchema = MealPlanEntryFieldsSchema.extend({
   });
 export type CreateMealPlanEntryInput = z.infer<typeof CreateMealPlanEntrySchema>;
 
-export const UpdateMealPlanEntrySchema = MealPlanEntryFieldsSchema.partial().refine(
-  entry => mealPlanEntryShapeCount(entry) <= 1,
-  {
+export const UpdateMealPlanEntrySchema = MealPlanEntryFieldsSchema.partial()
+  .extend({
+    /**
+     * Nullable-optional so a Compound Meal -> Recipe swap can clear the label
+     * alongside `components: null` (`{ recipeId, components: null, customLabel: null }`)
+     * while the ADR-0003 strict entry-shape XOR stays intact.
+     */
+    customLabel: MealPlanEntryFieldsSchema.shape.customLabel.nullable(),
+  })
+  .refine(entry => mealPlanEntryShapeCount(entry) <= 1, {
     message: MEAL_PLAN_ENTRY_SHAPE_XOR_MESSAGE,
-  }
-);
+  });
 export type UpdateMealPlanEntryInput = z.infer<typeof UpdateMealPlanEntrySchema>;
 
 export const MealPlanEntryResponseSchema = z.object({
