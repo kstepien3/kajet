@@ -60,6 +60,9 @@
   font-size: var(--text-2xs);
 }
 
+// Prototype v1/v2 keep the −X kcal delta inside the row's meta column (time · kcal · badge);
+// as a right-hand sibling it competes with the photo + action pill for width and collapses
+// the flex-basis-0 text column on 390px phones.
 .row-savings {
   flex-shrink: 0;
   align-self: center;
