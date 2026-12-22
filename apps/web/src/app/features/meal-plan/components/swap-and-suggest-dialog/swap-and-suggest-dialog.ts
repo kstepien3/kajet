@@ -127,8 +127,11 @@ export class SwapAndSuggestDialog {
     return this.#transloco.translate(this.#dialogMessages.currently, { kcal: this.fmt()(kcal) });
   });
 
+  /** Retarget options belong to Lighter mode only; the Swap callout shows no `<select>`. */
   protected readonly lighterTargets = computed<readonly LighterTargetOption[]>(() =>
-    this.#lighterViewModel().targetOptions(this.#mealPlanStore.dayEntries(this.planDate()))
+    this.mode() === 'lighter'
+      ? this.#lighterViewModel().targetOptions(this.#mealPlanStore.dayEntries(this.planDate()))
+      : []
   );
 
   protected readonly emptyStateText = computed<string | null>(() => {
