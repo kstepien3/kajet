@@ -1,6 +1,7 @@
 import { marker } from '@jsverse/transloco-keys-manager/marker';
 import type { LighterSwapCandidate, MealPlanEntryResponse } from '@kajet/shared-contracts';
 
+import { qualifiesAsLighterTarget } from '../../models/meal-plan-entry-eligibility';
 import type {
   LighterTargetOption,
   LighterViewModel,
@@ -24,22 +25,14 @@ const LIGHTER_MESSAGES = {
 } as const;
 
 /**
- * Entries eligible as lighter-swap retarget options: owned Recipe entries of the day that
- * are not eating-out and carry computed macros (Quick entries and Compound Meals have no
- * per-portion swap semantics here).
- */
-function qualifiesAsTarget(entry: MealPlanEntryResponse): boolean {
-  return !entry.eatingOut && entry.entryKind === 'recipe' && entry.recipeId !== null && entry.computedMacros !== null;
-}
-
-/**
  * Builds the lighter-mode presentation API on top of the dialog's services: candidates are
  * always re-sorted by calorie savings (the server sorts too, but the dialog must not depend
  * on it), the self-reduction row carries the '(1 portion)' cue, and every kcal string is
- * `null` in Simple Mode (Parents Test).
+ * `null` in Simple Mode (Parents Test). Retarget eligibility is the shared spec #71 decision-2
+ * rule (`qualifiesAsLighterTarget`).
  */
 export function createLighterViewModel(deps: LighterViewModelDeps): LighterViewModel {
-  const { translate, isMacroMode, formatNumber, timeText, slotLabel, entryTitle } = deps;
+  const { translate, isMacroMode, formatNumber, timeText, kcalText, slotLabel, entryTitle } = deps;
 
   const rowId = (candidate: LighterSwapCandidate): string =>
     candidate.kind === 'self_reduction' ? 'self_reduction' : candidate.recipeId;
@@ -50,7 +43,7 @@ export function createLighterViewModel(deps: LighterViewModelDeps): LighterViewM
     title: candidate.title,
     titleSuffix: candidate.kind === 'self_reduction' ? translate(LIGHTER_MESSAGES.onePortion) : null,
     timeText: timeText(candidate.totalTimeMinutes),
-    kcalText: isMacroMode() ? `${formatNumber(candidate.kcal)} ${translate('MACROS.KCAL_UNIT')}` : null,
+    kcalText: isMacroMode() ? kcalText(candidate.kcal) : null,
     cueText: null,
     savingsText: isMacroMode()
       ? translate(LIGHTER_MESSAGES.savings, { kcal: formatNumber(candidate.kcalSaved) })
@@ -86,6 +79,6 @@ export function createLighterViewModel(deps: LighterViewModelDeps): LighterViewM
     replacingLabel: slot => translate(LIGHTER_MESSAGES.replacing, { slot: slotLabel(slot) }),
 
     targetOptions: (entries): readonly LighterTargetOption[] =>
-      entries.filter(qualifiesAsTarget).map(entry => ({ entryId: entry.id, label: buildTargetLabel(entry) })),
+      entries.filter(qualifiesAsLighterTarget).map(entry => ({ entryId: entry.id, label: buildTargetLabel(entry) })),
   };
 }
