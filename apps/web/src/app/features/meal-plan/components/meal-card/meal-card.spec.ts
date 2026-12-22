@@ -10,6 +10,7 @@ import { AuthStore, createMockUserProfile } from '@/core';
 import { AudioCueService } from '@/features/cooking';
 import { createMockRecipe } from '@/features/recipes/testing/mock-recipe';
 
+import { SwapAndSuggestDialogService } from '../../services/swap-and-suggest-dialog.service';
 import { MealPlanStore } from '../../store/meal-plan.store';
 import { createMockDeletedRecipeEntry, createMockMealPlanEntry } from '../../testing/mock-meal-plan-entry';
 import { MealCard } from './meal-card';
@@ -17,11 +18,18 @@ import { MealCard } from './meal-card';
 describe('MealCard', () => {
   const recipe = createMockRecipe({ title: 'Shakshuka with Feta', baseServings: 2 });
   const entry = createMockMealPlanEntry({ recipeId: recipe.id, cookPortions: 2, eatPortions: 1 });
+  const openSwap = vi.fn();
 
   async function setup(profileOverrides?: Partial<UserProfile>, entryOverrides = {}) {
+    openSwap.mockReset();
     await TestBed.configureTestingModule({
       imports: [MealCard],
-      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        { provide: SwapAndSuggestDialogService, useValue: { openSwap } },
+      ],
     }).compileComponents();
 
     const authStore = TestBed.inject(AuthStore);
@@ -126,6 +134,48 @@ describe('MealCard', () => {
     expect(el.querySelector('[data-testid="meal-card-eating-out-note"]')).not.toBeNull();
     expect(el.querySelector('[data-testid="meal-cook-value"]')).toBeNull();
     expect(el.querySelector<HTMLButtonElement>('[data-testid="meal-card-cook"]')?.disabled).toBe(true);
+    httpTesting.verify();
+  });
+
+  it('should render a Swap button beside Cook in Simple Mode', async () => {
+    const { el } = await setup({ appMode: 'simple' });
+    expect(el.querySelector('[data-testid="meal-card-swap"]')).not.toBeNull();
+  });
+
+  it('should render a Swap button beside Cook in Macro Mode', async () => {
+    const { el } = await setup({ appMode: 'macro' });
+    expect(el.querySelector('[data-testid="meal-card-swap"]')).not.toBeNull();
+  });
+
+  it('should open swap mode with the plan date, entry id, and slot', async () => {
+    const { el, fixture, httpTesting } = await setup({ appMode: 'macro' });
+
+    el.querySelector<HTMLButtonElement>('[data-testid="meal-card-swap"]')?.click();
+    await fixture.whenStable();
+
+    expect(openSwap).toHaveBeenCalledWith('2026-12-14', entry.id, entry.slot);
+    httpTesting.verify();
+  });
+
+  it('should keep Swap enabled on Eating Out cards', async () => {
+    const { el, fixture, httpTesting } = await setup({ appMode: 'macro' }, { eatingOut: true });
+    const swapButton = el.querySelector<HTMLButtonElement>('[data-testid="meal-card-swap"]');
+
+    expect(swapButton).not.toBeNull();
+    expect(swapButton?.disabled).toBe(false);
+
+    swapButton?.click();
+    await fixture.whenStable();
+
+    expect(openSwap).toHaveBeenCalledWith('2026-12-14', entry.id, entry.slot);
+    httpTesting.verify();
+  });
+
+  it('should not render Swap on deleted-recipe history rows', async () => {
+    const deleted = createMockDeletedRecipeEntry();
+    const { el, httpTesting } = await setup({ appMode: 'macro' }, { ...deleted });
+
+    expect(el.querySelector('[data-testid="meal-card-swap"]')).toBeNull();
     httpTesting.verify();
   });
 

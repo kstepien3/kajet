@@ -25,19 +25,34 @@
       <span class="slot-empty-message">
         {{ 'MEAL_PLAN.SLOT_EMPTY' | transloco: { slot: slotNameLower() } }}
       </span>
-      <button
-        class="slot-empty-add"
-        color="neutral"
-        data-testid="slot-empty-add-meal"
-        size="lg"
-        type="button"
-        variant="outline"
-        zen-button
-        (click)="addMeal.emit(slot())"
-      >
-        <zen-icon [icon]="plusIcon" [size]="16" />
-        <span>{{ 'MEAL_PLAN.ADD_MEAL' | transloco }}</span>
-      </button>
+      <div class="slot-empty-actions">
+        <button
+          class="slot-empty-add"
+          color="neutral"
+          data-testid="slot-empty-add-meal"
+          size="lg"
+          type="button"
+          variant="outline"
+          zen-button
+          (click)="addMeal.emit(slot())"
+        >
+          <zen-icon [icon]="plusIcon" [size]="16" />
+          <span>{{ 'MEAL_PLAN.ADD_MEAL' | transloco }}</span>
+        </button>
+        <button
+          class="slot-empty-suggest"
+          color="primary"
+          data-testid="slot-empty-suggest"
+          size="lg"
+          type="button"
+          variant="soft"
+          zen-button
+          (click)="suggestSlot()"
+        >
+          <zen-icon [icon]="sparklesIcon" [size]="16" />
+          <span>{{ 'MEAL_PLAN.SUGGEST_SHORT' | transloco }}</span>
+        </button>
+      </div>
     </div>
   } @else {
     <div class="slot-entries">

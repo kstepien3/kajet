@@ -56,6 +56,7 @@ export { default as SearchIcon } from 'lucide-static/icons/search.svg';
 export { default as SettingsIcon } from 'lucide-static/icons/settings.svg';
 export { default as ShareIcon } from 'lucide-static/icons/share.svg';
 export { default as ShoppingBasketIcon } from 'lucide-static/icons/shopping-basket.svg';
+export { default as SparklesIcon } from 'lucide-static/icons/sparkles.svg';
 export { default as StickyNoteIcon } from 'lucide-static/icons/sticky-note.svg';
 export { default as SunIcon } from 'lucide-static/icons/sun.svg';
 export { default as TagIcon } from 'lucide-static/icons/tag.svg';

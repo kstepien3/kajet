@@ -4,8 +4,9 @@ import type { MealPlanEntryResponse, MealSlot, RecipeResponse } from '@kajet/sha
 import { MEAL_SLOT_META } from '@shared/components';
 import { ZenButton } from '@ui/button';
 import { ZenIcon } from '@ui/icon';
-import { PlusIcon } from '@ui/icon/icons';
+import { PlusIcon, SparklesIcon } from '@ui/icon/icons';
 
+import { SwapAndSuggestDialogService } from '../../services/swap-and-suggest-dialog.service';
 import { CompoundMealCard } from '../compound-meal-card/compound-meal-card';
 import { MealCard } from '../meal-card/meal-card';
 import { QuickKcalCard } from '../quick-kcal-card/quick-kcal-card';
@@ -34,6 +35,7 @@ export class MealSlotSection {
   readonly addMeal = output<MealSlot>();
 
   protected readonly plusIcon = PlusIcon;
+  protected readonly sparklesIcon = SparklesIcon;
 
   protected readonly slotMeta = computed(() => MEAL_SLOT_META[this.slot()]);
 
@@ -53,4 +55,10 @@ export class MealSlotSection {
   );
 
   readonly #transloco = inject(TranslocoService);
+  readonly #swapAndSuggest = inject(SwapAndSuggestDialogService);
+
+  /** Slice 5B slot suggestion (issue #73): available in both Simple Mode and Macro Mode. */
+  protected suggestSlot(): void {
+    this.#swapAndSuggest.openSlotSuggestions(this.planDate(), this.slot());
+  }
 }

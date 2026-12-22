@@ -3,8 +3,10 @@ import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import type { MealPlanEntryResponse } from '@kajet/shared-contracts';
+import { vi } from 'vitest';
 
-import { createMockMealPlanEntry } from '../../testing/mock-meal-plan-entry';
+import { SwapAndSuggestDialogService } from '../../services/swap-and-suggest-dialog.service';
+import { createMockCompoundEntry, createMockMealPlanEntry } from '../../testing/mock-meal-plan-entry';
 import { MacroFooter } from './macro-footer';
 import type { MacroFooterGoals } from './macro-footer.types';
 
@@ -22,16 +24,30 @@ function quickEntry(overrides: Partial<MealPlanEntryResponse> = {}): MealPlanEnt
 }
 
 describe('MacroFooter', () => {
-  async function setup(goals: MacroFooterGoals | null = GOALS, entries: readonly MealPlanEntryResponse[] = []) {
+  const openLighter = vi.fn();
+
+  async function setup(
+    goals: MacroFooterGoals | null = GOALS,
+    entries: readonly MealPlanEntryResponse[] = [],
+    options: { isMacroMode?: boolean; planDate?: string } = {}
+  ) {
+    openLighter.mockReset();
     await TestBed.configureTestingModule({
       imports: [MacroFooter],
-      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        { provide: SwapAndSuggestDialogService, useValue: { openLighter } },
+      ],
     }).compileComponents();
 
     const fixture = TestBed.createComponent(MacroFooter);
     fixture.componentRef.setInput('entries', entries);
     fixture.componentRef.setInput('goals', goals);
     fixture.componentRef.setInput('profilePath', '/profile');
+    fixture.componentRef.setInput('isMacroMode', options.isMacroMode ?? true);
+    fixture.componentRef.setInput('planDate', options.planDate ?? '2026-12-14');
     fixture.detectChanges();
     await fixture.whenStable();
 
@@ -111,5 +127,92 @@ describe('MacroFooter', () => {
 
     expect(valueTexts(el)).toEqual(['0/1,850', '0/120g', '0/200g', '0/65g']);
     expect(el.querySelector('[data-testid="macro-footer-macros-note"]')).toBeNull();
+  });
+
+  describe('over-limit lighter trigger', () => {
+    const overGoalDay = (): readonly MealPlanEntryResponse[] => [
+      createMockMealPlanEntry({
+        id: 'aaaaaaa1-0000-4000-8000-000000000001',
+        slot: 'breakfast',
+        computedMacros: { kcal: 390, proteinG: 22, carbsG: 26, fatG: 21 },
+      }),
+      createMockMealPlanEntry({
+        id: 'aaaaaaa1-0000-4000-8000-000000000002',
+        slot: 'supper',
+        computedMacros: { kcal: 900, proteinG: 40, carbsG: 80, fatG: 40 },
+      }),
+      quickEntry(),
+      createMockCompoundEntry({ id: 'aaaaaaa1-0000-4000-8000-000000000003' }),
+    ];
+
+    it('should render both the mobile top bar and the desktop inline button when over goal', async () => {
+      const { el } = await setup(GOALS, overGoalDay());
+
+      const topbar = el.querySelector('[data-testid="macro-footer-lighter-topbar"]');
+      const inline = el.querySelector('[data-testid="macro-footer-lighter-button"]');
+      expect(topbar).not.toBeNull();
+      expect(inline).not.toBeNull();
+      // 390 + 900 + 210 + 559 = 2,059 against a 1,850 goal → +209 over.
+      expect(topbar?.textContent).toContain('+209 kcal over goal');
+      expect(topbar?.textContent).toContain('Suggest lighter');
+      expect(inline?.textContent).toContain('+209 kcal');
+      expect(inline?.textContent).toContain('Lighter');
+    });
+
+    it('should open the lighter dialog targeting the highest-kcal qualifying recipe entry', async () => {
+      const { el, fixture } = await setup(GOALS, overGoalDay(), { planDate: '2026-12-14' });
+
+      el.querySelector<HTMLButtonElement>('[data-testid="macro-footer-lighter-button"]')?.click();
+      await fixture.whenStable();
+
+      expect(openLighter).toHaveBeenCalledWith('2026-12-14', 'aaaaaaa1-0000-4000-8000-000000000002');
+
+      el.querySelector<HTMLButtonElement>('[data-testid="macro-footer-lighter-topbar"]')?.click();
+      await fixture.whenStable();
+
+      expect(openLighter).toHaveBeenLastCalledWith('2026-12-14', 'aaaaaaa1-0000-4000-8000-000000000002');
+    });
+
+    it('should stay hidden in Simple Mode even when the day is over goal', async () => {
+      const { el } = await setup(GOALS, overGoalDay(), { isMacroMode: false });
+
+      expect(el.querySelector('[data-testid="macro-footer-lighter-topbar"]')).toBeNull();
+      expect(el.querySelector('[data-testid="macro-footer-lighter-button"]')).toBeNull();
+    });
+
+    it('should stay hidden while the day is within goal', async () => {
+      const { el } = await setup(GOALS, [quickEntry()]);
+
+      expect(el.querySelector('[data-testid="macro-footer-lighter-topbar"]')).toBeNull();
+      expect(el.querySelector('[data-testid="macro-footer-lighter-button"]')).toBeNull();
+    });
+
+    it('should stay hidden when the daily kcal goal is unset', async () => {
+      const { el } = await setup({ kcal: null, proteinG: 120, carbsG: 200, fatG: 65 }, overGoalDay());
+
+      expect(el.querySelector('[data-testid="macro-footer-lighter-topbar"]')).toBeNull();
+      expect(el.querySelector('[data-testid="macro-footer-lighter-button"]')).toBeNull();
+    });
+
+    it('should stay hidden when only Quick Kcal or Compound entries carry the day', async () => {
+      const { el } = await setup(GOALS, [
+        quickEntry({ computedMacros: { kcal: 2000, proteinG: 20, carbsG: 18, fatG: 7 } }),
+        createMockCompoundEntry(),
+      ]);
+
+      expect(el.querySelector('[data-testid="macro-footer-lighter-topbar"]')).toBeNull();
+      expect(el.querySelector('[data-testid="macro-footer-lighter-button"]')).toBeNull();
+    });
+
+    it('should stay hidden when no active recipe entry carries macros', async () => {
+      const { el } = await setup(GOALS, [
+        quickEntry({ computedMacros: { kcal: 1500, proteinG: 20, carbsG: 18, fatG: 7 } }),
+        createMockMealPlanEntry({ id: 'aaaaaaa1-0000-4000-8000-000000000004', eatingOut: true }),
+        createMockMealPlanEntry({ id: 'aaaaaaa1-0000-4000-8000-000000000005', computedMacros: null }),
+      ]);
+
+      expect(el.querySelector('[data-testid="macro-footer-lighter-topbar"]')).toBeNull();
+      expect(el.querySelector('[data-testid="macro-footer-lighter-button"]')).toBeNull();
+    });
   });
 });
