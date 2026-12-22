@@ -18,7 +18,7 @@ import { isoWeekStartString } from '../models/meal-plan-date';
 import type { MealPlansApiService } from '../services/meal-plans-api.service';
 import { createEntryPatchMachine } from './meal-plan.store.optimistic';
 import { createAddQuickMeal, createUpdateQuickMacros } from './meal-plan.store.quick.methods';
-import { createSwapEntry } from './meal-plan.store.swap.methods';
+import { createDialogPickActions } from './meal-plan.store.swap.methods';
 import type {
   EntryPatchMachine,
   MealPlanAddCompoundParams,
@@ -390,7 +390,7 @@ export function createMealPlanMethods(deps: {
     addCompoundMeal: createAddCompoundMeal({ sources, mealPlansApi, toast, transloco, machine }),
     addQuickMeal: createAddQuickMeal({ sources, mealPlansApi, toast, transloco, machine }),
     updateCompoundMeal: createUpdateCompoundMeal({ sources, mealPlansApi, toast, transloco, machine, replaceEntry }),
-    swapEntry: createSwapEntry({ sources, mealPlansApi, toast, transloco, machine, replaceEntry }),
+    ...createDialogPickActions({ sources, mealPlansApi, toast, transloco, machine, replaceEntry }),
     updateQuickMacros: createUpdateQuickMacros({ sources, mealPlansApi, toast, transloco, machine, replaceEntry }),
     stepComponentGrams: createGramStepper({ sources, machine }),
     removeEntry: id => removeEntry(id),

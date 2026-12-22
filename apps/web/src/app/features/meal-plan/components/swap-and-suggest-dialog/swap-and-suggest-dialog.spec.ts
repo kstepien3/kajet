@@ -1,6 +1,5 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 import type { MealSlot, SlotSuggestionItem, SlotSuggestionResponse } from '@kajet/shared-contracts';
 import { ZEN_DIALOG_REF, ZenDialogRef } from '@ui/dialog';
@@ -11,13 +10,8 @@ import { AuthStore, createMockUserProfile } from '@/core';
 import { createMockRecipe } from '@/features/recipes/testing/mock-recipe';
 
 import { createMockMealPlanEntry } from '../../testing/mock-meal-plan-entry';
+import { click, type DialogFixture, rows } from '../../testing/swap-suggest-dialog-dom';
 import { SwapAndSuggestDialog } from './swap-and-suggest-dialog';
-
-interface DialogFixture {
-  readonly fixture: ComponentFixture<SwapAndSuggestDialog>;
-  readonly el: HTMLElement;
-  readonly httpTesting: HttpTestingController;
-}
 
 describe('SwapAndSuggestDialog', () => {
   const closeSpy = vi.fn();
@@ -88,16 +82,6 @@ describe('SwapAndSuggestDialog', () => {
 
   function expectSuggestionsGet(httpTesting: HttpTestingController) {
     return httpTesting.expectOne(req => req.method === 'GET' && req.url === '/api/meal-plans/suggestions/slot');
-  }
-
-  function rows(el: HTMLElement): NodeListOf<Element> {
-    return el.querySelectorAll('[data-testid="swap-suggest-row"]');
-  }
-
-  function click(el: HTMLElement, testId: string, index = 0): void {
-    const button = el.querySelectorAll<HTMLButtonElement>(`[data-testid="${testId}"]`)[index];
-    expect(button).toBeDefined();
-    button?.click();
   }
 
   afterEach(() => {
@@ -198,6 +182,32 @@ describe('SwapAndSuggestDialog', () => {
     await settle(context);
 
     expect(closeSpy).toHaveBeenCalled();
+    httpTesting.verify();
+  });
+
+  it('should keep the newest seed results when older Shuffle responses land late', async () => {
+    const context = await setup({ mode: 'slot' });
+    const { el, httpTesting } = context;
+
+    const first = expectSuggestionsGet(httpTesting);
+    expect(first.request.params.get('seed')).toBe('0');
+    click(el, 'swap-suggest-shuffle');
+    await settle(context);
+    const second = expectSuggestionsGet(httpTesting);
+    expect(second.request.params.get('seed')).toBe('1');
+    click(el, 'swap-suggest-shuffle');
+    await settle(context);
+    const third = expectSuggestionsGet(httpTesting);
+    expect(third.request.params.get('seed')).toBe('2');
+
+    third.flush(slotResponse([slotItem({ title: 'Newest pick' })]));
+    await settle(context);
+    second.flush(slotResponse([slotItem({ title: 'Stale middle' })]));
+    first.flush(slotResponse([slotItem({ title: 'Stale first' })]));
+    await settle(context);
+
+    expect(rows(el).length).toBe(1);
+    expect(rows(el)[0]?.textContent).toContain('Newest pick');
     httpTesting.verify();
   });
 

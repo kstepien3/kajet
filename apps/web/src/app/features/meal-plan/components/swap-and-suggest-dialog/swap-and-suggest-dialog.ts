@@ -89,9 +89,11 @@ export class SwapAndSuggestDialog {
     this.#lighterViewModel().rows(this.lighterSwaps())
   );
 
-  protected readonly candidateRows = computed<readonly SuggestionRowModel[]>(() =>
-    this.mode() === 'swap' ? this.swapRows() : this.lighterRows()
-  );
+  protected readonly candidateRows = computed<readonly SuggestionRowModel[]>(() => {
+    if (this.mode() === 'slot') return this.slotRows();
+    if (this.mode() === 'swap') return this.swapRows();
+    return this.lighterRows();
+  });
 
   protected readonly calloutVisible = computed(() =>
     this.mode() === 'swap' ? this.#targetEntry() !== null : this.mode() === 'lighter' && this.lighterSwaps() !== null
@@ -135,11 +137,14 @@ export class SwapAndSuggestDialog {
   );
 
   protected readonly emptyStateText = computed<string | null>(() => {
+    if (this.mode() === 'slot') {
+      return this.slotRows().length === 0 ? this.#transloco.translate('MEAL_PLAN.NO_RECIPES') : null;
+    }
     if (this.mode() === 'swap') {
       return this.swapRows().length === 0 ? this.#transloco.translate('MEAL_PLAN.NO_RECIPES') : null;
     }
     const swaps = this.lighterSwaps();
-    if (this.mode() === 'lighter' && swaps !== null && swaps.candidates.length === 0) {
+    if (swaps !== null && swaps.candidates.length === 0) {
       return this.#transloco.translate('MEAL_PLAN.LIGHTER_EMPTY');
     }
     return null;
@@ -169,6 +174,31 @@ export class SwapAndSuggestDialog {
     recipeLoadFailed: marker('ERRORS.RECIPE_LOAD_FAILED'),
   };
 
+  /**
+   * Memoized so every computed row evaluation reuses one factory closure set (the builders are
+   * pure; only the hooks they borrow from the dialog change when signals do).
+   */
+  readonly #lighterViewModel = computed<LighterViewModel>(() =>
+    createLighterViewModel({
+      translate: (key, params) => this.#transloco.translate(key, params),
+      isMacroMode: () => this.isMacroMode(),
+      formatNumber: value => this.fmt()(value),
+      timeText: minutes => this.#timeText(minutes),
+      kcalText: kcal => this.#kcalText(kcal),
+      slotLabel: slot => this.#transloco.translate(MEAL_SLOT_META[slot].labelKey),
+      entryTitle: entry => this.#entryTitle(entry),
+    })
+  );
+
+  readonly #rowViewModel = computed<RowViewModel>(() =>
+    createRowViewModel({
+      translate: (key, params) => this.#transloco.translate(key, params),
+      isMacroMode: () => this.isMacroMode(),
+      timeText: minutes => this.#timeText(minutes),
+      kcalText: kcal => this.#kcalText(kcal),
+    })
+  );
+
   constructor() {
     /**
      * Inputs land via `options.inputs` after the constructor, so every fetch is driven by an
@@ -189,30 +219,15 @@ export class SwapAndSuggestDialog {
     this.seed.update(current => current + 1);
   }
 
-  /** Resolves the picked suggestion to a full Recipe, then adds it via the store. */
-  protected pickSlotSuggestion(rowId: string): void {
-    const slot = this.slot();
-    if (!slot) return;
-    this.#recipesApi.getById(rowId).subscribe({
-      next: recipe => {
-        this.#mealPlanStore.addRecipeMeal({
-          planDate: this.planDate(),
-          slot,
-          recipe,
-          onSuccess: () => this.#dialogRef.close(),
-        });
-      },
-      error: () => this.#toast.error(this.#transloco.translate(this.#errorMessages.recipeLoadFailed)),
-    });
-  }
-
   /** Retargets the lighter swap to another qualifying entry without closing the dialog. */
   protected retargetLighter(entryId: string): void {
     this.activeEntryId.set(entryId);
   }
 
+  /** Routes the picked suggestion by mode: Slot Suggestion, Swap, or Lighter Swap pick. */
   protected pickCandidate(rowId: string): void {
-    if (this.mode() === 'swap') this.#pickSwapCandidate(rowId);
+    if (this.mode() === 'slot') this.#pickSlotSuggestion(rowId);
+    else if (this.mode() === 'swap') this.#pickSwapCandidate(rowId);
     else if (this.mode() === 'lighter') this.#pickLighterCandidate(rowId);
   }
 
@@ -230,10 +245,12 @@ export class SwapAndSuggestDialog {
       .getSlotSuggestions({ date, slot, limit: this.#slotSuggestionLimit, seed: currentSeed })
       .subscribe({
         next: response => {
+          if (this.seed() !== currentSeed) return; // a newer Shuffle superseded this response
           this.slotItems.set(response.items);
           this.isLoading.set(false);
         },
         error: () => {
+          if (this.seed() !== currentSeed) return;
           this.slotItems.set([]);
           this.isLoading.set(false);
         },
@@ -326,9 +343,10 @@ export class SwapAndSuggestDialog {
     const candidate = swaps.candidates.find(item => viewModel.rowId(item) === rowId);
     if (!candidate) return;
     if (candidate.kind === 'self_reduction') {
-      // Reset to exactly one portion of the same Recipe; `setEatUnit` has no success callback,
-      // so the dialog closes optimistically (the debounced PATCH surfaces failures as a toast).
-      this.#mealPlanStore.setEatUnit(entryId, 'portion', 1);
+      // Reset to exactly one portion of the same Recipe. `resetEatToPortion` cancels any pending
+      // stepper PATCH first (the swap contract) and surfaces PATCH failures as a rollback toast,
+      // so the dialog can close optimistically.
+      this.#mealPlanStore.resetEatToPortion(entryId);
       this.#dialogRef.close();
       return;
     }
@@ -340,23 +358,20 @@ export class SwapAndSuggestDialog {
     });
   }
 
-  #lighterViewModel(): LighterViewModel {
-    return createLighterViewModel({
-      translate: (key, params) => this.#transloco.translate(key, params),
-      isMacroMode: () => this.isMacroMode(),
-      formatNumber: value => this.fmt()(value),
-      timeText: minutes => this.#timeText(minutes),
-      slotLabel: slot => this.#transloco.translate(MEAL_SLOT_META[slot].labelKey),
-      entryTitle: entry => this.#entryTitle(entry),
-    });
-  }
-
-  #rowViewModel(): RowViewModel {
-    return createRowViewModel({
-      translate: (key, params) => this.#transloco.translate(key, params),
-      isMacroMode: () => this.isMacroMode(),
-      timeText: minutes => this.#timeText(minutes),
-      kcalText: kcal => this.#kcalText(kcal),
+  /** Resolves the picked suggestion to a full Recipe, then adds it via the store. */
+  #pickSlotSuggestion(rowId: string): void {
+    const slot = this.slot();
+    if (!slot) return;
+    this.#recipesApi.getById(rowId).subscribe({
+      next: recipe => {
+        this.#mealPlanStore.addRecipeMeal({
+          planDate: this.planDate(),
+          slot,
+          recipe,
+          onSuccess: () => this.#dialogRef.close(),
+        });
+      },
+      error: () => this.#toast.error(this.#transloco.translate(this.#errorMessages.recipeLoadFailed)),
     });
   }
 

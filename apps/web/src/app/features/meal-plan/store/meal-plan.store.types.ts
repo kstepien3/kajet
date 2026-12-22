@@ -122,6 +122,12 @@ export interface MealPlanMethods {
   addQuickMeal: (params: MealPlanAddQuickParams) => void;
   updateCompoundMeal: (params: MealPlanUpdateCompoundParams) => void;
   swapEntry: (params: MealPlanSwapEntryParams) => void;
+  /**
+   * Resets an entry to exactly one `portion` of Eat Portions (the Lighter Swap self-reduction
+   * pick): cancels any pending stepper PATCH first, PATCHes immediately, and rolls back with a
+   * toast on failure — the same contract as `swapEntry`.
+   */
+  resetEatToPortion: (id: string) => void;
   updateQuickMacros: (
     id: string,
     quickMacros: MacroProfile,
