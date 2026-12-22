@@ -7,21 +7,22 @@ import { SwapAndSuggestDialogService } from './swap-and-suggest-dialog.service';
 
 describe('SwapAndSuggestDialogService', () => {
   const openSpy = vi.fn();
-  let service: SwapAndSuggestDialogService;
 
-  beforeEach(() => {
+  function setup(): SwapAndSuggestDialogService {
     openSpy.mockClear();
     TestBed.configureTestingModule({
       providers: [{ provide: ZenDialogService, useValue: { open: openSpy } }],
     });
-    service = TestBed.inject(SwapAndSuggestDialogService);
-  });
+    return TestBed.inject(SwapAndSuggestDialogService);
+  }
 
   afterEach(() => {
     TestBed.resetTestingModule();
   });
 
   it('should open slot mode with the localized slot header', () => {
+    const service = setup();
+
     service.openSlotSuggestions('2026-12-14', 'lunch_dinner');
 
     expect(openSpy).toHaveBeenCalledWith(SwapAndSuggestDialog, {
@@ -33,6 +34,8 @@ describe('SwapAndSuggestDialogService', () => {
   });
 
   it('should open swap mode with the replaced entry and its slot', () => {
+    const service = setup();
+
     service.openSwap('2026-12-14', '22222222-2222-4222-8222-222222222222', 'supper');
 
     expect(openSpy).toHaveBeenCalledWith(SwapAndSuggestDialog, {
@@ -49,6 +52,8 @@ describe('SwapAndSuggestDialogService', () => {
   });
 
   it('should open lighter mode without a slot', () => {
+    const service = setup();
+
     service.openLighter('2026-12-14', '22222222-2222-4222-8222-222222222223');
 
     expect(openSpy).toHaveBeenCalledWith(SwapAndSuggestDialog, {
