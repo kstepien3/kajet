@@ -1,6 +1,5 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 import type { MealPlanEntryResponse } from '@kajet/shared-contracts';
 import { ZEN_DIALOG_REF, ZenDialogRef } from '@ui/dialog';
@@ -12,6 +11,7 @@ import { createMockRecipe } from '@/features/recipes/testing/mock-recipe';
 
 import { MealPlanStore } from '../../store/meal-plan.store';
 import { createMockCompoundEntry, createMockMealPlanEntry } from '../../testing/mock-meal-plan-entry';
+import { click, type DialogFixture, rows } from '../../testing/swap-suggest-dialog-dom';
 import { SwapAndSuggestDialog } from './swap-and-suggest-dialog';
 
 describe('SwapAndSuggestDialog swap mode', () => {
@@ -43,12 +43,6 @@ describe('SwapAndSuggestDialog swap mode', () => {
     perPortionMacrosOverride: null,
   });
   const ownedRecipes = [currentRecipe, slotMatchRecipe, offSlotRecipe];
-
-  interface DialogFixture {
-    readonly fixture: ComponentFixture<SwapAndSuggestDialog>;
-    readonly el: HTMLElement;
-    readonly httpTesting: HttpTestingController;
-  }
 
   /** Opens the dialog in swap mode with the planner day and owned-recipe pool seeded. */
   async function setupSwap(
@@ -88,16 +82,6 @@ describe('SwapAndSuggestDialog swap mode', () => {
     await fixture.whenStable();
 
     return { fixture, el: fixture.nativeElement as HTMLElement, httpTesting };
-  }
-
-  function rows(el: HTMLElement): NodeListOf<Element> {
-    return el.querySelectorAll('[data-testid="swap-suggest-row"]');
-  }
-
-  function click(el: HTMLElement, testId: string, index = 0): void {
-    const button = el.querySelectorAll<HTMLButtonElement>(`[data-testid="${testId}"]`)[index];
-    expect(button).toBeDefined();
-    button?.click();
   }
 
   function recipeEntry(): MealPlanEntryResponse {

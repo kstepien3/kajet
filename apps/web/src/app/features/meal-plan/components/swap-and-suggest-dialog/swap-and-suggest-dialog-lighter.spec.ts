@@ -1,6 +1,5 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 import type {
   LighterSwapCandidate,
@@ -17,6 +16,7 @@ import { createMockRecipe } from '@/features/recipes/testing/mock-recipe';
 
 import { MealPlanStore } from '../../store/meal-plan.store';
 import { createMockMealPlanEntry } from '../../testing/mock-meal-plan-entry';
+import { click, type DialogFixture, rows } from '../../testing/swap-suggest-dialog-dom';
 import { SwapAndSuggestDialog } from './swap-and-suggest-dialog';
 
 describe('SwapAndSuggestDialog lighter mode', () => {
@@ -157,12 +157,6 @@ describe('SwapAndSuggestDialog lighter mode', () => {
     });
   }
 
-  interface DialogFixture {
-    readonly fixture: ComponentFixture<SwapAndSuggestDialog>;
-    readonly el: HTMLElement;
-    readonly httpTesting: HttpTestingController;
-  }
-
   interface LighterSetupOptions {
     readonly macroMode?: boolean;
     readonly entries?: readonly MealPlanEntryResponse[];
@@ -218,16 +212,6 @@ describe('SwapAndSuggestDialog lighter mode', () => {
         req.url === '/api/meal-plans/suggestions/lighter' &&
         req.params.get('entryId') === entryId
     );
-  }
-
-  function rows(el: HTMLElement): NodeListOf<Element> {
-    return el.querySelectorAll('[data-testid="swap-suggest-row"]');
-  }
-
-  function click(el: HTMLElement, testId: string, index = 0): void {
-    const button = el.querySelectorAll<HTMLButtonElement>(`[data-testid="${testId}"]`)[index];
-    expect(button).toBeDefined();
-    button?.click();
   }
 
   function selectTarget(el: HTMLElement, entryId: string): void {
@@ -343,21 +327,38 @@ describe('SwapAndSuggestDialog lighter mode', () => {
     httpTesting.verify();
   });
 
-  it('should apply a self_reduction candidate as a 1-portion eat reset', async () => {
+  it('should apply a self_reduction candidate as an immediate 1-portion eat reset', async () => {
     const context = await setupLighter();
     const { fixture, el, httpTesting } = context;
 
-    vi.useFakeTimers();
     click(el, 'swap-suggest-row');
+
+    const patch = httpTesting.expectOne(req => req.method === 'PATCH' && req.url === `/api/meal-plans/${E1_ID}`);
+    expect(patch.request.body).toEqual({ eatPortions: 1, eatUnit: 'portion' });
+    patch.flush(createMockMealPlanEntry({ id: E1_ID, recipeId: TARGET_RECIPE_ID, eatPortions: 1, eatUnit: 'portion' }));
+    TestBed.tick();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
     expect(closeSpy).toHaveBeenCalled();
-    vi.advanceTimersByTime(300);
+    httpTesting.verify();
+  });
+
+  it('should cancel a pending stepper PATCH so the self-reduction reset lands alone', async () => {
+    const context = await setupLighter();
+    const { el, httpTesting } = context;
+
+    vi.useFakeTimers();
+    TestBed.inject(MealPlanStore).stepEatPortions(E1_ID, 1);
+    click(el, 'swap-suggest-row');
 
     const patch = httpTesting.expectOne(req => req.method === 'PATCH' && req.url === `/api/meal-plans/${E1_ID}`);
     expect(patch.request.body).toEqual({ eatPortions: 1, eatUnit: 'portion' });
     patch.flush(createMockMealPlanEntry({ id: E1_ID, recipeId: TARGET_RECIPE_ID, eatPortions: 1, eatUnit: 'portion' }));
 
+    vi.advanceTimersByTime(600);
+    expect(httpTesting.match(() => true).length).toBe(0);
     vi.useRealTimers();
-    fixture.detectChanges();
     httpTesting.verify();
   });
 
