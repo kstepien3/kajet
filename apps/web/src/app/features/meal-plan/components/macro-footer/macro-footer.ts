@@ -5,10 +5,9 @@ import { marker } from '@jsverse/transloco-keys-manager/marker';
 import { calculateDailyMacros } from '@kajet/nutrition-engine';
 import type { MealPlanEntryResponse } from '@kajet/shared-contracts';
 import { createMeasureFormatter, injectActiveLocale } from '@shared/components';
-import { ZenBadge } from '@ui/badge';
 import { ZenButton } from '@ui/button';
 import { ZenIcon } from '@ui/icon';
-import { AlertTriangleIcon, ChevronRightIcon } from '@ui/icon/icons';
+import { AlertTriangleIcon, ChevronRightIcon, WheatOffIcon } from '@ui/icon/icons';
 
 import { ProfilePaths } from '@/features/profile/profile.paths';
 
@@ -33,7 +32,7 @@ import type {
  */
 @Component({
   selector: 'app-macro-footer',
-  imports: [TranslocoPipe, RouterLink, ZenBadge, ZenButton, ZenIcon],
+  imports: [TranslocoPipe, RouterLink, ZenButton, ZenIcon],
   templateUrl: './macro-footer.html',
   styleUrl: './macro-footer.scss',
 })
@@ -90,6 +89,7 @@ export class MacroFooter {
 
   protected readonly alertTriangleIcon = AlertTriangleIcon;
   protected readonly chevronRightIcon = ChevronRightIcon;
+  protected readonly wheatOffIcon = WheatOffIcon;
 
   protected readonly locale = injectActiveLocale();
   protected readonly fmt = computed(() => createMeasureFormatter(this.locale()));

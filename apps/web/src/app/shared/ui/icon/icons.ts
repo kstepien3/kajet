@@ -67,5 +67,6 @@ export { default as UtensilsCrossedIcon } from 'lucide-static/icons/utensils-cro
 export { default as VideoIcon } from 'lucide-static/icons/video.svg';
 export { default as Volume2Icon } from 'lucide-static/icons/volume-2.svg';
 export { default as VolumeXIcon } from 'lucide-static/icons/volume-x.svg';
+export { default as WheatOffIcon } from 'lucide-static/icons/wheat-off.svg';
 export { default as XIcon } from 'lucide-static/icons/x.svg';
 export { default as ZapIcon } from 'lucide-static/icons/zap.svg';
