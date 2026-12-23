@@ -1,5 +1,4 @@
 import { Component, computed, inject, input } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { marker } from '@jsverse/transloco-keys-manager/marker';
 import { calculateDailyMacros } from '@kajet/nutrition-engine';
@@ -8,8 +7,6 @@ import { createMeasureFormatter, injectActiveLocale } from '@shared/components';
 import { ZenButton } from '@ui/button';
 import { ZenIcon } from '@ui/icon';
 import { AlertTriangleIcon, ChevronRightIcon, WheatOffIcon } from '@ui/icon/icons';
-
-import { ProfilePaths } from '@/features/profile/profile.paths';
 
 import { qualifiesAsLighterTarget } from '../../models/meal-plan-entry-eligibility';
 import { SwapAndSuggestDialogService } from '../../services/swap-and-suggest-dialog.service';
@@ -21,10 +18,11 @@ import type {
 } from './macro-footer.types';
 
 /**
- * Compact 1-row 4-bar day-totals footer (Kcal, P, C, F) docked inside the shell's
+ * Compact 1-row 4-bar day-totals footer (Kcal, Protein, Fat, Carbs) docked inside the shell's
  * `.shell-dock-slot` on the Meal Plan route in Macro Mode. Renders `val/goal` with
- * `Intl.NumberFormat` and `tabular-nums`; falls back to consumed totals plus a
- * "Set goals" link when daily goals are unset, and notes active meals lacking macros.
+ * `Intl.NumberFormat` and `tabular-nums`; falls back to consumed totals when daily goals
+ * are unset, and notes active meals lacking macros with a check link that scrolls to the
+ * first macro-less card.
  *
  * Slice 5B (issue #73): in Macro Mode over the kcal goal with at least one qualifying
  * Recipe entry, it also exposes the Lighter Swap trigger — a slim full-width top bar on
@@ -32,14 +30,13 @@ import type {
  */
 @Component({
   selector: 'app-macro-footer',
-  imports: [TranslocoPipe, RouterLink, ZenButton, ZenIcon],
+  imports: [TranslocoPipe, ZenButton, ZenIcon],
   templateUrl: './macro-footer.html',
   styleUrl: './macro-footer.scss',
 })
 export class MacroFooter {
   readonly entries = input.required<readonly MealPlanEntryResponse[]>();
   readonly goals = input<MacroFooterGoals | null>(null);
-  readonly profilePath = input(`/${ProfilePaths.ROOT}`);
   /** Macro Mode gate for the over-limit trigger (the footer itself only docks in Macro Mode). */
   readonly isMacroMode = input(false);
   /** The selected day's local `YYYY-MM-DD`; the Lighter trigger opens against it. */
@@ -112,6 +109,14 @@ export class MacroFooter {
     this.#swapAndSuggest.openLighter(this.planDate(), trigger.entryId);
   }
 
+  /** Scrolls the docked page to the first meal card whose macros are still missing. */
+  protected revealMissingMacroCard(): void {
+    const card = document
+      .querySelector<HTMLElement>('[data-testid="meal-card-macros-unavailable"]')
+      ?.closest<HTMLElement>('.meal-card');
+    card?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+  }
+
   #buildBars(): readonly MacroFooterBar[] {
     const totals = this.totals();
     const goals = this.goals();
@@ -122,7 +127,6 @@ export class MacroFooter {
       {
         id: 'kcal',
         labelKey: this.#labelKeys.kcal,
-        shortLabelKey: this.#labelKeys.kcal,
         value: totals.kcal,
         goal: goals?.kcal ?? null,
         unit: '',
@@ -130,25 +134,22 @@ export class MacroFooter {
       {
         id: 'protein',
         labelKey: this.#labelKeys.protein,
-        shortLabelKey: 'MACROS.PROTEIN_SHORT',
         value: totals.proteinG,
         goal: goals?.proteinG ?? null,
         unit: gramUnit,
       },
       {
-        id: 'carbs',
-        labelKey: this.#labelKeys.carbs,
-        shortLabelKey: 'MACROS.CARBS_SHORT',
-        value: totals.carbsG,
-        goal: goals?.carbsG ?? null,
+        id: 'fat',
+        labelKey: this.#labelKeys.fat,
+        value: totals.fatG,
+        goal: goals?.fatG ?? null,
         unit: gramUnit,
       },
       {
-        id: 'fat',
-        labelKey: this.#labelKeys.fat,
-        shortLabelKey: 'MACROS.FAT_SHORT',
-        value: totals.fatG,
-        goal: goals?.fatG ?? null,
+        id: 'carbs',
+        labelKey: this.#labelKeys.carbs,
+        value: totals.carbsG,
+        goal: goals?.carbsG ?? null,
         unit: gramUnit,
       },
     ];
@@ -157,11 +158,11 @@ export class MacroFooter {
   }
 
   #buildBar(descriptor: MacroFooterDescriptor, format: (value: number) => string): MacroFooterBar {
-    const { id, labelKey, shortLabelKey, value, goal, unit } = descriptor;
+    const { id, labelKey, value, goal, unit } = descriptor;
     const valueText = goal === null ? `${format(value)}${unit}` : `${format(value)}/${format(goal)}${unit}`;
     const hasGoal = goal !== null;
     const fillPercent = goal !== null && goal > 0 ? Math.min(100, Math.round((value / goal) * 100)) : 0;
-    return { id, labelKey, shortLabelKey, valueText, hasGoal, fillPercent, isOver: goal !== null && value > goal };
+    return { id, labelKey, valueText, hasGoal, fillPercent, isOver: goal !== null && value > goal };
   }
 
   /** The highest-kcal qualifying active Recipe entry (prototype v1/v2 `heaviestMeal`). */
