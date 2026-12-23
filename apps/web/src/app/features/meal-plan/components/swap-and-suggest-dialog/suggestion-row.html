@@ -1,0 +1,41 @@
+<button
+  class="suggestion-row"
+  data-testid="swap-suggest-row"
+  size="lg"
+  type="button"
+  variant="outline"
+  zen-button
+  (click)="picked.emit()"
+>
+  <app-recipe-photo class="row-photo" [imageUrl]="row().imageUrl" [title]="row().title" />
+  <span class="row-main">
+    <span class="row-title">
+      <span>{{ row().title }}</span>
+      @if (row().titleSuffix) {
+        <span class="row-title-suffix">{{ row().titleSuffix }}</span>
+      }
+    </span>
+    <span class="row-meta">
+      @if (row().timeText) {
+        <span class="row-time">
+          <zen-icon [icon]="clockIcon" [size]="14" />
+          {{ row().timeText }}
+        </span>
+      }
+      @if (row().kcalText) {
+        <span class="row-kcal">{{ row().kcalText }}</span>
+      }
+      @if (row().savingsText) {
+        <span class="row-savings" data-testid="swap-suggest-savings" [class.is-fits-goal]="row().fitsDailyGoal">
+          {{ row().savingsText }}
+        </span>
+      }
+      @if (row().cueText) {
+        <span class="row-cue">{{ row().cueText }}</span>
+      }
+    </span>
+  </span>
+  @if (row().actionLabel) {
+    <span class="row-action">{{ row().actionLabel }}</span>
+  }
+</button>

@@ -15,12 +15,22 @@ import {
 import { ZenBadge } from '@ui/badge';
 import { ZenButton } from '@ui/button';
 import { ZenIcon } from '@ui/icon';
-import { ChefHatIcon, ClockIcon, FlameIcon, MinusIcon, PlusIcon, ShoppingBasketIcon, Trash2Icon } from '@ui/icon/icons';
+import {
+  ChefHatIcon,
+  ClockIcon,
+  FlameIcon,
+  MinusIcon,
+  PlusIcon,
+  RefreshCwIcon,
+  ShoppingBasketIcon,
+  Trash2Icon,
+} from '@ui/icon/icons';
 import { ZenSelect } from '@ui/select';
 
 import { AudioCueService, CookingPaths } from '@/features/cooking';
 
 import { MealPlanPaths } from '../../meal-plan.paths';
+import { SwapAndSuggestDialogService } from '../../services/swap-and-suggest-dialog.service';
 import { MealPlanStore } from '../../store/meal-plan.store';
 import { MealMoreMenu } from '../meal-more-menu/meal-more-menu';
 
@@ -56,6 +66,7 @@ export class MealCard {
   protected readonly plusIcon = PlusIcon;
   protected readonly basketIcon = ShoppingBasketIcon;
   protected readonly trashIcon = Trash2Icon;
+  protected readonly refreshCwIcon = RefreshCwIcon;
 
   protected readonly locale = injectActiveLocale();
 
@@ -93,6 +104,7 @@ export class MealCard {
   readonly #router = inject(Router);
   readonly #audioCue = inject(AudioCueService);
   readonly #transloco = inject(TranslocoService);
+  readonly #swapAndSuggest = inject(SwapAndSuggestDialogService);
 
   decreaseCookPortions(): void {
     this.#store.stepCookPortions(this.entry().id, -1);
@@ -142,6 +154,12 @@ export class MealCard {
         returnTo: `/${MealPlanPaths.ROOT}?date=${this.planDate()}`,
       },
     });
+  }
+
+  /** Slice 5B swap (issue #73): offered on Recipe cards, Eating Out ones included. */
+  protected openSwapDialog(): void {
+    const entry = this.entry();
+    this.#swapAndSuggest.openSwap(this.planDate(), entry.id, entry.slot);
   }
 
   #formatCookDisplay(cookPortions: number, formattedCount: string, recipe: RecipeResponse): string {

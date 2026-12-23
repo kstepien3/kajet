@@ -155,6 +155,19 @@
         <zen-icon [icon]="chefHatIcon" [size]="18" />
         <span>{{ 'MEAL_PLAN.COOK' | transloco }}</span>
       </button>
+      <button
+        class="meal-swap-button"
+        color="neutral"
+        data-testid="meal-card-swap"
+        size="lg"
+        type="button"
+        variant="outline"
+        zen-button
+        (click)="openSwapDialog()"
+      >
+        <zen-icon [icon]="refreshCwIcon" [size]="16" />
+        <span>{{ 'MEAL_PLAN.SWAP_SHORT' | transloco }}</span>
+      </button>
     </div>
   }
 </article>

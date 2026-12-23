@@ -3,6 +3,27 @@
   data-testid="macro-footer"
   [attr.aria-label]="'MEAL_PLAN.FOOTER_ARIA_LABEL' | transloco"
 >
+  @if (lighterTrigger()) {
+    <button
+      class="lighter-strip"
+      color="primary"
+      data-testid="macro-footer-lighter-strip"
+      type="button"
+      variant="solid"
+      zen-button
+      (click)="openLighter()"
+    >
+      <span class="lighter-strip-over">
+        <zen-icon [icon]="alertTriangleIcon" [size]="14" />
+        <span>{{ overGoalText() }}</span>
+      </span>
+      <span class="lighter-strip-cta">
+        <span>{{ 'MEAL_PLAN.FOOTER_LIGHTER_CTA' | transloco }}</span>
+        <zen-icon [icon]="chevronRightIcon" [size]="14" />
+      </span>
+    </button>
+  }
+
   <div class="macro-footer-bars">
     @for (bar of bars(); track bar.id) {
       <div
@@ -12,10 +33,7 @@
         [class.is-over]="bar.isOver"
       >
         <div class="bar-labels">
-          <span class="bar-label">
-            <span class="bar-label-short">{{ bar.shortLabelKey | transloco }}</span>
-            <span class="bar-label-full">{{ bar.labelKey | transloco }}</span>
-          </span>
+          <span class="bar-label">{{ bar.labelKey | transloco }}</span>
           <span class="bar-value" data-testid="macro-footer-value" [class.is-over]="bar.isOver">
             {{ bar.valueText }}
           </span>
@@ -29,17 +47,24 @@
     }
   </div>
 
-  @if (hasUnsetGoals()) {
-    <a class="set-goals-link" data-testid="macro-footer-set-goals" [routerLink]="profilePath()">
-      {{ 'MEAL_PLAN.FOOTER_SET_GOALS' | transloco }}
-    </a>
-  }
-
   @if (hasMissingMacros()) {
-    <div class="macros-note-row">
-      <zen-badge class="macros-note" color="neutral" data-testid="macro-footer-macros-note" size="sm" variant="subtle">
+    <button
+      class="macro-footer-meta"
+      color="primary"
+      data-testid="macro-footer-meta"
+      type="button"
+      variant="ghost"
+      zen-button
+      (click)="revealMissingMacroCard()"
+    >
+      <span class="meta-note" data-testid="macro-footer-macros-note">
+        <zen-icon [icon]="wheatOffIcon" [size]="14" />
         {{ 'MEAL_PLAN.FOOTER_MACROS_MISSING' | transloco }}
-      </zen-badge>
-    </div>
+      </span>
+      <span class="meta-cta">
+        {{ 'MEAL_PLAN.FOOTER_CHECK' | transloco }}
+        <zen-icon [icon]="chevronRightIcon" [size]="14" />
+      </span>
+    </button>
   }
 </div>

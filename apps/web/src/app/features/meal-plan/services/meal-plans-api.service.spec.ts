@@ -1,7 +1,12 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import type { CreateMealPlanEntryInput, MealPlanEntryResponse } from '@kajet/shared-contracts';
+import type {
+  CreateMealPlanEntryInput,
+  LighterSwapResponse,
+  MealPlanEntryResponse,
+  SlotSuggestionResponse,
+} from '@kajet/shared-contracts';
 
 import { MealPlansApiService } from './meal-plans-api.service';
 
@@ -109,6 +114,104 @@ describe('MealPlansApiService', () => {
     expect(req.request.method).toBe('POST');
     expect(req.request.body).toEqual({ sourceDate: '2026-12-14', targetDate: '2026-12-15', mode: 'append' });
     req.flush([target]);
+    httpTesting.verify();
+  });
+
+  it('should GET slot suggestions for a date and slot with limit and seed query parameters', () => {
+    const { service, httpTesting } = setup();
+    const response: SlotSuggestionResponse = {
+      planDate: '2026-12-14',
+      slot: 'lunch_dinner',
+      usedFallback: false,
+      items: [
+        {
+          recipeId: '11111111-1111-4111-8111-111111111111',
+          title: 'Shakshuka with Feta',
+          imageUrl: null,
+          totalTimeMinutes: 25,
+          baseServings: 2,
+          matchesSlot: true,
+          alreadyPlannedToday: false,
+          recentlyPlannedDaysAgo: null,
+          macrosPerPortion: { kcal: 390, proteinG: 22, carbsG: 26, fatG: 21 },
+        },
+      ],
+    };
+    let received: SlotSuggestionResponse | undefined;
+
+    service.getSlotSuggestions({ date: '2026-12-14', slot: 'lunch_dinner', limit: 10, seed: 3 }).subscribe(value => {
+      received = value;
+    });
+
+    const req = httpTesting.expectOne(r => r.url === '/api/meal-plans/suggestions/slot');
+    expect(req.request.method).toBe('GET');
+    expect(req.request.params.get('date')).toBe('2026-12-14');
+    expect(req.request.params.get('slot')).toBe('lunch_dinner');
+    expect(req.request.params.get('limit')).toBe('10');
+    expect(req.request.params.get('seed')).toBe('3');
+    req.flush(response);
+
+    expect(received).toEqual(response);
+    httpTesting.verify();
+  });
+
+  it('should GET lighter swap candidates for an entry id', () => {
+    const { service, httpTesting } = setup();
+    const entryId = 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee';
+    const response: LighterSwapResponse = {
+      targetEntryId: entryId,
+      targetSlot: 'lunch_dinner',
+      targetRecipeId: '11111111-1111-4111-8111-111111111111',
+      targetTitle: 'Beef goulash',
+      currentKcal: 620,
+      dailyKcal: 2100,
+      dailyKcalGoal: 2000,
+      overKcal: 100,
+      candidates: [
+        {
+          kind: 'recipe',
+          recipeId: '22222222-2222-4222-8222-222222222222',
+          title: 'Grilled chicken salad',
+          imageUrl: null,
+          totalTimeMinutes: 20,
+          eatPortions: 1,
+          eatUnit: 'portion',
+          kcal: 380,
+          proteinG: 32,
+          carbsG: 18,
+          fatG: 14,
+          kcalSaved: 240,
+          fitsDailyGoal: true,
+        },
+        {
+          kind: 'self_reduction',
+          recipeId: '11111111-1111-4111-8111-111111111111',
+          title: 'Beef goulash',
+          imageUrl: null,
+          totalTimeMinutes: 90,
+          eatPortions: 1,
+          eatUnit: 'portion',
+          kcal: 310,
+          proteinG: 20,
+          carbsG: 30,
+          fatG: 12,
+          kcalSaved: 310,
+          fitsDailyGoal: true,
+        },
+      ],
+    };
+    let received: LighterSwapResponse | undefined;
+
+    service.getLighterSwaps(entryId).subscribe(value => {
+      received = value;
+    });
+
+    const req = httpTesting.expectOne(r => r.url === '/api/meal-plans/suggestions/lighter');
+    expect(req.request.method).toBe('GET');
+    expect(req.request.params.get('entryId')).toBe(entryId);
+    req.flush(response);
+
+    expect(received).toEqual(response);
     httpTesting.verify();
   });
 });
