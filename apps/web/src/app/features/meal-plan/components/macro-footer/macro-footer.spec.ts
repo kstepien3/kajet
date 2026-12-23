@@ -145,53 +145,46 @@ describe('MacroFooter', () => {
       createMockCompoundEntry({ id: 'aaaaaaa1-0000-4000-8000-000000000003' }),
     ];
 
-    it('should render both the mobile top bar and the desktop inline button when over goal', async () => {
+    const strip = (el: HTMLElement): HTMLElement | null =>
+      el.querySelector('[data-testid="macro-footer-lighter-strip"]');
+
+    it('should render the over-limit strip above the bars when over goal', async () => {
       const { el } = await setup(GOALS, overGoalDay());
 
-      const topbar = el.querySelector('[data-testid="macro-footer-lighter-topbar"]');
-      const inline = el.querySelector('[data-testid="macro-footer-lighter-button"]');
-      expect(topbar).not.toBeNull();
-      expect(inline).not.toBeNull();
       // 390 + 900 + 210 + 559 = 2,059 against a 1,850 goal → +209 over.
-      expect(topbar?.textContent).toContain('+209 kcal over goal');
-      expect(topbar?.textContent).toContain('Suggest lighter');
-      expect(inline?.textContent).toContain('+209 kcal');
-      expect(inline?.textContent).toContain('Lighter');
+      expect(strip(el)?.textContent).toContain('+209 kcal over goal');
+      expect(strip(el)?.textContent).toContain('Suggest lighter');
+      // The strip sits above the bars in the stack.
+      const footer = el.querySelector('[data-testid="macro-footer"]')!;
+      const children = [...footer.children] as HTMLElement[];
+      expect(children[0]?.getAttribute('data-testid')).toBe('macro-footer-lighter-strip');
     });
 
     it('should open the lighter dialog targeting the highest-kcal qualifying recipe entry', async () => {
       const { el, fixture } = await setup(GOALS, overGoalDay(), { planDate: '2026-12-14' });
 
-      el.querySelector<HTMLButtonElement>('[data-testid="macro-footer-lighter-button"]')?.click();
+      el.querySelector<HTMLButtonElement>('[data-testid="macro-footer-lighter-strip"]')?.click();
       await fixture.whenStable();
 
       expect(openLighter).toHaveBeenCalledWith('2026-12-14', 'aaaaaaa1-0000-4000-8000-000000000002');
-
-      el.querySelector<HTMLButtonElement>('[data-testid="macro-footer-lighter-topbar"]')?.click();
-      await fixture.whenStable();
-
-      expect(openLighter).toHaveBeenLastCalledWith('2026-12-14', 'aaaaaaa1-0000-4000-8000-000000000002');
     });
 
     it('should stay hidden in Simple Mode even when the day is over goal', async () => {
       const { el } = await setup(GOALS, overGoalDay(), { isMacroMode: false });
 
-      expect(el.querySelector('[data-testid="macro-footer-lighter-topbar"]')).toBeNull();
-      expect(el.querySelector('[data-testid="macro-footer-lighter-button"]')).toBeNull();
+      expect(strip(el)).toBeNull();
     });
 
     it('should stay hidden while the day is within goal', async () => {
       const { el } = await setup(GOALS, [quickEntry()]);
 
-      expect(el.querySelector('[data-testid="macro-footer-lighter-topbar"]')).toBeNull();
-      expect(el.querySelector('[data-testid="macro-footer-lighter-button"]')).toBeNull();
+      expect(strip(el)).toBeNull();
     });
 
     it('should stay hidden when the daily kcal goal is unset', async () => {
       const { el } = await setup({ kcal: null, proteinG: 120, carbsG: 200, fatG: 65 }, overGoalDay());
 
-      expect(el.querySelector('[data-testid="macro-footer-lighter-topbar"]')).toBeNull();
-      expect(el.querySelector('[data-testid="macro-footer-lighter-button"]')).toBeNull();
+      expect(strip(el)).toBeNull();
     });
 
     it('should stay hidden when only Quick Kcal or Compound entries carry the day', async () => {
@@ -200,8 +193,7 @@ describe('MacroFooter', () => {
         createMockCompoundEntry(),
       ]);
 
-      expect(el.querySelector('[data-testid="macro-footer-lighter-topbar"]')).toBeNull();
-      expect(el.querySelector('[data-testid="macro-footer-lighter-button"]')).toBeNull();
+      expect(strip(el)).toBeNull();
     });
 
     it('should stay hidden when no active recipe entry carries macros', async () => {
@@ -211,8 +203,7 @@ describe('MacroFooter', () => {
         createMockMealPlanEntry({ id: 'aaaaaaa1-0000-4000-8000-000000000005', computedMacros: null }),
       ]);
 
-      expect(el.querySelector('[data-testid="macro-footer-lighter-topbar"]')).toBeNull();
-      expect(el.querySelector('[data-testid="macro-footer-lighter-button"]')).toBeNull();
+      expect(strip(el)).toBeNull();
     });
   });
 });
