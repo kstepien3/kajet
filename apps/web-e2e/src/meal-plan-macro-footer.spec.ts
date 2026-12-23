@@ -4,10 +4,7 @@ import { MealPlanPage } from './helpers/meal-plan.page';
 import { addDaysString, formatFullDayHeading, todayLocalString } from './helpers/meal-plan-dates';
 
 test.describe('Kajet Slice 4C - Docked MacroFooter & Cooking Mode round trip', () => {
-  test('should show consumed totals with a Set goals link while daily goals are unset', async ({
-    page,
-    signedInMember,
-  }) => {
+  test('should hide the missing-macros row when every meal has macros', async ({ page, signedInMember }) => {
     void signedInMember;
     // Seed before the planner loads so the day view's recipe map already knows the recipe.
     await createPlannerRecipe(page, plannerRecipePayload('Footer Oats'));
@@ -26,10 +23,9 @@ test.describe('Kajet Slice 4C - Docked MacroFooter & Cooking Mode round trip', (
     await expect(planner.macroBarValue('kcal')).toHaveText('300');
     await expect(planner.macroBarValue('protein')).toHaveText('20g');
 
-    await expect(planner.setGoalsLink).toBeVisible();
-    await expect(planner.setGoalsLink).toHaveText('Set goals');
-    await planner.setGoalsLink.click();
-    await expect(page).toHaveURL(/\/profile$/);
+    // No meal lacks macros, so the note row and its check link stay hidden.
+    await expect(planner.macrosNote).toBeHidden();
+    await expect(planner.checkLink).toBeHidden();
   });
 
   test('should live-update val/goal bars as Quick Kcal entries change and clear on Remove', async ({
@@ -86,6 +82,13 @@ test.describe('Kajet Slice 4C - Docked MacroFooter & Cooking Mode round trip', (
     await expect(card.getByTestId('meal-card-macros-unavailable')).toBeVisible();
     await expect(planner.macrosNote).toBeVisible();
     await expect(planner.macrosNote).toContainText('Some meals have no macros yet');
+    await expect(planner.checkLink).toBeVisible();
+    await expect(planner.checkLink).toContainText('Check');
+
+    // The check link scrolls to the first macro-less card instead of navigating.
+    const urlBefore = page.url();
+    await planner.checkLink.click();
+    await expect(page).toHaveURL(urlBefore);
   });
 
   test('should dock the MacroFooter below the Active Cooking Banner and above the mobile bottom nav', async ({

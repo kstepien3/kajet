@@ -3,7 +3,7 @@
 }
 
 // Docked day-totals footer: three flush bands — the over-limit strip on top, the 1-row
-// 4-bar grid in the middle, and the missing-macros note / Set goals link at the bottom.
+// 4-bar grid in the middle, and the missing-macros note with its check link at the bottom.
 // The card carries no padding or gap so the terracotta strip clips flush to the
 // border-radius and the note row mirrors it on the neutral surface; the same structure
 // renders on every viewport.
@@ -45,8 +45,10 @@
 }
 
 // Middle band: the four metrics in one compact horizontal row with tight vertical
-// padding, so the dock reads identically on phone and desktop.
+// padding, so the dock reads identically on phone and desktop. The band is a size
+// container so the label layout can react to the column width it actually gets.
 .macro-footer-bars {
+  container-type: inline-size;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--space-2);
@@ -61,12 +63,22 @@
 .bar-labels {
   display: flex;
   align-items: baseline;
-  justify-content: space-between;
   gap: var(--space-1);
   margin-bottom: var(--space-1-5);
   font-size: var(--text-2xs);
   font-weight: var(--font-bold);
   line-height: 1;
+  white-space: nowrap;
+}
+
+// When the band's columns are too narrow to fit label+value on one line, every column
+// stacks its label above the value, so the dock never mixes the two label layouts.
+@container (width < 28rem) {
+  .bar-labels {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-0-5);
+  }
 }
 
 .bar-label {
@@ -120,19 +132,23 @@
   background: var(--warning);
 }
 
-// Bottom band: the missing-macros note (left) and the Set goals link (right) share one
-// full-width strip with the exact geometry of the over-limit strip above — same slim
-// height, horizontal padding, font and icon sizing, and space-between layout — on the
-// neutral card surface, separated from the bars by a subtle top divider.
-.macro-footer-meta {
+// Bottom band: the whole missing-macros row is one button, mirroring the over-limit
+// strip above — same slim height, horizontal padding, font and icon sizing, and
+// space-between layout — on the neutral card surface, separated from the bars by a
+// subtle top divider. The paint stays transparent so the surface color never changes.
+.macro-footer .macro-footer-meta {
+  flex-shrink: 0;
   display: flex;
-  align-items: center;
   justify-content: space-between;
+  align-items: center;
   gap: var(--space-2);
+  width: 100%;
   min-height: 1.75rem;
   padding: 0 var(--space-3);
   border-top: 1px solid var(--border);
   font-size: var(--text-xs);
+  border-radius: 0;
+  box-shadow: none;
 }
 
 .meta-note {
@@ -140,19 +156,15 @@
   align-items: center;
   gap: var(--space-1);
   color: var(--muted-foreground);
+  font-weight: normal;
 }
 
-.meta-link {
+.meta-cta {
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
-  color: var(--primary);
+  color: inherit;
   font-weight: var(--font-extrabold);
-  text-decoration: none;
   white-space: nowrap;
-
-  &:hover {
-    text-decoration: underline;
-  }
 }
