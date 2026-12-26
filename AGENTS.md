@@ -24,6 +24,12 @@ Open-source family cookbook, step-by-step cooking assistant, weekly meal planner
 - **The Parents Test:** Applies to `Simple Mode` and shared parent-facing UI (not `Macro Mode`-only surfaces such as `MacroFooter`). `Simple Mode` hides all calories, macros, and nutrition bars; `Macro Mode` reveals them. Follow [`docs/architecture/styling.md`](docs/architecture/styling.md) for touch targets, labels, and theme tokens.
 - **i18n & units:** Support `pl` and `en` from day one, defaulting to metric (`g`, `ml`, `kcal`).
 
+## Code Comments
+
+- **Why, not what:** Only comment non-obvious invariants, edge cases, or browser/API workarounds. Never narrate what the next line does, add section banners (`// ---`), or leave commented-out code.
+- **No HTML/CSS comments:** Do not add comments in `.html` or `.css`/`.scss` files unless documenting a specific browser hack or non-obvious z-index/layout workaround.
+- **Concise TSDoc:** Keep TSDoc on properties/signals to 1–2 sentences. Avoid em-dashes (`—`), parenthetical examples (`(e.g. ...)`), and fragile UI copy references (button labels, banner text) that go stale on redesigns.
+
 ## Tooling
 
 - **Sandboxed Nx runs:** Set `NX_DAEMON=false NX_ISOLATE_PLUGINS=false` to avoid plugin-worker socket timeouts; scope unit-only runs to `nx run-many -t test -p web,api,shared-contracts,nutrition-engine` (`pnpm test` includes `api-e2e:test`, which requires PostgreSQL).
