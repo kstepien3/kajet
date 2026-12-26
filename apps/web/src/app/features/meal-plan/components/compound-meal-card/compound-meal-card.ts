@@ -192,7 +192,6 @@ export class CompoundMealCard {
     }
   }
 
-  /** Slice 5B swap (issue #73): offered on Compound Meal cards, Eating Out ones included. */
   protected openSwapDialog(): void {
     const entry = this.entry();
     this.#swapAndSuggest.openSwap(this.planDate(), entry.id, entry.slot);

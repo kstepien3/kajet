@@ -6,11 +6,6 @@ import { ClockIcon } from '@ui/icon/icons';
 
 import type { SuggestionRowModel } from './swap-and-suggest-dialog.types';
 
-/**
- * One tappable candidate row of the SwapAndSuggestDialog lists (Slot Suggestion, Swap, and
- * Lighter Swap). Purely presentational: the dialog pre-formats every string and applies the
- * Parents Test (Simple Mode receives `null` kcal/savings text).
- */
 @Component({
   selector: 'app-suggestion-row',
   imports: [RecipePhoto, ZenButton, ZenIcon],

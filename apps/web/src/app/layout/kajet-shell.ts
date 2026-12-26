@@ -55,7 +55,6 @@ export default class KajetShell {
 
   readonly selectedDayEntries = computed(() => this.#mealPlanStore.selectedDayEntries());
 
-  /** The docked MacroFooter opens its Lighter dialog against the store's selected day. */
   readonly selectedPlanDate = computed(() => this.#mealPlanStore.selectedDate() ?? '');
 
   readonly activeCookingBanner = computed<ActiveCookingBannerView | null>(() => {

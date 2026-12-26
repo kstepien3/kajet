@@ -32,13 +32,6 @@ import type {
   SwapAndSuggestMode,
 } from './swap-and-suggest-dialog.types';
 
-/**
- * Smart Suggestions dialog (Slice 5B, issue #73) in three modes: `'slot'` ranks Slot
- * Suggestions for one empty Meal Slot (seeded `Shuffle`), `'swap'` offers owned Recipe
- * alternatives for a replaced entry, and `'lighter'` lists strictly lower-kcal Lighter Swap
- * candidates with a retargetable `<select>`. The Parents Test holds throughout: Simple Mode
- * receives `null` for every kcal/savings string, so no calorie value can leak into the view.
- */
 @Component({
   selector: 'app-swap-and-suggest-dialog',
   imports: [TranslocoPipe, ZenButton, ZenIcon, ReplacingEntryCallout, SuggestionRow],
@@ -47,17 +40,12 @@ import type {
 })
 export class SwapAndSuggestDialog {
   readonly mode = input.required<SwapAndSuggestMode>();
-  /** The `YYYY-MM-DD` day the dialog works on. */
   readonly planDate = input.required<string>();
-  /** The Meal Slot suggested for, in `'slot'` mode. */
   readonly slot = input<MealSlot | null>(null);
-  /** The replaced entry, in `'swap'`/`'lighter'` mode. */
   readonly entryId = input<string | null>(null);
 
   protected readonly isLoading = signal(true);
-  /** Deterministic re-rank seed; `Shuffle` increments it to re-fetch Slot Suggestions. */
   protected readonly seed = signal(0);
-  /** Lighter-mode retarget state, seeded from the `entryId` input. */
   protected readonly activeEntryId = signal<string | null>(null);
   protected readonly slotItems = signal<readonly SlotSuggestionItem[]>([]);
   protected readonly ownedRecipes = signal<readonly RecipeResponse[]>([]);
@@ -75,9 +63,6 @@ export class SwapAndSuggestDialog {
   protected readonly swapRows = computed<readonly SuggestionRowModel[]>(() => {
     const entry = this.#targetEntry();
     if (!entry) return [];
-    // Owned alternatives with the slot-prioritized ranking: Recipes whose `defaultSlots`
-    // include the replaced entry's slot come first; the current Recipe is excluded on
-    // Recipe entries (a Compound Meal has nothing to exclude).
     const alternatives = this.ownedRecipes().filter(recipe => recipe.id !== entry.recipeId);
     const slot = entry.slot;
     const slotMatches = alternatives.filter(recipe => recipe.defaultSlots.includes(slot));
@@ -129,7 +114,6 @@ export class SwapAndSuggestDialog {
     return this.#transloco.translate(this.#dialogMessages.currently, { kcal: this.fmt()(kcal) });
   });
 
-  /** Retarget options belong to Lighter mode only; the Swap callout shows no `<select>`. */
   protected readonly lighterTargets = computed<readonly LighterTargetOption[]>(() =>
     this.mode() === 'lighter'
       ? this.#lighterViewModel().targetOptions(this.#mealPlanStore.dayEntries(this.planDate()))
@@ -158,13 +142,9 @@ export class SwapAndSuggestDialog {
   readonly #toast = inject(ZenToastService);
   readonly #transloco = inject(TranslocoService);
 
-  /** Cap for one Slot Suggestion fetch; matches the API's default `limit`. */
   readonly #slotSuggestionLimit = 10;
 
-  /**
-   * Translated strings assembled in TypeScript (callout copy). `marker` keeps them visible to
-   * the i18n key manager, which cannot scan `translate()` literals alone.
-   */
+  // `marker` keeps keys visible to the i18n key manager.
   readonly #dialogMessages = {
     currently: marker('MEAL_PLAN.CURRENTLY_KCAL'),
     replacing: marker('MEAL_PLAN.REPLACING_LABEL'),
@@ -174,10 +154,6 @@ export class SwapAndSuggestDialog {
     recipeLoadFailed: marker('ERRORS.RECIPE_LOAD_FAILED'),
   };
 
-  /**
-   * Memoized so every computed row evaluation reuses one factory closure set (the builders are
-   * pure; only the hooks they borrow from the dialog change when signals do).
-   */
   readonly #lighterViewModel = computed<LighterViewModel>(() =>
     createLighterViewModel({
       translate: (key, params) => this.#transloco.translate(key, params),
@@ -200,10 +176,7 @@ export class SwapAndSuggestDialog {
   );
 
   constructor() {
-    /**
-     * Inputs land via `options.inputs` after the constructor, so every fetch is driven by an
-     * input-reading effect (lifecycle hooks are banned by lint).
-     */
+    // Inputs land via `options.inputs` after construction, and lifecycle hooks are lint-banned.
     effect(() => this.#fetchSlotSuggestions());
     effect(() => {
       const mode = this.mode();
@@ -214,17 +187,14 @@ export class SwapAndSuggestDialog {
     effect(() => this.#fetchLighterSwaps());
   }
 
-  /** Re-ranks the Slot Suggestions with a fresh deterministic seed. */
   protected shuffle(): void {
     this.seed.update(current => current + 1);
   }
 
-  /** Retargets the lighter swap to another qualifying entry without closing the dialog. */
   protected retargetLighter(entryId: string): void {
     this.activeEntryId.set(entryId);
   }
 
-  /** Routes the picked suggestion by mode: Slot Suggestion, Swap, or Lighter Swap pick. */
   protected pickCandidate(rowId: string): void {
     if (this.mode() === 'slot') this.#pickSlotSuggestion(rowId);
     else if (this.mode() === 'swap') this.#pickSwapCandidate(rowId);
@@ -342,10 +312,8 @@ export class SwapAndSuggestDialog {
     const viewModel = this.#lighterViewModel();
     const candidate = swaps.candidates.find(item => viewModel.rowId(item) === rowId);
     if (!candidate) return;
+    // `resetEatToPortion` cancels pending stepper PATCHes and surfaces failures as a toast.
     if (candidate.kind === 'self_reduction') {
-      // Reset to exactly one portion of the same Recipe. `resetEatToPortion` cancels any pending
-      // stepper PATCH first (the swap contract) and surfaces PATCH failures as a rollback toast,
-      // so the dialog can close optimistically.
       this.#mealPlanStore.resetEatToPortion(entryId);
       this.#dialogRef.close();
       return;
@@ -358,7 +326,6 @@ export class SwapAndSuggestDialog {
     });
   }
 
-  /** Resolves the picked suggestion to a full Recipe, then adds it via the store. */
   #pickSlotSuggestion(rowId: string): void {
     const slot = this.slot();
     if (!slot) return;

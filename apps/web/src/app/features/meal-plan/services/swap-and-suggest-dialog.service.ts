@@ -6,16 +6,11 @@ import { type ZenDialogRef, ZenDialogService } from '@ui/dialog';
 
 import { SwapAndSuggestDialog } from '../components/swap-and-suggest-dialog/swap-and-suggest-dialog';
 
-/**
- * Opens the Slice 5B Smart Suggestions dialog (issue #73) in one of its three modes from the
- * planner surfaces (Meal Slot sections, Meal Cards, and Macro Footer).
- */
 @Service()
 export class SwapAndSuggestDialogService {
   readonly #dialog = inject(ZenDialogService);
   readonly #transloco = inject(TranslocoService);
 
-  /** Slot Suggestion mode: ranked candidates for one empty Meal Slot. */
   openSlotSuggestions(planDate: string, slot: MealSlot): ZenDialogRef<void> {
     return this.#dialog.open(SwapAndSuggestDialog, {
       header: this.#transloco.translate('MEAL_PLAN.SLOT_SUGGESTIONS_TITLE', { slot: this.#slotLabel(slot) }),
@@ -25,7 +20,6 @@ export class SwapAndSuggestDialogService {
     });
   }
 
-  /** Swap mode: owned Recipe alternatives for a replaced entry. */
   openSwap(planDate: string, entryId: string, slot: MealSlot): ZenDialogRef<void> {
     return this.#dialog.open(SwapAndSuggestDialog, {
       header: this.#transloco.translate('MEAL_PLAN.SWAP_TITLE', { slot: this.#slotLabel(slot) }),
@@ -35,7 +29,6 @@ export class SwapAndSuggestDialogService {
     });
   }
 
-  /** Lighter Swap mode: strictly lower-kcal candidates for one entry. */
   openLighter(planDate: string, entryId: string): ZenDialogRef<void> {
     return this.#dialog.open(SwapAndSuggestDialog, {
       header: this.#transloco.translate('MEAL_PLAN.LIGHTER_TITLE'),

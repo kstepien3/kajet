@@ -9,10 +9,7 @@ import type {
   SuggestionRowModel,
 } from './swap-and-suggest-dialog.types';
 
-/**
- * Translated strings assembled here (lighter rows, callout copy, target labels). `marker`
- * keeps them visible to the i18n key manager, which cannot scan `translate()` literals alone.
- */
+// `marker` keeps keys visible to the i18n key manager.
 const LIGHTER_MESSAGES = {
   cutAtLeast: marker('MEAL_PLAN.CUT_AT_LEAST_KCAL'),
   currently: marker('MEAL_PLAN.CURRENTLY_KCAL'),
@@ -24,13 +21,6 @@ const LIGHTER_MESSAGES = {
   swapShort: marker('MEAL_PLAN.SWAP_SHORT'),
 } as const;
 
-/**
- * Builds the lighter-mode presentation API on top of the dialog's services: candidates are
- * always re-sorted by calorie savings (the server sorts too, but the dialog must not depend
- * on it), the self-reduction row carries the '(1 portion)' cue, and every kcal string is
- * `null` in Simple Mode (Parents Test). Retarget eligibility is the shared spec #71 decision-2
- * rule (`qualifiesAsLighterTarget`).
- */
 export function createLighterViewModel(deps: LighterViewModelDeps): LighterViewModel {
   const { translate, isMacroMode, formatNumber, timeText, kcalText, slotLabel, entryTitle } = deps;
 

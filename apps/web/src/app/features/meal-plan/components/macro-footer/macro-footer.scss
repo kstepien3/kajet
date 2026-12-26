@@ -2,11 +2,6 @@
   display: block;
 }
 
-// Docked day-totals footer: three flush bands — the over-limit strip on top, the 1-row
-// 4-bar grid in the middle, and the missing-macros note with its check link at the bottom.
-// The card carries no padding or gap so the terracotta strip clips flush to the
-// border-radius and the note row mirrors it on the neutral surface; the same structure
-// renders on every viewport.
 .macro-footer {
   display: flex;
   flex-direction: column;
@@ -18,10 +13,7 @@
   backdrop-filter: blur(12px);
 }
 
-// Slice 5B over-limit trigger (issue #73): the slim full-bleed terracotta strip flush
-// with the card's top/left/right edges, clipped by the card radius. Paint comes from the
-// zen-button solid-primary variant; the token overrides below keep the strip slim (the
-// prototype's "cieniutka belka") instead of the zen-button touch-target default.
+// Slim full-bleed strip; overrides the default zen-button touch-target height.
 .macro-footer .lighter-strip {
   flex-shrink: 0;
   display: flex;
@@ -44,9 +36,6 @@
   gap: var(--space-1-5);
 }
 
-// Middle band: the four metrics in one compact horizontal row with tight vertical
-// padding, so the dock reads identically on phone and desktop. The band is a size
-// container so the label layout can react to the column width it actually gets.
 .macro-footer-bars {
   container-type: inline-size;
   display: grid;
@@ -71,8 +60,7 @@
   white-space: nowrap;
 }
 
-// When the band's columns are too narrow to fit label+value on one line, every column
-// stacks its label above the value, so the dock never mixes the two label layouts.
+// Stack label above value on narrow bands so columns never mix layouts.
 @container (width < 28rem) {
   .bar-labels {
     flex-direction: column;
@@ -132,10 +120,6 @@
   background: var(--warning);
 }
 
-// Bottom band: the whole missing-macros row is one button, mirroring the over-limit
-// strip above — same slim height, horizontal padding, font and icon sizing, and
-// space-between layout — on the neutral card surface, separated from the bars by a
-// subtle top divider. The paint stays transparent so the surface color never changes.
 .macro-footer .macro-footer-meta {
   flex-shrink: 0;
   display: flex;

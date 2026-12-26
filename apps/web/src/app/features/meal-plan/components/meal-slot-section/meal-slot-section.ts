@@ -57,7 +57,6 @@ export class MealSlotSection {
   readonly #transloco = inject(TranslocoService);
   readonly #swapAndSuggest = inject(SwapAndSuggestDialogService);
 
-  /** Slice 5B slot suggestion (issue #73): available in both Simple Mode and Macro Mode. */
   protected suggestSlot(): void {
     this.#swapAndSuggest.openSlotSuggestions(this.planDate(), this.slot());
   }

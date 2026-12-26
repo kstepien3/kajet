@@ -151,10 +151,8 @@ describe('MacroFooter', () => {
     it('should render the over-limit strip above the bars when over goal', async () => {
       const { el } = await setup(GOALS, overGoalDay());
 
-      // 390 + 900 + 210 + 559 = 2,059 against a 1,850 goal → +209 over.
       expect(strip(el)?.textContent).toContain('+209 kcal over goal');
       expect(strip(el)?.textContent).toContain('Suggest lighter');
-      // The strip sits above the bars in the stack.
       const footer = el.querySelector('[data-testid="macro-footer"]')!;
       const children = [...footer.children] as HTMLElement[];
       expect(children[0]?.getAttribute('data-testid')).toBe('macro-footer-lighter-strip');

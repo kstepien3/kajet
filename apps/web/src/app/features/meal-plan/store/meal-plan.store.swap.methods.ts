@@ -19,11 +19,7 @@ const DIALOG_PICK_ERROR_KEYS = {
   updateFailed: marker('ERRORS.MEAL_PLAN_UPDATE_FAILED'),
 };
 
-/**
- * Partial PATCH swapping an entry to another Recipe: omits `cookPortions` so the server keeps
- * it, while Eat Portions, Eat Unit, and Eating Out reset; a Compound Meal -> Recipe conversion
- * also clears `components` and `customLabel` so the ADR-0003 strict shape XOR holds.
- */
+// Omits `cookPortions` so the server preserves it; clearing `components`/`customLabel` satisfies ADR-0003 XOR.
 function buildSwapPayload(entry: MealPlanEntryResponse, recipeId: string): UpdateMealPlanEntryInput {
   return {
     recipeId,
@@ -34,13 +30,7 @@ function buildSwapPayload(entry: MealPlanEntryResponse, recipeId: string): Updat
   };
 }
 
-/**
- * The store actions the SwapAndSuggestDialog picks land as (Slice 5B Swap & Lighter Swap):
- * `swapEntry` swaps an entry to another Recipe, `resetEatToPortion` applies the lighter
- * self-reduction (exactly one portion of the same Recipe). Both PATCH immediately after
- * cancelling any pending stepper PATCH — a queued stepper burst must never land after (or
- * roll over) a dialog pick — and surface PATCH failures as a rollback + toast.
- */
+// Cancels pending stepper PATCHes first so a queued burst cannot overwrite a dialog pick.
 export function createDialogPickActions(deps: {
   sources: Pick<MealPlanMethodSources, 'entries'>;
   mealPlansApi: Pick<MealPlansApiService, 'update'>;
@@ -70,7 +60,6 @@ export function createDialogPickActions(deps: {
   };
 
   return {
-    /** Swaps an entry to another Recipe and toasts the new title on success. */
     swapEntry: (params: MealPlanSwapEntryParams): void => {
       const entry = deps.sources.entries().find(item => item.id === params.id);
       if (!entry) return;
@@ -82,10 +71,6 @@ export function createDialogPickActions(deps: {
       });
     },
 
-    /**
-     * Resets the entry to exactly one `portion` (the self-reduction pick). No-ops when the
-     * entry already sits at one portion, so a redundant pick never fires a pointless PATCH.
-     */
     resetEatToPortion: (id: string): void => {
       const entry = deps.sources.entries().find(item => item.id === id);
       if (!entry || (entry.eatUnit === 'portion' && entry.eatPortions === 1)) return;

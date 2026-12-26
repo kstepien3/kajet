@@ -3,10 +3,7 @@ import type { RecipeResponse, SlotSuggestionItem } from '@kajet/shared-contracts
 
 import type { RowViewModel, SuggestionRowModel, ViewModelDeps } from './swap-and-suggest-dialog.types';
 
-/**
- * Translated strings assembled here (row action pills, slot variety cues). `marker` keeps
- * them visible to the i18n key manager, which cannot scan `translate()` literals alone.
- */
+// `marker` keeps keys visible to the i18n key manager.
 const ROW_MESSAGES = {
   addShort: marker('MEAL_PLAN.ADD_SHORT'),
   alreadyToday: marker('MEAL_PLAN.ALREADY_TODAY'),
@@ -15,17 +12,11 @@ const ROW_MESSAGES = {
   swapShort: marker('MEAL_PLAN.SWAP_SHORT'),
 } as const;
 
-/** Cached per-portion kcal of an owned Recipe, or `null` when neither source carries macros. */
 function recipeKcal(recipe: RecipeResponse): number | null {
   const macros = recipe.cachedPerPortionMacros ?? recipe.perPortionMacrosOverride;
   return macros !== null ? macros.kcal : null;
 }
 
-/**
- * Builds the Slot/Swap candidate row API on top of the dialog's services: variety cues
- * ('Already today', 'Planned N days ago') decorate Slot Suggestion rows, and every kcal
- * string is `null` in Simple Mode (Parents Test).
- */
 export function createRowViewModel(deps: ViewModelDeps): RowViewModel {
   const { translate, isMacroMode, timeText, kcalText } = deps;
 

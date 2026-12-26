@@ -17,16 +17,6 @@ import type {
   MacroFooterLighterTrigger,
 } from './macro-footer.types';
 
-/**
- * Compact 1-row 4-bar day-totals footer (Kcal, Protein, Fat, Carbs) docked inside the shell's
- * `.shell-dock-slot` on the Meal Plan route in Macro Mode. Renders `val/goal` with
- * `Intl.NumberFormat` and `tabular-nums`; falls back to consumed totals when daily goals
- * are unset, and notes active meals lacking macros with a check link that scrolls to the
- * first macro-less card.
- *
- * Slice 5B (issue #73): in Macro Mode over the kcal goal with at least one qualifying
- * Recipe entry, it renders a flush slim top strip targeting the highest-kcal entry.
- */
 @Component({
   selector: 'app-macro-footer',
   imports: [TranslocoPipe, ZenButton, ZenIcon],
@@ -36,9 +26,7 @@ import type {
 export class MacroFooter {
   readonly entries = input.required<readonly MealPlanEntryResponse[]>();
   readonly goals = input<MacroFooterGoals | null>(null);
-  /** Macro Mode gate for the over-limit trigger (the footer itself only docks in Macro Mode). */
   readonly isMacroMode = input(false);
-  /** The selected day's local `YYYY-MM-DD`; the Lighter trigger opens against it. */
   readonly planDate = input('');
 
   protected readonly hasMissingMacros = computed(() =>
@@ -51,12 +39,6 @@ export class MacroFooter {
     calculateDailyMacros(this.entries().map(entry => ({ macros: entry.computedMacros, eatingOut: entry.eatingOut })))
   );
 
-  /**
-   * The Lighter trigger target (issue #73): Macro Mode only, an explicit kcal goal, the day
-   * strictly over it, and at least one active Recipe entry with resolved macros. The target
-   * is the highest-kcal qualifying entry (prototype v1/v2 `heaviestMeal`); everything else
-   * yields `null` and the trigger stays hidden.
-   */
   protected readonly lighterTrigger = computed<MacroFooterLighterTrigger | null>(() => {
     if (!this.isMacroMode()) return null;
     const kcalGoal = this.goals()?.kcal ?? null;
@@ -81,7 +63,7 @@ export class MacroFooter {
   readonly #transloco = inject(TranslocoService);
   readonly #swapAndSuggest = inject(SwapAndSuggestDialogService);
 
-  /** Full bar label keys; `marker` keeps them visible to the i18n key manager (they flow via data). */
+  // `marker` keeps keys visible to the i18n key manager.
   readonly #labelKeys = {
     kcal: marker('MEAL_PLAN.FOOTER_KCAL'),
     protein: marker('MEAL_PLAN.FOOTER_PROTEIN'),
@@ -89,14 +71,12 @@ export class MacroFooter {
     fat: marker('MEAL_PLAN.FOOTER_FAT'),
   } as const;
 
-  /** Opens the Lighter Swap dialog against the trigger's target entry. */
   protected openLighter(): void {
     const trigger = this.lighterTrigger();
     if (!trigger) return;
     this.#swapAndSuggest.openLighter(this.planDate(), trigger.entryId);
   }
 
-  /** Scrolls the docked page to the first meal card whose macros are still missing. */
   protected revealMissingMacroCard(): void {
     const card = document
       .querySelector<HTMLElement>('[data-testid="meal-card-macros-unavailable"]')
@@ -152,7 +132,6 @@ export class MacroFooter {
     return { id, labelKey, valueText, hasGoal, fillPercent, isOver: goal !== null && value > goal };
   }
 
-  /** The highest-kcal qualifying active Recipe entry (prototype v1/v2 `heaviestMeal`). */
   #pickLighterTarget(): MealPlanEntryResponse | null {
     let target: MealPlanEntryResponse | null = null;
     let max = -1;

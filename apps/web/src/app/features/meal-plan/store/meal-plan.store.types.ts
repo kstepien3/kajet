@@ -91,12 +91,9 @@ export interface MealPlanRepeatDayParams {
   onSuccess?: () => void;
 }
 
-/** Parameters of the store's `swapEntry` action (Swap & Lighter Swap recipe picks). */
 export interface MealPlanSwapEntryParams {
   id: string;
-  /** The Recipe the entry swaps to. */
   recipeId: string;
-  /** The new Recipe's title, shown in the success toast. */
   title: string;
   onSuccess?: (entry: MealPlanEntryResponse) => void;
 }
@@ -122,11 +119,6 @@ export interface MealPlanMethods {
   addQuickMeal: (params: MealPlanAddQuickParams) => void;
   updateCompoundMeal: (params: MealPlanUpdateCompoundParams) => void;
   swapEntry: (params: MealPlanSwapEntryParams) => void;
-  /**
-   * Resets an entry to exactly one `portion` of Eat Portions (the Lighter Swap self-reduction
-   * pick): cancels any pending stepper PATCH first, PATCHes immediately, and rolls back with a
-   * toast on failure — the same contract as `swapEntry`.
-   */
   resetEatToPortion: (id: string) => void;
   updateQuickMacros: (
     id: string,

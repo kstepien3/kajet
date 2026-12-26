@@ -41,14 +41,12 @@ export class MealPlansApiService {
     return this.#http.post<MealPlanEntryResponse[]>(`${this.#apiBase}/meal-plans/repeat-day`, input);
   }
 
-  /** Ranked Slot Suggestions for one Meal Slot on `query.date` (GLOSSARY "Slot Suggestion"). */
   getSlotSuggestions(query: SlotSuggestionQuery): Observable<SlotSuggestionResponse> {
     return this.#http.get<SlotSuggestionResponse>(`${this.#apiBase}/meal-plans/suggestions/slot`, {
       params: { date: query.date, slot: query.slot, limit: query.limit, seed: query.seed },
     });
   }
 
-  /** Lighter Swap candidates for one recipe-backed entry (GLOSSARY "Lighter Swap"). */
   getLighterSwaps(entryId: string): Observable<LighterSwapResponse> {
     return this.#http.get<LighterSwapResponse>(`${this.#apiBase}/meal-plans/suggestions/lighter`, {
       params: { entryId },

@@ -75,11 +75,8 @@ test.describe('Kajet Slice 4C - Parents Test: touch targets & Slice 5 control gu
 
     await planner.goto(today);
     await expect(planner.quickCardByTitle('Over-limit shake')).toBeVisible();
-    // The over-limit state must not resurrect the "+X kcal · Lighter" trigger while the day
-    // has no active Recipe entry with resolved macros (Slice 5B AND-conditions, issue #73).
     await expect(planner.macroBarValue('kcal')).toHaveText('2,500/2,000');
 
-    // Slice 5B: empty slots do offer `Suggest`, but `Suggest Day` stays a Slice 5C feature.
     await expect(page.getByRole('button', { name: /^Suggest$/i }).first()).toBeVisible();
     await expect(page.getByRole('button', { name: /^Suggest Day$/i })).toHaveCount(0);
     await expect(page.getByText(/Lighter/i)).toHaveCount(0);

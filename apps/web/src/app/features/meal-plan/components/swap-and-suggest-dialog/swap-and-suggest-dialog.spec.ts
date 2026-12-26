@@ -35,7 +35,6 @@ describe('SwapAndSuggestDialog', () => {
     const fixture = TestBed.createComponent(SwapAndSuggestDialog);
     const httpTesting = TestBed.inject(HttpTestingController);
 
-    // Inputs land before any effect flush: `mode`/`planDate` are required inputs.
     fixture.componentRef.setInput('mode', options.mode);
     fixture.componentRef.setInput('planDate', options.planDate ?? '2026-12-14');
     fixture.componentRef.setInput('slot', options.slot ?? (options.mode === 'slot' ? 'lunch_dinner' : null));
@@ -54,7 +53,6 @@ describe('SwapAndSuggestDialog', () => {
     return { fixture, el: fixture.nativeElement as HTMLElement, httpTesting };
   }
 
-  /** Settles effects and rendering after an HTTP flush (zoneless + signals). */
   async function settle({ fixture }: DialogFixture): Promise<void> {
     TestBed.tick();
     fixture.detectChanges();

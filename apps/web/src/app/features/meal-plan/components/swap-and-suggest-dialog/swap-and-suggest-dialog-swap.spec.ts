@@ -44,7 +44,6 @@ describe('SwapAndSuggestDialog swap mode', () => {
   });
   const ownedRecipes = [currentRecipe, slotMatchRecipe, offSlotRecipe];
 
-  /** Opens the dialog in swap mode with the planner day and owned-recipe pool seeded. */
   async function setupSwap(
     entryId: string,
     entries: readonly MealPlanEntryResponse[],

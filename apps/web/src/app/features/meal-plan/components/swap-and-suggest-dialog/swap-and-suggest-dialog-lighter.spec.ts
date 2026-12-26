@@ -164,7 +164,6 @@ describe('SwapAndSuggestDialog lighter mode', () => {
     readonly response?: LighterSwapResponse;
   }
 
-  /** Opens the dialog in lighter mode with the day, recipe pool, and swap response seeded. */
   async function setupLighter(options: LighterSetupOptions = {}): Promise<DialogFixture> {
     const dialogRef = new ZenDialogRef(new Promise<void>(() => undefined), closeSpy);
 

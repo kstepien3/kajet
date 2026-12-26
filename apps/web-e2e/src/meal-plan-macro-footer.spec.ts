@@ -23,7 +23,6 @@ test.describe('Kajet Slice 4C - Docked MacroFooter & Cooking Mode round trip', (
     await expect(planner.macroBarValue('kcal')).toHaveText('300');
     await expect(planner.macroBarValue('protein')).toHaveText('20g');
 
-    // No meal lacks macros, so the note row and its check link stay hidden.
     await expect(planner.macrosNote).toBeHidden();
     await expect(planner.checkLink).toBeHidden();
   });
@@ -85,7 +84,6 @@ test.describe('Kajet Slice 4C - Docked MacroFooter & Cooking Mode round trip', (
     await expect(planner.checkLink).toBeVisible();
     await expect(planner.checkLink).toContainText('Check');
 
-    // The check link scrolls to the first macro-less card instead of navigating.
     const urlBefore = page.url();
     await planner.checkLink.click();
     await expect(page).toHaveURL(urlBefore);
