@@ -224,7 +224,6 @@
     "FOOTER_FAT": "Tłuszcze",
     "FOOTER_KCAL": "Kcal",
     "FOOTER_LIGHTER_CTA": "Zasugeruj lżejszy",
-    "FOOTER_LIGHTER_INLINE": "+{{ kcal }} kcal · Lżejszy",
     "FOOTER_MACROS_MISSING": "Część posiłków nie ma jeszcze makro",
     "FOOTER_OVER_GOAL": "+{{ kcal }} kcal ponad cel",
     "FOOTER_PROTEIN": "Białko",

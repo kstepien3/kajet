@@ -1,7 +1,7 @@
 import { marker } from '@jsverse/transloco-keys-manager/marker';
 import type { RecipeResponse, SlotSuggestionItem } from '@kajet/shared-contracts';
 
-import type { RowViewModel, RowViewModelDeps, SuggestionRowModel } from './swap-and-suggest-dialog.types';
+import type { RowViewModel, SuggestionRowModel, ViewModelDeps } from './swap-and-suggest-dialog.types';
 
 /**
  * Translated strings assembled here (row action pills, slot variety cues). `marker` keeps
@@ -26,7 +26,7 @@ function recipeKcal(recipe: RecipeResponse): number | null {
  * ('Already today', 'Planned N days ago') decorate Slot Suggestion rows, and every kcal
  * string is `null` in Simple Mode (Parents Test).
  */
-export function createRowViewModel(deps: RowViewModelDeps): RowViewModel {
+export function createRowViewModel(deps: ViewModelDeps): RowViewModel {
   const { translate, isMacroMode, timeText, kcalText } = deps;
 
   const varietyCue = (item: SlotSuggestionItem): string | null => {

@@ -18,10 +18,9 @@ import { MealCard } from './meal-card';
 describe('MealCard', () => {
   const recipe = createMockRecipe({ title: 'Shakshuka with Feta', baseServings: 2 });
   const entry = createMockMealPlanEntry({ recipeId: recipe.id, cookPortions: 2, eatPortions: 1 });
-  const openSwap = vi.fn();
 
   async function setup(profileOverrides?: Partial<UserProfile>, entryOverrides = {}) {
-    openSwap.mockReset();
+    const openSwap = vi.fn();
     await TestBed.configureTestingModule({
       imports: [MealCard],
       providers: [
@@ -51,6 +50,7 @@ describe('MealCard', () => {
       el: fixture.nativeElement as HTMLElement,
       httpTesting,
       store: TestBed.inject(MealPlanStore),
+      openSwap,
     };
   }
 
@@ -148,7 +148,7 @@ describe('MealCard', () => {
   });
 
   it('should open swap mode with the plan date, entry id, and slot', async () => {
-    const { el, fixture, httpTesting } = await setup({ appMode: 'macro' });
+    const { el, fixture, httpTesting, openSwap } = await setup({ appMode: 'macro' });
 
     el.querySelector<HTMLButtonElement>('[data-testid="meal-card-swap"]')?.click();
     await fixture.whenStable();
@@ -158,7 +158,7 @@ describe('MealCard', () => {
   });
 
   it('should keep Swap enabled on Eating Out cards', async () => {
-    const { el, fixture, httpTesting } = await setup({ appMode: 'macro' }, { eatingOut: true });
+    const { el, fixture, httpTesting, openSwap } = await setup({ appMode: 'macro' }, { eatingOut: true });
     const swapButton = el.querySelector<HTMLButtonElement>('[data-testid="meal-card-swap"]');
 
     expect(swapButton).not.toBeNull();

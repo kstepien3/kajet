@@ -7,8 +7,8 @@ import { type ZenDialogRef, ZenDialogService } from '@ui/dialog';
 import { SwapAndSuggestDialog } from '../components/swap-and-suggest-dialog/swap-and-suggest-dialog';
 
 /**
- * Opens the Slice 5B Smart Suggestions dialog (issue #73) in one of its three modes. The
- * planner surfaces (Meal Slot sections, Meal Cards, Macro Footer) call these in Slice 5C/6.
+ * Opens the Slice 5B Smart Suggestions dialog (issue #73) in one of its three modes from the
+ * planner surfaces (Meal Slot sections, Meal Cards, and Macro Footer).
  */
 @Service()
 export class SwapAndSuggestDialogService {

@@ -25,8 +25,7 @@ import type {
  * first macro-less card.
  *
  * Slice 5B (issue #73): in Macro Mode over the kcal goal with at least one qualifying
- * Recipe entry, it also exposes the Lighter Swap trigger — a slim full-width top bar on
- * phones and a compact inline button on desktop, targeting the highest-kcal entry.
+ * Recipe entry, it renders a flush slim top strip targeting the highest-kcal entry.
  */
 @Component({
   selector: 'app-macro-footer',
@@ -41,12 +40,6 @@ export class MacroFooter {
   readonly isMacroMode = input(false);
   /** The selected day's local `YYYY-MM-DD`; the Lighter trigger opens against it. */
   readonly planDate = input('');
-
-  protected readonly hasUnsetGoals = computed(() => {
-    const goals = this.goals();
-    if (!goals) return true;
-    return goals.kcal === null || goals.proteinG === null || goals.carbsG === null || goals.fatG === null;
-  });
 
   protected readonly hasMissingMacros = computed(() =>
     this.entries().some(entry => !entry.eatingOut && entry.computedMacros === null)
@@ -78,12 +71,6 @@ export class MacroFooter {
     this.#transloco.translate('MEAL_PLAN.FOOTER_OVER_GOAL', { kcal: this.fmt()(this.lighterTrigger()?.overKcal ?? 0) })
   );
 
-  protected readonly inlineLighterText = computed(() =>
-    this.#transloco.translate('MEAL_PLAN.FOOTER_LIGHTER_INLINE', {
-      kcal: this.fmt()(this.lighterTrigger()?.overKcal ?? 0),
-    })
-  );
-
   protected readonly alertTriangleIcon = AlertTriangleIcon;
   protected readonly chevronRightIcon = ChevronRightIcon;
   protected readonly wheatOffIcon = WheatOffIcon;
@@ -102,7 +89,7 @@ export class MacroFooter {
     fat: marker('MEAL_PLAN.FOOTER_FAT'),
   } as const;
 
-  /** Opens the Lighter Swap dialog against the trigger's target entry (mobile + desktop). */
+  /** Opens the Lighter Swap dialog against the trigger's target entry. */
   protected openLighter(): void {
     const trigger = this.lighterTrigger();
     if (!trigger) return;

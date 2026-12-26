@@ -13,14 +13,12 @@ import { createMockMealPlanEntry } from '../../testing/mock-meal-plan-entry';
 import { MealSlotSection } from './meal-slot-section';
 
 describe('MealSlotSection', () => {
-  const openSlotSuggestions = vi.fn();
-
   async function setup(
     slot: MealSlot = 'breakfast',
     isMacroMode = false,
     entries: readonly ReturnType<typeof createMockMealPlanEntry>[] = []
   ) {
-    openSlotSuggestions.mockReset();
+    const openSlotSuggestions = vi.fn();
 
     await TestBed.configureTestingModule({
       imports: [MealSlotSection],
@@ -46,7 +44,7 @@ describe('MealSlotSection', () => {
     fixture.detectChanges();
     await fixture.whenStable();
 
-    return { fixture, el: fixture.nativeElement as HTMLElement };
+    return { fixture, el: fixture.nativeElement as HTMLElement, openSlotSuggestions };
   }
 
   it('should render a Suggest button on empty slots in Simple Mode', async () => {
@@ -63,7 +61,7 @@ describe('MealSlotSection', () => {
   });
 
   it('should open the slot suggestion dialog for the section plan date and slot', async () => {
-    const { el, fixture } = await setup('supper', true, []);
+    const { el, fixture, openSlotSuggestions } = await setup('supper', true, []);
 
     el.querySelector<HTMLButtonElement>('[data-testid="slot-empty-suggest"]')?.click();
     await fixture.whenStable();

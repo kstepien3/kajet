@@ -24,14 +24,12 @@ function quickEntry(overrides: Partial<MealPlanEntryResponse> = {}): MealPlanEnt
 }
 
 describe('MacroFooter', () => {
-  const openLighter = vi.fn();
-
   async function setup(
     goals: MacroFooterGoals | null = GOALS,
     entries: readonly MealPlanEntryResponse[] = [],
     options: { isMacroMode?: boolean; planDate?: string } = {}
   ) {
-    openLighter.mockReset();
+    const openLighter = vi.fn();
     await TestBed.configureTestingModule({
       imports: [MacroFooter],
       providers: [
@@ -50,7 +48,7 @@ describe('MacroFooter', () => {
     fixture.detectChanges();
     await fixture.whenStable();
 
-    return { fixture, el: fixture.nativeElement as HTMLElement };
+    return { fixture, el: fixture.nativeElement as HTMLElement, openLighter };
   }
 
   function valueTexts(el: HTMLElement): string[] {
@@ -163,7 +161,7 @@ describe('MacroFooter', () => {
     });
 
     it('should open the lighter dialog targeting the highest-kcal qualifying recipe entry', async () => {
-      const { el, fixture } = await setup(GOALS, overGoalDay(), { planDate: '2026-12-14' });
+      const { el, fixture, openLighter } = await setup(GOALS, overGoalDay(), { planDate: '2026-12-14' });
 
       el.querySelector<HTMLButtonElement>('[data-testid="macro-footer-lighter-strip"]')?.click();
       await fixture.whenStable();

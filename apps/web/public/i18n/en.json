@@ -224,7 +224,6 @@
     "FOOTER_FAT": "Fat",
     "FOOTER_KCAL": "Kcal",
     "FOOTER_LIGHTER_CTA": "Suggest lighter",
-    "FOOTER_LIGHTER_INLINE": "+{{ kcal }} kcal · Lighter",
     "FOOTER_MACROS_MISSING": "Some meals have no macros yet",
     "FOOTER_OVER_GOAL": "+{{ kcal }} kcal over goal",
     "FOOTER_PROTEIN": "Protein",

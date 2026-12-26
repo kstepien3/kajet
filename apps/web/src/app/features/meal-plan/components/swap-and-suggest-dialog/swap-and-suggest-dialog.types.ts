@@ -53,9 +53,6 @@ export interface ViewModelDeps {
   readonly kcalText: (kcal: number) => string;
 }
 
-/** Translation and formatting hooks the row view model borrows from the dialog. */
-export type RowViewModelDeps = ViewModelDeps;
-
 /**
  * Slot/Swap candidate row builder (Sibling `swap-and-suggest-dialog.rows.ts`): variety cues
  * and kcal strings are gated behind `isMacroMode()` so Simple Mode cannot leak calorie values.

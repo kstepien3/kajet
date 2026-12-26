@@ -19,10 +19,8 @@ const GOULASH = createMockRecipe({ title: 'Beef goulash' });
 const SLAW = createMockRecipe({ title: 'Coleslaw' });
 
 describe('CompoundMealCard', () => {
-  const openSwap = vi.fn();
-
   async function setup(entryOverrides: Partial<MealPlanEntryResponse> = {}, isMacroMode = false) {
-    openSwap.mockReset();
+    const openSwap = vi.fn();
     await TestBed.configureTestingModule({
       imports: [CompoundMealCard],
       providers: [
@@ -46,6 +44,7 @@ describe('CompoundMealCard', () => {
       el: fixture.nativeElement as HTMLElement,
       httpTesting: TestBed.inject(HttpTestingController),
       store: TestBed.inject(MealPlanStore),
+      openSwap,
     };
   }
 
@@ -247,7 +246,7 @@ describe('CompoundMealCard', () => {
   });
 
   it('should render a Swap button beside Cook and open swap mode with the right args', async () => {
-    const { el, fixture, httpTesting } = await setup();
+    const { el, fixture, httpTesting, openSwap } = await setup();
     const entry = createMockCompoundEntry();
 
     expect(el.querySelector('[data-testid="compound-card-swap"]')).not.toBeNull();
@@ -260,7 +259,7 @@ describe('CompoundMealCard', () => {
   });
 
   it('should keep Swap enabled on Eating Out compound cards', async () => {
-    const { el, fixture, httpTesting } = await setup();
+    const { el, fixture, httpTesting, openSwap } = await setup();
     const entry = createMockCompoundEntry({ eatingOut: true });
     fixture.componentRef.setInput('entry', entry);
     fixture.detectChanges();
