@@ -29,6 +29,8 @@
 
 ## The Parents Test Requirements
 
+> **Scope:** Applies to `Simple Mode` and shared parent-facing UI — things parents actually see and tap. **`Macro Mode`-only UI** (for example `MacroFooter` and its slim bands, nutrition bars, or `Lighter Swap` over-goal triggers) is **not** subject to Parents Test touch-target or label audits.
+
 - **Minimum `40px` (`2.5rem`) touch targets** on interactive controls (`button[zen-button]` default height, `zen-chip[size="md"]`, `zen-input`, `zen-select`, switches; Cooking Mode primary actions may opt into `48px` / `3rem` via `size="lg"`). Opt-in prototype tiers: Cooking Mode footer action-bar buttons `54px` (the `.action-bar` theme contract re-declares `--zen-button-height` on the nav), Kartka CTAs `56px` (`size="xl"`), and portion steppers `44px` (`.compact-controls`). `zen-chip[size="sm"]` (`1.75rem`) is an explicit compact exception.
 - **Explicit text labels alongside icons** on navigation, toolbars, and primary actions. Exception: card-level overflow triggers (`⋮` menu button) and compact icon-only Quick Kcal row actions may omit visible text when given a translated `aria-label`.
 - **Button/menu alternatives for every gesture** (never rely on swipe-only or hover-only interactions).

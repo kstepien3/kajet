@@ -21,7 +21,7 @@ Open-source family cookbook, step-by-step cooking assistant, weekly meal planner
 - **Pre-MVP Prisma workflow:** Use `pnpm db:push` for local schema sync while the schema evolves; generate a single `0_init` migration once MVP stabilizes.
 - **Private imported recipes:** Keep `sourceType: 'imported'` recipes strictly private across Zod, NestJS services, and PostgreSQL (`ADR-0002`), with concise actionable micro-steps.
 - **Household vs. Content Sharing:** `Household` scopes physical-kitchen state (`ShoppingListItem`, `PantryStaple`); recipe and product sharing stay user-owned.
-- **The Parents Test:** `Simple Mode` hides all calories, macros, and nutrition bars; `Macro Mode` reveals them. Follow [`docs/architecture/styling.md`](docs/architecture/styling.md) for touch targets, labels, and theme tokens.
+- **The Parents Test:** Applies to `Simple Mode` and shared parent-facing UI (not `Macro Mode`-only surfaces such as `MacroFooter`). `Simple Mode` hides all calories, macros, and nutrition bars; `Macro Mode` reveals them. Follow [`docs/architecture/styling.md`](docs/architecture/styling.md) for touch targets, labels, and theme tokens.
 - **i18n & units:** Support `pl` and `en` from day one, defaulting to metric (`g`, `ml`, `kcal`).
 
 ## Tooling
