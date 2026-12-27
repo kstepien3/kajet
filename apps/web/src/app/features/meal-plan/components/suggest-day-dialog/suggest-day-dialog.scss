@@ -1,0 +1,140 @@
+.suggest-day-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.mode-toggle {
+  width: 100%;
+}
+
+.shuffle-bar {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.dialog-status {
+  margin: 0;
+  padding: var(--space-4) var(--space-2);
+  color: var(--muted-foreground);
+  font-size: var(--text-caption);
+  text-align: center;
+}
+
+.dialog-note {
+  margin: 0;
+  padding: var(--space-3);
+  border: 1px solid color-mix(in srgb, var(--sage) 35%, var(--border));
+  border-radius: var(--radius-xl);
+  background: color-mix(in srgb, var(--sage) 12%, transparent);
+  color: var(--sage);
+  font-size: var(--text-caption);
+  font-weight: var(--font-semibold);
+  text-align: center;
+}
+
+.pick-list {
+  display: flex;
+  max-height: 24rem;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+
+  li {
+    margin: 0;
+  }
+}
+
+.pick-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-2xl);
+  background: var(--card);
+}
+
+.pick-photo {
+  flex-shrink: 0;
+  inline-size: 3rem;
+  block-size: 3rem;
+}
+
+.pick-main {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-0-5);
+}
+
+.pick-slot {
+  color: var(--sage);
+  font-size: var(--text-2xs);
+  font-weight: var(--font-extrabold);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.pick-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-body);
+  font-weight: var(--font-extrabold);
+}
+
+.pick-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+}
+
+.pick-time {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--muted-foreground);
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.pick-macros {
+  color: var(--muted-foreground);
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.pick-macros-unavailable {
+  color: var(--muted-foreground);
+  font-size: var(--text-2xs);
+}
+
+.day-totals {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid color-mix(in srgb, var(--sage) 35%, var(--border));
+  border-radius: var(--radius-xl);
+  background: color-mix(in srgb, var(--sage) 12%, transparent);
+  color: var(--sage);
+  font-size: var(--text-caption);
+  font-weight: var(--font-extrabold);
+}
+
+.day-totals-value {
+  font-variant-numeric: tabular-nums;
+}
+
+.apply-cta {
+  width: 100%;
+}

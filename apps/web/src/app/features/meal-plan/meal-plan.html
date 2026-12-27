@@ -60,6 +60,18 @@
               <span>{{ 'MEAL_PLAN.REPEAT_DAY' | transloco }}</span>
             </button>
           }
+          <button
+            color="primary"
+            data-testid="suggest-day-button"
+            size="sm"
+            type="button"
+            variant="soft"
+            zen-button
+            (click)="openSuggestDayDialog()"
+          >
+            <zen-icon [icon]="sparklesIcon" [size]="16" />
+            <span>{{ 'MEAL_PLAN.SUGGEST_DAY' | transloco }}</span>
+          </button>
           @if (isMacroMode()) {
             <button
               color="neutral"
