@@ -6,6 +6,7 @@ import {
   type MacroProfile,
   type MealPlanEntryResponse,
   MealPlanEntryResponseSchema,
+  type MealSlot,
   type ProductResponse,
   ProductResponseSchema,
   type RecipeResponse,
@@ -28,28 +29,36 @@ async function expectOk(response: APIResponse, what: string): Promise<void> {
   }
 }
 
-/** A one-step original recipe; `withMacros` adds a per-portion macro override, `unitConversions` the eat-unit table. */
+/** A one-step original recipe; `macros` overrides the per-portion macro table, `defaultSlots` the slot priorities. */
 export function plannerRecipePayload(
   title: string,
   options: {
     withMacros?: boolean;
     baseServings?: number;
     unitConversions?: CreateRecipeInput['unitConversions'];
+    macros?: MacroProfile;
+    defaultSlots?: MealSlot[];
   } = {}
 ): CreateRecipeInput {
-  const { withMacros = true, baseServings = 2, unitConversions = {} } = options;
+  const {
+    withMacros = true,
+    baseServings = 2,
+    unitConversions = {},
+    macros = { kcal: 300, proteinG: 20, carbsG: 30, fatG: 10 },
+    defaultSlots = ['breakfast'],
+  } = options;
   return {
     title,
     sourceType: 'original',
     isPublic: false,
-    defaultSlots: ['breakfast'],
+    defaultSlots,
     activeTimeMinutes: 5,
     totalTimeMinutes: 15,
     baseServings,
     tags: [],
     equipment: [],
     unitConversions,
-    ...(withMacros ? { perPortionMacrosOverride: { kcal: 300, proteinG: 20, carbsG: 30, fatG: 10 } } : {}),
+    ...(withMacros ? { perPortionMacrosOverride: macros } : {}),
     ingredients: [
       {
         id: 'ing-1',
@@ -90,6 +99,11 @@ export async function listMealPlanWeek(page: Page, weekStart: string): Promise<M
   const response = await page.request.get(`/api/meal-plans?weekStart=${weekStart}`);
   await expectOk(response, 'list meal-plan week');
   return MealPlanEntryResponseSchema.array().parse(await response.json());
+}
+
+export async function deleteMealPlanEntry(page: Page, entryId: string): Promise<void> {
+  const response = await page.request.delete(`/api/meal-plans/${entryId}`);
+  await expectOk(response, 'delete meal-plan entry');
 }
 
 /** Seeds a per-serving personal Quick Product (`defaultUnit: 'pcs'`, `gramsPerPiece: 100`, matching `saveQuickAsProduct`). */

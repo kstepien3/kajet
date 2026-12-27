@@ -51,7 +51,7 @@ test.describe('Kajet Slice 4C - Parents Test: touch targets & Slice 5 control gu
     }
   });
 
-  test('should hide the Lighter trigger on a Quick-Kcal-only over-limit day and never ship Suggest Day', async ({
+  test('should hide the Lighter trigger on a Quick-Kcal-only over-limit day while keeping Suggest Day available', async ({
     page,
     signedInMember,
   }) => {
@@ -77,14 +77,15 @@ test.describe('Kajet Slice 4C - Parents Test: touch targets & Slice 5 control gu
     await expect(planner.quickCardByTitle('Over-limit shake')).toBeVisible();
     await expect(planner.macroBarValue('kcal')).toHaveText('2,500/2,000');
 
+    // Quick Kcal is not a Lighter Swap target, but the Slice 5C day-header Suggest Day ships for every day.
     await expect(page.getByRole('button', { name: /^Suggest$/i }).first()).toBeVisible();
-    await expect(page.getByRole('button', { name: /^Suggest Day$/i })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /^Suggest Day$/i })).toBeVisible();
     await expect(page.getByText(/Lighter/i)).toHaveCount(0);
     await expect(page.getByText(/\+\s*\d+\s*kcal/i)).toHaveCount(0);
 
     // The same holds on a past week day view (History badge surface).
     await planner.goto(shiftWeekString(isoWeekStartString(today), -1));
-    await expect(page.getByRole('button', { name: /^Suggest Day$/i })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /^Suggest Day$/i })).toBeVisible();
     await expect(page.getByText(/Lighter/i)).toHaveCount(0);
   });
 });
