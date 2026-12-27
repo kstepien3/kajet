@@ -129,6 +129,7 @@
   gap: var(--space-2);
 }
 
-.meal-cook-button {
-  flex: 0 0 auto;
+.meal-cook-button,
+.meal-swap-button {
+  flex: 1 1 0;
 }

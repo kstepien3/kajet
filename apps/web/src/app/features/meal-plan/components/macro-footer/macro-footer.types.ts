@@ -6,11 +6,9 @@ export interface MacroFooterGoals {
   fatG: number | null;
 }
 
-/** One rendered bar of the 1-row 4-bar MacroFooter (Kcal, P, C, F). */
 export interface MacroFooterBar {
   readonly id: 'kcal' | 'protein' | 'carbs' | 'fat';
   readonly labelKey: string;
-  readonly shortLabelKey: string;
   /** `Intl.NumberFormat`-formatted `val`, or `val/goal` plus unit when goals exist. */
   readonly valueText: string;
   readonly hasGoal: boolean;
@@ -22,8 +20,12 @@ export interface MacroFooterBar {
 export interface MacroFooterDescriptor {
   readonly id: MacroFooterBar['id'];
   readonly labelKey: string;
-  readonly shortLabelKey: string;
   readonly value: number;
   readonly goal: number | null;
   readonly unit: string;
+}
+
+export interface MacroFooterLighterTrigger {
+  readonly entryId: string;
+  readonly overKcal: number;
 }

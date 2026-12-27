@@ -1,0 +1,44 @@
+<div class="swap-suggest-dialog" data-testid="swap-suggest-dialog">
+  @if (mode() === 'slot') {
+    <div class="shuffle-bar">
+      <button
+        color="primary"
+        data-testid="swap-suggest-shuffle"
+        size="sm"
+        type="button"
+        variant="outline"
+        zen-button
+        (click)="shuffle()"
+      >
+        <zen-icon [icon]="shuffleIcon" [size]="16" />
+        <span>{{ 'MEAL_PLAN.SHUFFLE' | transloco }}</span>
+      </button>
+    </div>
+  }
+
+  @if (calloutVisible()) {
+    <app-replacing-entry-callout
+      [imageUrl]="calloutImageUrl()"
+      [kcalLine]="calloutKcalLine()"
+      [label]="calloutLabel()"
+      [selectedTargetId]="activeEntryId()"
+      [targets]="lighterTargets()"
+      [title]="calloutTitle()"
+      (targetChange)="retargetLighter($event)"
+    />
+  }
+
+  @if (isLoading()) {
+    <p class="dialog-status" data-testid="swap-suggest-loading">{{ 'MEAL_PLAN.LOADING_SUGGESTIONS' | transloco }}</p>
+  } @else if (emptyStateText(); as emptyText) {
+    <p class="dialog-status" data-testid="swap-suggest-empty">{{ emptyText }}</p>
+  } @else {
+    <ul class="suggestion-list">
+      @for (row of candidateRows(); track row.id) {
+        <li>
+          <app-suggestion-row [row]="row" (picked)="pickCandidate(row.id)" />
+        </li>
+      }
+    </ul>
+  }
+</div>

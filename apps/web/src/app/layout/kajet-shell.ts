@@ -55,6 +55,8 @@ export default class KajetShell {
 
   readonly selectedDayEntries = computed(() => this.#mealPlanStore.selectedDayEntries());
 
+  readonly selectedPlanDate = computed(() => this.#mealPlanStore.selectedDate() ?? '');
+
   readonly activeCookingBanner = computed<ActiveCookingBannerView | null>(() => {
     if (!this.#cookingSession.hasActiveSession()) return null;
     void this.#transloco.activeLang();

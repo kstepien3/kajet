@@ -67,7 +67,7 @@ export class MealPlanPage {
   readonly compoundSaveButton: Locator;
   readonly macroFooter: Locator;
   readonly macroFooterBars: Locator;
-  readonly setGoalsLink: Locator;
+  readonly checkLink: Locator;
   readonly macrosNote: Locator;
   readonly dockSlot: Locator;
   readonly cookingBanner: Locator;
@@ -120,7 +120,7 @@ export class MealPlanPage {
     this.compoundSaveButton = page.getByTestId('compound-save');
     this.macroFooter = page.getByTestId('macro-footer');
     this.macroFooterBars = page.getByTestId('macro-footer-bar');
-    this.setGoalsLink = page.getByTestId('macro-footer-set-goals');
+    this.checkLink = page.getByTestId('macro-footer-meta');
     this.macrosNote = page.getByTestId('macro-footer-macros-note');
     this.dockSlot = page.getByTestId('app-shell-dock-slot');
     this.cookingBanner = page.getByTestId('cooking-banner');
@@ -286,9 +286,9 @@ export class MealPlanPage {
     return card.getByTestId('compound-gram-value').nth(index);
   }
 
-  /** The MacroFooter bar value text for one macro (bars render Kcal, P, C, F in order). */
+  /** The MacroFooter bar value text for one macro (bars render Kcal, Protein, Fat, Carbs in order). */
   macroBarValue(macro: 'kcal' | 'protein' | 'carbs' | 'fat'): Locator {
-    const index = { kcal: 0, protein: 1, carbs: 2, fat: 3 }[macro];
+    const index = { kcal: 0, protein: 1, fat: 2, carbs: 3 }[macro];
     return this.macroFooterBars.nth(index).getByTestId('macro-footer-value');
   }
 
