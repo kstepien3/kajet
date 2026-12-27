@@ -101,11 +101,6 @@ export async function listMealPlanWeek(page: Page, weekStart: string): Promise<M
   return MealPlanEntryResponseSchema.array().parse(await response.json());
 }
 
-export async function deleteMealPlanEntry(page: Page, entryId: string): Promise<void> {
-  const response = await page.request.delete(`/api/meal-plans/${entryId}`);
-  await expectOk(response, 'delete meal-plan entry');
-}
-
 /** Seeds a per-serving personal Quick Product (`defaultUnit: 'pcs'`, `gramsPerPiece: 100`, matching `saveQuickAsProduct`). */
 export function personalProductPayload(name: string, macros: MacroProfile): CreatePersonalProductInput {
   return CreatePersonalProductSchema.parse({ name, defaultUnit: 'pcs', gramsPerPiece: 100, macrosPer100g: macros });

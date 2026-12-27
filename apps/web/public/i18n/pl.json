@@ -287,6 +287,7 @@
     "SUGGEST_DAY_APPLY_FILL": "Uzupełnij puste posiłki",
     "SUGGEST_DAY_APPLY_FULL": "Zastosuj cały dzień",
     "SUGGEST_DAY_EMPTY": "Nie ma jeszcze przepisów do zaserwowania — dodaj przepisy do swojego zeszytu kucharskiego, aby zbudować sugerowany dzień.",
+    "SUGGEST_DAY_FETCH_FAILED": "Nie udało się załadować sugestii. Spróbuj ponownie.",
     "SUGGEST_DAY_GOAL_SUBTITLE": "Dopasowany do Twojego celu ({{ kcal }} kcal)",
     "SUGGEST_DAY_MODE_FILL": "Uzupełnij tylko puste posiłki",
     "SUGGEST_DAY_MODE_LABEL": "Tryb sugerowania",

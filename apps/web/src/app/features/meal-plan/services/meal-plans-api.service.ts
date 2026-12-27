@@ -61,7 +61,7 @@ export class MealPlansApiService {
     return this.#http.post<SuggestDayResponse>(`${this.#apiBase}/meal-plans/suggestions/day`, input);
   }
 
-  /** Persists the exact previewed `{ slot, recipeId }[]` picks and resolves with the date's entries after the op. */
+  /** Persists the previewed picks and resolves with the date's entries after the op. */
   applySuggestedDay(input: ApplySuggestedDayInput): Observable<MealPlanEntryResponse[]> {
     return this.#http.post<MealPlanEntryResponse[]>(`${this.#apiBase}/meal-plans/suggestions/day/apply`, input);
   }

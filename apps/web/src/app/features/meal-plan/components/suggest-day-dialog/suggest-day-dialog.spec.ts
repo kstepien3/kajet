@@ -1,7 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import type { MealSlot, SuggestDayResponse, SuggestedDayPick } from '@kajet/shared-contracts';
+import type { MealSlot } from '@kajet/shared-contracts';
 import { ZEN_DIALOG_REF, ZenDialogRef } from '@ui/dialog';
 import { firstValueFrom } from 'rxjs';
 import { vi } from 'vitest';
@@ -9,11 +9,17 @@ import { vi } from 'vitest';
 import { AuthStore, createMockUserProfile } from '@/core';
 
 import { createMockMealPlanEntry } from '../../testing/mock-meal-plan-entry';
+import {
+  SUGGEST_DAY_PLAN_DATE,
+  suggestDayFullPicks,
+  suggestDayPick,
+  suggestDayResponse,
+} from '../../testing/suggest-day-fixtures';
 import { SuggestDayDialog } from './suggest-day-dialog';
 
 describe('SuggestDayDialog', () => {
   const closeSpy = vi.fn();
-  const PLAN_DATE = '2026-12-14';
+  const PLAN_DATE = SUGGEST_DAY_PLAN_DATE;
   const ALL_SLOTS: readonly MealSlot[] = ['breakfast', 'lunch_dinner', 'supper', 'snack_other'];
 
   interface SuggestDayFixture {
@@ -22,63 +28,9 @@ describe('SuggestDayDialog', () => {
     readonly httpTesting: HttpTestingController;
   }
 
-  function pick(overrides: Partial<SuggestedDayPick> = {}): SuggestedDayPick {
-    return {
-      slot: 'breakfast',
-      recipeId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
-      title: 'Oatmeal with berries',
-      imageUrl: null,
-      totalTimeMinutes: 12,
-      cookPortions: 2,
-      eatPortions: 1,
-      eatUnit: 'portion',
-      macros: { kcal: 320, proteinG: 10, carbsG: 58, fatG: 6 },
-      ...overrides,
-    };
-  }
-
-  function fullDayPicks(): SuggestedDayPick[] {
-    return [
-      pick(),
-      pick({
-        slot: 'lunch_dinner',
-        recipeId: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
-        title: 'Chicken and rice',
-        totalTimeMinutes: 35,
-        macros: { kcal: 510, proteinG: 42, carbsG: 54, fatG: 13 },
-      }),
-      pick({
-        slot: 'supper',
-        recipeId: 'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
-        title: 'Shakshuka with Feta',
-        totalTimeMinutes: 25,
-        macros: { kcal: 410, proteinG: 20, carbsG: 15, fatG: 28 },
-      }),
-      pick({
-        slot: 'snack_other',
-        recipeId: 'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
-        title: 'Sweet potato fries',
-        totalTimeMinutes: 30,
-        macros: { kcal: 360, proteinG: 4, carbsG: 60, fatG: 10 },
-      }),
-    ];
-  }
-
-  function suggestResponse(overrides: Partial<SuggestDayResponse> = {}): SuggestDayResponse {
-    return {
-      planDate: PLAN_DATE,
-      mode: 'replace',
-      picks: fullDayPicks(),
-      occupiedSlots: [],
-      totals: { kcal: 1600, proteinG: 76, carbsG: 187, fatG: 57 },
-      missingMacroSlots: [],
-      dailyKcalGoal: 1850,
-      ...overrides,
-    };
-  }
-
   interface SetupOptions {
     readonly macroMode?: boolean;
+    readonly dailyKcalGoal?: number;
   }
 
   async function setup(options: SetupOptions = {}): Promise<SuggestDayFixture> {
@@ -97,7 +49,9 @@ describe('SuggestDayDialog', () => {
     if (options.macroMode ?? true) {
       const authStore = TestBed.inject(AuthStore);
       const hydrated = firstValueFrom(authStore.hydrateSession());
-      httpTesting.expectOne('/api/auth/me').flush(createMockUserProfile({ appMode: 'macro' }));
+      httpTesting
+        .expectOne('/api/auth/me')
+        .flush(createMockUserProfile({ appMode: 'macro', dailyKcalGoal: options.dailyKcalGoal ?? null }));
       await hydrated;
     }
 
@@ -139,7 +93,7 @@ describe('SuggestDayDialog', () => {
     expect(request.request.body).toEqual({ planDate: PLAN_DATE, mode: 'replace', seed: 0 });
     expect(el.querySelector('[data-testid="suggest-day-loading"]')).not.toBeNull();
 
-    request.flush(suggestResponse());
+    request.flush(suggestDayResponse());
     await settle(fixture);
 
     expect(el.querySelector('[data-testid="suggest-day-loading"]')).toBeNull();
@@ -160,7 +114,7 @@ describe('SuggestDayDialog', () => {
 
   it('should hide the mode toggle when no meal slots are occupied', async () => {
     const { fixture, el, httpTesting } = await setup();
-    expectSuggestDayPost(httpTesting).flush(suggestResponse({ occupiedSlots: [] }));
+    expectSuggestDayPost(httpTesting).flush(suggestDayResponse({ occupiedSlots: [] }));
     await settle(fixture);
 
     expect(el.querySelector('[data-testid="suggest-day-mode-toggle"]')).toBeNull();
@@ -169,8 +123,8 @@ describe('SuggestDayDialog', () => {
 
   it('should re-fetch with the selected mode when switching to Fill empty slots only', async () => {
     const { fixture, el, httpTesting } = await setup();
-    const occupiedPicks = fullDayPicks().filter(item => item.slot !== 'breakfast');
-    expectSuggestDayPost(httpTesting).flush(suggestResponse({ occupiedSlots: ['breakfast'], picks: occupiedPicks }));
+    const occupiedPicks = suggestDayFullPicks().filter(item => item.slot !== 'breakfast');
+    expectSuggestDayPost(httpTesting).flush(suggestDayResponse({ occupiedSlots: ['breakfast'], picks: occupiedPicks }));
     await settle(fixture);
 
     const toggle = el.querySelector('[data-testid="suggest-day-mode-toggle"]');
@@ -181,7 +135,7 @@ describe('SuggestDayDialog', () => {
     const refill = expectSuggestDayPost(httpTesting);
     expect(refill.request.body).toEqual({ planDate: PLAN_DATE, mode: 'fill_empty', seed: 0 });
     refill.flush(
-      suggestResponse({
+      suggestDayResponse({
         mode: 'fill_empty',
         occupiedSlots: ['breakfast'],
         picks: occupiedPicks,
@@ -198,7 +152,7 @@ describe('SuggestDayDialog', () => {
 
   it('should increment the seed and re-fetch when Shuffle is tapped', async () => {
     const { fixture, el, httpTesting } = await setup();
-    expectSuggestDayPost(httpTesting).flush(suggestResponse({ picks: [pick({ title: 'First pick' })] }));
+    expectSuggestDayPost(httpTesting).flush(suggestDayResponse({ picks: [suggestDayPick({ title: 'First pick' })] }));
     await settle(fixture);
     expect(rows(el)[0]?.textContent).toContain('First pick');
 
@@ -206,7 +160,7 @@ describe('SuggestDayDialog', () => {
     await settle(fixture);
     const second = expectSuggestDayPost(httpTesting);
     expect(second.request.body).toEqual({ planDate: PLAN_DATE, mode: 'replace', seed: 1 });
-    second.flush(suggestResponse({ picks: [pick({ title: 'Second pick' })] }));
+    second.flush(suggestDayResponse({ picks: [suggestDayPick({ title: 'Second pick' })] }));
     await settle(fixture);
 
     expect(rows(el).length).toBe(1);
@@ -228,10 +182,10 @@ describe('SuggestDayDialog', () => {
     const third = expectSuggestDayPost(httpTesting);
     expect(third.request.body).toMatchObject({ seed: 2 });
 
-    third.flush(suggestResponse({ picks: [pick({ title: 'Newest pick' })] }));
+    third.flush(suggestDayResponse({ picks: [suggestDayPick({ title: 'Newest pick' })] }));
     await settle(fixture);
-    second.flush(suggestResponse({ picks: [pick({ title: 'Stale middle' })] }));
-    first.flush(suggestResponse({ picks: [pick({ title: 'Stale first' })] }));
+    second.flush(suggestDayResponse({ picks: [suggestDayPick({ title: 'Stale middle' })] }));
+    first.flush(suggestDayResponse({ picks: [suggestDayPick({ title: 'Stale first' })] }));
     await settle(fixture);
 
     expect(rows(el).length).toBe(1);
@@ -241,14 +195,14 @@ describe('SuggestDayDialog', () => {
 
   it('should show the all-filled note and disable Apply when Fill empty meets a full day', async () => {
     const { fixture, el, httpTesting } = await setup();
-    expectSuggestDayPost(httpTesting).flush(suggestResponse({ occupiedSlots: [...ALL_SLOTS], mode: 'replace' }));
+    expectSuggestDayPost(httpTesting).flush(suggestDayResponse({ occupiedSlots: [...ALL_SLOTS], mode: 'replace' }));
     await settle(fixture);
 
     click(el, 'suggest-day-mode-fill');
     await settle(fixture);
     const refill = expectSuggestDayPost(httpTesting);
     expect(refill.request.body).toMatchObject({ mode: 'fill_empty' });
-    refill.flush(suggestResponse({ mode: 'fill_empty', occupiedSlots: [...ALL_SLOTS], picks: [] }));
+    refill.flush(suggestDayResponse({ mode: 'fill_empty', occupiedSlots: [...ALL_SLOTS], picks: [] }));
     await settle(fixture);
 
     expect(el.querySelector('[data-testid="suggest-day-all-filled"]')?.textContent).toBeTruthy();
@@ -260,19 +214,53 @@ describe('SuggestDayDialog', () => {
 
   it('should disable Apply and prompt to add Recipes when the preview has no picks', async () => {
     const { fixture, el, httpTesting } = await setup();
-    expectSuggestDayPost(httpTesting).flush(suggestResponse({ picks: [] }));
+    expectSuggestDayPost(httpTesting).flush(suggestDayResponse({ picks: [] }));
     await settle(fixture);
 
     expect(el.querySelector('[data-testid="suggest-day-empty"]')?.textContent).toContain('No recipes to suggest yet');
+    expect(el.querySelector('[data-testid="suggest-day-fetch-failed"]')).toBeNull();
     const apply = el.querySelector<HTMLButtonElement>('[data-testid="suggest-day-apply"]');
     expect(apply?.disabled).toBe(true);
     httpTesting.verify();
   });
 
+  it('should show the fetch-failed note with Apply disabled when the preview request fails', async () => {
+    const { fixture, el, httpTesting } = await setup();
+    expectSuggestDayPost(httpTesting).flush({ message: 'boom' }, { status: 500, statusText: 'Server Error' });
+    await settle(fixture);
+
+    expect(el.querySelector('[data-testid="suggest-day-fetch-failed"]')?.textContent).toContain(
+      'Could not load suggestions'
+    );
+    expect(el.querySelector('[data-testid="suggest-day-empty"]')).toBeNull();
+    const apply = el.querySelector<HTMLButtonElement>('[data-testid="suggest-day-apply"]');
+    expect(apply?.disabled).toBe(true);
+    httpTesting.verify();
+  });
+
+  it('should retry cleanly after a failed preview when Shuffle succeeds', async () => {
+    const { fixture, el, httpTesting } = await setup();
+    expectSuggestDayPost(httpTesting).flush({ message: 'boom' }, { status: 500, statusText: 'Server Error' });
+    await settle(fixture);
+
+    click(el, 'suggest-day-shuffle');
+    await settle(fixture);
+    const retry = expectSuggestDayPost(httpTesting);
+    expect(retry.request.body).toMatchObject({ seed: 1 });
+    retry.flush(suggestDayResponse());
+    await settle(fixture);
+
+    expect(el.querySelector('[data-testid="suggest-day-fetch-failed"]')).toBeNull();
+    expect(rows(el).length).toBe(4);
+    const apply = el.querySelector<HTMLButtonElement>('[data-testid="suggest-day-apply"]');
+    expect(apply?.disabled).toBe(false);
+    httpTesting.verify();
+  });
+
   it('should post exactly the previewed picks on Apply and close the dialog on success', async () => {
     const { fixture, el, httpTesting } = await setup();
-    const previewed = fullDayPicks();
-    expectSuggestDayPost(httpTesting).flush(suggestResponse({ picks: previewed }));
+    const previewed = suggestDayFullPicks();
+    expectSuggestDayPost(httpTesting).flush(suggestDayResponse({ picks: previewed }));
     await settle(fixture);
 
     click(el, 'suggest-day-apply');
@@ -295,7 +283,7 @@ describe('SuggestDayDialog', () => {
 
   it('should keep the dialog open when Apply fails', async () => {
     const { fixture, el, httpTesting } = await setup();
-    expectSuggestDayPost(httpTesting).flush(suggestResponse());
+    expectSuggestDayPost(httpTesting).flush(suggestDayResponse());
     await settle(fixture);
 
     click(el, 'suggest-day-apply');
@@ -311,7 +299,7 @@ describe('SuggestDayDialog', () => {
 
   it('should render no kcal, macros, or summary bar in Simple Mode', async () => {
     const { fixture, el, httpTesting } = await setup({ macroMode: false });
-    expectSuggestDayPost(httpTesting).flush(suggestResponse());
+    expectSuggestDayPost(httpTesting).flush(suggestDayResponse());
     await settle(fixture);
 
     expect(rows(el).length).toBe(4);
@@ -322,11 +310,50 @@ describe('SuggestDayDialog', () => {
     httpTesting.verify();
   });
 
+  it('should fall back to the profile kcal goal for the subtitle while loading', async () => {
+    const { el } = await setup({ dailyKcalGoal: 1850 });
+
+    expect(el.querySelector('[data-testid="suggest-day-goal-subtitle"]')?.textContent).toBe(
+      'Matched to your goal (1,850 kcal)'
+    );
+  });
+
+  it('should prefer the response kcal goal for the subtitle once a preview arrives', async () => {
+    const { fixture, el, httpTesting } = await setup({ dailyKcalGoal: 1850 });
+    const request = expectSuggestDayPost(httpTesting);
+
+    request.flush(suggestDayResponse({ dailyKcalGoal: 2100 }));
+    await settle(fixture);
+
+    expect(el.querySelector('[data-testid="suggest-day-goal-subtitle"]')?.textContent).toBe(
+      'Matched to your goal (2,100 kcal)'
+    );
+    httpTesting.verify();
+  });
+
+  it('should hide the subtitle when the response carries a null kcal goal', async () => {
+    const { fixture, el, httpTesting } = await setup({ dailyKcalGoal: 1850 });
+    expectSuggestDayPost(httpTesting).flush(suggestDayResponse({ dailyKcalGoal: null }));
+    await settle(fixture);
+
+    expect(el.querySelector('[data-testid="suggest-day-goal-subtitle"]')).toBeNull();
+    httpTesting.verify();
+  });
+
+  it('should never show the goal subtitle in Simple Mode even when the response carries a goal', async () => {
+    const { fixture, el, httpTesting } = await setup({ macroMode: false });
+    expectSuggestDayPost(httpTesting).flush(suggestDayResponse({ dailyKcalGoal: 1850 }));
+    await settle(fixture);
+
+    expect(el.querySelector('[data-testid="suggest-day-goal-subtitle"]')).toBeNull();
+    httpTesting.verify();
+  });
+
   it('should flag null-macro rows as Macros unavailable in Macro Mode', async () => {
     const { fixture, el, httpTesting } = await setup();
     expectSuggestDayPost(httpTesting).flush(
-      suggestResponse({
-        picks: [pick({ macros: null, title: 'Mystery bowl' }), pick({ slot: 'lunch_dinner' })],
+      suggestDayResponse({
+        picks: [suggestDayPick({ macros: null, title: 'Mystery bowl' }), suggestDayPick({ slot: 'lunch_dinner' })],
         missingMacroSlots: ['breakfast'],
       })
     );

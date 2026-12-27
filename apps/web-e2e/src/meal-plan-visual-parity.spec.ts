@@ -124,6 +124,12 @@ for (const viewport of VIEWPORTS) {
       await expect(planner.macroFooterLighterStrip).toBeVisible();
       await expectNoHorizontalOverflow(page);
 
+      // The over-limit footer on its own and the full light planner, both with the dialog still closed.
+      await planner.macroFooter.screenshot({
+        path: `${SHOT_DIR}/5c-macro-footer-over-limit-${viewport.name}.png`,
+      });
+      await page.screenshot({ path: `${SHOT_DIR}/5c-planner-${viewport.name}-light.png`, fullPage: true });
+
       const lightBackground = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
 
       const preview = suggestions.waitForSuggestedDayResponse();

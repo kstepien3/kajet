@@ -287,6 +287,7 @@
     "SUGGEST_DAY_APPLY_FILL": "Fill empty slots",
     "SUGGEST_DAY_APPLY_FULL": "Apply full day",
     "SUGGEST_DAY_EMPTY": "No recipes to suggest yet — add Recipes to your Cookbook to build a suggested day.",
+    "SUGGEST_DAY_FETCH_FAILED": "Could not load suggestions. Please try again.",
     "SUGGEST_DAY_GOAL_SUBTITLE": "Matched to your goal ({{ kcal }} kcal)",
     "SUGGEST_DAY_MODE_FILL": "Fill empty slots only",
     "SUGGEST_DAY_MODE_LABEL": "Suggestion mode",

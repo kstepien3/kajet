@@ -1,4 +1,8 @@
 <div class="suggest-day-dialog" data-testid="suggest-day-dialog">
+  @if (goalSubtitle()) {
+    <p class="goal-subtitle" data-testid="suggest-day-goal-subtitle">{{ goalSubtitle() }}</p>
+  }
+
   @if (modeToggleVisible()) {
     <zen-segmented
       class="mode-toggle"
@@ -51,6 +55,10 @@
     <p class="dialog-status" data-testid="suggest-day-loading">{{ 'MEAL_PLAN.LOADING_SUGGESTIONS' | transloco }}</p>
   } @else if (allFilledNoteVisible()) {
     <p class="dialog-note" data-testid="suggest-day-all-filled">{{ 'MEAL_PLAN.SUGGEST_DAY_ALL_FILLED' | transloco }}</p>
+  } @else if (fetchFailed()) {
+    <p class="dialog-status dialog-status-error" data-testid="suggest-day-fetch-failed">
+      {{ 'MEAL_PLAN.SUGGEST_DAY_FETCH_FAILED' | transloco }}
+    </p>
   } @else if (picks().length === 0) {
     <p class="dialog-status" data-testid="suggest-day-empty">{{ 'MEAL_PLAN.SUGGEST_DAY_EMPTY' | transloco }}</p>
   } @else {

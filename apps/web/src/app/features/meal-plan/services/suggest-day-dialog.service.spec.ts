@@ -55,24 +55,8 @@ describe('SuggestDayDialogService', () => {
     });
   });
 
-  it('should add the kcal-goal subtitle only in Macro Mode when a goal is set', async () => {
+  it('should open without a dialog description even when a kcal goal is set', async () => {
     const service = await setup({ appMode: 'macro', dailyKcalGoal: 1850 });
-
-    service.open('2026-12-14');
-
-    expect(openedOptions()?.description).toBe('Matched to your goal (1,850 kcal)');
-  });
-
-  it('should omit the subtitle in Macro Mode without a kcal goal', async () => {
-    const service = await setup({ appMode: 'macro' });
-
-    service.open('2026-12-14');
-
-    expect(openedOptions()?.description).toBeUndefined();
-  });
-
-  it('should omit the subtitle in Simple Mode even when a kcal goal is set', async () => {
-    const service = await setup({ appMode: 'simple', dailyKcalGoal: 1850 });
 
     service.open('2026-12-14');
 

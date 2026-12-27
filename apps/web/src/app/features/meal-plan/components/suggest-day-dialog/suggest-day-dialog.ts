@@ -34,6 +34,7 @@ export class SuggestDayDialog {
   protected readonly seed = signal(0);
   protected readonly isLoading = signal(true);
   protected readonly response = signal<SuggestDayResponse | null>(null);
+  protected readonly fetchFailed = signal(false);
 
   protected readonly isMacroMode = computed(() => this.#authStore.isMacroMode());
   protected readonly shuffleIcon = RefreshCwIcon;
@@ -50,7 +51,7 @@ export class SuggestDayDialog {
     () => this.picks().length > 0 && !this.allFilledNoteVisible() && !this.isLoading()
   );
   protected readonly applyLabelKey = computed(() =>
-    this.mode() === 'fill_empty' ? 'MEAL_PLAN.SUGGEST_DAY_APPLY_FILL' : 'MEAL_PLAN.SUGGEST_DAY_APPLY_FULL'
+    this.mode() === 'fill_empty' ? this.#messageKeys.applyFill : this.#messageKeys.applyFull
   );
 
   protected readonly rows = computed<readonly SuggestDayRowModel[]>(() =>
@@ -58,6 +59,18 @@ export class SuggestDayDialog {
   );
 
   protected readonly totalsText = computed(() => this.#totalsText());
+
+  /**
+   * Macro Mode-only subtitle; the suggestion response's goal wins over the profile goal once a
+   * response arrives, so the copy matches the goal the picks were actually tailored to.
+   */
+  protected readonly goalSubtitle = computed<string | null>(() => {
+    if (!this.isMacroMode()) return null;
+    const response = this.response();
+    const kcalGoal = response !== null ? response.dailyKcalGoal : this.#authStore.user()?.dailyKcalGoal;
+    if (kcalGoal === null || kcalGoal === undefined) return null;
+    return this.#transloco.translate(this.#messageKeys.goalSubtitle, { kcal: this.fmt()(kcalGoal) });
+  });
 
   readonly #dialogRef = inject<ZenDialogRef<void>>(ZEN_DIALOG_REF);
   readonly #mealPlanStore = inject(MealPlanStore);
@@ -67,6 +80,9 @@ export class SuggestDayDialog {
 
   // `marker` keeps keys visible to the i18n key manager.
   readonly #messageKeys = {
+    applyFill: marker('MEAL_PLAN.SUGGEST_DAY_APPLY_FILL'),
+    applyFull: marker('MEAL_PLAN.SUGGEST_DAY_APPLY_FULL'),
+    goalSubtitle: marker('MEAL_PLAN.SUGGEST_DAY_GOAL_SUBTITLE'),
     pickMacros: marker('MEAL_PLAN.SUGGEST_DAY_PICK_MACROS'),
     totalsValue: marker('MEAL_PLAN.SUGGEST_DAY_TOTALS_VALUE'),
   } as const;
@@ -102,6 +118,7 @@ export class SuggestDayDialog {
     const seed = this.seed();
     const date = this.planDate();
     this.isLoading.set(true);
+    this.fetchFailed.set(false);
     this.#mealPlansApi.suggestDay({ planDate: date, mode, seed }).subscribe({
       next: response => {
         if (this.mode() !== mode || this.seed() !== seed) return; // a newer mode or Shuffle superseded this response
@@ -111,6 +128,7 @@ export class SuggestDayDialog {
       error: () => {
         if (this.mode() !== mode || this.seed() !== seed) return;
         this.response.set(null);
+        this.fetchFailed.set(true);
         this.isLoading.set(false);
       },
     });

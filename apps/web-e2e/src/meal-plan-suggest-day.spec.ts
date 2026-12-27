@@ -1,3 +1,6 @@
+import type { RecipeResponse } from '@kajet/shared-contracts';
+import type { Page } from '@playwright/test';
+
 import { expect, test } from './helpers/e2e-fixtures';
 import {
   createMealPlanEntry,
@@ -20,21 +23,30 @@ const DAY_RECIPES = [
   { title: 'Night Cake', kcal: 400, slot: 'supper' },
 ] as const;
 
-test.describe('Kajet Slice 5C - Suggest Day preview, Shuffle, Fill empty, Replace full day', () => {
-  test('should preview a full day, Shuffle with a new seed, apply the exact previewed picks, and persist across reload', async ({
-    page,
-    signedInMember,
-  }) => {
-    void signedInMember;
-    for (const recipe of DAY_RECIPES) {
+/** Seeds the six planner Recipes every test here previews against, in `DAY_RECIPES` order. */
+async function seedDayRecipes(page: Page): Promise<RecipeResponse[]> {
+  const created: RecipeResponse[] = [];
+  for (const recipe of DAY_RECIPES) {
+    created.push(
       await createPlannerRecipe(
         page,
         plannerRecipePayload(recipe.title, {
           macros: { kcal: recipe.kcal, proteinG: 20, carbsG: 30, fatG: 10 },
           defaultSlots: [recipe.slot],
         })
-      );
-    }
+      )
+    );
+  }
+  return created;
+}
+
+test.describe('Kajet Slice 5C - Suggest Day preview, Shuffle, Fill empty, Replace full day', () => {
+  test('should preview a full day, Shuffle with a new seed, apply the exact previewed picks, and persist across reload', async ({
+    page,
+    signedInMember,
+  }) => {
+    void signedInMember;
+    await seedDayRecipes(page);
 
     const planner = new MealPlanPage(page);
     const suggestions = new MealPlanSuggestionsPage(page);
@@ -86,15 +98,7 @@ test.describe('Kajet Slice 5C - Suggest Day preview, Shuffle, Fill empty, Replac
 
   test('should fill only the empty slots and preserve the existing entries', async ({ page, signedInMember }) => {
     void signedInMember;
-    for (const recipe of DAY_RECIPES) {
-      await createPlannerRecipe(
-        page,
-        plannerRecipePayload(recipe.title, {
-          macros: { kcal: recipe.kcal, proteinG: 20, carbsG: 30, fatG: 10 },
-          defaultSlots: [recipe.slot],
-        })
-      );
-    }
+    await seedDayRecipes(page);
     const kept = await createPlannerRecipe(
       page,
       plannerRecipePayload('Kept Sunrise', {
@@ -165,17 +169,7 @@ test.describe('Kajet Slice 5C - Suggest Day preview, Shuffle, Fill empty, Replac
     signedInMember,
   }) => {
     void signedInMember;
-    const recipeIds: string[] = [];
-    for (const recipe of DAY_RECIPES) {
-      const created = await createPlannerRecipe(
-        page,
-        plannerRecipePayload(recipe.title, {
-          macros: { kcal: recipe.kcal, proteinG: 20, carbsG: 30, fatG: 10 },
-          defaultSlots: [recipe.slot],
-        })
-      );
-      recipeIds.push(created.id);
-    }
+    const recipeIds = (await seedDayRecipes(page)).map(recipe => recipe.id);
 
     const planner = new MealPlanPage(page);
     const suggestions = new MealPlanSuggestionsPage(page);

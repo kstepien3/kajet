@@ -91,6 +91,9 @@ test.describe('Kajet Slice 5C - Simple Mode Parents Test for Suggest, Swap and S
     await dayPreview;
     await expect(suggestions.suggestDayDialog).toBeVisible();
     await expect(suggestions.suggestDayRows).toHaveCount(4);
+    // The occupied lunch slot reveals the Replace/Fill toggle, so it joins the touch-target audit.
+    await expectTouchTargetAtLeast(suggestions.suggestDayModeReplace, 'suggest day mode replace');
+    await expectTouchTargetAtLeast(suggestions.suggestDayModeFill, 'suggest day mode fill');
     await expect(page.getByText(/Matched to your goal/)).toHaveCount(0);
     await expect(page.getByText('Suggested day total')).toHaveCount(0);
     await expect(suggestions.suggestDayDialog.getByTestId('suggest-day-row-macros')).toHaveCount(0);
