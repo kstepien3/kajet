@@ -2,10 +2,13 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import type {
+  ApplySuggestedDayInput,
   CreateMealPlanEntryInput,
   LighterSwapResponse,
   MealPlanEntryResponse,
   SlotSuggestionResponse,
+  SuggestDayRequest,
+  SuggestDayResponse,
 } from '@kajet/shared-contracts';
 
 import { MealPlansApiService } from './meal-plans-api.service';
@@ -212,6 +215,68 @@ describe('MealPlansApiService', () => {
     req.flush(response);
 
     expect(received).toEqual(response);
+    httpTesting.verify();
+  });
+
+  it('should POST the suggested-day request and resolve with the preview', () => {
+    const { service, httpTesting } = setup();
+    const input: SuggestDayRequest = { planDate: '2026-12-14', mode: 'fill_empty', seed: 3 };
+    const response: SuggestDayResponse = {
+      planDate: '2026-12-14',
+      mode: 'fill_empty',
+      picks: [
+        {
+          slot: 'lunch_dinner',
+          recipeId: '11111111-1111-4111-8111-111111111111',
+          title: 'Shakshuka with Feta',
+          imageUrl: null,
+          totalTimeMinutes: 25,
+          cookPortions: 2,
+          eatPortions: 1,
+          eatUnit: 'portion',
+          macros: { kcal: 390, proteinG: 22, carbsG: 26, fatG: 21 },
+        },
+      ],
+      occupiedSlots: ['breakfast'],
+      totals: { kcal: 390, proteinG: 22, carbsG: 26, fatG: 21 },
+      missingMacroSlots: [],
+      dailyKcalGoal: 2000,
+    };
+    let received: SuggestDayResponse | undefined;
+
+    service.suggestDay(input).subscribe(value => {
+      received = value;
+    });
+
+    const req = httpTesting.expectOne('/api/meal-plans/suggestions/day');
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual(input);
+    req.flush(response);
+
+    expect(received).toEqual(response);
+    httpTesting.verify();
+  });
+
+  it('should POST the suggested-day apply payload and resolve with the day entries', () => {
+    const { service, httpTesting } = setup();
+    const input: ApplySuggestedDayInput = {
+      planDate: '2026-12-14',
+      mode: 'replace',
+      picks: [{ slot: 'breakfast', recipeId: '11111111-1111-4111-8111-111111111111' }],
+    };
+    const entries = [createEntry()];
+    let received: MealPlanEntryResponse[] | undefined;
+
+    service.applySuggestedDay(input).subscribe(value => {
+      received = value;
+    });
+
+    const req = httpTesting.expectOne('/api/meal-plans/suggestions/day/apply');
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual(input);
+    req.flush(entries);
+
+    expect(received).toEqual(entries);
     httpTesting.verify();
   });
 });

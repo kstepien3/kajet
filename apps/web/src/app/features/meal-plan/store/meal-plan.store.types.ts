@@ -7,6 +7,7 @@ import type {
   MealSlot,
   RecipeResponse,
   RepeatDayMode,
+  SuggestDayMode,
   UpdateMealPlanEntryInput,
 } from '@kajet/shared-contracts';
 
@@ -98,6 +99,14 @@ export interface MealPlanSwapEntryParams {
   onSuccess?: (entry: MealPlanEntryResponse) => void;
 }
 
+/** Parameters of the store's `applySuggestedDay` action: the exact previewed picks to persist. */
+export interface MealPlanApplySuggestedDayParams {
+  planDate: string;
+  mode: SuggestDayMode;
+  picks: readonly { slot: MealSlot; recipeId: string }[];
+  onSuccess?: (entries: MealPlanEntryResponse[]) => void;
+}
+
 /**
  * Signal-accessor view of the state the method factories read and mutate (the MealPlanStore
  * itself satisfies it), so every factory takes narrow, typed deps instead of the store.
@@ -119,6 +128,7 @@ export interface MealPlanMethods {
   addQuickMeal: (params: MealPlanAddQuickParams) => void;
   updateCompoundMeal: (params: MealPlanUpdateCompoundParams) => void;
   swapEntry: (params: MealPlanSwapEntryParams) => void;
+  applySuggestedDay: (params: MealPlanApplySuggestedDayParams) => void;
   resetEatToPortion: (id: string) => void;
   updateQuickMacros: (
     id: string,
