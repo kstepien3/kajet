@@ -51,15 +51,52 @@ function setup() {
 }
 
 describe('PantryStaplesService list', () => {
-  it('should populate isOnList and onListQuantity from unchecked rows anchored on the anchor date', async () => {
+  it('should populate isOnList and onListQuantity from unchecked staple rows with a compatible unit', async () => {
     const { service, stapleMocks, itemMocks } = setup();
     const oil = makeStaple();
     const salt = makeStaple({ id: '550e8400-e29b-41d4-a716-446655440064', name: 'Salt' });
     stapleMocks.findMany.mockResolvedValue([oil, salt]);
     itemMocks.findMany.mockResolvedValue([
-      { pantryStapleId: STAPLE_ID, quantity: 2 },
-      { pantryStapleId: STAPLE_ID, quantity: 1.5 },
-      { pantryStapleId: null, quantity: 9 },
+      {
+        id: '550e8400-e29b-41d4-a716-446655440070',
+        pantryStapleId: STAPLE_ID,
+        productId: null,
+        name: 'Olive oil',
+        quantity: 2,
+        unit: 'ml',
+      },
+      {
+        id: '550e8400-e29b-41d4-a716-446655440071',
+        pantryStapleId: STAPLE_ID,
+        productId: null,
+        name: 'Olive oil',
+        quantity: 1.5,
+        unit: 'tbsp',
+      },
+      {
+        id: '550e8400-e29b-41d4-a716-446655440072',
+        pantryStapleId: null,
+        productId: null,
+        name: 'Unrelated',
+        quantity: 9,
+        unit: 'pcs',
+      },
+      {
+        id: '550e8400-e29b-41d4-a716-446655440073',
+        pantryStapleId: null,
+        productId: null,
+        name: '  olive oil ',
+        quantity: 500,
+        unit: 'g',
+      },
+      {
+        id: '550e8400-e29b-41d4-a716-446655440074',
+        pantryStapleId: null,
+        productId: null,
+        name: '  salt ',
+        quantity: 0.5,
+        unit: 'tbsp',
+      },
     ]);
 
     const result = await service.list(USER_ID, { anchorDate: ANCHOR_DATE });
@@ -71,7 +108,7 @@ describe('PantryStaplesService list', () => {
     );
     expect(result).toEqual([
       expect.objectContaining({ id: STAPLE_ID, isOnList: true, onListQuantity: 3.5 }),
-      expect.objectContaining({ id: salt.id, isOnList: false, onListQuantity: null }),
+      expect.objectContaining({ id: salt.id, isOnList: true, onListQuantity: 0.5 }),
     ]);
   });
 
@@ -162,8 +199,26 @@ describe('PantryStaplesService addToList', () => {
     const { service, stapleMocks, itemMocks } = setup();
     stapleMocks.findFirst.mockResolvedValueOnce(makeStaple());
     itemMocks.findMany
-      .mockResolvedValueOnce([{ id: '550e8400-e29b-41d4-a716-446655440060', quantity: 100, unit: 'ml' }])
-      .mockResolvedValueOnce([{ quantity: 102 }]);
+      .mockResolvedValueOnce([
+        {
+          id: '550e8400-e29b-41d4-a716-446655440060',
+          pantryStapleId: STAPLE_ID,
+          productId: null,
+          name: 'Olive oil',
+          quantity: 100,
+          unit: 'ml',
+        },
+      ])
+      .mockResolvedValueOnce([
+        {
+          id: '550e8400-e29b-41d4-a716-446655440060',
+          pantryStapleId: STAPLE_ID,
+          productId: null,
+          name: 'Olive oil',
+          quantity: 102,
+          unit: 'ml',
+        },
+      ]);
 
     const result = await service.addToList(USER_ID, STAPLE_ID, { anchorDate: ANCHOR_DATE });
 
@@ -176,33 +231,63 @@ describe('PantryStaplesService addToList', () => {
     expect(result).toMatchObject({ isLow: true, isOnList: true, onListQuantity: 102 });
   });
 
-  it('should match a fallback row by lowercase name with a compatible unit and link it', async () => {
+  it('should match a fallback row by trimmed lowercase name with a compatible unit and link it', async () => {
     const { service, stapleMocks, itemMocks } = setup();
     stapleMocks.findFirst.mockResolvedValueOnce(makeStaple({ name: 'Olive oil' }));
     itemMocks.findMany
       .mockResolvedValueOnce([
-        { id: '550e8400-e29b-41d4-a716-446655440060', quantity: 2, unit: 'tbsp', pantryStapleId: null },
+        {
+          id: '550e8400-e29b-41d4-a716-446655440060',
+          pantryStapleId: null,
+          productId: null,
+          name: '  olive OIL ',
+          quantity: 2,
+          unit: 'tbsp',
+        },
       ])
-      .mockResolvedValueOnce([{ quantity: 4 }]);
+      .mockResolvedValueOnce([
+        {
+          id: '550e8400-e29b-41d4-a716-446655440060',
+          pantryStapleId: STAPLE_ID,
+          productId: null,
+          name: '  olive OIL ',
+          quantity: 4,
+          unit: 'tbsp',
+        },
+      ]);
 
     await service.addToList(USER_ID, STAPLE_ID, { anchorDate: ANCHOR_DATE });
 
-    const candidateWhere = itemMocks.findMany.mock.calls[0][0].where;
-    expect(candidateWhere.OR).toEqual([
-      { pantryStapleId: STAPLE_ID },
-      { name: { equals: 'Olive oil', mode: expect.any(String) } },
-    ]);
     expect(itemMocks.update).toHaveBeenCalledWith(
       expect.objectContaining({ data: expect.objectContaining({ quantity: 4, pantryStapleId: STAPLE_ID }) })
     );
+    expect(itemMocks.create).not.toHaveBeenCalled();
   });
 
   it('should insert a manual item when no unchecked row has a compatible unit', async () => {
     const { service, stapleMocks, itemMocks } = setup();
     stapleMocks.findFirst.mockResolvedValueOnce(makeStaple());
     itemMocks.findMany
-      .mockResolvedValueOnce([{ id: '550e8400-e29b-41d4-a716-446655440060', quantity: 500, unit: 'g' }])
-      .mockResolvedValueOnce([{ quantity: 2 }]);
+      .mockResolvedValueOnce([
+        {
+          id: '550e8400-e29b-41d4-a716-446655440060',
+          pantryStapleId: null,
+          productId: null,
+          name: 'Olive oil',
+          quantity: 500,
+          unit: 'g',
+        },
+      ])
+      .mockResolvedValueOnce([
+        {
+          id: '550e8400-e29b-41d4-a716-446655440061',
+          pantryStapleId: STAPLE_ID,
+          productId: null,
+          name: 'Olive oil',
+          quantity: 2,
+          unit: 'ml',
+        },
+      ]);
 
     const result = await service.addToList(USER_ID, STAPLE_ID, { anchorDate: ANCHOR_DATE });
 

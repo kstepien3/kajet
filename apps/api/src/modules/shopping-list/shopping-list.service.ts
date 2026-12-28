@@ -15,6 +15,7 @@ import { BadRequestException, Injectable, NotFoundException } from '@nestjs/comm
 import { Prisma } from '../../generated/prisma/client';
 import { requireActiveHouseholdId } from '../households';
 import { formatPlanDate, parsePlanDate } from '../meal-plans/meal-plan.mapper';
+import { stapleIdentitiesMatch } from '../pantry-staples/staple-match';
 import { CONTRACT_TO_INGREDIENT_UNIT, CONTRACT_TO_SUPERMARKET_AISLE } from '../products/product.mapper';
 import {
   AISLE_ORDER,
@@ -330,15 +331,11 @@ export class ShoppingListService {
         select: { id: true },
       });
     }
-    if (row.productId) {
-      return this.#prisma.pantryStaple.findFirst({
-        where: { productId: row.productId, householdId },
-        select: { id: true },
-      });
-    }
-    return this.#prisma.pantryStaple.findFirst({
-      where: { householdId, name: { equals: row.name, mode: Prisma.QueryMode.insensitive } },
-      select: { id: true },
+    const staples = await this.#prisma.pantryStaple.findMany({
+      where: { householdId },
+      select: { id: true, name: true, productId: true },
     });
+    const byProduct = staples.find(staple => row.productId !== null && staple.productId === row.productId);
+    return byProduct ?? staples.find(staple => stapleIdentitiesMatch(staple, row)) ?? null;
   }
 }

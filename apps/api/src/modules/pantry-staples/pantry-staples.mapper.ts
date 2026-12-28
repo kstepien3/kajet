@@ -19,6 +19,18 @@ export const PANTRY_STAPLE_SELECT = {
 
 export type PantryStapleRecord = Prisma.PantryStapleGetPayload<{ select: typeof PANTRY_STAPLE_SELECT }>;
 
+/** Lean select for the unchecked Shopping List rows staple on-list detection and re-add matching inspect. */
+export const OPEN_ITEM_SELECT = {
+  id: true,
+  pantryStapleId: true,
+  productId: true,
+  name: true,
+  quantity: true,
+  unit: true,
+} satisfies Prisma.ShoppingListItemSelect;
+
+export type OpenItemRecord = Prisma.ShoppingListItemGetPayload<{ select: typeof OPEN_ITEM_SELECT }>;
+
 /** The single 404 message for missing or foreign Pantry Staples. */
 export const PANTRY_STAPLE_NOT_FOUND_MESSAGE = 'Pantry staple not found';
 

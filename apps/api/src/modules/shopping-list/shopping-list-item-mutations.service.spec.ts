@@ -33,6 +33,7 @@ function setup() {
   };
   prisma.user.findUnique.mockResolvedValue({ activeHouseholdId: HOUSEHOLD_ID });
   prisma.shoppingListItem.findFirst.mockResolvedValue(null);
+  prisma.pantryStaple.findMany.mockResolvedValue([]);
 
   const service = new ShoppingListService(prisma as never);
   return { service, prisma, itemMocks: prisma.shoppingListItem, stapleMocks: prisma.pantryStaple };
@@ -113,7 +114,7 @@ describe('ShoppingListService item update', () => {
     expect(updated.checked).toBe(true);
   });
 
-  it('should fall back to productId then lowercase name when linking the staple on check', async () => {
+  it('should fall back to Product identity then trimmed lowercase name when linking the staple on check', async () => {
     const { service, itemMocks, stapleMocks } = setup();
     const productRow = makeItemRow({
       id: ITEM_ID,
@@ -122,25 +123,24 @@ describe('ShoppingListService item update', () => {
     });
     itemMocks.findFirst.mockResolvedValue(productRow);
     itemMocks.update.mockResolvedValue(productRow);
-    stapleMocks.findFirst.mockResolvedValue({ id: PANTRY_STAPLE_ID });
+    stapleMocks.findMany.mockResolvedValue([
+      { id: '550e8400-e29b-41d4-a716-446655440064', name: 'Olive oil', productId: null },
+      { id: PANTRY_STAPLE_ID, name: 'Cold-pressed olive oil', productId: '550e8400-e29b-41d4-a716-446655440030' },
+    ]);
 
     await service.update(USER_ID, ITEM_ID, { checked: true });
-    expect(stapleMocks.findFirst).toHaveBeenCalledWith(
+    expect(stapleMocks.update).toHaveBeenCalledWith(
       expect.objectContaining({
-        where: { productId: '550e8400-e29b-41d4-a716-446655440030', householdId: HOUSEHOLD_ID },
+        where: { id: PANTRY_STAPLE_ID },
+        data: { lastBoughtAt: expect.any(Date), isLow: false },
       })
     );
 
-    const nameRow = makeItemRow({ id: ITEM_ID, name: 'Olive oil' });
+    const nameRow = makeItemRow({ id: ITEM_ID, name: '  olive oil ' });
     itemMocks.findFirst.mockResolvedValue(nameRow);
-    stapleMocks.findFirst.mockResolvedValue({ id: PANTRY_STAPLE_ID });
+    stapleMocks.findMany.mockResolvedValue([{ id: PANTRY_STAPLE_ID, name: 'Olive OIL', productId: null }]);
 
     await service.update(USER_ID, ITEM_ID, { checked: false });
-    expect(stapleMocks.findFirst).toHaveBeenCalledWith(
-      expect.objectContaining({
-        where: { householdId: HOUSEHOLD_ID, name: { equals: 'Olive oil', mode: expect.any(String) } },
-      })
-    );
     expect(stapleMocks.update).toHaveBeenLastCalledWith({
       where: { id: PANTRY_STAPLE_ID },
       data: { isLow: true },
@@ -163,7 +163,6 @@ describe('ShoppingListService item update', () => {
     const { service, itemMocks, stapleMocks } = setup();
     itemMocks.findFirst.mockResolvedValueOnce(makeItemRow({ id: ITEM_ID }));
     itemMocks.update.mockResolvedValueOnce(makeItemRow({ id: ITEM_ID, checked: true }));
-    stapleMocks.findFirst.mockResolvedValueOnce(null);
 
     await service.update(USER_ID, ITEM_ID, { checked: true });
 

@@ -5,6 +5,7 @@ import {
   CreateManualShoppingItemSchema,
   CreatePantryStapleSchema,
   PantryStapleSchema,
+  PantryStaplesQuerySchema,
   ShoppingItemSourceSchema,
   ShoppingListItemSchema,
   ShoppingListQuerySchema,
@@ -302,5 +303,21 @@ describe('pantry staple contracts', () => {
     expect(AddPantryToShoppingListSchema.parse({ anchorDate: '2026-12-28' }).anchorDate).toBe('2026-12-28');
     expect(AddPantryToShoppingListSchema.safeParse({}).success).toBe(false);
     expect(AddPantryToShoppingListSchema.safeParse({ anchorDate: '28-12-2026' }).success).toBe(false);
+  });
+});
+
+describe('PantryStaplesQuerySchema', () => {
+  it('should accept a valid anchorDate and strip unknown fields', () => {
+    const parsed = PantryStaplesQuerySchema.parse({ anchorDate: '2026-12-28', dates: '2026-12-30' });
+
+    expect(parsed).toEqual({ anchorDate: '2026-12-28' });
+  });
+
+  it('should require anchorDate and reject malformed or non-string values', () => {
+    expect(PantryStaplesQuerySchema.safeParse({}).success).toBe(false);
+    expect(PantryStaplesQuerySchema.safeParse({ anchorDate: '' }).success).toBe(false);
+    expect(PantryStaplesQuerySchema.safeParse({ anchorDate: '28-12-2026' }).success).toBe(false);
+    expect(PantryStaplesQuerySchema.safeParse({ anchorDate: '2026-12-28T00:00:00Z' }).success).toBe(false);
+    expect(PantryStaplesQuerySchema.safeParse({ anchorDate: 20261228 }).success).toBe(false);
   });
 });

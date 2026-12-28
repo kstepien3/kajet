@@ -7,14 +7,21 @@ import {
   AuthSessionSchema,
   type CreateRecipePayload,
   makeCreateRecipePayload,
+  MealPlanEntryResponseSchema,
+  type PantryStaple,
+  PantryStapleSchema,
+  RecipeResponseSchema,
   type ShoppingListResponse,
   ShoppingListResponseSchema,
 } from '@kajet/shared-contracts';
 import type { INestApplication } from '@nestjs/common';
+import { Reflector } from '@nestjs/core';
 import { Test } from '@nestjs/testing';
 import cookieParser from 'cookie-parser';
+import { ZodSerializerInterceptor, ZodValidationPipe } from 'nestjs-zod';
 import request from 'supertest';
 import type { App } from 'supertest/types';
+import { z } from 'zod';
 
 export interface ShoppingE2EContext {
   app: INestApplication<App>;
@@ -32,6 +39,8 @@ export async function setup(): Promise<ShoppingE2EContext> {
   const app = moduleRef.createNestApplication<INestApplication<App>>();
   app.setGlobalPrefix('api');
   app.use(cookieParser());
+  app.useGlobalPipes(new ZodValidationPipe());
+  app.useGlobalInterceptors(new ZodSerializerInterceptor(new Reflector()));
   app.useGlobalFilters(new HttpExceptionFilter());
   app.useLogger(false);
   await app.init();
@@ -84,7 +93,7 @@ export async function setup(): Promise<ShoppingE2EContext> {
 
 export async function createRecipe(http: ReturnType<typeof request>, token: string, payload: object): Promise<string> {
   const res = await http.post('/api/recipes').set('Authorization', `Bearer ${token}`).send(payload).expect(201);
-  return (res.body as { id: string }).id;
+  return RecipeResponseSchema.parse(res.body).id;
 }
 
 export async function createEntry(
@@ -93,7 +102,7 @@ export async function createEntry(
   payload: Record<string, unknown>
 ): Promise<string> {
   const res = await http.post('/api/meal-plans').set('Authorization', `Bearer ${token}`).send(payload).expect(201);
-  return (res.body as { id: string }).id;
+  return MealPlanEntryResponseSchema.parse(res.body).id;
 }
 
 export function getShoppingList(
@@ -188,27 +197,16 @@ export async function createProduct(prisma: PrismaService, ownerId: string, name
   return product.id;
 }
 
-/** Convenience wrapper for the pantry-staple staple fields most specs assert on. */
-export interface StapleAssertions {
-  id: string;
-  name: string;
-  defaultQuantity: number;
-  defaultUnit: string;
-  isLow: boolean;
-  isOnList: boolean;
-  onListQuantity: number | null;
-  lastBoughtAt: string | null;
-}
-
+/** Convenience wrapper listing the Household's Pantry Staples for an anchor date, parsed against the shared contract. */
 export async function listStaples(
   http: ReturnType<typeof request>,
   token: string,
   anchorDate: string
-): Promise<StapleAssertions[]> {
+): Promise<PantryStaple[]> {
   const res = await http
     .get('/api/pantry-staples')
     .set('Authorization', `Bearer ${token}`)
     .query({ anchorDate })
     .expect(200);
-  return res.body as StapleAssertions[];
+  return z.array(PantryStapleSchema).parse(res.body);
 }

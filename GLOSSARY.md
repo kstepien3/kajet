@@ -115,7 +115,7 @@ _Avoid_: Auto-plan, Magic day, Meal generator
 ### Shopping & Pantry
 
 **Shopping List**:
-A Household-wide, aisle-grouped list auto-aggregated from non-`Eating Out` Meal Plan Entries across a selectable rolling window of days plus manual items, with checked items sorted to the bottom of each aisle and never reset by re-aggregation, annotated with Member avatars.
+A Household-wide, aisle-grouped list auto-aggregated from non-`Eating Out` Meal Plan Entries across a selectable rolling window of days plus manual items, with checked items sorted to the bottom of each aisle and never reset by re-aggregation.
 _Avoid_: Grocery list, Cart, Basket
 
 **Pantry Staple**:

@@ -15,6 +15,7 @@ import { RECIPE_ERROR_CODES } from '@kajet/shared-contracts';
 
 import { Prisma, SupermarketAisle } from '../../generated/prisma/client';
 import { resolveActiveHouseholdId } from '../households';
+import { stapleIdentitiesMatch } from '../pantry-staples/staple-match';
 import { CONTRACT_TO_SUPERMARKET_AISLE } from '../products/product.mapper';
 import {
   CONTRACT_TO_EQUIPMENT_TYPE,
@@ -317,17 +318,11 @@ export class RecipesService {
   async #createMissingStaples(
     householdId: string,
     candidates: readonly PantryStapleSeed[],
-    existing: readonly { name: string; productId: string | null }[]
+    existing: { name: string; productId: string | null }[]
   ): Promise<void> {
-    const seenNames = new Set(existing.map(staple => staple.name.trim().toLowerCase()));
-    const seenProductIds = new Set(existing.map(staple => staple.productId).filter((id): id is string => id !== null));
-
     for (const candidate of candidates) {
-      if (candidate.productId && seenProductIds.has(candidate.productId)) continue;
-      const nameKey = candidate.name.trim().toLowerCase();
-      if (seenNames.has(nameKey)) continue;
-      seenNames.add(nameKey);
-      if (candidate.productId) seenProductIds.add(candidate.productId);
+      if (existing.some(staple => stapleIdentitiesMatch(staple, candidate))) continue;
+      existing.push({ name: candidate.name, productId: candidate.productId ?? null });
 
       await this.#prisma.pantryStaple.create({
         data: {
