@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.2.0](https://github.com/kstepien3/kajet/compare/v0.1.3...v0.2.0) (2026-12-28)
+
+
+### Features
+
+* Slice 5A — smart suggestions (contracts, engine, API endpoints) ([#78](https://github.com/kstepien3/kajet/issues/78)) ([b688b68](https://github.com/kstepien3/kajet/commit/b688b6857badaefd29cb22faf3df68721d6b0783))
+* **web:** Slice 5B — Slot Suggest, Swap & MacroFooter Lighter Flow ([#86](https://github.com/kstepien3/kajet/issues/86)) ([d98ca49](https://github.com/kstepien3/kajet/commit/d98ca4983fde9c510aa43836a298cd72b3622e25))
+* **web:** Slice 5C — SuggestDayDialog, day-header entry point & full-stack E2E ([#88](https://github.com/kstepien3/kajet/issues/88)) ([068de31](https://github.com/kstepien3/kajet/commit/068de317a06296e217fc6befe632195a7971dbac))
+
+
+### Bug Fixes
+
+* **web:** disable double-tap zoom on mobile via touch-action: manipulation ([#83](https://github.com/kstepien3/kajet/issues/83)) ([a4ce2bb](https://github.com/kstepien3/kajet/commit/a4ce2bb15f98c4cd6820fe62a725eab59d747654))
+
 ## [0.1.3](https://github.com/kstepien3/kajet/compare/v0.1.2...v0.1.3) (2026-12-21)
 
 
