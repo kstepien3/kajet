@@ -6,6 +6,7 @@ import { defineConfig } from 'eslint/config';
 import { createTypeScriptImportResolver } from 'eslint-import-resolver-typescript';
 import prettierRecommended from 'eslint-plugin-prettier/recommended';
 import baseConfig, { PRODUCTION_CODE_IGNORES, PRODUCTION_RESTRICTED_SYNTAX } from '../../eslint.config.mjs';
+import { noRedundantDefaultInputs } from './eslint-rules/no-redundant-default-inputs.mjs';
 
 // Angular lifecycle hooks are banned app-wide: signals (`input`, `computed`,
 // `effect`, `linkedSignal`), `afterNextRender`/`afterEveryRender` and
@@ -265,12 +266,14 @@ export default defineConfig([
     plugins: {
       kajet: {
         rules: {
+          'no-redundant-default-inputs': noRedundantDefaultInputs,
           'no-template-method-calls': noTemplateMethodCallsRule,
           'no-template-eslint-disable': noTemplateEslintDisableRule,
         },
       },
     },
     rules: {
+      'kajet/no-redundant-default-inputs': 'warn',
       'kajet/no-template-method-calls': 'error',
       'kajet/no-template-eslint-disable': 'error',
       '@angular-eslint/template/attributes-order': [
@@ -287,7 +290,10 @@ export default defineConfig([
           ],
         },
       ],
-      '@angular-eslint/template/button-has-type': ['warn', { ignoreWithDirectives: ['zen-button', 'zen-btn'] }],
+      '@angular-eslint/template/button-has-type': [
+        'warn',
+        { ignoreWithDirectives: ['zen-button', 'zen-btn', 'zen-segmented-item'] },
+      ],
       '@angular-eslint/template/cyclomatic-complexity': ['error', { maxComplexity: 10, variant: 'modified' }],
       '@angular-eslint/template/eqeqeq': 'error',
       '@angular-eslint/template/label-has-associated-control': [
