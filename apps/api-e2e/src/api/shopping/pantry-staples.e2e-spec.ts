@@ -1,4 +1,4 @@
-import { makeCreateRecipePayload } from '@kajet/shared-contracts';
+import { makeCreateRecipePayload, PantryStapleSchema } from '@kajet/shared-contracts';
 
 import {
   createEntry,
@@ -144,7 +144,7 @@ describe('Pantry Staples auto-seed, re-add and low-flag transitions (E2E)', () =
         .set('Authorization', `Bearer ${token}`)
         .send({ name: 'Salt', aisle: 'spices', defaultQuantity: 1, defaultUnit: 'pcs' })
         .expect(201);
-      const staple = stapleRes.body as { id: string };
+      const staple = PantryStapleSchema.parse(stapleRes.body);
 
       const firstAdd = await http
         .post(`/api/pantry-staples/${staple.id}/add-to-list`)
@@ -156,6 +156,9 @@ describe('Pantry Staples auto-seed, re-add and low-flag transitions (E2E)', () =
       const listRes = await getShoppingList(http, token, { anchorDate: '2027-01-10' }).expect(200);
       const salt = parseShoppingList(listRes.body).items.find(item => item.name === 'Salt');
       expect(salt).toMatchObject({ isManual: true, quantity: 1, unit: 'pcs', pantryStapleId: staple.id });
+      expect(salt?.sources).toEqual([
+        expect.objectContaining({ kind: 'pantry', label: 'Salt', shoppingListItemId: salt?.id }),
+      ]);
 
       const secondAdd = await http
         .post(`/api/pantry-staples/${staple.id}/add-to-list`)
@@ -201,7 +204,7 @@ describe('Pantry Staples auto-seed, re-add and low-flag transitions (E2E)', () =
         .set('Authorization', `Bearer ${token}`)
         .send({ name: 'Butter', aisle: 'dairy', defaultQuantity: 500, defaultUnit: 'g' })
         .expect(201);
-      const staple = stapleRes.body as { id: string };
+      const staple = PantryStapleSchema.parse(stapleRes.body);
 
       await http
         .post(`/api/pantry-staples/${staple.id}/add-to-list`)
@@ -251,7 +254,7 @@ describe('Pantry Staples auto-seed, re-add and low-flag transitions (E2E)', () =
         .set('Authorization', `Bearer ${token}`)
         .send({ name: 'Flour', aisle: 'dry_goods', defaultQuantity: 1, defaultUnit: 'g' })
         .expect(201);
-      const staple = stapleRes.body as { id: string };
+      const staple = PantryStapleSchema.parse(stapleRes.body);
 
       await http
         .post(`/api/pantry-staples/${staple.id}/add-to-list`)

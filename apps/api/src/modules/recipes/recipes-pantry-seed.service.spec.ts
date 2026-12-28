@@ -12,13 +12,13 @@ function setup() {
     mealPlanEntry: { updateMany: vi.fn() },
     user: { findUnique: vi.fn() },
     product: { findMany: vi.fn() },
-    pantryStaple: { findMany: vi.fn(), create: vi.fn() },
+    pantryStaple: { findMany: vi.fn(), createMany: vi.fn() },
     $transaction: vi.fn(),
   };
   prisma.user.findUnique.mockResolvedValue({ activeHouseholdId: HOUSEHOLD_ID });
   prisma.product.findMany.mockResolvedValue([]);
   prisma.pantryStaple.findMany.mockResolvedValue([]);
-  prisma.pantryStaple.create.mockResolvedValue({});
+  prisma.pantryStaple.createMany.mockResolvedValue({ count: 0 });
 
   const service = new RecipesService(prisma as never);
   return { service, prisma, userMocks: prisma.user, productMocks: prisma.product, stapleMocks: prisma.pantryStaple };
@@ -84,27 +84,23 @@ describe('RecipesService isStaple auto-seed', () => {
     expect(stapleMocks.findMany).toHaveBeenCalledWith(
       expect.objectContaining({ where: { householdId: HOUSEHOLD_ID } })
     );
-    expect(stapleMocks.create).toHaveBeenCalledTimes(2);
-    expect(stapleMocks.create).toHaveBeenCalledWith(
-      expect.objectContaining({
-        data: expect.objectContaining({
+    expect(stapleMocks.createMany).toHaveBeenCalledTimes(1);
+    expect(stapleMocks.createMany).toHaveBeenCalledWith({
+      data: [
+        expect.objectContaining({
           householdId: HOUSEHOLD_ID,
           name: 'Olive oil',
           productId: OIL_PRODUCT_ID,
           aisle: 'produce',
         }),
-      })
-    );
-    expect(stapleMocks.create).toHaveBeenCalledWith(
-      expect.objectContaining({
-        data: expect.objectContaining({
+        expect.objectContaining({
           householdId: HOUSEHOLD_ID,
           name: '  Sea salt ',
           aisle: 'spices',
           productId: null,
         }),
-      })
-    );
+      ],
+    });
   });
 
   it('should skip staples already present by productId or trimmed lowercase name, never overwriting them', async () => {
@@ -118,7 +114,7 @@ describe('RecipesService isStaple auto-seed', () => {
 
     await service.create(OWNER_ID, createInput([OIL_STAPLE, SALT_STAPLE]));
 
-    expect(stapleMocks.create).not.toHaveBeenCalled();
+    expect(stapleMocks.createMany).not.toHaveBeenCalled();
   });
 
   it('should not touch staple storage when no ingredient is flagged or the caller has no active Household', async () => {
@@ -132,7 +128,7 @@ describe('RecipesService isStaple auto-seed', () => {
     userMocks.findUnique.mockResolvedValue({ activeHouseholdId: null });
     await service.create(OWNER_ID, createInput([SALT_STAPLE]));
     expect(stapleMocks.findMany).not.toHaveBeenCalled();
-    expect(stapleMocks.create).not.toHaveBeenCalled();
+    expect(stapleMocks.createMany).not.toHaveBeenCalled();
   });
 
   it('should resolve product-only staple names among own and catalog products and skip dangling references', async () => {
@@ -163,10 +159,10 @@ describe('RecipesService isStaple auto-seed', () => {
         },
       })
     );
-    expect(stapleMocks.create).toHaveBeenCalledTimes(1);
-    expect(stapleMocks.create).toHaveBeenCalledWith(
-      expect.objectContaining({ data: expect.objectContaining({ name: 'Sunflower oil', productId: OIL_PRODUCT_ID }) })
-    );
+    expect(stapleMocks.createMany).toHaveBeenCalledTimes(1);
+    expect(stapleMocks.createMany).toHaveBeenCalledWith({
+      data: [expect.objectContaining({ name: 'Sunflower oil', productId: OIL_PRODUCT_ID })],
+    });
   });
 
   it('should seed idempotently on update with ingredients and stay out of updates without them', async () => {
@@ -175,7 +171,7 @@ describe('RecipesService isStaple auto-seed', () => {
     prisma.recipe.update.mockResolvedValue(makeRecipeRecord('original'));
 
     await service.update(OWNER_ID, RECIPE_ID, { title: 'Renamed' });
-    expect(stapleMocks.create).not.toHaveBeenCalled();
+    expect(stapleMocks.createMany).not.toHaveBeenCalled();
 
     await service.update(
       OWNER_ID,
@@ -185,9 +181,9 @@ describe('RecipesService isStaple auto-seed', () => {
         { ...FLOUR, id: 'ing-2' },
       ])
     );
-    expect(stapleMocks.create).toHaveBeenCalledTimes(1);
-    expect(stapleMocks.create).toHaveBeenCalledWith(
-      expect.objectContaining({ data: expect.objectContaining({ householdId: HOUSEHOLD_ID, name: '  Sea salt ' }) })
-    );
+    expect(stapleMocks.createMany).toHaveBeenCalledTimes(1);
+    expect(stapleMocks.createMany).toHaveBeenCalledWith({
+      data: [expect.objectContaining({ householdId: HOUSEHOLD_ID, name: '  Sea salt ' })],
+    });
   });
 });

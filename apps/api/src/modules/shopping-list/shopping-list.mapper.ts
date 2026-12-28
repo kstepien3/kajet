@@ -27,7 +27,7 @@ export const SHOPPING_LIST_ITEM_SELECT = {
 
 export type ShoppingListItemRecord = Prisma.ShoppingListItemGetPayload<{ select: typeof SHOPPING_LIST_ITEM_SELECT }>;
 
-/** The Meal Plan Entry fields Shopping List aggregation needs (no recipe relation join — recipes load in batch). */
+/** The Meal Plan Entry fields Shopping List aggregation needs; recipes load in batch. */
 export const SHOPPING_ENTRY_SELECT = {
   id: true,
   userId: true,
@@ -62,11 +62,11 @@ export const SUPERMARKET_AISLE_TO_CONTRACT: Record<SupermarketAisle, ContractSup
   SupermarketAisleSchema.enum;
 
 /** Supermarket aisle presentation order, following the enum declaration order. */
-export const AISLE_ORDER: ReadonlyMap<string, number> = new Map(
+export const AISLE_ORDER: ReadonlyMap<SupermarketAisle, number> = new Map(
   Object.values(SupermarketAisle).map((aisle, index) => [aisle, index])
 );
 
-/** Maps a persisted row to its response; manual rows carry their own deletable `manual` source. */
+/** Maps a persisted row to its response; manual rows carry their own deletable source. */
 export function mapShoppingListItemToResponse(record: ShoppingListItemRecord): ShoppingListItem {
   return {
     id: record.id,
@@ -83,7 +83,7 @@ export function mapShoppingListItemToResponse(record: ShoppingListItemRecord): S
     sources: record.isManual
       ? [
           {
-            kind: 'manual',
+            kind: record.pantryStapleId ? 'pantry' : 'manual',
             label: record.name,
             quantity: record.quantity,
             unit: INGREDIENT_UNIT_TO_CONTRACT[record.unit],

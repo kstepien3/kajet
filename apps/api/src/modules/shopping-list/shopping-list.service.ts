@@ -1,6 +1,11 @@
 import { PrismaService } from '@core/index';
 import type { AggregatedShoppingItem } from '@kajet/nutrition-engine';
-import { aggregateShoppingIngredients, normalizeCompatibleShoppingUnit, roundTo } from '@kajet/nutrition-engine';
+import {
+  aggregateShoppingIngredients,
+  normalizeCompatibleShoppingUnit,
+  roundTo,
+  stapleIdentitiesMatch,
+} from '@kajet/nutrition-engine';
 import type {
   CreateManualShoppingItemInput,
   ShoppingItemSource,
@@ -15,7 +20,6 @@ import { BadRequestException, Injectable, NotFoundException } from '@nestjs/comm
 import { Prisma } from '../../generated/prisma/client';
 import { requireActiveHouseholdId } from '../households';
 import { formatPlanDate, parsePlanDate } from '../meal-plans/meal-plan.mapper';
-import { stapleIdentitiesMatch } from '../pantry-staples/staple-match';
 import { CONTRACT_TO_INGREDIENT_UNIT, CONTRACT_TO_SUPERMARKET_AISLE } from '../products/product.mapper';
 import {
   AISLE_ORDER,
@@ -177,23 +181,13 @@ export class ShoppingListService {
       if (row.aggregationKey !== null) rowByKey.set(row.aggregationKey, row);
     }
 
-    for (const item of aggregated) {
-      const data = {
-        name: item.name,
-        quantity: item.quantity,
-        unit: item.unit,
-        aisle: SupermarketAisleSchema.parse(item.aisle),
-        memberIds: item.memberIds,
-        productId: item.productId ?? null,
-      };
-      const row = rowByKey.get(item.key);
-      if (row) {
-        await this.#prisma.shoppingListItem.update({ where: { id: row.id }, data });
-      } else {
-        await this.#prisma.shoppingListItem.create({
-          data: { householdId, planWeekStart: anchor, isManual: false, aggregationKey: item.key, ...data },
-        });
-      }
+    const { toUpdate, toCreate } = this.#partitionSyncRows(householdId, anchor, aggregated, rowByKey);
+
+    if (toUpdate.length > 0) {
+      await Promise.all(toUpdate.map(({ id, data }) => this.#prisma.shoppingListItem.update({ where: { id }, data })));
+    }
+    if (toCreate.length > 0) {
+      await this.#prisma.shoppingListItem.createMany({ data: toCreate });
     }
 
     await this.#prisma.shoppingListItem.deleteMany({
@@ -207,6 +201,38 @@ export class ShoppingListService {
     });
 
     return this.#loadRows(householdId, anchor, false);
+  }
+
+  #partitionSyncRows(
+    householdId: string,
+    anchor: Date,
+    aggregated: readonly AggregatedShoppingItem[],
+    rowByKey: ReadonlyMap<string, ShoppingListItemRecord>
+  ): {
+    toUpdate: { id: string; data: Prisma.ShoppingListItemUpdateInput }[];
+    toCreate: Prisma.ShoppingListItemCreateManyInput[];
+  } {
+    const toUpdate: { id: string; data: Prisma.ShoppingListItemUpdateInput }[] = [];
+    const toCreate: Prisma.ShoppingListItemCreateManyInput[] = [];
+
+    for (const item of aggregated) {
+      const data = {
+        name: item.name,
+        quantity: item.quantity,
+        unit: CONTRACT_TO_INGREDIENT_UNIT[item.unit],
+        aisle: CONTRACT_TO_SUPERMARKET_AISLE[SupermarketAisleSchema.parse(item.aisle)],
+        memberIds: item.memberIds,
+        productId: item.productId ?? null,
+      };
+      const row = rowByKey.get(item.key);
+      if (row) {
+        toUpdate.push({ id: row.id, data });
+      } else {
+        toCreate.push({ householdId, planWeekStart: anchor, isManual: false, aggregationKey: item.key, ...data });
+      }
+    }
+
+    return { toUpdate, toCreate };
   }
 
   #loadRows(householdId: string, anchor: Date, isManual: boolean): Promise<ShoppingListItemRecord[]> {
@@ -260,7 +286,7 @@ export class ShoppingListService {
       mergedManualIds.add(manual.id);
       quantity += normalizeCompatibleShoppingUnit(manual.quantity, manual.unit).quantity;
       sources.push({
-        kind: 'manual',
+        kind: manual.pantryStapleId ? 'pantry' : 'manual',
         label: manual.name,
         quantity: manual.quantity,
         unit: INGREDIENT_UNIT_TO_CONTRACT[manual.unit],
@@ -271,19 +297,16 @@ export class ShoppingListService {
     return { ...mapShoppingListItemToResponse(row), quantity: roundTo(quantity, 2), sources };
   }
 
-  /** Manual rows carry no product identity, so they match by trimmed lowercase name plus a compatible unit. */
   #manualMatchesAutoItem(manual: ShoppingListItemRecord, item: AggregatedShoppingItem): boolean {
     const unit = normalizeCompatibleShoppingUnit(manual.quantity, manual.unit).unit;
-    const identityMatches =
-      (manual.productId !== null && manual.productId === item.productId) ||
-      manual.name.trim().toLowerCase() === item.name.trim().toLowerCase();
-    return identityMatches && unit === item.unit;
+    return stapleIdentitiesMatch(manual, item) && unit === item.unit;
   }
 
   #sortItems(items: readonly ShoppingListItem[]): ShoppingListItem[] {
     return [...items].sort(
       (a, b) =>
-        (AISLE_ORDER.get(a.aisle) ?? 0) - (AISLE_ORDER.get(b.aisle) ?? 0) ||
+        (AISLE_ORDER.get(CONTRACT_TO_SUPERMARKET_AISLE[a.aisle]) ?? 0) -
+          (AISLE_ORDER.get(CONTRACT_TO_SUPERMARKET_AISLE[b.aisle]) ?? 0) ||
         Number(a.checked) - Number(b.checked) ||
         a.name.localeCompare(b.name)
     );

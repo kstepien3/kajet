@@ -1,3 +1,5 @@
+import { ShoppingListItemSchema } from '@kajet/shared-contracts';
+
 import {
   createEntry,
   createRecipe,
@@ -129,7 +131,7 @@ describe('Shopping List checkmarks, pruning and manual items (E2E)', () => {
         .set('Authorization', `Bearer ${token}`)
         .send({ anchorDate: '2027-01-10', name: 'Bread', quantity: 1, unit: 'pcs', aisle: 'bakery' })
         .expect(201);
-      const manualId = (manualRes.body as { id: string }).id;
+      const manualId = ShoppingListItemSchema.parse(manualRes.body).id;
 
       const mergedRes = await getShoppingList(http, token, { anchorDate: '2027-01-10' }).expect(200);
       const mergedBody = parseShoppingList(mergedRes.body);

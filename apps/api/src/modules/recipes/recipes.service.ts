@@ -1,7 +1,7 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 
 import { PrismaService, toPrismaJson } from '@core/index';
-import { calculateRecipePerPortionMacros } from '@kajet/nutrition-engine';
+import { calculateRecipePerPortionMacros, stapleIdentitiesMatch } from '@kajet/nutrition-engine';
 import type {
   CreateRecipeInput,
   RecipeIngredient,
@@ -15,7 +15,6 @@ import { RECIPE_ERROR_CODES } from '@kajet/shared-contracts';
 
 import { Prisma, SupermarketAisle } from '../../generated/prisma/client';
 import { resolveActiveHouseholdId } from '../households';
-import { stapleIdentitiesMatch } from '../pantry-staples/staple-match';
 import { CONTRACT_TO_SUPERMARKET_AISLE } from '../products/product.mapper';
 import {
   CONTRACT_TO_EQUIPMENT_TYPE,
@@ -320,18 +319,19 @@ export class RecipesService {
     candidates: readonly PantryStapleSeed[],
     existing: { name: string; productId: string | null }[]
   ): Promise<void> {
+    const toCreate: Prisma.PantryStapleCreateManyInput[] = [];
     for (const candidate of candidates) {
       if (existing.some(staple => stapleIdentitiesMatch(staple, candidate))) continue;
       existing.push({ name: candidate.name, productId: candidate.productId ?? null });
-
-      await this.#prisma.pantryStaple.create({
-        data: {
-          householdId,
-          name: candidate.name,
-          aisle: candidate.aisle,
-          productId: candidate.productId ?? null,
-        },
+      toCreate.push({
+        householdId,
+        name: candidate.name,
+        aisle: candidate.aisle,
+        productId: candidate.productId ?? null,
       });
+    }
+    if (toCreate.length > 0) {
+      await this.#prisma.pantryStaple.createMany({ data: toCreate });
     }
   }
 }

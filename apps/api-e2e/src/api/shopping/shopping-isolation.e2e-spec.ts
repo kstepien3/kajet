@@ -1,4 +1,6 @@
-import { createProduct, getShoppingList, listStaples, setup } from './shopping-test-utils';
+import { PantryStapleSchema, ShoppingListItemSchema } from '@kajet/shared-contracts';
+
+import { createProduct, getShoppingList, listStaples, parseShoppingList, setup } from './shopping-test-utils';
 
 describe('Shopping List and Pantry Staples isolation (E2E)', () => {
   it('should 404 on cross-Household item and staple access without leaking existence', async () => {
@@ -14,14 +16,14 @@ describe('Shopping List and Pantry Staples isolation (E2E)', () => {
         .set('Authorization', `Bearer ${alice.accessToken}`)
         .send({ anchorDate: '2027-01-10', name: 'Secret Sourdough', quantity: 1, unit: 'pcs' })
         .expect(201);
-      const aliceItemId = (manualRes.body as { id: string }).id;
+      const aliceItemId = ShoppingListItemSchema.parse(manualRes.body).id;
 
       const stapleRes = await http
         .post('/api/pantry-staples')
         .set('Authorization', `Bearer ${alice.accessToken}`)
         .send({ name: 'Alice Salt', aisle: 'spices' })
         .expect(201);
-      const aliceStapleId = (stapleRes.body as { id: string }).id;
+      const aliceStapleId = PantryStapleSchema.parse(stapleRes.body).id;
 
       const aliceProductId = await createProduct(prisma, alice.user.id, 'Alice Paprika');
 
@@ -64,9 +66,7 @@ describe('Shopping List and Pantry Staples isolation (E2E)', () => {
       expect(await listStaples(http, bob.accessToken, '2027-01-10')).toHaveLength(0);
 
       const aliceAfter = await getShoppingList(http, alice.accessToken, { anchorDate: '2027-01-10' }).expect(200);
-      expect((aliceAfter.body as { items: { name: string }[] }).items.map(item => item.name)).toContain(
-        'Secret Sourdough'
-      );
+      expect(parseShoppingList(aliceAfter.body).items.map(item => item.name)).toContain('Secret Sourdough');
       expect(await listStaples(http, alice.accessToken, '2027-01-10')).toHaveLength(1);
     } finally {
       await context.cleanup();

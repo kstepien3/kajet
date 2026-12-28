@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
 import type { PlannedShoppingSource, ShoppingAggregationSource } from '../index.js';
-import { aggregateShoppingIngredients, formatShoppingQuantity, normalizeCompatibleShoppingUnit } from '../index.js';
+import {
+  aggregateShoppingIngredients,
+  formatShoppingQuantity,
+  normalizeCompatibleShoppingUnit,
+  stapleIdentitiesMatch,
+} from '../index.js';
 
 const ENTRY_A = '550e8400-e29b-41d4-a716-446655440001';
 const ENTRY_B = '550e8400-e29b-41d4-a716-446655440002';
@@ -205,6 +210,38 @@ describe('aggregateShoppingIngredients compound expansion', () => {
       ['product:prod-cheese|g', 75, 'g', 'dairy'],
       ['name:unscaled stew|g', 150, 'g', 'other'],
     ]);
+  });
+
+  it('should not throw when a recipe-linked component has zero eatGrams or zero cookPortions', () => {
+    const component = {
+      label: 'Goulash',
+      recipeId: '550e8400-e29b-41d4-a716-446655440010',
+      eatGrams: 0,
+      gramsPerPortion: 200,
+      baseServings: 2,
+      ingredients: [{ id: 'beef', name: 'Beef', quantity: 300, unit: 'g' as const, aisle: 'meat_fish' }],
+    };
+
+    expect(
+      aggregateShoppingIngredients([
+        { memberId: 'member-1', label: 'Zero grams', cookPortions: 1, components: [component] },
+        {
+          memberId: 'member-1',
+          label: 'Zero portions',
+          cookPortions: 0,
+          components: [{ ...component, eatGrams: 100 }],
+        },
+      ])
+    ).toMatchObject([{ key: 'name:goulash|g', quantity: 0, unit: 'g', aisle: 'other' }]);
+  });
+});
+
+describe('stapleIdentitiesMatch', () => {
+  it('should match by productId first and otherwise by trimmed lowercase name', () => {
+    expect(stapleIdentitiesMatch({ productId: 'p1', name: 'Olive oil' }, { productId: 'p1', name: 'Oil' })).toBe(true);
+    expect(stapleIdentitiesMatch({ productId: 'p1', name: 'Salt' }, { productId: 'p2', name: '  salt ' })).toBe(true);
+    expect(stapleIdentitiesMatch({ productId: 'p1', name: 'Salt' }, { productId: 'p2', name: 'Pepper' })).toBe(false);
+    expect(stapleIdentitiesMatch({ productId: null, name: 'Pepper' }, { name: 'pepper' })).toBe(true);
   });
 });
 

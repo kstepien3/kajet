@@ -24,7 +24,14 @@ function setup() {
     recipe: { findMany: vi.fn() },
     product: { findMany: vi.fn() },
     pantryStaple: { findMany: vi.fn(), findFirst: vi.fn(), update: vi.fn() },
-    shoppingListItem: { findMany: vi.fn(), create: vi.fn(), update: vi.fn(), deleteMany: vi.fn(), delete: vi.fn() },
+    shoppingListItem: {
+      findMany: vi.fn(),
+      create: vi.fn(),
+      createMany: vi.fn(),
+      update: vi.fn(),
+      deleteMany: vi.fn(),
+      delete: vi.fn(),
+    },
   };
   prisma.user.findUnique.mockResolvedValue({ activeHouseholdId: HOUSEHOLD_ID });
   prisma.householdMember.findMany.mockResolvedValue([{ userId: USER_ID }]);
@@ -83,9 +90,9 @@ describe('ShoppingListService get', () => {
     expect(recipeMocks.findMany).toHaveBeenCalledWith(
       expect.objectContaining({ where: { id: { in: [RECIPE_ID] }, ownerUserId: { in: [USER_ID] } } })
     );
-    expect(itemMocks.create).toHaveBeenCalledWith(
-      expect.objectContaining({
-        data: expect.objectContaining({
+    expect(itemMocks.createMany).toHaveBeenCalledWith({
+      data: [
+        expect.objectContaining({
           householdId: HOUSEHOLD_ID,
           planWeekStart: ANCHOR_DAY,
           isManual: false,
@@ -94,8 +101,17 @@ describe('ShoppingListService get', () => {
           quantity: 50,
           memberIds: [USER_ID],
         }),
-      })
-    );
+        expect.objectContaining({
+          householdId: HOUSEHOLD_ID,
+          planWeekStart: ANCHOR_DAY,
+          isManual: false,
+          aggregationKey: 'name:milk|ml',
+          name: 'Milk',
+          quantity: 100,
+          memberIds: [USER_ID],
+        }),
+      ],
+    });
     expect(result.plannedMealsCount).toBe(1);
     expect(result.dayMealCounts).toEqual({ [ANCHOR_DATE]: 1 });
     expect(result.toBuyCount).toBe(1);
@@ -127,7 +143,7 @@ describe('ShoppingListService get', () => {
 
     const result = await service.get(USER_ID, getQuery());
 
-    const createData = itemMocks.create.mock.calls[0][0].data;
+    const createData = itemMocks.createMany.mock.calls[0][0].data[0];
     expect(createData.quantity).toBe(100);
     expect(result.plannedMealsCount).toBe(2);
     expect(result.dayMealCounts).toEqual({ [ANCHOR_DATE]: 2 });
@@ -151,7 +167,7 @@ describe('ShoppingListService get', () => {
     expect(stapleMocks.findMany).toHaveBeenCalledWith(
       expect.objectContaining({ where: { householdId: HOUSEHOLD_ID } })
     );
-    expect(itemMocks.create).not.toHaveBeenCalled();
+    expect(itemMocks.createMany).not.toHaveBeenCalled();
     expect(result.items).toEqual([]);
     expect(result.toBuyCount).toBe(0);
   });
@@ -173,7 +189,7 @@ describe('ShoppingListService get', () => {
 
     const result = await service.get(USER_ID, getQuery());
 
-    const createData = itemMocks.create.mock.calls[0][0].data;
+    const createData = itemMocks.createMany.mock.calls[0][0].data[0];
     expect(createData.quantity).toBe(50);
     expect(result.items[0]).toMatchObject({ quantity: 50 });
     expect(result.items[0].sources[0]).toMatchObject({ kind: 'compound', label: 'Overnight Oats' });
@@ -271,5 +287,49 @@ describe('ShoppingListService get', () => {
     expect(result.items.map(item => item.name)).toEqual(['Milk', 'Rolled oats']);
     expect(result.items.map(item => item.checked)).toEqual([true, false]);
     expect(result.toBuyCount).toBe(1);
+  });
+
+  it('should emit kind pantry for rows linked to a Pantry Staple both standalone and merged', async () => {
+    const { service, entryMocks, recipeMocks, itemMocks } = setup();
+    entryMocks.findMany.mockResolvedValue([makeEntry()]);
+    recipeMocks.findMany.mockResolvedValue([makeOatsRecipe()]);
+    const milkRow = makeItemRow({
+      id: MILK_ITEM_ID,
+      aggregationKey: 'name:milk|ml',
+      name: 'Milk',
+      unit: 'ml',
+      aisle: 'dairy',
+      quantity: 100,
+    });
+    const pantryMilk = makeManualRow({
+      id: MANUAL_ITEM_ID,
+      name: 'Milk',
+      quantity: 2,
+      unit: 'tbsp',
+      pantryStapleId: '550e8400-e29b-41d4-a716-446655440063',
+    });
+    const pantrySalt = makeManualRow({
+      id: '550e8400-e29b-41d4-a716-446655440065',
+      name: 'Salt',
+      quantity: 1,
+      unit: 'pcs',
+      aisle: 'spices',
+      pantryStapleId: '550e8400-e29b-41d4-a716-446655440064',
+    });
+    itemMocks.findMany
+      .mockResolvedValueOnce([milkRow])
+      .mockResolvedValueOnce([makeItemRow(), milkRow])
+      .mockResolvedValueOnce([pantryMilk, pantrySalt]);
+
+    const result = await service.get(USER_ID, getQuery());
+
+    const merged = result.items.find(item => item.name === 'Milk');
+    expect(merged?.sources).toContainEqual(
+      expect.objectContaining({ kind: 'pantry', quantity: 2, unit: 'tbsp', shoppingListItemId: MANUAL_ITEM_ID })
+    );
+    const standalone = result.items.find(item => item.name === 'Salt');
+    expect(standalone?.sources).toEqual([
+      expect.objectContaining({ kind: 'pantry', label: 'Salt', shoppingListItemId: pantrySalt.id }),
+    ]);
   });
 });

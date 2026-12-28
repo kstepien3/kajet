@@ -102,6 +102,17 @@ function collectRecipeContributions(source: PlannedShoppingSource): ShoppingCont
   }));
 }
 
+export interface PantryStapleIdentity {
+  productId?: string | null;
+  name: string;
+}
+
+/** Matches two Pantry Staple identities by `productId` first, then trimmed lowercase name. */
+export function stapleIdentitiesMatch(a: PantryStapleIdentity, b: PantryStapleIdentity): boolean {
+  if (a.productId && a.productId === b.productId) return true;
+  return a.name.trim().toLowerCase() === b.name.trim().toLowerCase();
+}
+
 function canExpandCompoundComponent(component: CompoundShoppingComponent, cookPortions: number): number | null {
   const gramsPerPortion = component.gramsPerPortion;
   const baseServings = component.baseServings;
@@ -111,6 +122,8 @@ function canExpandCompoundComponent(component: CompoundShoppingComponent, cookPo
     gramsPerPortion <= 0 ||
     !baseServings ||
     baseServings <= 0 ||
+    component.eatGrams <= 0 ||
+    cookPortions <= 0 ||
     !component.ingredients?.length
   ) {
     return null;
@@ -167,12 +180,7 @@ function matchesPantryStaple(
   pantryStaples: readonly PantryStapleForShopping[] | undefined
 ): boolean {
   if (!pantryStaples) return false;
-  const contributionName = contribution.name.trim().toLowerCase();
-  return pantryStaples.some(
-    staple =>
-      (Boolean(contribution.productId) && staple.productId === contribution.productId) ||
-      staple.name.trim().toLowerCase() === contributionName
-  );
+  return pantryStaples.some(staple => stapleIdentitiesMatch(staple, contribution));
 }
 
 function mergeContribution(

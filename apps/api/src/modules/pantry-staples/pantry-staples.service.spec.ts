@@ -107,7 +107,7 @@ describe('PantryStaplesService list', () => {
       })
     );
     expect(result).toEqual([
-      expect.objectContaining({ id: STAPLE_ID, isOnList: true, onListQuantity: 3.5 }),
+      expect.objectContaining({ id: STAPLE_ID, isOnList: true, onListQuantity: 24.5 }),
       expect.objectContaining({ id: salt.id, isOnList: true, onListQuantity: 0.5 }),
     ]);
   });
@@ -231,7 +231,7 @@ describe('PantryStaplesService addToList', () => {
     expect(result).toMatchObject({ isLow: true, isOnList: true, onListQuantity: 102 });
   });
 
-  it('should match a fallback row by trimmed lowercase name with a compatible unit and link it', async () => {
+  it('should match a fallback row by trimmed lowercase name with a compatible unit, normalize to ml, and link it', async () => {
     const { service, stapleMocks, itemMocks } = setup();
     stapleMocks.findFirst.mockResolvedValueOnce(makeStaple({ name: 'Olive oil' }));
     itemMocks.findMany
@@ -251,17 +251,20 @@ describe('PantryStaplesService addToList', () => {
           pantryStapleId: STAPLE_ID,
           productId: null,
           name: '  olive OIL ',
-          quantity: 4,
-          unit: 'tbsp',
+          quantity: 32,
+          unit: 'ml',
         },
       ]);
 
-    await service.addToList(USER_ID, STAPLE_ID, { anchorDate: ANCHOR_DATE });
+    const result = await service.addToList(USER_ID, STAPLE_ID, { anchorDate: ANCHOR_DATE });
 
     expect(itemMocks.update).toHaveBeenCalledWith(
-      expect.objectContaining({ data: expect.objectContaining({ quantity: 4, pantryStapleId: STAPLE_ID }) })
+      expect.objectContaining({
+        data: expect.objectContaining({ quantity: 32, unit: 'ml', pantryStapleId: STAPLE_ID }),
+      })
     );
     expect(itemMocks.create).not.toHaveBeenCalled();
+    expect(result).toMatchObject({ isOnList: true, onListQuantity: 32 });
   });
 
   it('should insert a manual item when no unchecked row has a compatible unit', async () => {

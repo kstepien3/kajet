@@ -1,5 +1,5 @@
 import { PrismaService } from '@core/index';
-import { normalizeCompatibleShoppingUnit } from '@kajet/nutrition-engine';
+import { normalizeCompatibleShoppingUnit, roundTo, stapleIdentitiesMatch } from '@kajet/nutrition-engine';
 import type {
   AddPantryToShoppingListInput,
   CreatePantryStapleInput,
@@ -20,7 +20,6 @@ import {
   PANTRY_STAPLE_SELECT,
   type PantryStapleRecord,
 } from './pantry-staples.mapper';
-import { stapleIdentitiesMatch } from './staple-match';
 
 @Injectable()
 export class PantryStaplesService {
@@ -110,7 +109,7 @@ export class PantryStaplesService {
     if (match) {
       await this.#prisma.shoppingListItem.update({
         where: { id: match.id },
-        data: { quantity: match.quantity + staple.defaultQuantity, pantryStapleId: staple.id },
+        data: { ...this.#nextIncrementPayload(match, staple), pantryStapleId: staple.id },
       });
     } else {
       await this.#prisma.shoppingListItem.create({
@@ -145,12 +144,32 @@ export class PantryStaplesService {
 
   /**
    * Sums the unchecked anchor-date rows that denote the staple, using the same matching the
-   * re-add uses to pick its increment target. Null when the staple is not on the list.
+   * re-add uses to pick its increment target. Normalizes mixed compatible volume/spoon units
+   * to `ml` before summing; null when the staple is not on the list.
    */
   #sumOpenQuantity(openItems: readonly OpenItemRecord[], staple: PantryStapleRecord): number | null {
     const matching = openItems.filter(item => this.#denotesStaple(item, staple));
     if (matching.length === 0) return null;
-    return matching.reduce((sum, item) => sum + item.quantity, 0);
+    const uniformUnit = matching.every(item => item.unit === matching[0].unit);
+    const total = uniformUnit
+      ? matching.reduce((sum, item) => sum + item.quantity, 0)
+      : matching.reduce((sum, item) => sum + normalizeCompatibleShoppingUnit(item.quantity, item.unit).quantity, 0);
+    return roundTo(total, 2);
+  }
+
+  #nextIncrementPayload(
+    match: OpenItemRecord,
+    staple: PantryStapleRecord
+  ): { quantity: number; unit?: OpenItemRecord['unit'] } {
+    if (match.unit === staple.defaultUnit) {
+      return { quantity: roundTo(match.quantity + staple.defaultQuantity, 2) };
+    }
+    const existing = normalizeCompatibleShoppingUnit(match.quantity, match.unit);
+    const added = normalizeCompatibleShoppingUnit(staple.defaultQuantity, staple.defaultUnit);
+    return {
+      quantity: roundTo(existing.quantity + added.quantity, 2),
+      unit: CONTRACT_TO_INGREDIENT_UNIT[existing.unit],
+    };
   }
 
   /** Finds the row to increment: the staple's oldest unchecked row denoting it with a compatible unit. */

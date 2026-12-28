@@ -34,7 +34,7 @@ function stapleIngredients(ingredients) {
 
 try {
   const recipesResult = await pool.query(
-    `SELECT r.ingredients, u.active_household_id AS household_id
+    `SELECT r.owner_user_id AS owner_user_id, r.ingredients, u.active_household_id AS household_id
      FROM recipes r
      JOIN users u ON u.id = r.owner_user_id
      WHERE u.active_household_id IS NOT NULL
@@ -42,60 +42,87 @@ try {
   );
 
   const productIds = new Set();
-  const parsed = recipesResult.rows.flatMap(row =>
-    stapleIngredients(row.ingredients).map(ingredient => ({ ...row, ingredient }))
-  );
+  const householdIds = new Set();
+  const parsed = recipesResult.rows.flatMap(row => {
+    const items = stapleIngredients(row.ingredients);
+    if (items.length > 0) householdIds.add(row.household_id);
+    return items.map(ingredient => ({
+      ownerUserId: row.owner_user_id,
+      householdId: row.household_id,
+      ingredient,
+    }));
+  });
   for (const { ingredient } of parsed) {
     if (ingredient.productId) productIds.add(ingredient.productId);
   }
 
-  const productNames = new Map();
+  const productsById = new Map();
   if (productIds.size > 0) {
-    const productsResult = await pool.query('SELECT id, name FROM products WHERE id = ANY($1::uuid[])', [
-      [...productIds],
-    ]);
-    for (const product of productsResult.rows) productNames.set(product.id, product.name);
+    const ownerIds = [...new Set(parsed.map(entry => entry.ownerUserId))];
+    const productsResult = await pool.query(
+      `SELECT id, name, owner_user_id
+       FROM products
+       WHERE id = ANY($1::uuid[])
+         AND (owner_user_id = ANY($2::uuid[]) OR owner_user_id IS NULL)`,
+      [[...productIds], ownerIds]
+    );
+    for (const product of productsResult.rows) productsById.set(product.id, product);
   }
 
   const existingByHousehold = new Map();
-  async function existingStaples(householdId) {
-    let state = existingByHousehold.get(householdId);
-    if (!state) {
-      const result = await pool.query('SELECT name, product_id FROM pantry_staples WHERE household_id = $1', [
-        householdId,
-      ]);
-      state = {
-        names: new Set(result.rows.map(row => row.name.trim().toLowerCase())),
-        productIds: new Set(result.rows.map(row => row.product_id).filter(Boolean)),
-      };
-      existingByHousehold.set(householdId, state);
+  if (householdIds.size > 0) {
+    const existingResult = await pool.query(
+      'SELECT household_id, name, product_id FROM pantry_staples WHERE household_id = ANY($1::uuid[])',
+      [[...householdIds]]
+    );
+    for (const row of existingResult.rows) {
+      let state = existingByHousehold.get(row.household_id);
+      if (!state) {
+        state = { names: new Set(), productIds: new Set() };
+        existingByHousehold.set(row.household_id, state);
+      }
+      state.names.add(row.name.trim().toLowerCase());
+      if (row.product_id) state.productIds.add(row.product_id);
     }
-    return state;
   }
 
-  let seeded = 0;
-  for (const { household_id: householdId, ingredient } of parsed) {
-    const resolvedName = ingredient.productId ? productNames.get(ingredient.productId) : undefined;
-    const name = ingredient.customName ?? resolvedName;
+  const rowsToInsert = { householdIds: [], productIds: [], names: [], aisles: [] };
+  for (const { ownerUserId, householdId, ingredient } of parsed) {
+    const product = ingredient.productId ? productsById.get(ingredient.productId) : undefined;
+    const accessibleProduct =
+      product && (product.owner_user_id === null || product.owner_user_id === ownerUserId) ? product : undefined;
+    const resolvedProductId = accessibleProduct ? accessibleProduct.id : null;
+    const name = ingredient.customName ?? accessibleProduct?.name;
     if (!name) continue;
 
-    const existing = await existingStaples(householdId);
-    if (ingredient.productId && existing.productIds.has(ingredient.productId)) continue;
+    let existing = existingByHousehold.get(householdId);
+    if (!existing) {
+      existing = { names: new Set(), productIds: new Set() };
+      existingByHousehold.set(householdId, existing);
+    }
+    if (resolvedProductId && existing.productIds.has(resolvedProductId)) continue;
     const nameKey = name.trim().toLowerCase();
     if (existing.names.has(nameKey)) continue;
 
     existing.names.add(nameKey);
-    if (ingredient.productId) existing.productIds.add(ingredient.productId);
+    if (resolvedProductId) existing.productIds.add(resolvedProductId);
 
-    await pool.query(
-      `INSERT INTO pantry_staples (id, household_id, product_id, name, aisle, created_at, updated_at)
-       VALUES (gen_random_uuid(), $1, $2, $3, $4, NOW(), NOW())`,
-      [householdId, ingredient.productId ?? null, name, ingredient.aisle ?? 'spices']
-    );
-    seeded += 1;
+    rowsToInsert.householdIds.push(householdId);
+    rowsToInsert.productIds.push(resolvedProductId);
+    rowsToInsert.names.push(name);
+    rowsToInsert.aisles.push(ingredient.aisle ?? 'spices');
   }
 
-  console.log(`Backfilled ${seeded} Pantry Staple row(s) from recipe isStaple ingredients.`);
+  if (rowsToInsert.householdIds.length > 0) {
+    await pool.query(
+      `INSERT INTO pantry_staples (id, household_id, product_id, name, aisle, created_at, updated_at)
+       SELECT gen_random_uuid(), household_id, product_id, name, aisle::"SupermarketAisle", NOW(), NOW()
+       FROM unnest($1::uuid[], $2::uuid[], $3::text[], $4::text[]) AS t(household_id, product_id, name, aisle)`,
+      [rowsToInsert.householdIds, rowsToInsert.productIds, rowsToInsert.names, rowsToInsert.aisles]
+    );
+  }
+
+  console.log(`Backfilled ${rowsToInsert.householdIds.length} Pantry Staple row(s) from recipe isStaple ingredients.`);
 } finally {
   await pool.end();
 }
