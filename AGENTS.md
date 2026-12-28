@@ -13,6 +13,7 @@ Open-source family cookbook, step-by-step cooking assistant, weekly meal planner
 - **Backend modules & contracts:** Read [`docs/architecture/api.md`](docs/architecture/api.md) before adding NestJS modules, endpoints, Prisma JSONB writes, or AI import pipelines in `apps/api`.
 - **Issue tracker & triage:** Issues live in GitHub (`kstepien3/kajet` via `gh` CLI); see [`docs/agents/issue-tracker.md`](docs/agents/issue-tracker.md) and [`docs/agents/triage-labels.md`](docs/agents/triage-labels.md).
 - **Domain doc layout:** Glossary and ADR usage rules live in [`docs/agents/domain.md`](docs/agents/domain.md).
+- **Code review standards:** Read [`CODING_STANDARDS.md`](CODING_STANDARDS.md) during code review.
 
 ## Cross-Cutting Invariants
 
@@ -26,10 +27,10 @@ Open-source family cookbook, step-by-step cooking assistant, weekly meal planner
 
 ## Code Comments
 
-- **Minimal comments (why, not what):** Omit comments whenever the code is self-explanatory. Only comment non-obvious invariants, edge cases, or browser/API workarounds. Never narrate what the next line does, add section banners (`// ---`), or leave commented-out code.
-- **No slice, issue, or task labels:** Never reference slice numbers, issue/PR numbers, or task IDs (`Slice 5C`, `issue #54`, `#72`, `Task #123`) in code, comments, filenames, or test descriptions. Describe what the code does directly.
-- **No HTML/CSS comments:** Do not add comments in `.html` or `.css`/`.scss` files unless documenting a specific browser hack or non-obvious z-index/layout workaround.
-- **Concise TSDoc:** Keep TSDoc on properties/signals to 1–2 sentences. Avoid em-dashes (`—`), parenthetical examples (`(e.g. ...)`), and fragile UI copy references (button labels, banner text) that go stale on redesigns.
+- **Why, not what:** Write comments only for non-obvious invariants, edge cases, or browser/API workarounds. Keep self-explanatory code uncommented (no narration, section banners, or commented-out code).
+- **Behavior directly:** Describe what code does directly; omit slice numbers, issue/PR numbers, and task IDs from code, comments, filenames, and test descriptions.
+- **HTML/CSS:** Leave `.html` and `.css`/`.scss` files uncommented unless documenting a specific browser hack or non-obvious layout/z-index workaround.
+- **Concise TSDoc:** Keep property/signal TSDoc to 1–2 sentences using plain phrasing that survives copy/UI redesigns (skip em-dashes, parenthetical examples, and specific button/banner text).
 
 ## Tooling
 

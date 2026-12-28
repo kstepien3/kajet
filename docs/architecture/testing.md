@@ -15,7 +15,7 @@ Test observable behavior, public contracts, and HTTP boundaries over internal im
 
 ## 2. Universal Vitest Rules (Web, API & Libs)
 
-- **Globals & Imports:** Use Vitest globals (`describe`, `it`, `expect`, `vi`, `beforeAll`, `afterAll`) configured via `vitest/globals`.
+- **Globals & Imports:** Vitest globals (`describe`, `it`, `expect`, `vi`, `beforeAll`, `afterAll`) are configured via `vitest/globals`; explicit imports from `'vitest'` (including `vi` or type imports like `Mock`) are also permitted to match existing specs.
 - **Universal `setup()` Factory:** Use a local `setup()` (or `async setup()`) factory inside each `describe` block instead of mutable `beforeEach`/`let` state.
 - **Zero Comment Clutter:** Omit `// Arrange`, `// Act`, `// Assert`, `// Given`, `// When`, `// Then`, and step narration; separate logical phases with single blank lines.
 - **No Private Escape Hatches:** Test public APIs, signals, and rendered DOM; avoid `(instance as any).privateMethod()`.
