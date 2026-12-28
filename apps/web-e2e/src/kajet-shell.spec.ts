@@ -5,7 +5,7 @@ import { expect, test } from './helpers/e2e-fixtures';
 import { ProfilePage } from './helpers/profile.page';
 import { ShellPage } from './helpers/shell.page';
 
-test.describe('Kajet Slice 1B - Auth, Responsive Shell, Simple/Macro Mode & Profile', () => {
+test.describe('Auth, Responsive Shell, Simple/Macro Mode & Profile', () => {
   test('should redirect unauthenticated visits to sign-in, preserve deep links, and keep session across reloads', async ({
     page,
     seededMember,

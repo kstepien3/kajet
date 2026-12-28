@@ -124,6 +124,9 @@ export function dependencyGateFor(params: {
   };
 }
 
+/** Comparison token for the 404 error state; the key stays discoverable via the literal `marker()` below. */
+export const RECIPE_NOT_FOUND_ERROR_KEY = 'ERRORS.RECIPE_NOT_FOUND';
+
 /** Maps a recipe fetch rejection to an i18n key; raw server text is never surfaced to the user. */
 export function resolveCookingErrorKey(err: unknown): string {
   if (err instanceof HttpErrorResponse) {

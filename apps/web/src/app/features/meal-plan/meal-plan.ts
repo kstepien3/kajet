@@ -8,7 +8,7 @@ import { ZenAlert } from '@ui/alert';
 import { ZenBadge } from '@ui/badge';
 import { ZenButton } from '@ui/button';
 import { ZenIcon } from '@ui/icon';
-import { HistoryIcon, RepeatIcon, ZapIcon } from '@ui/icon/icons';
+import { HistoryIcon, RepeatIcon, SparklesIcon, ZapIcon } from '@ui/icon/icons';
 import { ZenToastService } from '@ui/toast';
 import { firstValueFrom } from 'rxjs';
 
@@ -30,17 +30,14 @@ import { formatDayOfMonth, formatFullDayHeading, formatWeekdayShort, formatWeekR
 import { AddMealToSlotDialogService } from './services/add-meal-to-slot-dialog.service';
 import { MealPlansApiService } from './services/meal-plans-api.service';
 import { RepeatDayDialogService } from './services/repeat-day-dialog.service';
+import { SuggestDayDialogService } from './services/suggest-day-dialog.service';
 import { MealPlanStore } from './store/meal-plan.store';
 interface SlotSection {
   readonly slot: MealSlot;
   readonly entries: readonly MealPlanEntryResponse[];
 }
 
-/**
- * `/meal-plan` day view (Slice 4A): ISO-week navigation, a 7-day strip, the four Meal Slot
- * sections of the selected day, and Repeat-this-day. `?date=YYYY-MM-DD` is the single source
- * of the selected day and falls back to local Today.
- */
+/** `/meal-plan` day view synced to `?date=YYYY-MM-DD`, falling back to local Today. */
 @Component({
   selector: 'app-meal-plan',
   imports: [TranslocoPipe, ZenAlert, ZenBadge, ZenButton, ZenIcon, WeekNavigator, DayStrip, MealSlotSection],
@@ -59,6 +56,7 @@ export default class MealPlanView {
 
   protected readonly repeatIcon = RepeatIcon;
   protected readonly historyIcon = HistoryIcon;
+  protected readonly sparklesIcon = SparklesIcon;
   protected readonly zapIcon = ZapIcon;
 
   protected readonly weekStart = computed(() => isoWeekStartString(this.selectedDate()));
@@ -115,6 +113,7 @@ export default class MealPlanView {
   readonly #mealPlansApi = inject(MealPlansApiService);
   readonly #addMealDialog = inject(AddMealToSlotDialogService);
   readonly #repeatDayDialog = inject(RepeatDayDialogService);
+  readonly #suggestDayDialog = inject(SuggestDayDialogService);
   readonly #toast = inject(ZenToastService);
   readonly #transloco = inject(TranslocoService);
 
@@ -158,6 +157,11 @@ export default class MealPlanView {
 
   protected openAddMealDialog(slot: SlotSection['slot']): void {
     this.#addMealDialog.open(this.selectedDate(), slot);
+  }
+
+  /** Day-header Suggest Day shortcut: previews a whole suggested day for the selected date. */
+  protected openSuggestDayDialog(): void {
+    this.#suggestDayDialog.open(this.selectedDate());
   }
 
   /** Day-header Quick Kcal shortcut (Macro Mode only): opens the picker on the Quick tab. */

@@ -47,13 +47,14 @@
 .recipe-row {
   width: 100%;
   justify-content: flex-start;
+  gap: var(--space-2-5);
   text-align: left;
 }
 
 .recipe-photo {
   flex-shrink: 0;
-  inline-size: 4rem;
-  block-size: 4rem;
+  inline-size: 3.25rem;
+  block-size: 3.25rem;
 }
 
 .recipe-title-wrap {
@@ -77,6 +78,10 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-1) var(--space-2);
+}
+
+.recipe-kcal-group {
+  white-space: nowrap;
 }
 
 .recipe-meta-dot {

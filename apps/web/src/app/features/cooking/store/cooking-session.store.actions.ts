@@ -32,8 +32,7 @@ export function createStepNavigation(deps: {
       const current = deps.sources.currentStepIndex();
       if (total === 0 || current >= total - 1) return;
 
-      // Prototype guard (#37 close-out): a step carrying `timerSeconds` is NOT auto-completed
-      // by Next — it completes on timer expiry instead. The prototype simply skips the mark.
+      // Steps with `timerSeconds` complete on timer expiry, not when advancing via Next.
       const leaving = deps.sources.currentStep();
       const leavingId = leaving?.id ?? null;
       const done = deps.sources.completedStepIds();

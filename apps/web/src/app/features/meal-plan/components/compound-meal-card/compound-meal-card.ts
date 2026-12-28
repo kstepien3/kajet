@@ -84,12 +84,7 @@ export class CompoundMealCard {
   protected readonly cookDecreaseDisabled = computed(() => this.entry().cookPortions <= 0.5);
   protected readonly pickerOpen = signal(false);
 
-  /**
-   * Per-100g macros for every component under the shared policy (issue #53): live recipe
-   * macros first when the linked Recipe is resolvable, the stored snapshot as fallback,
-   * zero when neither resolves — the same policy the API mapper and the store's
-   * `dayMacros` apply. Optimistic — follows gram steppers.
-   */
+  /** Per-100g macros resolved live from linked recipes, falling back to each component's stored snapshot. */
   protected readonly componentMacros = computed<Readonly<Record<string, MacroProfile | null>>>(() => {
     const byId = this.recipesById();
     const resolved: Record<string, MacroProfile | null> = {};

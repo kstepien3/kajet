@@ -3,12 +3,7 @@ import { z } from 'zod';
 import { MacroProfileSchema, ProductSourceSchema } from './nutrition';
 import { IngredientUnitSchema, SupermarketAisleSchema } from './units';
 
-/**
- * Read-only view of a `Product` for Member-owned product pickers (Slice 4B Compound
- * Meal builder). The flat per-100g columns are mapped onto the shared
- * `macrosPer100g` profile so a picked Product pre-fills a `CompoundMealComponent`
- * without field renaming. Write endpoints (Quick Kcal reuse, editing) land later.
- */
+/** Read-only view of a Member-owned `Product` for product pickers. */
 export const ProductResponseSchema = z.object({
   id: z.string().uuid(),
   name: z.string(),
@@ -21,12 +16,7 @@ export const ProductResponseSchema = z.object({
 });
 export type ProductResponse = z.infer<typeof ProductResponseSchema>;
 
-/**
- * Create payload for a Member-owned personal `Product` (issue #54: Quick Kcal
- * reuse and Profile Saved Quick Products). `source` and ownership are pinned
- * server-side (`personal` + the authenticated caller), so neither is accepted
- * here; the flat per-100g macros mirror the `Product` columns.
- */
+/** Create payload for a personal `Product`; `source` and `ownerUserId` are server-assigned. */
 export const CreatePersonalProductSchema = z.object({
   name: z.string().trim().min(1).max(160),
   brand: z.string().trim().min(1).max(120).optional(),

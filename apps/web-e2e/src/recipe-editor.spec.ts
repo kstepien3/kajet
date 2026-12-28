@@ -3,7 +3,7 @@ import { RecipeEditorPage } from './helpers/recipe-editor.page';
 import { RecipesPage } from './helpers/recipes.page';
 import { ShellPage } from './helpers/shell.page';
 
-test.describe('Kajet Slice 2C - Full Recipe Editor (Create / Edit & Private Imported Lock)', () => {
+test.describe('Full Recipe Editor (Create / Edit & Private Imported Lock)', () => {
   test('should create an original recipe manually, view in Cookbook & Kartka, edit with Macro Mode, and persist across reload', async ({
     page,
     signedInMember,

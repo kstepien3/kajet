@@ -4,7 +4,7 @@ export type MealSlotId = 'breakfast' | 'lunch_dinner' | 'supper' | 'snack_other'
 export type AddMealTab = 'recipes' | 'compound' | 'quick';
 
 /** The planner renders the four Meal Slots in this chronological order. */
-const SLOT_ORDER: readonly MealSlotId[] = ['breakfast', 'lunch_dinner', 'supper', 'snack_other'];
+export const SLOT_ORDER: readonly MealSlotId[] = ['breakfast', 'lunch_dinner', 'supper', 'snack_other'];
 
 export interface QuickKcalFormValues {
   name: string;
@@ -67,6 +67,7 @@ export class MealPlanPage {
   readonly compoundSaveButton: Locator;
   readonly macroFooter: Locator;
   readonly macroFooterBars: Locator;
+  readonly macroFooterLighterStrip: Locator;
   readonly checkLink: Locator;
   readonly macrosNote: Locator;
   readonly dockSlot: Locator;
@@ -120,6 +121,7 @@ export class MealPlanPage {
     this.compoundSaveButton = page.getByTestId('compound-save');
     this.macroFooter = page.getByTestId('macro-footer');
     this.macroFooterBars = page.getByTestId('macro-footer-bar');
+    this.macroFooterLighterStrip = page.getByTestId('macro-footer-lighter-strip');
     this.checkLink = page.getByTestId('macro-footer-meta');
     this.macrosNote = page.getByTestId('macro-footer-macros-note');
     this.dockSlot = page.getByTestId('app-shell-dock-slot');

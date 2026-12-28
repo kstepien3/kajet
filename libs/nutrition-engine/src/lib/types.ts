@@ -100,8 +100,6 @@ export interface DailyMacroEntry {
   eatingOut?: boolean;
 }
 
-/* --- Smart Suggestions (Slice 5, #71/#72) --- */
-
 /** Recipe display fields shared by every Smart Suggestions output shape. */
 export interface SuggestedRecipeDisplay {
   recipeId: string;

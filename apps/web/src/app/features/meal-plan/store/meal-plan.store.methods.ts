@@ -1,11 +1,9 @@
 import type { TranslocoService } from '@jsverse/transloco';
 import { marker } from '@jsverse/transloco-keys-manager/marker';
-import type { MacroTotals } from '@kajet/nutrition-engine';
-import { calculateDailyMacros, getDirectEatStep, roundTo, roundToHalfStep } from '@kajet/nutrition-engine';
+import { getDirectEatStep, roundTo, roundToHalfStep } from '@kajet/nutrition-engine';
 import type {
   CreateMealPlanEntryInput,
   MealPlanEntryResponse,
-  RecipeResponse,
   UpdateMealPlanEntryInput,
 } from '@kajet/shared-contracts';
 import { tapResponse } from '@ngrx/operators';
@@ -13,11 +11,11 @@ import { type RxMethod, rxMethod } from '@ngrx/signals/rxjs-interop';
 import type { ZenToastService } from '@ui/toast';
 import { concatMap, EMPTY, mergeMap, pipe, switchMap, tap } from 'rxjs';
 
-import { resolveComponentMacrosPer100g } from '../models/compound-meal.macros';
-import { isoWeekStartString } from '../models/meal-plan-date';
 import type { MealPlansApiService } from '../services/meal-plans-api.service';
+import { createDayQueries } from './meal-plan.store.day-queries';
 import { createEntryPatchMachine } from './meal-plan.store.optimistic';
 import { createAddQuickMeal, createUpdateQuickMacros } from './meal-plan.store.quick.methods';
+import { createApplySuggestedDay, reconcileDayEntries } from './meal-plan.store.suggest.methods';
 import { createDialogPickActions } from './meal-plan.store.swap.methods';
 import type {
   EntryPatchMachine,
@@ -89,7 +87,6 @@ export function createAddRecipeMeal(deps: {
           eatPortions: 1,
           eatUnit: 'portion',
           eatingOut: false,
-          // Quick Kcal reuse flag (Slice 4C); always false for recipe-backed adds.
           saveQuickAsProduct: false,
         };
         return deps.mealPlansApi.create(input).pipe(
@@ -160,17 +157,7 @@ export function createRepeatDay(deps: {
           .pipe(
             tapResponse({
               next: targetEntries => {
-                if (isoWeekStartString(params.targetDate) === deps.sources.weekStart()) {
-                  const replaced = deps.sources.entries().filter(entry => entry.planDate === params.targetDate);
-                  for (const entry of replaced) deps.machine.dropServer(entry.id);
-                  for (const entry of targetEntries) deps.machine.confirmServer(entry);
-                  deps.sources.patch({
-                    entries: [
-                      ...deps.sources.entries().filter(entry => entry.planDate !== params.targetDate),
-                      ...targetEntries,
-                    ],
-                  });
-                }
+                reconcileDayEntries(deps, params.targetDate, targetEntries);
                 deps.toast.success(deps.transloco.translate(MEAL_PLAN_MESSAGES.repeatDone));
                 params.onSuccess?.();
               },
@@ -202,7 +189,6 @@ export function createAddCompoundMeal(deps: {
       eatPortions: 1,
       eatUnit: 'portion',
       eatingOut: false,
-      // Quick Kcal reuse flag (Slice 4C); always false for compound adds.
       saveQuickAsProduct: false,
     };
     deps.mealPlansApi.create(input).subscribe({
@@ -251,36 +237,6 @@ export function createUpdateCompoundMeal(deps: {
         deps.toast.error(deps.transloco.translate(MEAL_PLAN_ERROR_KEYS.updateFailed));
       },
     });
-  };
-}
-
-/** Read-only day queries: the day's entries and its macro totals. */
-export function createDayQueries(
-  sources: Pick<MealPlanMethodSources, 'entriesByDate'>
-): Pick<MealPlanMethods, 'dayEntries' | 'dayMacros'> {
-  return {
-    dayEntries: date => sources.entriesByDate()[date] ?? [],
-
-    /**
-     * Day totals. Compound entries resolve live component macros through the shared
-     * policy (`resolveComponentMacrosPer100g`); other kinds use `computedMacros`.
-     */
-    dayMacros: (date: string, recipesById: Readonly<Record<string, RecipeResponse>>): MacroTotals => {
-      const day = sources.entriesByDate()[date] ?? [];
-      return calculateDailyMacros(
-        day.map(entry =>
-          entry.entryKind === 'compound'
-            ? {
-                components: (entry.components ?? []).map(component => ({
-                  eatGrams: component.eatGrams,
-                  macrosPer100g: resolveComponentMacrosPer100g(component, recipesById),
-                })),
-                eatingOut: entry.eatingOut,
-              }
-            : { macros: entry.computedMacros, eatingOut: entry.eatingOut }
-        )
-      );
-    },
   };
 }
 
@@ -380,6 +336,7 @@ export function createMealPlanMethods(deps: {
   const addRecipeMeal = createAddRecipeMeal({ sources, mealPlansApi, toast, transloco, machine });
   const removeEntry = createRemoveEntry({ sources, mealPlansApi, toast, transloco, machine });
   const repeatDay = createRepeatDay({ sources, mealPlansApi, toast, transloco, machine });
+  const applySuggestedDay = createApplySuggestedDay({ sources, mealPlansApi, toast, transloco, machine });
   const portionActions = createPortionActions({ sources, machine });
 
   return {
@@ -392,6 +349,7 @@ export function createMealPlanMethods(deps: {
     updateCompoundMeal: createUpdateCompoundMeal({ sources, mealPlansApi, toast, transloco, machine, replaceEntry }),
     ...createDialogPickActions({ sources, mealPlansApi, toast, transloco, machine, replaceEntry }),
     updateQuickMacros: createUpdateQuickMacros({ sources, mealPlansApi, toast, transloco, machine, replaceEntry }),
+    applySuggestedDay: params => applySuggestedDay(params),
     stepComponentGrams: createGramStepper({ sources, machine }),
     removeEntry: id => removeEntry(id),
     repeatDay: params => repeatDay(params),

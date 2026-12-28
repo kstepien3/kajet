@@ -56,7 +56,7 @@ export function buildDependencyBannerView(
   };
 }
 
-/** Step-scoped ingredient rows for one micro-step, scaled to the cook's portions (#37). */
+/** Step-scoped ingredient rows for one micro-step, scaled to the cook's portions. */
 export function buildStepIngredientRows(
   step: RecipeMicroStep,
   recipe: RecipeResponse,

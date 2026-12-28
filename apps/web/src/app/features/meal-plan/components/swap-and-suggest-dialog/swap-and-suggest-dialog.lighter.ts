@@ -22,7 +22,7 @@ const LIGHTER_MESSAGES = {
 } as const;
 
 export function createLighterViewModel(deps: LighterViewModelDeps): LighterViewModel {
-  const { translate, isMacroMode, formatNumber, timeText, kcalText, slotLabel, entryTitle } = deps;
+  const { translate, isMacroMode, formatNumber, kcalText, slotLabel, entryTitle } = deps;
 
   const rowId = (candidate: LighterSwapCandidate): string =>
     candidate.kind === 'self_reduction' ? 'self_reduction' : candidate.recipeId;
@@ -32,7 +32,7 @@ export function createLighterViewModel(deps: LighterViewModelDeps): LighterViewM
     imageUrl: candidate.imageUrl,
     title: candidate.title,
     titleSuffix: candidate.kind === 'self_reduction' ? translate(LIGHTER_MESSAGES.onePortion) : null,
-    timeText: timeText(candidate.totalTimeMinutes),
+    timeMinutes: candidate.totalTimeMinutes,
     kcalText: isMacroMode() ? kcalText(candidate.kcal) : null,
     cueText: null,
     savingsText: isMacroMode()

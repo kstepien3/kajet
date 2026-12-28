@@ -1,7 +1,6 @@
 import { DOCUMENT } from '@angular/common';
 import { computed, DestroyRef, inject } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
-import { marker } from '@jsverse/transloco-keys-manager/marker';
 import { patchState, signalStore, withComputed, withHooks, withMethods, withState } from '@ngrx/signals';
 import { ZenToastService } from '@ui/toast';
 
@@ -17,6 +16,7 @@ import {
   dependencyBannerFor,
   effectivePortionCount,
   initialCookingSessionState,
+  RECIPE_NOT_FOUND_ERROR_KEY,
   scaleFactorFor,
   sortedSteps,
 } from './cooking-session.store.state';
@@ -48,7 +48,7 @@ export const CookingSessionStore = signalStore(
         })
       ),
       // A 404 means the default returnTo (/recipes/:id) points at the missing recipe too.
-      isRecipeMissing: computed(() => error() === marker('ERRORS.RECIPE_NOT_FOUND')),
+      isRecipeMissing: computed(() => error() === RECIPE_NOT_FOUND_ERROR_KEY),
       /** True while any timer runs or sits finished-but-unacknowledged (Close/switch guards). */
       hasActiveTimers: computed(() => hasActiveTimerStates(timers())),
       /** The Active Cooking Banner's visibility signal: a cooking session is loaded and not in an error state. */

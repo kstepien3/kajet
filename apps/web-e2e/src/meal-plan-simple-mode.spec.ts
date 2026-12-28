@@ -8,7 +8,7 @@ import {
 import { MealPlanPage } from './helpers/meal-plan.page';
 import { todayLocalString } from './helpers/meal-plan-dates';
 
-test.describe('Kajet Slice 4C - Simple Mode (Parents Test) hides all macro surfaces', () => {
+test.describe('Simple Mode (Parents Test) hides all macro surfaces', () => {
   test('should hide MacroFooter, Eat Portions and Quick Kcal while keeping Cook Portions and gram amounts', async ({
     page,
     signedInMember,

@@ -12,6 +12,7 @@ import { createMockRecipe } from '@/features/recipes/testing/mock-recipe';
 import MealPlanView from './meal-plan';
 import { addDays, isoWeekStartString, toLocalDateString, weekDateStrings } from './models/meal-plan-date';
 import { RepeatDayDialogService } from './services/repeat-day-dialog.service';
+import { SuggestDayDialogService } from './services/suggest-day-dialog.service';
 import { createMockMealPlanEntry } from './testing/mock-meal-plan-entry';
 
 describe('MealPlanView', () => {
@@ -123,6 +124,40 @@ describe('MealPlanView', () => {
     el.querySelector<HTMLButtonElement>(`[data-testid="day-strip-day"][data-date="${anotherDayInWeek}"]`)?.click();
 
     expect(navigateSpy).toHaveBeenCalledWith([], { queryParams: { date: anotherDayInWeek }, replaceUrl: true });
+    httpTesting.verify();
+  });
+
+  it('should show the Suggest Day button in the day header in Simple Mode', async () => {
+    const { fixture, el, httpTesting, weekReq } = await setup(today);
+    weekReq.flush([]);
+    await fixture.whenStable();
+
+    const button = el.querySelector('[data-testid="suggest-day-button"]');
+    expect(button).not.toBeNull();
+    expect(button?.textContent).toContain('Suggest day');
+    httpTesting.verify();
+  });
+
+  it('should show the Suggest Day button in the day header in Macro Mode', async () => {
+    const { fixture, el, httpTesting, weekReq } = await setup(today, { appMode: 'macro' });
+    weekReq.flush([]);
+    await fixture.whenStable();
+
+    expect(el.querySelector('[data-testid="suggest-day-button"]')).not.toBeNull();
+    httpTesting.verify();
+  });
+
+  it('should open the Suggest Day dialog for the selected date from the day header', async () => {
+    const { fixture, el, httpTesting, weekReq } = await setup(lastWeek);
+    weekReq.flush([]);
+    await fixture.whenStable();
+
+    const dialogService = TestBed.inject(SuggestDayDialogService);
+    const openSpy = vi.spyOn(dialogService, 'open').mockReturnValue({} as never);
+
+    el.querySelector<HTMLButtonElement>('[data-testid="suggest-day-button"]')?.click();
+
+    expect(openSpy).toHaveBeenCalledWith(lastWeek);
     httpTesting.verify();
   });
 

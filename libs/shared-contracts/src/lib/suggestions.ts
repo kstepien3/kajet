@@ -5,10 +5,7 @@ import { MacroProfileSchema } from './nutrition';
 import { EatUnitSchema, HalfStepPositiveNumberSchema } from './units';
 import { HttpUrlSchema } from './url';
 
-/**
- * Smart Suggestions contracts (Slice 5, #71/#72): Slot Suggestion, Lighter
- * Swap, and Suggest Day request/response schemas shared by the API and web.
- */
+/** Request and response schemas for Slot Suggestion, Lighter Swap, and Suggest Day. */
 
 export const SlotSuggestionQuerySchema = z.object({
   date: DateStringSchema,

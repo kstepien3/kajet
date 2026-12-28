@@ -22,7 +22,7 @@ async function gotoPlannerInMacroMode(page: Page): Promise<MealPlanPage> {
   return planner;
 }
 
-test.describe('Kajet Slice 4C - Adding Recipe, Compound Meal & Quick Kcal entries', () => {
+test.describe('Adding Recipe, Compound Meal & Quick Kcal entries', () => {
   test('should add a Recipe from a slot dialog with default portions and a success toast', async ({
     page,
     signedInMember,

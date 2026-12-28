@@ -24,7 +24,6 @@ import {
   parseStoredComponents,
 } from './meal-plan.mapper';
 
-/** The label + macros `saveQuickAsProduct` snapshots into a personal Product (issue #54). */
 interface QuickSaveSnapshot {
   name: string;
   macros: MacroProfile;
@@ -166,10 +165,8 @@ export class MealPlansService {
   }
 
   /**
-   * Issue #54 (G10): atomically snapshots the Quick Kcal macros into a personal
-   * Product (`defaultUnit: 'pcs'`, `gramsPerPiece: 100`, so per-100g === per-serving)
-   * and creates the Meal Plan Entry inside one transaction, so a failed entry
-   * write can never leave an orphan Product behind.
+   * Snapshots the Quick Kcal macros into a personal Product (`gramsPerPiece: 100`,
+   * so per-100g equals per-serving) and creates the entry atomically.
    */
   async #createQuickEntryWithProduct(
     userId: string,
@@ -202,11 +199,6 @@ export class MealPlansService {
     return this.#mapRecord(userId, created);
   }
 
-  /**
-   * `saveQuickAsProduct` (issue #54) snapshots the Quick Kcal macros into a
-   * personal Product named after the entry's label: both the macros and the
-   * label are required, and the check runs before any write.
-   */
   #assertQuickSaveSnapshot(input: CreateMealPlanEntryInput): QuickSaveSnapshot {
     if (!input.quickMacros) {
       throw new BadRequestException('saveQuickAsProduct requires quickMacros to snapshot into the Product');
@@ -273,11 +265,7 @@ export class MealPlansService {
     return response;
   }
 
-  /**
-   * Strict write-path isolation (issue #53): every Component `recipeId`/`productId`
-   * must exist and be owned by the caller. A foreign or missing reference 404s with
-   * the module's existing recipe convention before anything is written.
-   */
+  /** Rejects any component referencing a Recipe or Product not owned by the caller. */
   async #assertComponentOwnership(
     userId: string,
     components: readonly CompoundMealComponent[] | null | undefined

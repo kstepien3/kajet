@@ -12,6 +12,7 @@ import {
   MacroPill,
   RecipePhoto,
 } from '@shared/components';
+import { ShortDurationPipe } from '@shared/pipes';
 import { ZenBadge } from '@ui/badge';
 import { ZenButton } from '@ui/button';
 import { ZenIcon } from '@ui/icon';
@@ -42,7 +43,17 @@ import { MealMoreMenu } from '../meal-more-menu/meal-more-menu';
  */
 @Component({
   selector: 'app-meal-card',
-  imports: [TranslocoPipe, ZenBadge, ZenButton, ZenIcon, ZenSelect, MacroPill, RecipePhoto, MealMoreMenu],
+  imports: [
+    TranslocoPipe,
+    ShortDurationPipe,
+    ZenBadge,
+    ZenButton,
+    ZenIcon,
+    ZenSelect,
+    MacroPill,
+    RecipePhoto,
+    MealMoreMenu,
+  ],
   templateUrl: './meal-card.html',
   styleUrl: './meal-card.scss',
 })

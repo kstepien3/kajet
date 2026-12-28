@@ -14,7 +14,7 @@ export interface SuggestionRowModel {
   readonly imageUrl: string | null;
   readonly title: string;
   readonly titleSuffix: string | null;
-  readonly timeText: string | null;
+  readonly timeMinutes: number | null;
   readonly kcalText: string | null;
   readonly cueText: string | null;
   readonly savingsText: string | null;
@@ -30,7 +30,6 @@ export interface LighterTargetOption {
 export interface ViewModelDeps {
   readonly translate: (key: string, params?: Record<string, string | number>) => string;
   readonly isMacroMode: () => boolean;
-  readonly timeText: (minutes: number) => string;
   readonly kcalText: (kcal: number) => string;
 }
 

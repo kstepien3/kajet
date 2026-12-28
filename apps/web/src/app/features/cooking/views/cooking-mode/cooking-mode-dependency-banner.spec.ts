@@ -191,7 +191,6 @@ describe('CookingModeView step dependencies', () => {
     await fixture.whenStable();
     expect(text(el, 'cooking-timer-toggle-button')).toContain('Pause');
 
-    // No Slice 3C preview surface survives anywhere in the view.
     expect(el.querySelector('[data-testid="cooking-preview-badge"]')).toBeNull();
     expect(el.querySelector('[data-testid="cooking-preview-live"]')).toBeNull();
     expect(el.querySelector('[data-testid="cooking-back-to-latest-button"]')).toBeNull();

@@ -1,5 +1,4 @@
 $transition-duration: var(--zen-transition-duration, 0.2s);
-$content-max-height-offset: 6.5rem;
 $sizes: (
   sm: 20rem,
   md: 31.25rem,
@@ -41,7 +40,11 @@ $sizes: (
   opacity: 0;
   transform: translateY(-8px);
 
+  // Flex column only while open: overriding `display` unconditionally would defeat the UA's
+  // `display: none` for closed dialogs and leave empty cards laid out on the page.
   &[open] {
+    display: flex;
+    flex-direction: column;
     opacity: 1;
     transform: translateY(0);
 
@@ -174,6 +177,10 @@ $sizes: (
 }
 
 .zen-dialog-content {
+  // Shrinks inside the dialog's height cap and projects that cap to a flex-column root, so an
+  // opt-in inner scroll region (e.g. a pick list) scrolls instead of the dialog itself.
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
   overflow: auto;
-  max-height: calc(var(--zen-dialog-max-height) - #{$content-max-height-offset});
 }

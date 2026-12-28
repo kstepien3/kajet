@@ -34,6 +34,7 @@ export { default as InfoIcon } from 'lucide-static/icons/info.svg';
 export { default as LeafIcon } from 'lucide-static/icons/leaf.svg';
 export { default as LinkIcon } from 'lucide-static/icons/link.svg';
 export { default as ListPlusIcon } from 'lucide-static/icons/list-plus.svg';
+export { default as LoaderCircleIcon } from 'lucide-static/icons/loader-circle.svg';
 export { default as LockIcon } from 'lucide-static/icons/lock.svg';
 export { default as LogOutIcon } from 'lucide-static/icons/log-out.svg';
 export { default as MinusIcon } from 'lucide-static/icons/minus.svg';

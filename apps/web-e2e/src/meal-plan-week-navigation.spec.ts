@@ -11,7 +11,7 @@ import {
   weekDateStrings,
 } from './helpers/meal-plan-dates';
 
-test.describe('Kajet Slice 4C - Planner ISO week navigation & ?date= URL sync', () => {
+test.describe('Planner ISO week navigation & ?date= URL sync', () => {
   test('should default to local today, fall back on a missing or invalid ?date=, and render four empty slots', async ({
     page,
     signedInMember,

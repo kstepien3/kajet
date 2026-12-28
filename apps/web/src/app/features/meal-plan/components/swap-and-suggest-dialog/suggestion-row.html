@@ -1,7 +1,6 @@
 <button
-  class="suggestion-row"
+  class="suggestion-row recipe-picker-row"
   data-testid="swap-suggest-row"
-  size="lg"
   type="button"
   variant="outline"
   zen-button
@@ -16,14 +15,19 @@
       }
     </span>
     <span class="row-meta">
-      @if (row().timeText) {
+      @if (row().timeMinutes !== null) {
         <span class="row-time">
           <zen-icon [icon]="clockIcon" [size]="14" />
-          {{ row().timeText }}
+          {{ row().timeMinutes | shortDuration }}
         </span>
       }
       @if (row().kcalText) {
-        <span class="row-kcal">{{ row().kcalText }}</span>
+        <span class="row-kcal-group">
+          @if (row().timeMinutes !== null) {
+            <span aria-hidden="true" class="row-meta-dot">·</span>
+          }
+          <span class="row-kcal">{{ row().kcalText }}</span>
+        </span>
       }
       @if (row().savingsText) {
         <span class="row-savings" data-testid="swap-suggest-savings" [class.is-fits-goal]="row().fitsDailyGoal">

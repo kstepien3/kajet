@@ -2,12 +2,15 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { environment } from '@env/environment';
 import type {
+  ApplySuggestedDayInput,
   CreateMealPlanEntryInput,
   LighterSwapResponse,
   MealPlanEntryResponse,
   RepeatDayInput,
   SlotSuggestionQuery,
   SlotSuggestionResponse,
+  SuggestDayRequest,
+  SuggestDayResponse,
   UpdateMealPlanEntryInput,
 } from '@kajet/shared-contracts';
 import type { Observable } from 'rxjs';
@@ -51,5 +54,15 @@ export class MealPlansApiService {
     return this.#http.get<LighterSwapResponse>(`${this.#apiBase}/meal-plans/suggestions/lighter`, {
       params: { entryId },
     });
+  }
+
+  /** Preview of a whole suggested day for `planDate`; nothing is persisted until `applySuggestedDay`. */
+  suggestDay(input: SuggestDayRequest): Observable<SuggestDayResponse> {
+    return this.#http.post<SuggestDayResponse>(`${this.#apiBase}/meal-plans/suggestions/day`, input);
+  }
+
+  /** Persists the previewed picks and resolves with the date's entries after the op. */
+  applySuggestedDay(input: ApplySuggestedDayInput): Observable<MealPlanEntryResponse[]> {
+    return this.#http.post<MealPlanEntryResponse[]>(`${this.#apiBase}/meal-plans/suggestions/day/apply`, input);
   }
 }

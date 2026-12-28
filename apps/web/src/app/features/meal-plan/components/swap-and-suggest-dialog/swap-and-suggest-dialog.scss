@@ -26,6 +26,7 @@
   padding: 0;
   overflow-y: auto;
   list-style: none;
+  mask-image: linear-gradient(to bottom, var(--card) calc(100% - 1.5rem), transparent);
 
   li {
     margin: 0;

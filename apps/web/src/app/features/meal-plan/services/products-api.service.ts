@@ -4,11 +4,7 @@ import { environment } from '@env/environment';
 import type { ProductResponse } from '@kajet/shared-contracts';
 import type { Observable } from 'rxjs';
 
-/**
- * Member-owned personal Products seam: the Compound Meal builder's product picker, the
- * Quick Kcal tab's saved-products list (Slice 4C), and the Profile's Saved Quick
- * Products section. `list` filters server-side by a case-insensitive name substring.
- */
+/** HTTP client for Member-owned personal Products. */
 @Service()
 export class ProductsApiService {
   readonly #apiBase = environment.api;

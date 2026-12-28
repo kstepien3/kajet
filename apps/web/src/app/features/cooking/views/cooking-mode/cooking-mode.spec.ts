@@ -195,12 +195,9 @@ describe('CookingModeView', () => {
   it('should reflect completion in the all-steps modal after advancing with Next', async () => {
     const { el, fixture, httpTesting } = await setup({ recipe: dependencyFreeRecipe });
 
-    // step-1 carries timerSeconds: Next skips its completion mark (#37 close-out guard) —
-    // it completes on timer expiry instead.
     click(el, 'cooking-next-button');
     await fixture.whenStable();
 
-    // step-2 has no timer: leaving it behind completes it.
     click(el, 'cooking-next-button');
     await fixture.whenStable();
 

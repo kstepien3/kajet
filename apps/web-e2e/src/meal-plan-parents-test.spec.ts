@@ -10,7 +10,7 @@ import {
 import { MealPlanPage } from './helpers/meal-plan.page';
 import { isoWeekStartString, shiftWeekString, todayLocalString } from './helpers/meal-plan-dates';
 
-test.describe('Kajet Slice 4C - Parents Test: touch targets & Slice 5 control guards', () => {
+test.describe('Parents Test: touch targets & suggestion control guards', () => {
   test('should keep the key planner controls at least 40px tall', async ({ page, signedInMember }) => {
     void signedInMember;
     const planner = new MealPlanPage(page);
@@ -51,7 +51,7 @@ test.describe('Kajet Slice 4C - Parents Test: touch targets & Slice 5 control gu
     }
   });
 
-  test('should hide the Lighter trigger on a Quick-Kcal-only over-limit day and never ship Suggest Day', async ({
+  test('should hide the Lighter trigger on a Quick-Kcal-only over-limit day while keeping Suggest Day available', async ({
     page,
     signedInMember,
   }) => {
@@ -78,13 +78,13 @@ test.describe('Kajet Slice 4C - Parents Test: touch targets & Slice 5 control gu
     await expect(planner.macroBarValue('kcal')).toHaveText('2,500/2,000');
 
     await expect(page.getByRole('button', { name: /^Suggest$/i }).first()).toBeVisible();
-    await expect(page.getByRole('button', { name: /^Suggest Day$/i })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /^Suggest Day$/i })).toBeVisible();
     await expect(page.getByText(/Lighter/i)).toHaveCount(0);
     await expect(page.getByText(/\+\s*\d+\s*kcal/i)).toHaveCount(0);
 
     // The same holds on a past week day view (History badge surface).
     await planner.goto(shiftWeekString(isoWeekStartString(today), -1));
-    await expect(page.getByRole('button', { name: /^Suggest Day$/i })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /^Suggest Day$/i })).toBeVisible();
     await expect(page.getByText(/Lighter/i)).toHaveCount(0);
   });
 });

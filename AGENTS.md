@@ -26,7 +26,8 @@ Open-source family cookbook, step-by-step cooking assistant, weekly meal planner
 
 ## Code Comments
 
-- **Why, not what:** Only comment non-obvious invariants, edge cases, or browser/API workarounds. Never narrate what the next line does, add section banners (`// ---`), or leave commented-out code.
+- **Minimal comments (why, not what):** Omit comments whenever the code is self-explanatory. Only comment non-obvious invariants, edge cases, or browser/API workarounds. Never narrate what the next line does, add section banners (`// ---`), or leave commented-out code.
+- **No slice, issue, or task labels:** Never reference slice numbers, issue/PR numbers, or task IDs (`Slice 5C`, `issue #54`, `#72`, `Task #123`) in code, comments, filenames, or test descriptions. Describe what the code does directly.
 - **No HTML/CSS comments:** Do not add comments in `.html` or `.css`/`.scss` files unless documenting a specific browser hack or non-obvious z-index/layout workaround.
 - **Concise TSDoc:** Keep TSDoc on properties/signals to 1–2 sentences. Avoid em-dashes (`—`), parenthetical examples (`(e.g. ...)`), and fragile UI copy references (button labels, banner text) that go stale on redesigns.
 

@@ -6,6 +6,7 @@ import {
   type MacroProfile,
   type MealPlanEntryResponse,
   MealPlanEntryResponseSchema,
+  type MealSlot,
   type ProductResponse,
   ProductResponseSchema,
   type RecipeResponse,
@@ -28,28 +29,38 @@ async function expectOk(response: APIResponse, what: string): Promise<void> {
   }
 }
 
-/** A one-step original recipe; `withMacros` adds a per-portion macro override, `unitConversions` the eat-unit table. */
+/** A one-step original recipe; `macros` overrides the per-portion macro table, `defaultSlots` the slot priorities. */
 export function plannerRecipePayload(
   title: string,
   options: {
     withMacros?: boolean;
     baseServings?: number;
     unitConversions?: CreateRecipeInput['unitConversions'];
+    macros?: MacroProfile;
+    defaultSlots?: MealSlot[];
+    totalTimeMinutes?: number;
   } = {}
 ): CreateRecipeInput {
-  const { withMacros = true, baseServings = 2, unitConversions = {} } = options;
+  const {
+    withMacros = true,
+    baseServings = 2,
+    unitConversions = {},
+    macros = { kcal: 300, proteinG: 20, carbsG: 30, fatG: 10 },
+    defaultSlots = ['breakfast'],
+    totalTimeMinutes = 15,
+  } = options;
   return {
     title,
     sourceType: 'original',
     isPublic: false,
-    defaultSlots: ['breakfast'],
+    defaultSlots,
     activeTimeMinutes: 5,
-    totalTimeMinutes: 15,
+    totalTimeMinutes,
     baseServings,
     tags: [],
     equipment: [],
     unitConversions,
-    ...(withMacros ? { perPortionMacrosOverride: { kcal: 300, proteinG: 20, carbsG: 30, fatG: 10 } } : {}),
+    ...(withMacros ? { perPortionMacrosOverride: macros } : {}),
     ingredients: [
       {
         id: 'ing-1',
