@@ -27,10 +27,9 @@ describe('ZenToast', () => {
     expect(toast.textContent).toContain('Profile saved');
     expect(toast.getAttribute('data-variant')).toBe('success');
 
-    await vi.waitFor(
-      () => expect(fixture.nativeElement.querySelector('[data-testid="zen-toast-item"]')).toBeNull(),
-      { timeout: 2000 },
-    );
+    await vi.waitFor(() => expect(fixture.nativeElement.querySelector('[data-testid="zen-toast-item"]')).toBeNull(), {
+      timeout: 2000,
+    });
 
     service.show({ message: 'Something went wrong', variant: 'danger', durationMs: 0 });
     await fixture.whenStable();
