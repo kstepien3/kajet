@@ -18,10 +18,6 @@ Kajet uses a **Trunk-Based Development** release pipeline (`main <- feat/*`) orc
      - `docker-release` (`contents: read`, `packages: write`) builds the `linux/amd64` image from `Dockerfile` and pushes it to GHCR (`ghcr.io/kstepien3/kajet`) with tags `x.y.z`, `x.y`, and `latest`.
    - `publish-release` (`contents: write`, `pull-requests: write`) runs only after both `ai-release-notes` and `docker-release` succeed, publishing the draft release via `gh release edit <tag> --draft=false`. Because draft releases do not create a Git tag yet, `release-please` can immediately open a premature Release PR in the same run; `publish-release` closes any open `autorelease: pending` PR on `release-please--branches--main*` and deletes its branch so a clean Release PR is opened on the next releasable commit.
 
-## Per-PR AI Summary
-
-[`.github/workflows/pr-ai-summary.yml`](../.github/workflows/pr-ai-summary.yml) posts (or, on new pushes, refreshes) a single bot comment on each non-draft pull request with a short AI-generated summary of the changes, built from the commit list and changed file paths via GitHub Copilot CLI (built-in `GITHUB_TOKEN` with `copilot-requests: write`). Release-please and Dependabot PRs, drafts, and fork PRs are skipped. Any CLI failure logs a `::warning::` with a stderr snippet and never blocks the pull request. `CHANGELOG.md` itself stays fully owned by `release-please`.
-
 ## Docker Tags
 
 | Event                                       | Published GHCR tags      |
@@ -42,7 +38,6 @@ Kajet uses a **Trunk-Based Development** release pipeline (`main <- feat/*`) orc
 ## Configuration Files
 
 - [`.github/workflows/release.yml`](../.github/workflows/release.yml) — single workflow covering versioning, AI notes, Docker builds, and publishing
-- [`.github/workflows/pr-ai-summary.yml`](../.github/workflows/pr-ai-summary.yml) — per-PR AI summary comment
 - [`release-please-config.json`](../release-please-config.json) — release type, draft mode, changelog sections, and `extra-files` version syncing
 - [`.release-please-manifest.json`](../.release-please-manifest.json) — current released version tracker (starts at `0.1.0`)
 
