@@ -115,11 +115,11 @@ _Avoid_: Auto-plan, Magic day, Meal generator
 ### Shopping & Pantry
 
 **Shopping List**:
-A Household-wide, aisle-grouped list auto-aggregated from non-`Eating Out` Meal Plan Entries across Household Members plus manual items, annotated with Member avatars.
+A Household-wide, aisle-grouped list auto-aggregated from non-`Eating Out` Meal Plan Entries across a selectable rolling window of days plus manual items, with checked items sorted to the bottom of each aisle and never reset by re-aggregation, annotated with Member avatars.
 _Avoid_: Grocery list, Cart, Basket
 
 **Pantry Staple**:
-A staple item kept at home (such as oil, salt, or spices) tracked in a collapsed check-at-home section with its last-bought date and one-tap Shopping List re-add.
+A staple item kept at home (such as oil, salt, or spices) tracked in a collapsed check-at-home section with its last-bought date, low flag, and one-tap Shopping List re-add at its default quantity.
 _Avoid_: Pantry item, Home stock, Inventory item
 
 ### AI Import
