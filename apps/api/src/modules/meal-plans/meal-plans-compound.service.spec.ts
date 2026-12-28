@@ -21,16 +21,18 @@ function setup() {
   const entryMocks = { findMany: vi.fn(), findFirst: vi.fn(), create: vi.fn(), update: vi.fn(), deleteMany: vi.fn() };
   const recipeMocks = { findFirst: vi.fn(), findMany: vi.fn() };
   const productMocks = { findMany: vi.fn() };
+  const userMocks = { findUnique: vi.fn() };
   const txEntryMocks = { findMany: vi.fn(), deleteMany: vi.fn(), createMany: vi.fn() };
   const tx = { mealPlanEntry: txEntryMocks };
   const prisma = {
     mealPlanEntry: entryMocks,
     recipe: recipeMocks,
     product: productMocks,
+    user: userMocks,
     $transaction: vi.fn((callback: (client: typeof tx) => Promise<unknown>) => callback(tx)),
   };
   const service = new MealPlansService(prisma as never);
-  return { service, entryMocks, recipeMocks, productMocks, txEntryMocks };
+  return { service, entryMocks, recipeMocks, productMocks, userMocks, txEntryMocks };
 }
 
 describe('MealPlansService compound entries', () => {

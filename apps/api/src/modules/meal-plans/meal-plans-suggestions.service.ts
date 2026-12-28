@@ -26,6 +26,7 @@ import {
 } from '@kajet/shared-contracts';
 
 import { AppMode, EatUnit, Prisma } from '../../generated/prisma/client';
+import { resolveActiveHouseholdId } from '../households';
 import { CONTRACT_TO_MEAL_SLOT, MEAL_SLOT_TO_CONTRACT } from '../recipes/recipe.mapper';
 import {
   computeEntryMacros,
@@ -177,6 +178,7 @@ export class MealPlansSuggestionsService {
    */
   async #writeSuggestedDayPicks(userId: string, planDate: Date, input: ApplySuggestedDayInput): Promise<void> {
     const recipeIds = [...new Set(input.picks.map(pick => pick.recipeId))];
+    const householdId = await resolveActiveHouseholdId(this.#prisma, userId);
 
     await this.#prisma.$transaction(async tx => {
       const owned = await tx.recipe.findMany({
@@ -206,6 +208,7 @@ export class MealPlansSuggestionsService {
           if (baseServings === undefined) throw new NotFoundException('Recipe not found');
           return {
             userId,
+            householdId,
             planDate,
             slot: CONTRACT_TO_MEAL_SLOT[pick.slot],
             recipeId: pick.recipeId,

@@ -10,14 +10,16 @@ function setup() {
   const entryMocks = { findFirst: vi.fn(), create: vi.fn(), update: vi.fn() };
   const txEntryMocks = { create: vi.fn() };
   const txProductMocks = { create: vi.fn() };
+  const userMocks = { findUnique: vi.fn() };
   const tx = { mealPlanEntry: txEntryMocks, product: txProductMocks };
   const prisma = {
     mealPlanEntry: entryMocks,
     product: { findMany: vi.fn() },
+    user: userMocks,
     $transaction: vi.fn((callback: (client: typeof tx) => Promise<unknown>) => callback(tx)),
   };
   const service = new MealPlansService(prisma as never);
-  return { service, entryMocks, txEntryMocks, txProductMocks };
+  return { service, entryMocks, txEntryMocks, txProductMocks, userMocks };
 }
 
 function quickCreateInput(overrides: Partial<CreateMealPlanEntryInput>): CreateMealPlanEntryInput {

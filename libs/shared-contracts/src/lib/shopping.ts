@@ -137,3 +137,8 @@ export const AddPantryToShoppingListSchema = z.object({
   anchorDate: DateStringSchema,
 });
 export type AddPantryToShoppingListInput = z.infer<typeof AddPantryToShoppingListSchema>;
+
+export const PantryStaplesQuerySchema = z.object({
+  anchorDate: DateStringSchema,
+});
+export type PantryStaplesQuery = z.infer<typeof PantryStaplesQuerySchema>;
