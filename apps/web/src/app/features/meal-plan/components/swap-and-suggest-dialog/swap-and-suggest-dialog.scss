@@ -27,6 +27,9 @@
   overflow-y: auto;
   list-style: none;
 
+  // Fades the bottom edge so a half-scrolled card reads as "more below", not a rendering bug.
+  mask-image: linear-gradient(to bottom, var(--card) calc(100% - 1.5rem), transparent);
+
   li {
     margin: 0;
   }

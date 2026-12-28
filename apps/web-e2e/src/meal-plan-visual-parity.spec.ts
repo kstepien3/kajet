@@ -161,6 +161,14 @@ for (const viewport of VIEWPORTS) {
       await suggestions.closeDialog();
       await expect(planner.dialog).toHaveCount(0);
 
+      await planner.openSlotDialog('snack_other');
+      await expect(planner.addMealRecipeRows.first()).toBeVisible();
+      await expectNoHorizontalOverflow(page);
+      await expectDialogSettled(planner.dialog);
+      await page.screenshot({ path: `${SHOT_DIR}/add-dialog-${viewport.name}.png` });
+      await suggestions.closeDialog();
+      await expect(planner.dialog).toHaveCount(0);
+
       await planner.macroFooterLighterStrip.click();
       await expect(suggestions.swapSuggestDialog).toBeVisible();
       await expect(suggestions.swapSuggestRows.first()).toBeVisible();

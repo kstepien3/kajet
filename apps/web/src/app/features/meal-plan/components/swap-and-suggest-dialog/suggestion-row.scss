@@ -1,14 +1,14 @@
 .suggestion-row {
   width: 100%;
   justify-content: flex-start;
-  gap: var(--space-3);
+  gap: var(--space-2-5);
   text-align: left;
 }
 
 .row-photo {
   flex-shrink: 0;
-  inline-size: 3.5rem;
-  block-size: 3.5rem;
+  inline-size: 3.25rem;
+  block-size: 3.25rem;
 }
 
 .row-main {
@@ -28,6 +28,7 @@
 }
 
 .row-title-suffix {
+  margin-inline-start: var(--space-1);
   color: var(--muted-foreground);
   font-weight: var(--font-semibold);
 }
@@ -39,6 +40,11 @@
   gap: var(--space-1) var(--space-2);
 }
 
+.row-meta-dot {
+  color: var(--muted-foreground);
+  font-size: var(--text-caption);
+}
+
 .row-time {
   display: flex;
   flex-shrink: 0;
@@ -47,12 +53,19 @@
   color: var(--muted-foreground);
   font-size: var(--text-caption);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+// Dot + kcal wrap as one unit so the separator never strands at a line end.
+.row-kcal-group {
+  white-space: nowrap;
 }
 
 .row-kcal {
   color: var(--muted-foreground);
   font-size: var(--text-caption);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .row-cue {
