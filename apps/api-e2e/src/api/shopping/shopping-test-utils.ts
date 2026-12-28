@@ -15,10 +15,8 @@ import {
   ShoppingListResponseSchema,
 } from '@kajet/shared-contracts';
 import type { INestApplication } from '@nestjs/common';
-import { Reflector } from '@nestjs/core';
 import { Test } from '@nestjs/testing';
 import cookieParser from 'cookie-parser';
-import { ZodSerializerInterceptor, ZodValidationPipe } from 'nestjs-zod';
 import request from 'supertest';
 import type { App } from 'supertest/types';
 import { z } from 'zod';
@@ -39,8 +37,8 @@ export async function setup(): Promise<ShoppingE2EContext> {
   const app = moduleRef.createNestApplication<INestApplication<App>>();
   app.setGlobalPrefix('api');
   app.use(cookieParser());
-  app.useGlobalPipes(new ZodValidationPipe());
-  app.useGlobalInterceptors(new ZodSerializerInterceptor(new Reflector()));
+  // Production registers ZodValidationPipe/ZodSerializerInterceptor globally via AppModule's
+  // APP_PIPE/APP_INTERCEPTOR providers; mounting them again here would run each enhancer twice.
   app.useGlobalFilters(new HttpExceptionFilter());
   app.useLogger(false);
   await app.init();
