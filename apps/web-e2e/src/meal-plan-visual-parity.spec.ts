@@ -14,8 +14,8 @@ import {
 import { MealPlanPage } from './helpers/meal-plan.page';
 import { todayLocalString } from './helpers/meal-plan-dates';
 import { MealPlanSuggestionsPage } from './helpers/meal-plan-suggestions.page';
+import { ProfilePage } from './helpers/profile.page';
 
-// Slice 5 parity captures live next to the audit's other live shots (gitignored folder).
 const SHOT_DIR = resolve(__dirname, '../../../docs/reference/screenshots/live');
 
 const VIEWPORTS = [
@@ -44,8 +44,8 @@ async function expectDialogSettled(dialog: Locator): Promise<void> {
 }
 
 for (const viewport of VIEWPORTS) {
-  test.describe(`Kajet Slice 5C - Visual parity at ${viewport.name} ${viewport.width}px`, () => {
-    test('should render the Suggest Day dialog and the over-limit MacroFooter without overflow, in light and dark', async ({
+  test.describe(`Visual parity for planner suggestion dialogs and MacroFooter at ${viewport.name} ${viewport.width}px`, () => {
+    test('should render the suggestion dialogs and the over-limit MacroFooter without overflow, in light and dark', async ({
       page,
       signedInMember,
     }) => {
@@ -74,7 +74,6 @@ for (const viewport of VIEWPORTS) {
           defaultSlots: ['supper'],
         })
       );
-      // A fourth owned Recipe lets Replace full day preview all four Meal Slots.
       await createPlannerRecipe(
         page,
         plannerRecipePayload('Night Cake', {
@@ -85,6 +84,7 @@ for (const viewport of VIEWPORTS) {
 
       const planner = new MealPlanPage(page);
       const suggestions = new MealPlanSuggestionsPage(page);
+      const profile = new ProfilePage(page);
       await planner.goto();
       await startInMacroMode(page, DEFAULT_GOALS);
 
@@ -124,11 +124,10 @@ for (const viewport of VIEWPORTS) {
       await expect(planner.macroFooterLighterStrip).toBeVisible();
       await expectNoHorizontalOverflow(page);
 
-      // The over-limit footer on its own and the full light planner, both with the dialog still closed.
       await planner.macroFooter.screenshot({
-        path: `${SHOT_DIR}/5c-macro-footer-over-limit-${viewport.name}.png`,
+        path: `${SHOT_DIR}/macro-footer-over-limit-${viewport.name}.png`,
       });
-      await page.screenshot({ path: `${SHOT_DIR}/5c-planner-${viewport.name}-light.png`, fullPage: true });
+      await page.screenshot({ path: `${SHOT_DIR}/planner-${viewport.name}-light.png`, fullPage: true });
 
       const lightBackground = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
 
@@ -140,15 +139,38 @@ for (const viewport of VIEWPORTS) {
       await expect(suggestions.suggestDayRows).toHaveCount(4);
       await expectNoHorizontalOverflow(page);
       await expectDialogSettled(suggestions.suggestDayDialog);
-      await page.screenshot({ path: `${SHOT_DIR}/5c-suggest-day-dialog-${viewport.name}.png` });
+      await page.screenshot({ path: `${SHOT_DIR}/suggest-day-dialog-${viewport.name}.png` });
       await suggestions.closeDialog();
       await expect(planner.dialog).toHaveCount(0);
 
-      // Dark theme through the Profile appearance radios: light-dark() tokens must repaint.
+      await suggestions.openSlotSuggestions('snack_other');
+      await expect(suggestions.swapSuggestRows.first()).toBeVisible();
+      await expectNoHorizontalOverflow(page);
+      await expectDialogSettled(suggestions.swapSuggestDialog);
+      await page.screenshot({ path: `${SHOT_DIR}/slot-suggest-dialog-${viewport.name}.png` });
+      await suggestions.closeDialog();
+      await expect(planner.dialog).toHaveCount(0);
+
+      await suggestions.openSwapFromCard(planner.mealCardByTitle('Feast Platter'), 'meal-card-swap');
+      await expect(suggestions.swapSuggestRows.first()).toBeVisible();
+      await expectNoHorizontalOverflow(page);
+      await expectDialogSettled(suggestions.swapSuggestDialog);
+      await page.screenshot({ path: `${SHOT_DIR}/swap-dialog-${viewport.name}.png` });
+      await suggestions.closeDialog();
+      await expect(planner.dialog).toHaveCount(0);
+
+      await planner.macroFooterLighterStrip.click();
+      await expect(suggestions.swapSuggestDialog).toBeVisible();
+      await expect(suggestions.swapSuggestRows.first()).toBeVisible();
+      await expectNoHorizontalOverflow(page);
+      await expectDialogSettled(suggestions.swapSuggestDialog);
+      await page.screenshot({ path: `${SHOT_DIR}/lighter-swap-dialog-${viewport.name}.png` });
+      await suggestions.closeDialog();
+      await expect(planner.dialog).toHaveCount(0);
+
       await page.goto('/profile');
-      const darkRadio = page.getByRole('radio', { name: 'Dark', exact: true });
-      await darkRadio.click();
-      await expect(darkRadio).toHaveAttribute('aria-checked', 'true');
+      await profile.darkThemeButton.click();
+      await expect(profile.darkThemeButton).toHaveAttribute('aria-checked', 'true');
       await planner.goto();
       await expect(planner.dayHeading).toBeVisible();
       await expect.poll(() => page.evaluate(() => document.documentElement.getAttribute('data-theme'))).toBe('dark');
@@ -156,7 +178,7 @@ for (const viewport of VIEWPORTS) {
         .poll(() => page.evaluate(() => getComputedStyle(document.body).backgroundColor))
         .not.toBe(lightBackground);
       await expectNoHorizontalOverflow(page);
-      await page.screenshot({ path: `${SHOT_DIR}/5c-planner-${viewport.name}-dark.png`, fullPage: true });
+      await page.screenshot({ path: `${SHOT_DIR}/planner-${viewport.name}-dark.png`, fullPage: true });
     });
   });
 }

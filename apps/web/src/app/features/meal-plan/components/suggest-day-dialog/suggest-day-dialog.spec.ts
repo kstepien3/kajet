@@ -18,7 +18,6 @@ import {
 import { SuggestDayDialog } from './suggest-day-dialog';
 
 describe('SuggestDayDialog', () => {
-  const closeSpy = vi.fn();
   const PLAN_DATE = SUGGEST_DAY_PLAN_DATE;
   const ALL_SLOTS: readonly MealSlot[] = ['breakfast', 'lunch_dinner', 'supper', 'snack_other'];
 
@@ -26,6 +25,7 @@ describe('SuggestDayDialog', () => {
     readonly fixture: ComponentFixture<SuggestDayDialog>;
     readonly el: HTMLElement;
     readonly httpTesting: HttpTestingController;
+    readonly closeSpy: ReturnType<typeof vi.fn>;
   }
 
   interface SetupOptions {
@@ -34,6 +34,7 @@ describe('SuggestDayDialog', () => {
   }
 
   async function setup(options: SetupOptions = {}): Promise<SuggestDayFixture> {
+    const closeSpy = vi.fn();
     const dialogRef = new ZenDialogRef(new Promise<void>(() => undefined), closeSpy);
 
     await TestBed.configureTestingModule({
@@ -58,7 +59,7 @@ describe('SuggestDayDialog', () => {
     fixture.detectChanges();
     TestBed.tick();
 
-    return { fixture, el: fixture.nativeElement as HTMLElement, httpTesting };
+    return { fixture, el: fixture.nativeElement as HTMLElement, httpTesting, closeSpy };
   }
 
   async function settle(fixture: ComponentFixture<SuggestDayDialog>): Promise<void> {
@@ -82,7 +83,6 @@ describe('SuggestDayDialog', () => {
   }
 
   afterEach(() => {
-    closeSpy.mockClear();
     TestBed.resetTestingModule();
   });
 
@@ -258,7 +258,7 @@ describe('SuggestDayDialog', () => {
   });
 
   it('should post exactly the previewed picks on Apply and close the dialog on success', async () => {
-    const { fixture, el, httpTesting } = await setup();
+    const { fixture, el, httpTesting, closeSpy } = await setup();
     const previewed = suggestDayFullPicks();
     expectSuggestDayPost(httpTesting).flush(suggestDayResponse({ picks: previewed }));
     await settle(fixture);
@@ -282,7 +282,7 @@ describe('SuggestDayDialog', () => {
   });
 
   it('should keep the dialog open when Apply fails', async () => {
-    const { fixture, el, httpTesting } = await setup();
+    const { fixture, el, httpTesting, closeSpy } = await setup();
     expectSuggestDayPost(httpTesting).flush(suggestDayResponse());
     await settle(fixture);
 
@@ -293,7 +293,28 @@ describe('SuggestDayDialog', () => {
     await settle(fixture);
 
     expect(closeSpy).not.toHaveBeenCalled();
-    expect(el.querySelector('[data-testid="suggest-day-apply"]')).not.toBeNull();
+    const apply = el.querySelector<HTMLButtonElement>('[data-testid="suggest-day-apply"]');
+    expect(apply).not.toBeNull();
+    expect(apply?.disabled).toBe(false);
+    httpTesting.verify();
+  });
+
+  it('should ignore duplicate Apply clicks while an apply request is in flight', async () => {
+    const { fixture, el, httpTesting, closeSpy } = await setup();
+    expectSuggestDayPost(httpTesting).flush(suggestDayResponse());
+    await settle(fixture);
+
+    click(el, 'suggest-day-apply');
+    await settle(fixture);
+    const applyButton = el.querySelector<HTMLButtonElement>('[data-testid="suggest-day-apply"]');
+    expect(applyButton?.disabled).toBe(true);
+    click(el, 'suggest-day-apply');
+
+    const applyReq = httpTesting.expectOne('/api/meal-plans/suggestions/day/apply');
+    applyReq.flush([createMockMealPlanEntry({ id: 'f0000000-f000-4000-8000-000000000001', slot: 'breakfast' })]);
+    await settle(fixture);
+
+    expect(closeSpy).toHaveBeenCalledTimes(1);
     httpTesting.verify();
   });
 
@@ -349,7 +370,7 @@ describe('SuggestDayDialog', () => {
     httpTesting.verify();
   });
 
-  it('should flag null-macro rows as Macros unavailable in Macro Mode', async () => {
+  it('should flag null-macro rows as Macros unavailable and mark the daily total partial in Macro Mode', async () => {
     const { fixture, el, httpTesting } = await setup();
     expectSuggestDayPost(httpTesting).flush(
       suggestDayResponse({
@@ -362,6 +383,16 @@ describe('SuggestDayDialog', () => {
     expect(rows(el)[0]?.textContent).toContain('Macros unavailable');
     expect(rows(el)[0]?.textContent).not.toContain('kcal');
     expect(rows(el)[1]?.textContent).toContain('320 kcal');
+    expect(el.querySelector('[data-testid="suggest-day-totals-incomplete"]')?.textContent).toContain('Partial total');
+    httpTesting.verify();
+  });
+
+  it('should hide the partial-total note when every pick has macros', async () => {
+    const { fixture, el, httpTesting } = await setup();
+    expectSuggestDayPost(httpTesting).flush(suggestDayResponse({ missingMacroSlots: [] }));
+    await settle(fixture);
+
+    expect(el.querySelector('[data-testid="suggest-day-totals-incomplete"]')).toBeNull();
     httpTesting.verify();
   });
 });

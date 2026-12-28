@@ -13,13 +13,8 @@ export function macrosPer100gFromRecipe(recipe: RecipeResponse): MacroProfile | 
 }
 
 /**
- * The single macro-derivation policy for Compound Meal components (issue #53), shared
- * by the card and the store's `dayMacros`: a recipe-linked component resolves live from
- * the referenced recipe — matching recipe entries and the API response mapper — falling
- * back to the component's stored `macrosPer100g` snapshot when the recipe is unavailable
- * (deleted recipe, missing cache or conversion metadata), and `null` (zero contribution)
- * when neither resolves. Product-linked and ad-hoc components carry their own
- * `macrosPer100g`.
+ * Resolves per-100g macros for a Compound Meal component: live recipe macros
+ * first, then the stored `macrosPer100g` snapshot, then `null`.
  */
 export function resolveComponentMacrosPer100g(
   component: CompoundMealComponent,

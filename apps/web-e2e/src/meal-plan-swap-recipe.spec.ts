@@ -10,7 +10,7 @@ import { MealPlanPage } from './helpers/meal-plan.page';
 import { isoWeekStartString, todayLocalString } from './helpers/meal-plan-dates';
 import { MealPlanSuggestionsPage } from './helpers/meal-plan-suggestions.page';
 
-test.describe('Kajet Slice 5C - Recipe Swap preserves Cook Portions, resets Eat Portions, clears Eating Out', () => {
+test.describe('Recipe Swap preserves Cook Portions, resets Eat Portions, clears Eating Out', () => {
   test('should preserve Cook Portions and reset Eat Portions to 1 portion when swapping a Recipe', async ({
     page,
     signedInMember,

@@ -205,15 +205,12 @@ describe('CookingSessionStore', () => {
 
     expect(store.completedStepIds()).toEqual([]);
 
-    // step-1 carries timerSeconds: Next skips the completion mark (#37 close-out guard).
     store.next();
     expect(store.completedStepIds()).toEqual([]);
 
-    // step-2 has no timer: leaving it behind completes it.
     store.next();
     expect(store.completedStepIds()).toEqual(['step-2']);
 
-    // Going back never un-completes, and re-advancing does not duplicate.
     store.previous();
     expect(store.completedStepIds()).toEqual(['step-2']);
     store.next();

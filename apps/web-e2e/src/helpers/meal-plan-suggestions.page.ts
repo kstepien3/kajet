@@ -1,4 +1,8 @@
-import { type MealSlot, type SuggestDayResponse, SuggestDayResponseSchema } from '@kajet/shared-contracts';
+import {
+  type ApplySuggestedDayInput,
+  type SuggestDayResponse,
+  SuggestDayResponseSchema,
+} from '@kajet/shared-contracts';
 import type { Locator, Page } from '@playwright/test';
 
 import { type MealSlotId, SLOT_ORDER } from './meal-plan.page';
@@ -8,10 +12,7 @@ const LIGHTER_SWAPS_URL = '/api/meal-plans/suggestions/lighter';
 const SUGGESTED_DAY_URL = '/api/meal-plans/suggestions/day';
 const SUGGESTED_DAY_APPLY_URL = `${SUGGESTED_DAY_URL}/apply`;
 
-export interface AppliedDayPick {
-  readonly slot: MealSlot;
-  readonly recipeId: string;
-}
+type AppliedDayPick = ApplySuggestedDayInput['picks'][number];
 
 function isSuggestedDayPreview(request: { method(): string; url(): string }): boolean {
   return (
@@ -25,11 +26,7 @@ function isSuggestedDayPreviewResponse(response: { request(): { method(): string
   return isSuggestedDayPreview(response.request());
 }
 
-/**
- * Page object for the Slice 5 suggestion surfaces: the empty-slot `Suggest` dialog, the
- * Recipe/Compound `Swap` dialog, the `Lighter Swap` dialog (all one SwapAndSuggestDialog),
- * and the day-header `Suggest Day` dialog.
- */
+/** Page object for empty-slot Suggest, card Swap, Lighter Swap, and Suggest Day dialogs. */
 export class MealPlanSuggestionsPage {
   readonly suggestDayButton: Locator;
   readonly suggestDayDialog: Locator;
@@ -79,15 +76,15 @@ export class MealPlanSuggestionsPage {
     await this.suggestDayDialog.waitFor();
   }
 
-  suggestDayRowWithTitle(title: string): Locator {
-    return this.suggestDayRows.filter({ hasText: title });
+  suggestDayRowMatching(text: string): Locator {
+    return this.suggestDayRows.filter({ hasText: text });
   }
 
-  /** Clicks Shuffle and waits for the re-fetched preview to land. */
-  async shuffleSuggestedDay(): Promise<void> {
-    const response = this.#page.waitForResponse(isSuggestedDayPreviewResponse);
+  /** Clicks Shuffle and resolves with the re-fetched preview response. */
+  async shuffleSuggestedDay(): Promise<SuggestDayResponse> {
+    const responsePromise = this.waitForSuggestedDayResponse();
     await this.suggestDayShuffle.click();
-    await response;
+    return responsePromise;
   }
 
   /** Switches Replace full day / Fill empty slots only and waits for the re-fetched preview. */

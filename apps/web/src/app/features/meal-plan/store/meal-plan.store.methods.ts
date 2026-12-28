@@ -11,12 +11,11 @@ import { type RxMethod, rxMethod } from '@ngrx/signals/rxjs-interop';
 import type { ZenToastService } from '@ui/toast';
 import { concatMap, EMPTY, mergeMap, pipe, switchMap, tap } from 'rxjs';
 
-import { isoWeekStartString } from '../models/meal-plan-date';
 import type { MealPlansApiService } from '../services/meal-plans-api.service';
 import { createDayQueries } from './meal-plan.store.day-queries';
 import { createEntryPatchMachine } from './meal-plan.store.optimistic';
 import { createAddQuickMeal, createUpdateQuickMacros } from './meal-plan.store.quick.methods';
-import { createApplySuggestedDay } from './meal-plan.store.suggest.methods';
+import { createApplySuggestedDay, reconcileDayEntries } from './meal-plan.store.suggest.methods';
 import { createDialogPickActions } from './meal-plan.store.swap.methods';
 import type {
   EntryPatchMachine,
@@ -88,7 +87,6 @@ export function createAddRecipeMeal(deps: {
           eatPortions: 1,
           eatUnit: 'portion',
           eatingOut: false,
-          // Quick Kcal reuse flag (Slice 4C); always false for recipe-backed adds.
           saveQuickAsProduct: false,
         };
         return deps.mealPlansApi.create(input).pipe(
@@ -159,17 +157,7 @@ export function createRepeatDay(deps: {
           .pipe(
             tapResponse({
               next: targetEntries => {
-                if (isoWeekStartString(params.targetDate) === deps.sources.weekStart()) {
-                  const replaced = deps.sources.entries().filter(entry => entry.planDate === params.targetDate);
-                  for (const entry of replaced) deps.machine.dropServer(entry.id);
-                  for (const entry of targetEntries) deps.machine.confirmServer(entry);
-                  deps.sources.patch({
-                    entries: [
-                      ...deps.sources.entries().filter(entry => entry.planDate !== params.targetDate),
-                      ...targetEntries,
-                    ],
-                  });
-                }
+                reconcileDayEntries(deps, params.targetDate, targetEntries);
                 deps.toast.success(deps.transloco.translate(MEAL_PLAN_MESSAGES.repeatDone));
                 params.onSuccess?.();
               },
@@ -201,7 +189,6 @@ export function createAddCompoundMeal(deps: {
       eatPortions: 1,
       eatUnit: 'portion',
       eatingOut: false,
-      // Quick Kcal reuse flag (Slice 4C); always false for compound adds.
       saveQuickAsProduct: false,
     };
     deps.mealPlansApi.create(input).subscribe({

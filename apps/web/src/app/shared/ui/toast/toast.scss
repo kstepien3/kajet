@@ -8,9 +8,7 @@
 
   position: fixed;
 
-  // Desktop clearance band above the shell dock: the Active Cooking Banner (and later the
-  // Slice 4 MacroFooter, which stacks below it) lives in the viewport's bottom strip, so the
-  // toast stack sits above it and can never overlap the dock. Revisit together with that slice.
+  // Clears the docked bottom bar (Active Cooking Banner / MacroFooter).
   inset-block-end: 5.5rem;
   inset-inline-end: 1.25rem;
   z-index: 1200;

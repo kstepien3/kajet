@@ -2,7 +2,7 @@ import { expect, test } from './helpers/e2e-fixtures';
 import { RecipesPage } from './helpers/recipes.page';
 import { ShellPage } from './helpers/shell.page';
 
-test.describe('Kajet Slice 2B - Cookbook Grid, Tag/Slot Filtering & Kartka z Kajetu', () => {
+test.describe('Cookbook Grid, Tag/Slot Filtering & Kartka z Kajetu', () => {
   test('should browse and filter cookbook, scale Kartka z Kajetu, toggle Simple/Macro Mode, download PDF, and delete recipe', async ({
     page,
     signedInMember,

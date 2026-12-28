@@ -4,7 +4,7 @@ import { MealPlanPage } from './helpers/meal-plan.page';
 import { isoWeekStartString, todayLocalString } from './helpers/meal-plan-dates';
 import { MealPlanSuggestionsPage } from './helpers/meal-plan-suggestions.page';
 
-test.describe('Kajet Slice 5C - Empty-slot Suggest prioritizes defaultSlots, Shuffles, and picks into the slot', () => {
+test.describe('Empty-slot Suggest prioritizes defaultSlots, Shuffles, and picks into the slot', () => {
   test('should prioritize the slot match, reshuffle on Shuffle, and add the picked Recipe to the slot', async ({
     page,
     signedInMember,

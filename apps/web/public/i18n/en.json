@@ -294,6 +294,7 @@
     "SUGGEST_DAY_MODE_REPLACE": "Replace full day",
     "SUGGEST_DAY_PICK_MACROS": "{{ kcal }} kcal · P {{ protein }}g · C {{ carbs }}g · F {{ fat }}g",
     "SUGGEST_DAY_TITLE": "Suggested day",
+    "SUGGEST_DAY_TOTALS_INCOMPLETE": "Partial total — some suggested meals are missing macros.",
     "SUGGEST_DAY_TOTALS_LABEL": "Suggested day total",
     "SUGGEST_DAY_TOTALS_VALUE": "{{ kcal }} kcal (P {{ protein }}g · C {{ carbs }}g · F {{ fat }}g)",
     "SUGGEST_SHORT": "Suggest",

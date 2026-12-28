@@ -23,6 +23,8 @@ const DAY_RECIPES = [
   { title: 'Night Cake', kcal: 400, slot: 'supper' },
 ] as const;
 
+const KCAL_FMT = new Intl.NumberFormat('en-US');
+
 /** Seeds the six planner Recipes every test here previews against, in `DAY_RECIPES` order. */
 async function seedDayRecipes(page: Page): Promise<RecipeResponse[]> {
   const created: RecipeResponse[] = [];
@@ -40,7 +42,7 @@ async function seedDayRecipes(page: Page): Promise<RecipeResponse[]> {
   return created;
 }
 
-test.describe('Kajet Slice 5C - Suggest Day preview, Shuffle, Fill empty, Replace full day', () => {
+test.describe('Suggest Day preview, Shuffle, Fill empty, Replace full day', () => {
   test('should preview a full day, Shuffle with a new seed, apply the exact previewed picks, and persist across reload', async ({
     page,
     signedInMember,
@@ -58,34 +60,34 @@ test.describe('Kajet Slice 5C - Suggest Day preview, Shuffle, Fill empty, Replac
     const preview = await previewPromise;
 
     await expect(suggestions.suggestDayDialog).toBeVisible();
-    // An empty day has no occupied slots, so the mode toggle stays hidden.
     await expect(suggestions.suggestDayModeToggle).toHaveCount(0);
     await expect(suggestions.suggestDayRows).toHaveCount(4);
     await expect(suggestions.suggestDayDialog.getByText('Suggested day total')).toBeVisible();
     await expect(suggestions.suggestDayApply).toContainText('Apply full day');
     expect(preview.picks).toHaveLength(4);
 
-    // Shuffle re-fetches the preview with an incremented seed.
     const shuffledSeed = suggestions.waitForSuggestedDaySeed();
-    await suggestions.shuffleSuggestedDay();
+    const shuffledPreview = await suggestions.shuffleSuggestedDay();
     expect(await shuffledSeed).toBe(1);
     await expect(suggestions.suggestDayRows).toHaveCount(4);
 
-    // Apply posts exactly the previewed { slot, recipeId }[] list.
     const applyPicks = suggestions.waitForSuggestedDayApplyPicks();
     await suggestions.suggestDayApply.click();
-    expect(await applyPicks).toEqual(preview.picks.map(pick => ({ slot: pick.slot, recipeId: pick.recipeId })));
+    expect(await applyPicks).toEqual(shuffledPreview.picks.map(pick => ({ slot: pick.slot, recipeId: pick.recipeId })));
 
     await expect(planner.toastWith('Suggested day applied')).toBeVisible();
     await expect(planner.dialog).toHaveCount(0);
-    for (const pick of preview.picks) {
+    await expect(planner.macroBarValue('kcal')).toHaveText(
+      `${KCAL_FMT.format(shuffledPreview.totals.kcal)}/${KCAL_FMT.format(DEFAULT_GOALS.kcal)}`
+    );
+    for (const pick of shuffledPreview.picks) {
       await expect(planner.slotSection(pick.slot).getByTestId('meal-card-title')).toHaveText(pick.title);
     }
 
     const today = todayLocalString();
     const entries = await listMealPlanWeek(page, isoWeekStartString(today));
     expect(entries).toHaveLength(4);
-    for (const pick of preview.picks) {
+    for (const pick of shuffledPreview.picks) {
       const entry = entries.find(item => item.planDate === today && item.slot === pick.slot);
       expect(entry?.recipeId).toBe(pick.recipeId);
       expect(entry?.cookPortions).toBe(2);
@@ -129,7 +131,6 @@ test.describe('Kajet Slice 5C - Suggest Day preview, Shuffle, Fill empty, Replac
     await suggestions.openSuggestDayDialog();
     await previewPromise;
 
-    // The occupied breakfast slot reveals the Replace/Fill toggle.
     await expect(suggestions.suggestDayModeToggle).toBeVisible();
     await expect(suggestions.suggestDayRows).toHaveCount(4);
 
@@ -142,7 +143,7 @@ test.describe('Kajet Slice 5C - Suggest Day preview, Shuffle, Fill empty, Replac
     expect(fillPreview.picks).toHaveLength(3);
     expect(fillPreview.picks.map(pick => pick.slot)).not.toContain('breakfast');
     expect(fillPreview.picks.map(pick => pick.recipeId)).not.toContain(kept.id);
-    await expect(suggestions.suggestDayRowWithTitle('Breakfast')).toHaveCount(0);
+    await expect(suggestions.suggestDayRowMatching('Breakfast')).toHaveCount(0);
     await expect(planner.mealCardByTitle('Kept Sunrise')).toBeVisible();
 
     const applyPicks = suggestions.waitForSuggestedDayApplyPicks();
@@ -152,6 +153,9 @@ test.describe('Kajet Slice 5C - Suggest Day preview, Shuffle, Fill empty, Replac
     await expect(planner.toastWith('Suggested day applied')).toBeVisible();
     await expect(planner.dialog).toHaveCount(0);
     await expect(planner.mealCardByTitle('Kept Sunrise')).toBeVisible();
+    await expect(planner.macroBarValue('kcal')).toHaveText(
+      `${KCAL_FMT.format(fillPreview.totals.kcal)}/${KCAL_FMT.format(DEFAULT_GOALS.kcal)}`
+    );
 
     const entries = await listMealPlanWeek(page, isoWeekStartString(today));
     expect(entries).toHaveLength(4);
@@ -199,14 +203,12 @@ test.describe('Kajet Slice 5C - Suggest Day preview, Shuffle, Fill empty, Replac
     await expect(suggestions.suggestDayModeToggle).toBeVisible();
     await expect(suggestions.suggestDayRows).toHaveCount(4);
 
-    // Fill empty with every slot occupied: clear note and disabled Apply.
     const fillPreviewPromise = suggestions.waitForSuggestedDayResponse();
     await suggestions.selectSuggestDayMode('fill_empty');
     await fillPreviewPromise;
     await expect(suggestions.suggestDayAllFilledNote).toBeVisible();
     await expect(suggestions.suggestDayApply).toBeDisabled();
 
-    // Back to Replace full day: the note clears and the four-slot preview returns.
     const replacePreviewPromise = suggestions.waitForSuggestedDayResponse();
     await suggestions.selectSuggestDayMode('replace');
     const replacePreview = await replacePreviewPromise;
@@ -219,6 +221,9 @@ test.describe('Kajet Slice 5C - Suggest Day preview, Shuffle, Fill empty, Replac
     expect(await applyPicks).toEqual(replacePreview.picks.map(pick => ({ slot: pick.slot, recipeId: pick.recipeId })));
 
     await expect(planner.toastWith('Suggested day applied')).toBeVisible();
+    await expect(planner.macroBarValue('kcal')).toHaveText(
+      `${KCAL_FMT.format(replacePreview.totals.kcal)}/${KCAL_FMT.format(DEFAULT_GOALS.kcal)}`
+    );
     const entries = await listMealPlanWeek(page, isoWeekStartString(today));
     expect(entries).toHaveLength(4);
     for (const pick of replacePreview.picks) {

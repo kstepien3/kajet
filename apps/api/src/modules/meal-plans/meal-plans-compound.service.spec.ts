@@ -32,7 +32,7 @@ function setup() {
   return { service, entryMocks, recipeMocks, productMocks, txEntryMocks };
 }
 
-describe('MealPlansService compound entries (Slice 4B)', () => {
+describe('MealPlansService compound entries', () => {
   it('should create a compound entry after validating every component reference is owned', async () => {
     const { service, entryMocks, recipeMocks, productMocks } = setup();
     recipeMocks.findMany.mockResolvedValue([OATS_RECIPE_ROW]);

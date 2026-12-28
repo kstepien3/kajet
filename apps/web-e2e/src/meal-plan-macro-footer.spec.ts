@@ -3,7 +3,7 @@ import { createPlannerRecipe, plannerRecipePayload, startInMacroMode } from './h
 import { MealPlanPage } from './helpers/meal-plan.page';
 import { addDaysString, formatFullDayHeading, todayLocalString } from './helpers/meal-plan-dates';
 
-test.describe('Kajet Slice 4C - Docked MacroFooter & Cooking Mode round trip', () => {
+test.describe('Docked MacroFooter & Cooking Mode round trip', () => {
   test('should hide the missing-macros row when every meal has macros', async ({ page, signedInMember }) => {
     void signedInMember;
     // Seed before the planner loads so the day view's recipe map already knows the recipe.

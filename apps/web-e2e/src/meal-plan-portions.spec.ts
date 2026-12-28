@@ -3,7 +3,7 @@ import { createPlannerRecipe, listMealPlanWeek, plannerRecipePayload, startInMac
 import { MealPlanPage } from './helpers/meal-plan.page';
 import { isoWeekStartString, todayLocalString } from './helpers/meal-plan-dates';
 
-test.describe('Kajet Slice 4C - Dual-Portion model: Cook Portions vs Eat Portions & unit switching', () => {
+test.describe('Dual-Portion model: Cook Portions vs Eat Portions & unit switching', () => {
   test('should step Cook Portions in 0.5 increments and convert Eat Portions cleanly across eat units', async ({
     page,
     signedInMember,

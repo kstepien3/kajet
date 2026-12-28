@@ -11,6 +11,7 @@ import {
 import { MealPlanPage } from './helpers/meal-plan.page';
 import { todayLocalString } from './helpers/meal-plan-dates';
 import { MealPlanSuggestionsPage } from './helpers/meal-plan-suggestions.page';
+import { ShellPage } from './helpers/shell.page';
 
 async function expectTouchTargetAtLeast(locator: Locator, name: string): Promise<void> {
   await expect(locator, `${name} visible`).toBeVisible();
@@ -18,7 +19,7 @@ async function expectTouchTargetAtLeast(locator: Locator, name: string): Promise
   expect(box?.height ?? 0, `${name} touch target height`).toBeGreaterThanOrEqual(40);
 }
 
-test.describe('Kajet Slice 5C - Simple Mode Parents Test for Suggest, Swap and Suggest Day', () => {
+test.describe('Simple Mode Parents Test for Suggest, Swap and Suggest Day', () => {
   test('should keep Suggest, Swap and Suggest Day usable with zero macro surfaces and >=40px targets', async ({
     page,
     signedInMember,
@@ -55,6 +56,7 @@ test.describe('Kajet Slice 5C - Simple Mode Parents Test for Suggest, Swap and S
 
     const planner = new MealPlanPage(page);
     const suggestions = new MealPlanSuggestionsPage(page);
+    const shell = new ShellPage(page);
     await planner.goto();
     await startInMacroMode(page, DEFAULT_GOALS);
 
@@ -69,29 +71,43 @@ test.describe('Kajet Slice 5C - Simple Mode Parents Test for Suggest, Swap and S
       eatingOut: false,
       saveQuickAsProduct: false,
     });
+    await createMealPlanEntry(page, {
+      planDate: today,
+      slot: 'supper',
+      components: [
+        {
+          id: 'comp-1',
+          label: 'Leftover Pasta',
+          eatGrams: 150,
+          stepGrams: 25,
+          macrosPer100g: { kcal: 160, proteinG: 5, carbsG: 26, fatG: 3 },
+        },
+      ],
+      cookPortions: 1,
+      eatPortions: 1,
+      eatUnit: 'portion',
+      eatingOut: false,
+      saveQuickAsProduct: false,
+    });
 
     await planner.goto(today);
-    // Macro Mode baseline: the over-limit day exposes the Lighter trigger.
     await expect(planner.macroFooterLighterStrip).toBeVisible();
 
-    const shellSwitch = page.getByTestId('desktop-macro-mode-toggle').getByRole('switch');
-    await shellSwitch.click();
-    await expect(shellSwitch).toHaveAttribute('aria-checked', 'false');
+    await shell.desktopMacroSwitch.click();
+    await expect(shell.desktopMacroSwitch).toHaveAttribute('aria-checked', 'false');
 
-    // Zero macro surfaces: no MacroFooter, no Lighter trigger, no kcal text anywhere.
     await expect(planner.macroFooter).toHaveCount(0);
     await expect(planner.macroFooterLighterStrip).toHaveCount(0);
     await expect(page.getByText(/Lighter/i)).toHaveCount(0);
     await expect(page.getByText(/kcal/i)).toHaveCount(0);
 
-    // The Suggest Day entry point survives and opens a macro-free dialog.
     await expectTouchTargetAtLeast(suggestions.suggestDayButton, 'suggest day button');
     const dayPreview = suggestions.waitForSuggestedDayResponse();
     await suggestions.openSuggestDayDialog();
     await dayPreview;
     await expect(suggestions.suggestDayDialog).toBeVisible();
     await expect(suggestions.suggestDayRows).toHaveCount(4);
-    // The occupied lunch slot reveals the Replace/Fill toggle, so it joins the touch-target audit.
+    await expectTouchTargetAtLeast(suggestions.suggestDayRows.first(), 'suggest day row');
     await expectTouchTargetAtLeast(suggestions.suggestDayModeReplace, 'suggest day mode replace');
     await expectTouchTargetAtLeast(suggestions.suggestDayModeFill, 'suggest day mode fill');
     await expect(page.getByText(/Matched to your goal/)).toHaveCount(0);
@@ -103,25 +119,30 @@ test.describe('Kajet Slice 5C - Simple Mode Parents Test for Suggest, Swap and S
     await expect(planner.dialog).toHaveCount(0);
     await expect(page.getByText(/kcal/i)).toHaveCount(0);
 
-    // The card Swap dialog stays macro-free with a >=40px trigger and rows.
     const card = planner.mealCardByTitle('Feast Platter');
     await expectTouchTargetAtLeast(card.getByTestId('meal-card-swap'), 'meal card swap');
     await suggestions.openSwapFromCard(card, 'meal-card-swap');
     await expect(suggestions.swapSuggestDialog).toBeVisible();
     await expect(suggestions.swapSuggestCalloutKcal).toHaveCount(0);
     await expect(suggestions.swapSuggestRows.first()).toBeVisible();
+    await expectTouchTargetAtLeast(suggestions.swapSuggestRows.first(), 'swap suggest row');
     await expect(suggestions.swapSuggestRows.first().getByTestId('swap-suggest-savings')).toHaveCount(0);
     await expect(page.getByText(/Currently:/)).toHaveCount(0);
     await expect(page.getByText(/kcal/i)).toHaveCount(0);
     await suggestions.closeDialog();
     await expect(planner.dialog).toHaveCount(0);
 
-    // The empty-slot Suggest dialog stays macro-free with a >=40px trigger.
+    await expectTouchTargetAtLeast(
+      planner.compoundCards.first().getByTestId('compound-card-swap'),
+      'compound card swap'
+    );
+
     await expectTouchTargetAtLeast(suggestions.slotSuggestButton('breakfast'), 'slot suggest');
     const slotSeed = suggestions.waitForSlotSuggestionSeed();
     await suggestions.openSlotSuggestions('breakfast');
     await slotSeed;
     await expect(suggestions.swapSuggestRows.first()).toBeVisible();
+    await expectTouchTargetAtLeast(suggestions.swapSuggestRows.first(), 'slot suggest row');
     await expect(page.getByText(/kcal/i)).toHaveCount(0);
     await suggestions.closeDialog();
     await expect(planner.dialog).toHaveCount(0);

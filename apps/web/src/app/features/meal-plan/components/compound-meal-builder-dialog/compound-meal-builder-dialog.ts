@@ -35,13 +35,7 @@ import type {
 import { ProductsApiService } from '../../services/products-api.service';
 import { MealPlanStore } from '../../store/meal-plan.store';
 
-/**
- * Compound Meal builder (Slice 4B): creates a compound entry from Recipe/Product/
- * ad-hoc component rows, or edits an existing compound entry. Validation runs the
- * shared-contracts `CompoundMealComponentSchema` per row through Signal Forms
- * (`applyZodSchema` over a `z.preprocess` form-model schema); the card's gram
- * steppers handle post-creation adjustments.
- */
+/** Creates or edits a Compound Meal entry from Recipe, Product, or ad-hoc component rows. */
 @Component({
   selector: 'app-compound-meal-builder-dialog',
   imports: [

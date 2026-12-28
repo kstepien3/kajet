@@ -18,12 +18,7 @@ export class ProductsService {
     this.#prisma = prisma;
   }
 
-  /**
-   * Lists the authenticated Member's own Products under strict `ownerUserId`
-   * isolation (issue #53): catalog- or household-sourced rows without a personal
-   * owner are never returned here. Ordered by name for stable picker lists; an
-   * optional `search` narrows to a case-insensitive substring of the Product name.
-   */
+  /** Lists personal Products owned by the caller. */
   async list(userId: string, query: ProductQuery = {}): Promise<ProductResponse[]> {
     const records = await this.#prisma.product.findMany({
       where: {
@@ -37,12 +32,7 @@ export class ProductsService {
     return records.map(mapProductToResponse);
   }
 
-  /**
-   * Creates a Member-owned personal Product (issue #54): `source` is pinned to
-   * `personal` and the caller becomes `ownerUserId`, so a payload can never
-   * create catalog- or household-sourced rows or products for another Member.
-   * Per-100g contract macros are unfolded onto the flat Product columns.
-   */
+  /** Creates a personal Product owned by the caller; `source` and `ownerUserId` are always server-assigned. */
   async create(userId: string, input: CreatePersonalProductInput): Promise<ProductResponse> {
     const created = await this.#prisma.product.create({
       data: {

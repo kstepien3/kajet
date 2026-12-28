@@ -37,11 +37,7 @@ interface SlotSection {
   readonly entries: readonly MealPlanEntryResponse[];
 }
 
-/**
- * `/meal-plan` day view (Slice 4A): ISO-week navigation, a 7-day strip, the four Meal Slot
- * sections of the selected day, and Repeat-this-day. `?date=YYYY-MM-DD` is the single source
- * of the selected day and falls back to local Today.
- */
+/** `/meal-plan` day view synced to `?date=YYYY-MM-DD`, falling back to local Today. */
 @Component({
   selector: 'app-meal-plan',
   imports: [TranslocoPipe, ZenAlert, ZenBadge, ZenButton, ZenIcon, WeekNavigator, DayStrip, MealSlotSection],

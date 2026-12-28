@@ -92,6 +92,11 @@
       <div class="day-totals" data-testid="suggest-day-totals">
         <span>{{ 'MEAL_PLAN.SUGGEST_DAY_TOTALS_LABEL' | transloco }}</span>
         <span class="day-totals-value" data-testid="suggest-day-totals-value">{{ totalsText() }}</span>
+        @if (totalsIncomplete()) {
+          <span class="day-totals-incomplete" data-testid="suggest-day-totals-incomplete">
+            {{ 'MEAL_PLAN.SUGGEST_DAY_TOTALS_INCOMPLETE' | transloco }}
+          </span>
+        }
       </div>
     }
   }

@@ -1,5 +1,6 @@
 import type { TranslocoService } from '@jsverse/transloco';
 import { marker } from '@jsverse/transloco-keys-manager/marker';
+import type { MealPlanEntryResponse } from '@kajet/shared-contracts';
 import { tapResponse } from '@ngrx/operators';
 import { type RxMethod, rxMethod } from '@ngrx/signals/rxjs-interop';
 import type { ZenToastService } from '@ui/toast';
@@ -21,6 +22,26 @@ const SUGGEST_DAY_ERROR_KEYS = {
   applyFailed: marker('ERRORS.MEAL_PLAN_SUGGEST_FAILED'),
 };
 
+/** Replaces one day's slice and confirmed server snapshots when that date belongs to the loaded week. */
+export function reconcileDayEntries(
+  deps: {
+    sources: Pick<MealPlanMethodSources, 'patch' | 'entries' | 'weekStart'>;
+    machine: Pick<EntryPatchMachine, 'dropServer' | 'confirmServer'>;
+  },
+  date: string,
+  nextEntries: readonly MealPlanEntryResponse[]
+): void {
+  if (isoWeekStartString(date) !== deps.sources.weekStart()) return;
+  const current = deps.sources.entries();
+  for (const entry of current) {
+    if (entry.planDate === date) deps.machine.dropServer(entry.id);
+  }
+  for (const entry of nextEntries) deps.machine.confirmServer(entry);
+  deps.sources.patch({
+    entries: [...current.filter(entry => entry.planDate !== date), ...nextEntries],
+  });
+}
+
 /** The store's `applySuggestedDay` action: posts the picks and swaps in the server's day slice. */
 export function createApplySuggestedDay(deps: {
   sources: Pick<MealPlanMethodSources, 'patch' | 'entries' | 'weekStart'>;
@@ -36,29 +57,18 @@ export function createApplySuggestedDay(deps: {
           .applySuggestedDay({
             planDate: params.planDate,
             mode: params.mode,
-            picks: params.picks.map(pick => ({ slot: pick.slot, recipeId: pick.recipeId })),
+            picks: params.picks,
           })
           .pipe(
             tapResponse({
               next: appliedEntries => {
-                // The server owns the whole day after apply, so only reconcile when
-                // the applied date belongs to the loaded week.
-                if (isoWeekStartString(params.planDate) === deps.sources.weekStart()) {
-                  const replaced = deps.sources.entries().filter(entry => entry.planDate === params.planDate);
-                  for (const entry of replaced) deps.machine.dropServer(entry.id);
-                  for (const entry of appliedEntries) deps.machine.confirmServer(entry);
-                  deps.sources.patch({
-                    entries: [
-                      ...deps.sources.entries().filter(entry => entry.planDate !== params.planDate),
-                      ...appliedEntries,
-                    ],
-                  });
-                }
+                reconcileDayEntries(deps, params.planDate, appliedEntries);
                 deps.toast.success(deps.transloco.translate(SUGGEST_DAY_MESSAGES.applied));
                 params.onSuccess?.(appliedEntries);
               },
               error: () => {
                 deps.toast.error(deps.transloco.translate(SUGGEST_DAY_ERROR_KEYS.applyFailed));
+                params.onError?.();
               },
             })
           )

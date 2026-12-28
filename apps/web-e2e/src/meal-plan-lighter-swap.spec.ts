@@ -31,7 +31,7 @@ const VIEWPORTS = [
 ] as const;
 
 for (const viewport of VIEWPORTS) {
-  test.describe(`Kajet Slice 5C - Over-limit MacroFooter Lighter Swap at ${viewport.name}`, () => {
+  test.describe(`Over-limit MacroFooter Lighter Swap at ${viewport.name}`, () => {
     test('should retarget via the select, offer a sage goal-fit swap and a (1 portion) self-reduction, and drop below goal', async ({
       page,
       signedInMember,

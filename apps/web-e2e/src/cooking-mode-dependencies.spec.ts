@@ -4,7 +4,7 @@ import { expect, test } from './helpers/e2e-fixtures';
 import { RecipesPage } from './helpers/recipes.page';
 import { ShellPage } from './helpers/shell.page';
 
-test.describe('Kajet Slice 3E - Step Dependencies in Cooking Mode (page.clock)', () => {
+test.describe('Step Dependencies in Cooking Mode (page.clock)', () => {
   test('should enter dependent steps with an idle prereq timer with no dialog — the banner names the prereq, the quick jump works, and the footer stays fully usable', async ({
     page,
     signedInMember,
@@ -394,7 +394,6 @@ test.describe('Kajet Slice 3E - Step Dependencies in Cooking Mode (page.clock)',
     const finishBox = await cooking.finishButton.boundingBox();
     expect(finishBox?.height ?? 0).toBeGreaterThanOrEqual(54);
 
-    // No Slice 3C preview surface remains anywhere in the DOM.
     for (const locator of cooking.retiredPreviewLocators) await expect(locator).toHaveCount(0);
   });
 });

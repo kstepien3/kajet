@@ -12,10 +12,8 @@ import { SuggestDayDialog } from '../components/suggest-day-dialog/suggest-day-d
 import { SuggestDayDialogService } from './suggest-day-dialog.service';
 
 describe('SuggestDayDialogService', () => {
-  const openSpy = vi.fn<(component: unknown, options: ZenDialogOptions) => ZenDialogRef<void>>();
-
-  async function setup(profileOverrides: Partial<UserProfile> = {}): Promise<SuggestDayDialogService> {
-    openSpy.mockClear();
+  async function setup(profileOverrides: Partial<UserProfile> = {}) {
+    const openSpy = vi.fn<(component: unknown, options: ZenDialogOptions) => ZenDialogRef<void>>();
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(),
@@ -30,11 +28,11 @@ describe('SuggestDayDialogService', () => {
     httpTesting.expectOne('/api/auth/me').flush(createMockUserProfile(profileOverrides));
     await hydrated;
 
-    return TestBed.inject(SuggestDayDialogService);
-  }
-
-  function openedOptions(): ZenDialogOptions | undefined {
-    return openSpy.mock.calls[0]?.[1];
+    return {
+      service: TestBed.inject(SuggestDayDialogService),
+      openSpy,
+      openedOptions: () => openSpy.mock.calls[0]?.[1],
+    };
   }
 
   afterEach(() => {
@@ -42,7 +40,7 @@ describe('SuggestDayDialogService', () => {
   });
 
   it('should open with the suggested-day header and the planDate input', async () => {
-    const service = await setup();
+    const { service, openSpy } = await setup();
 
     service.open('2026-12-14');
 
@@ -56,7 +54,7 @@ describe('SuggestDayDialogService', () => {
   });
 
   it('should open without a dialog description even when a kcal goal is set', async () => {
-    const service = await setup({ appMode: 'macro', dailyKcalGoal: 1850 });
+    const { service, openedOptions } = await setup({ appMode: 'macro', dailyKcalGoal: 1850 });
 
     service.open('2026-12-14');
 

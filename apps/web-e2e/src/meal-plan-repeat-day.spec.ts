@@ -10,7 +10,7 @@ import { isoWeekStartString, shiftWeekString, todayLocalString } from './helpers
 
 const QUICK_MACROS = { kcal: 180, proteinG: 12, carbsG: 22, fatG: 4 };
 
-test.describe('Kajet Slice 4C - "Repeat this day today" replace vs append', () => {
+test.describe('"Repeat this day today" replace vs append', () => {
   test('should copy a past day into an empty today immediately, without asking', async ({ page, signedInMember }) => {
     void signedInMember;
     const planner = new MealPlanPage(page);

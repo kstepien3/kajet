@@ -16,11 +16,7 @@ import {
   toQuickProductRow,
 } from '@/features/meal-plan';
 
-/**
- * Profile's saved personal Products list (Macro Mode only, Slice 4C): each row offers a
- * one-tap "+ Add today" quick log and a Remove action. Products were created by the
- * Quick Kcal form's "save for future" flag.
- */
+/** Profile's saved personal Products list (Macro Mode only). */
 @Component({
   selector: 'app-profile-quick-products-section',
   imports: [TranslocoPipe, ZenButton, ZenIcon],

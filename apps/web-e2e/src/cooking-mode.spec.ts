@@ -3,7 +3,7 @@ import { expect, test } from './helpers/e2e-fixtures';
 import { RecipesPage } from './helpers/recipes.page';
 import { ShellPage } from './helpers/shell.page';
 
-test.describe('Kajet Slice 3C - Cooking Mode full kitchen journey (page.clock)', () => {
+test.describe('Cooking Mode full kitchen journey (page.clock)', () => {
   test('should launch from Kartka, surface step dependencies with a banner and soft confirmation, expire a background timer, recover across reload & Back, and finish', async ({
     page,
     signedInMember,
@@ -117,10 +117,7 @@ test.describe('Kajet Slice 3C - Cooking Mode full kitchen journey (page.clock)',
     await expect(shell.sidebar).toBeHidden();
     await expect(shell.mobileBottomNav).toBeHidden();
 
-    // --- Step-scoped ingredients, @-mention scaling, Parents Test sizing -------------------
     await expect(cooking.stepCounter).toHaveText('Step 1 of 4 · Simmer sauce');
-    // Two-row header: the Notes button renders calm — this recipe carries no family note
-    // (the amber accent + indicator are covered by the Slice 3D family-note test).
     await expect(cooking.notesButton).toBeVisible();
     await expect(cooking.notesIndicator).toHaveCount(0);
     await expect(cooking.stepIngredientsPanel).toBeVisible();
@@ -261,7 +258,6 @@ test.describe('Kajet Slice 3C - Cooking Mode full kitchen journey (page.clock)',
     await expect(cooking.dependencyBannerText).toContainText('Step 1 (Simmer sauce)');
     await expect(cooking.dependencyBannerText).toContainText(/— 07:5\d left/);
     await expect(cooking.dependencyJumpButton).toHaveText('Go to Step 1');
-    // No Slice 3C preview surface and no manual "mark done" override ship anymore.
     for (const locator of cooking.retiredPreviewLocators) {
       await expect(locator).toHaveCount(0);
     }
@@ -376,9 +372,6 @@ test.describe('Kajet Slice 3C - Cooking Mode full kitchen journey (page.clock)',
     await expect(cooking.confirmCancelButton).toBeHidden();
     await expect(page).toHaveURL(new RegExp(`/cook/${recipe.id}$`));
 
-    // --- Pill tap acknowledges the terracotta highlight; jump-to-step is all it does ---------
-    // (The floating "Back to Step X" return affordance was removed in Slice 3D. The tap
-    // targets the pill's inner jump zone — the finished pill also carries its ✕.)
     await cooking.timerPillJump.first().click();
     await expect(cooking.stepCounter).toHaveText('Step 1 of 4 · Simmer sauce');
     await expect(cooking.timerPills.first()).not.toHaveAttribute('data-finished', 'true');

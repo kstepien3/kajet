@@ -130,11 +130,8 @@ export function calculateMacrosFromPer100(per100: MacroTotals, amountGramsOrMl: 
 }
 
 /**
- * Derives per-100g macros from per-portion macros: `perPortionMacros` scaled by
- * `100 / gramsPerPortion` — the single derivation shared by the API response mapper,
- * the Compound Meal card, the meal-plan store, and the builder prefill (issue #53).
- * Returns `null` when not derivable (per-portion macros or a positive
- * `gramsPerPortion` missing), so callers can apply their own fallback policy.
+ * Derives per-100g macros from per-portion macros and `gramsPerPortion`.
+ * Returns `null` when either value is missing or non-positive.
  */
 export function macrosPer100gFromPortion(
   perPortionMacros: MacroTotals | null | undefined,

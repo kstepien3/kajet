@@ -7,7 +7,7 @@ import { ShellPage } from './helpers/shell.page';
 /** The persisted single-session record's storage key (versioned, zod-validated public contract). */
 const COOKING_SESSION_STORAGE_KEY = 'kajet_cooking_session';
 
-test.describe('Kajet Slice 3D - Kitchen UX polish surfaces (page.clock)', () => {
+test.describe('Cooking Mode kitchen UX polish surfaces (page.clock)', () => {
   test('should dismiss a finished Background Timer pill in place — no navigation, the completion stays, and the card offers a fresh Start', async ({
     page,
     signedInMember,

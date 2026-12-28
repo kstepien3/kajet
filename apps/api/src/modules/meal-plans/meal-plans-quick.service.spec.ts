@@ -32,7 +32,7 @@ function quickCreateInput(overrides: Partial<CreateMealPlanEntryInput>): CreateM
   };
 }
 
-describe('MealPlansService Quick Kcal entries (Slice 4C)', () => {
+describe('MealPlansService Quick Kcal entries', () => {
   it('should create a Quick Kcal entry persisting its quickMacros snapshot and exposing it as computedMacros', async () => {
     const { service, entryMocks, txEntryMocks, txProductMocks } = setup();
     entryMocks.create.mockResolvedValueOnce(makeQuickRecord());

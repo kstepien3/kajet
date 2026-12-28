@@ -9,7 +9,7 @@ import { MealPlanPage } from './helpers/meal-plan.page';
 import { isoWeekStartString, todayLocalString } from './helpers/meal-plan-dates';
 import { MealPlanSuggestionsPage } from './helpers/meal-plan-suggestions.page';
 
-test.describe('Kajet Slice 5C - Compound Meal Swap converts to a Recipe entry and persists', () => {
+test.describe('Compound Meal Swap converts to a Recipe entry and persists', () => {
   test('should convert a Compound Meal to a Recipe entry, clear components/label, and survive a reload', async ({
     page,
     signedInMember,

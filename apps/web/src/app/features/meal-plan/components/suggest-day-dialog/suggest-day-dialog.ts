@@ -33,6 +33,7 @@ export class SuggestDayDialog {
   protected readonly mode = signal<SuggestDayMode>('replace');
   protected readonly seed = signal(0);
   protected readonly isLoading = signal(true);
+  protected readonly isApplying = signal(false);
   protected readonly response = signal<SuggestDayResponse | null>(null);
   protected readonly fetchFailed = signal(false);
 
@@ -48,7 +49,7 @@ export class SuggestDayDialog {
   protected readonly allSlotsFilled = computed(() => this.occupiedSlots().length >= MEAL_SLOT_OPTIONS.length);
   protected readonly allFilledNoteVisible = computed(() => this.mode() === 'fill_empty' && this.allSlotsFilled());
   protected readonly canApply = computed(
-    () => this.picks().length > 0 && !this.allFilledNoteVisible() && !this.isLoading()
+    () => this.picks().length > 0 && !this.allFilledNoteVisible() && !this.isLoading() && !this.isApplying()
   );
   protected readonly applyLabelKey = computed(() =>
     this.mode() === 'fill_empty' ? this.#messageKeys.applyFill : this.#messageKeys.applyFull
@@ -58,7 +59,13 @@ export class SuggestDayDialog {
     this.picks().map(pick => this.#rowModel(pick))
   );
 
-  protected readonly totalsText = computed(() => this.#totalsText());
+  protected readonly totalsIncomplete = computed(() => (this.response()?.missingMacroSlots.length ?? 0) > 0);
+
+  protected readonly totalsText = computed(() => {
+    const totals = this.response()?.totals;
+    if (!totals || !this.isMacroMode()) return '';
+    return this.#formatMacros(totals, this.#messageKeys.totalsValue);
+  });
 
   /**
    * Macro Mode-only subtitle; the suggestion response's goal wins over the profile goal once a
@@ -105,11 +112,16 @@ export class SuggestDayDialog {
     if (!this.canApply()) return;
     const response = this.response();
     if (!response) return;
+    this.isApplying.set(true);
     this.#mealPlanStore.applySuggestedDay({
       planDate: this.planDate(),
       mode: this.mode(),
       picks: response.picks.map(pick => ({ slot: pick.slot, recipeId: pick.recipeId })),
-      onSuccess: () => this.#dialogRef.close(),
+      onSuccess: () => {
+        this.isApplying.set(false);
+        this.#dialogRef.close();
+      },
+      onError: () => this.isApplying.set(false),
     });
   }
 
@@ -142,28 +154,17 @@ export class SuggestDayDialog {
       imageUrl: pick.imageUrl,
       title: pick.title,
       timeText: this.#transloco.translate('RECIPES.TOTAL_TIME_SHORT', { min: pick.totalTimeMinutes }),
-      macroText: macros !== null ? this.#macrosText(macros) : null,
+      macroText: macros !== null ? this.#formatMacros(macros, this.#messageKeys.pickMacros) : null,
       macrosUnavailable: this.isMacroMode() && pick.macros === null,
     };
   }
 
-  #macrosText(macros: MacroProfile): string {
-    return this.#transloco.translate(this.#messageKeys.pickMacros, {
+  #formatMacros(macros: MacroProfile, key: string): string {
+    return this.#transloco.translate(key, {
       kcal: this.fmt()(macros.kcal),
       protein: this.fmt()(macros.proteinG),
       carbs: this.fmt()(macros.carbsG),
       fat: this.fmt()(macros.fatG),
-    });
-  }
-
-  #totalsText(): string {
-    const totals = this.response()?.totals;
-    if (!totals || !this.isMacroMode()) return '';
-    return this.#transloco.translate(this.#messageKeys.totalsValue, {
-      kcal: this.fmt()(totals.kcal),
-      protein: this.fmt()(totals.proteinG),
-      carbs: this.fmt()(totals.carbsG),
-      fat: this.fmt()(totals.fatG),
     });
   }
 }

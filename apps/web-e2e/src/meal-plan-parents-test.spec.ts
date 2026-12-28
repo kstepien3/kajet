@@ -10,7 +10,7 @@ import {
 import { MealPlanPage } from './helpers/meal-plan.page';
 import { isoWeekStartString, shiftWeekString, todayLocalString } from './helpers/meal-plan-dates';
 
-test.describe('Kajet Slice 4C - Parents Test: touch targets & Slice 5 control guards', () => {
+test.describe('Parents Test: touch targets & suggestion control guards', () => {
   test('should keep the key planner controls at least 40px tall', async ({ page, signedInMember }) => {
     void signedInMember;
     const planner = new MealPlanPage(page);
@@ -77,7 +77,6 @@ test.describe('Kajet Slice 4C - Parents Test: touch targets & Slice 5 control gu
     await expect(planner.quickCardByTitle('Over-limit shake')).toBeVisible();
     await expect(planner.macroBarValue('kcal')).toHaveText('2,500/2,000');
 
-    // Quick Kcal is not a Lighter Swap target, but the Slice 5C day-header Suggest Day ships for every day.
     await expect(page.getByRole('button', { name: /^Suggest$/i }).first()).toBeVisible();
     await expect(page.getByRole('button', { name: /^Suggest Day$/i })).toBeVisible();
     await expect(page.getByText(/Lighter/i)).toHaveCount(0);

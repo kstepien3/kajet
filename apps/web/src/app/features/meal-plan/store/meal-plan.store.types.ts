@@ -1,5 +1,6 @@
 import type { MacroTotals } from '@kajet/nutrition-engine';
 import type {
+  ApplySuggestedDayInput,
   CompoundMealComponent,
   EatUnit,
   MacroProfile,
@@ -7,7 +8,6 @@ import type {
   MealSlot,
   RecipeResponse,
   RepeatDayMode,
-  SuggestDayMode,
   UpdateMealPlanEntryInput,
 } from '@kajet/shared-contracts';
 
@@ -100,11 +100,9 @@ export interface MealPlanSwapEntryParams {
 }
 
 /** Parameters of the store's `applySuggestedDay` action: the exact previewed picks to persist. */
-export interface MealPlanApplySuggestedDayParams {
-  planDate: string;
-  mode: SuggestDayMode;
-  picks: readonly { slot: MealSlot; recipeId: string }[];
+export interface MealPlanApplySuggestedDayParams extends ApplySuggestedDayInput {
   onSuccess?: (entries: MealPlanEntryResponse[]) => void;
+  onError?: () => void;
 }
 
 /**

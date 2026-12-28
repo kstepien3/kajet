@@ -41,11 +41,9 @@ import {
 } from './meal-plan.mapper';
 
 /**
- * Smart Suggestions endpoints (Slice 5, #72): loads the Member's owned-recipe
- * pool, day entries, and goals, delegates ranking to the pure
- * `@kajet/nutrition-engine` functions, and persists previewed picks atomically.
- * Every read is scoped to the caller's `userId`; the apply transaction
- * re-verifies ownership of every picked `recipeId` before writing anything.
+ * Smart Suggestions service: loads owned recipes, day entries, and goals,
+ * delegates ranking to `@kajet/nutrition-engine`, and persists picks atomically.
+ * Every read and write enforces caller `userId` ownership.
  */
 @Injectable()
 export class MealPlansSuggestionsService {

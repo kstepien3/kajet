@@ -128,14 +128,16 @@ describe('MealPlanStore.applySuggestedDay', () => {
     httpTesting.verify();
   });
 
-  it('should toast an error and keep state untouched when the apply fails', () => {
+  it('should toast an error, call onError, and keep state untouched when the apply fails', () => {
     const { store, httpTesting, errorSpy, successSpy } = setup();
     loadWeek(httpTesting);
 
+    const onError = vi.fn();
     store.applySuggestedDay({
       planDate: '2026-12-14',
       mode: 'replace',
       picks: [{ slot: 'breakfast', recipeId: '44444444-4444-4444-8444-444444444444' }],
+      onError,
     });
     httpTesting
       .expectOne('/api/meal-plans/suggestions/day/apply')
@@ -143,6 +145,7 @@ describe('MealPlanStore.applySuggestedDay', () => {
 
     expect(store.dayEntries('2026-12-14')).toEqual([existingBreakfast]);
     expect(errorSpy).toHaveBeenCalledWith('Could not apply the suggested day');
+    expect(onError).toHaveBeenCalledTimes(1);
     expect(successSpy).not.toHaveBeenCalled();
     httpTesting.verify();
   });

@@ -16,12 +16,7 @@ import type {
   SuggestedRecipeDisplay,
 } from './types.js';
 
-/**
- * Smart Suggestions ranking (Slice 5, #71/#72): pure, deterministic, seeded
- * ranking functions consumed server-side by `apps/api`. Zero framework and
- * Node dependencies — the same `seed` always yields one identical order and a
- * different seed reshuffles ties deterministically (the `Shuffle` button).
- */
+/** Pure, deterministic, seeded ranking functions for Smart Suggestions. */
 
 /** The four canonical Meal Slots in planner order. */
 export const CANONICAL_MEAL_SLOTS: readonly MealSlot[] = ['breakfast', 'lunch_dinner', 'supper', 'snack_other'];
