@@ -58,6 +58,7 @@ for (const viewport of VIEWPORTS) {
         plannerRecipePayload('Feast Platter', {
           macros: { kcal: 1300, proteinG: 60, carbsG: 100, fatG: 70 },
           defaultSlots: ['lunch_dinner'],
+          totalTimeMinutes: 120,
         })
       );
       const pancakes = await createPlannerRecipe(
@@ -79,6 +80,7 @@ for (const viewport of VIEWPORTS) {
         plannerRecipePayload('Night Cake', {
           macros: { kcal: 400, proteinG: 6, carbsG: 60, fatG: 16 },
           defaultSlots: ['snack_other'],
+          totalTimeMinutes: 150,
         })
       );
 

@@ -38,6 +38,7 @@ export function plannerRecipePayload(
     unitConversions?: CreateRecipeInput['unitConversions'];
     macros?: MacroProfile;
     defaultSlots?: MealSlot[];
+    totalTimeMinutes?: number;
   } = {}
 ): CreateRecipeInput {
   const {
@@ -46,6 +47,7 @@ export function plannerRecipePayload(
     unitConversions = {},
     macros = { kcal: 300, proteinG: 20, carbsG: 30, fatG: 10 },
     defaultSlots = ['breakfast'],
+    totalTimeMinutes = 15,
   } = options;
   return {
     title,
@@ -53,7 +55,7 @@ export function plannerRecipePayload(
     isPublic: false,
     defaultSlots,
     activeTimeMinutes: 5,
-    totalTimeMinutes: 15,
+    totalTimeMinutes,
     baseServings,
     tags: [],
     equipment: [],
