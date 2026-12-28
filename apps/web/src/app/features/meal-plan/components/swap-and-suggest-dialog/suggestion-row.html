@@ -16,10 +16,10 @@
       }
     </span>
     <span class="row-meta">
-      @if (row().timeText) {
+      @if (row().timeMinutes !== null) {
         <span class="row-time">
           <zen-icon [icon]="clockIcon" [size]="14" />
-          {{ row().timeText }}
+          {{ row().timeMinutes | shortDuration }}
         </span>
       }
       @if (row().kcalText) {

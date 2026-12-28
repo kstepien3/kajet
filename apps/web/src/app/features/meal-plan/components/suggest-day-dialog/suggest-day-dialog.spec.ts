@@ -118,6 +118,23 @@ describe('SuggestDayDialog', () => {
     httpTesting.verify();
   });
 
+  it('should render durations of one hour or more as hours and minutes', async () => {
+    const { fixture, el, httpTesting } = await setup();
+    expectSuggestDayPost(httpTesting).flush(
+      suggestDayResponse({
+        picks: [
+          suggestDayPick({ totalTimeMinutes: 150 }),
+          suggestDayPick({ slot: 'lunch_dinner', totalTimeMinutes: 120 }),
+        ],
+      })
+    );
+    await settle(fixture);
+
+    expect(rows(el)[0]?.textContent).toContain('2 h 30 min');
+    expect(rows(el)[1]?.textContent).toContain('2 h');
+    httpTesting.verify();
+  });
+
   it('should hide the mode toggle when no meal slots are occupied', async () => {
     const { fixture, el, httpTesting } = await setup();
     expectSuggestDayPost(httpTesting).flush(suggestDayResponse({ occupiedSlots: [] }));

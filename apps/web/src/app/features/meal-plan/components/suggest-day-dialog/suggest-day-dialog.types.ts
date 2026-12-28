@@ -6,7 +6,7 @@ export interface SuggestDayRowModel {
   readonly slotLabel: string;
   readonly imageUrl: string | null;
   readonly title: string;
-  readonly timeText: string;
+  readonly timeMinutes: number;
   readonly macroText: string | null;
   readonly macrosUnavailable: boolean;
 }

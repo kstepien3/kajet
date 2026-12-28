@@ -18,7 +18,7 @@ function recipeKcal(recipe: RecipeResponse): number | null {
 }
 
 export function createRowViewModel(deps: ViewModelDeps): RowViewModel {
-  const { translate, isMacroMode, timeText, kcalText } = deps;
+  const { translate, isMacroMode, kcalText } = deps;
 
   const varietyCue = (item: SlotSuggestionItem): string | null => {
     if (item.alreadyPlannedToday) return translate(ROW_MESSAGES.alreadyToday);
@@ -34,7 +34,7 @@ export function createRowViewModel(deps: ViewModelDeps): RowViewModel {
       imageUrl: item.imageUrl,
       title: item.title,
       titleSuffix: null,
-      timeText: timeText(item.totalTimeMinutes),
+      timeMinutes: item.totalTimeMinutes,
       kcalText: isMacroMode() && item.macrosPerPortion !== null ? kcalText(item.macrosPerPortion.kcal) : null,
       cueText: varietyCue(item),
       savingsText: null,
@@ -49,7 +49,7 @@ export function createRowViewModel(deps: ViewModelDeps): RowViewModel {
         imageUrl: recipe.imageUrl,
         title: recipe.title,
         titleSuffix: null,
-        timeText: recipe.totalTimeMinutes !== undefined ? timeText(recipe.totalTimeMinutes) : null,
+        timeMinutes: recipe.totalTimeMinutes ?? null,
         kcalText: isMacroMode() && kcal !== null ? kcalText(kcal) : null,
         cueText: null,
         savingsText: null,

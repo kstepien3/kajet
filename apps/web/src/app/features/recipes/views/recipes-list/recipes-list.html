@@ -128,7 +128,7 @@
               <div class="recipe-card-meta">
                 <span class="recipe-card-time">
                   <zen-icon [icon]="clockIcon" [size]="14" />
-                  <span>{{ 'RECIPES.TOTAL_TIME_SHORT' | transloco: { min: recipe.totalTimeMinutes } }}</span>
+                  <span>{{ recipe.totalTimeMinutes | shortDuration }}</span>
                 </span>
                 <app-macro-pill compact [isMacroMode]="isMacroMode()" [macros]="recipe.cachedPerPortionMacros" />
               </div>

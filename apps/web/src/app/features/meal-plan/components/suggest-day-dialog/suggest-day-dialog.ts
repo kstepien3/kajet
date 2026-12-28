@@ -9,6 +9,7 @@ import {
   MEAL_SLOT_OPTIONS,
   RecipePhoto,
 } from '@shared/components';
+import { ShortDurationPipe } from '@shared/pipes';
 import { ZenAlert } from '@ui/alert';
 import { ZenButton } from '@ui/button';
 import { ZEN_DIALOG_REF, type ZenDialogRef } from '@ui/dialog';
@@ -25,7 +26,17 @@ import type { SuggestDayRowModel } from './suggest-day-dialog.types';
 
 @Component({
   selector: 'app-suggest-day-dialog',
-  imports: [TranslocoPipe, RecipePhoto, ZenAlert, ZenButton, ZenIcon, ZenLoading, ZenSegmented, ZenSegmentedItem],
+  imports: [
+    TranslocoPipe,
+    ShortDurationPipe,
+    RecipePhoto,
+    ZenAlert,
+    ZenButton,
+    ZenIcon,
+    ZenLoading,
+    ZenSegmented,
+    ZenSegmentedItem,
+  ],
   templateUrl: './suggest-day-dialog.html',
   styleUrl: './suggest-day-dialog.scss',
 })
@@ -188,7 +199,7 @@ export class SuggestDayDialog {
       slotLabel: this.#transloco.translate(MEAL_SLOT_META[pick.slot].labelKey),
       imageUrl: pick.imageUrl,
       title: pick.title,
-      timeText: this.#transloco.translate('RECIPES.TOTAL_TIME_SHORT', { min: pick.totalTimeMinutes }),
+      timeMinutes: pick.totalTimeMinutes,
       macroText: macros !== null ? this.#formatMacros(macros, this.#messageKeys.pickMacros) : null,
       macrosUnavailable: this.isMacroMode() && pick.macros === null,
     };

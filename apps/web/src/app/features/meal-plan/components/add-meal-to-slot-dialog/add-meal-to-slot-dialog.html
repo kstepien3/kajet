@@ -79,7 +79,7 @@
                   @if (recipe.totalTimeMinutes !== undefined) {
                     <span class="recipe-time">
                       <zen-icon [icon]="clockIcon" [size]="14" />
-                      {{ 'RECIPES.TOTAL_TIME_SHORT' | transloco: { min: recipe.totalTimeMinutes } }}
+                      {{ recipe.totalTimeMinutes | shortDuration }}
                     </span>
                   }
                   @if (

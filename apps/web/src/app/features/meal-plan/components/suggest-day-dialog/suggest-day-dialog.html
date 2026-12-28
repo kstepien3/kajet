@@ -54,7 +54,7 @@
                 <span class="pick-title">{{ row.title }}</span>
                 <span class="pick-time">
                   <zen-icon [icon]="clockIcon" [size]="12" />
-                  {{ row.timeText }}
+                  {{ row.timeMinutes | shortDuration }}
                 </span>
               </span>
               @if (row.macroText || row.macrosUnavailable) {

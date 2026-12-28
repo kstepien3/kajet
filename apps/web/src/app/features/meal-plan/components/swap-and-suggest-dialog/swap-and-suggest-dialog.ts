@@ -159,7 +159,6 @@ export class SwapAndSuggestDialog {
       translate: (key, params) => this.#transloco.translate(key, params),
       isMacroMode: () => this.isMacroMode(),
       formatNumber: value => this.fmt()(value),
-      timeText: minutes => this.#timeText(minutes),
       kcalText: kcal => this.#kcalText(kcal),
       slotLabel: slot => this.#transloco.translate(MEAL_SLOT_META[slot].labelKey),
       entryTitle: entry => this.#entryTitle(entry),
@@ -170,7 +169,6 @@ export class SwapAndSuggestDialog {
     createRowViewModel({
       translate: (key, params) => this.#transloco.translate(key, params),
       isMacroMode: () => this.isMacroMode(),
-      timeText: minutes => this.#timeText(minutes),
       kcalText: kcal => this.#kcalText(kcal),
     })
   );
@@ -340,10 +338,6 @@ export class SwapAndSuggestDialog {
       },
       error: () => this.#toast.error(this.#transloco.translate(this.#errorMessages.recipeLoadFailed)),
     });
-  }
-
-  #timeText(minutes: number): string {
-    return this.#transloco.translate('RECIPES.TOTAL_TIME_SHORT', { min: minutes });
   }
 
   #kcalText(kcal: number): string {

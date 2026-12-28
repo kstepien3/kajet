@@ -3,6 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslocoPipe } from '@jsverse/transloco';
 import type { MealSlot, RecipeResponse } from '@kajet/shared-contracts';
 import { RecipePhoto } from '@shared/components';
+import { ShortDurationPipe } from '@shared/pipes';
 import { ZenButton } from '@ui/button';
 import { ZEN_DIALOG_REF, type ZenDialogRef } from '@ui/dialog';
 import { ZenIcon } from '@ui/icon';
@@ -26,7 +27,17 @@ type AddMealTab = 'recipes' | 'compound' | 'quick';
  */
 @Component({
   selector: 'app-add-meal-to-slot-dialog',
-  imports: [TranslocoPipe, RecipePhoto, ZenButton, ZenIcon, ZenInput, ZenSegmented, ZenSegmentedItem, QuickKcalSection],
+  imports: [
+    TranslocoPipe,
+    ShortDurationPipe,
+    RecipePhoto,
+    ZenButton,
+    ZenIcon,
+    ZenInput,
+    ZenSegmented,
+    ZenSegmentedItem,
+    QuickKcalSection,
+  ],
   templateUrl: './add-meal-to-slot-dialog.html',
   styleUrl: './add-meal-to-slot-dialog.scss',
 })
