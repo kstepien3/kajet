@@ -1,6 +1,5 @@
 import type { DestroyRef } from '@angular/core';
 import type { TranslocoService } from '@jsverse/transloco';
-import { marker } from '@jsverse/transloco-keys-manager/marker';
 import type { RecipeMicroStep, RecipeResponse } from '@kajet/shared-contracts';
 import { tapResponse } from '@ngrx/operators';
 import { type RxMethod, rxMethod } from '@ngrx/signals/rxjs-interop';
@@ -30,6 +29,7 @@ import {
   initialCookingSessionState,
   loadedSessionPatch,
   mergeIds,
+  RECIPE_NOT_FOUND_ERROR_KEY,
   resolveCookingErrorKey,
   resolveLaunchCommit,
   toPersistedSession,
@@ -219,7 +219,7 @@ export function createStartSession(deps: {
               const errorKey = resolveCookingErrorKey(err);
               deps.sources.patch({ recipe: null, isLoading: false, error: errorKey });
               // A missing/deleted recipe clears its stale persisted session.
-              if (errorKey === marker('ERRORS.RECIPE_NOT_FOUND')) {
+              if (errorKey === RECIPE_NOT_FOUND_ERROR_KEY) {
                 const stored = deps.storage.read();
                 if (stored?.activeRecipeId === recipeId) deps.storage.clear();
               }

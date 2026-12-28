@@ -1,6 +1,5 @@
 import { inject, Service } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
-import { marker } from '@jsverse/transloco-keys-manager/marker';
 import { type ZenDialogRef, ZenDialogService } from '@ui/dialog';
 import { SparklesIcon } from '@ui/icon/icons';
 
@@ -11,12 +10,9 @@ export class SuggestDayDialogService {
   readonly #dialog = inject(ZenDialogService);
   readonly #transloco = inject(TranslocoService);
 
-  // `marker` keeps keys visible to the i18n key manager.
-  readonly #titleKey = marker('MEAL_PLAN.SUGGEST_DAY_TITLE');
-
   open(planDate: string): ZenDialogRef<void> {
     return this.#dialog.open(SuggestDayDialog, {
-      header: this.#transloco.translate(this.#titleKey),
+      header: this.#transloco.translate('MEAL_PLAN.SUGGEST_DAY_TITLE'),
       icon: SparklesIcon,
       closeLabel: this.#transloco.translate('COMMON.CLOSE'),
       size: 'md',
