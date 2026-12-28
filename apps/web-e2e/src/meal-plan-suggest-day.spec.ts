@@ -1,5 +1,8 @@
+import { mkdirSync } from 'node:fs';
+import { resolve } from 'node:path';
+
 import type { RecipeResponse } from '@kajet/shared-contracts';
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
 import { expect, test } from './helpers/e2e-fixtures';
 import {
@@ -24,6 +27,36 @@ const DAY_RECIPES = [
 ] as const;
 
 const KCAL_FMT = new Intl.NumberFormat('en-US');
+
+const SHOT_DIR = resolve(__dirname, '../../../docs/reference/screenshots/live');
+const MOBILE_VIEWPORT = { width: 390, height: 844 } as const;
+
+/** Waits out the zen dialog's 0.2s open transition so the capture is not mid-animation. */
+async function expectDialogSettled(dialog: Locator): Promise<void> {
+  await expect
+    .poll(() =>
+      dialog.evaluate(element => {
+        const host = element.closest('dialog') ?? element;
+        return getComputedStyle(host).opacity;
+      })
+    )
+    .toBe('1');
+}
+
+/** Vertical overflow (`px`) of every scrollable box in the dialog, keyed by an identifying testid. */
+async function scrollableOverflow(page: Page): Promise<readonly { id: string; overflow: number }[]> {
+  return page.getByRole('dialog').evaluate(dialog =>
+    [dialog, ...dialog.querySelectorAll('*')]
+      .map(element => ({
+        id:
+          element.getAttribute('data-testid') ??
+          element.closest('[data-testid]')?.getAttribute('data-testid') ??
+          element.tagName.toLowerCase(),
+        overflow: element.scrollHeight - element.clientHeight,
+      }))
+      .filter(entry => entry.overflow > 1)
+  );
+}
 
 /** Seeds the six planner Recipes every test here previews against, in `DAY_RECIPES` order. */
 async function seedDayRecipes(page: Page): Promise<RecipeResponse[]> {
@@ -62,8 +95,9 @@ test.describe('Suggest Day preview, Shuffle, Fill empty, Replace full day', () =
     await expect(suggestions.suggestDayDialog).toBeVisible();
     await expect(suggestions.suggestDayModeToggle).toHaveCount(0);
     await expect(suggestions.suggestDayRows).toHaveCount(4);
-    await expect(suggestions.suggestDayDialog.getByText('Suggested day total')).toBeVisible();
-    await expect(suggestions.suggestDayApply).toContainText('Apply full day');
+    await expect(suggestions.suggestDayDialog.getByTestId('suggest-day-totals-value')).toBeVisible();
+    await expect(suggestions.suggestDayApply).toContainText('Apply');
+    await expect(suggestions.suggestDayShuffle).toBeEnabled();
     expect(preview.picks).toHaveLength(4);
 
     const shuffledSeed = suggestions.waitForSuggestedDaySeed();
@@ -139,7 +173,7 @@ test.describe('Suggest Day preview, Shuffle, Fill empty, Replace full day', () =
     const fillPreview = await fillPreviewPromise;
 
     await expect(suggestions.suggestDayRows).toHaveCount(3);
-    await expect(suggestions.suggestDayApply).toContainText('Fill empty slots');
+    await expect(suggestions.suggestDayApply).toContainText('Fill in');
     expect(fillPreview.picks).toHaveLength(3);
     expect(fillPreview.picks.map(pick => pick.slot)).not.toContain('breakfast');
     expect(fillPreview.picks.map(pick => pick.recipeId)).not.toContain(kept.id);
@@ -208,6 +242,7 @@ test.describe('Suggest Day preview, Shuffle, Fill empty, Replace full day', () =
     await fillPreviewPromise;
     await expect(suggestions.suggestDayAllFilledNote).toBeVisible();
     await expect(suggestions.suggestDayApply).toBeDisabled();
+    await expect(suggestions.suggestDayShuffle).toBeDisabled();
 
     const replacePreviewPromise = suggestions.waitForSuggestedDayResponse();
     await suggestions.selectSuggestDayMode('replace');
@@ -230,5 +265,39 @@ test.describe('Suggest Day preview, Shuffle, Fill empty, Replace full day', () =
       const entry = entries.find(item => item.planDate === today && item.slot === pick.slot);
       expect(entry?.recipeId).toBe(pick.recipeId);
     }
+  });
+
+  test('should scroll only the pick list on mobile, keeping totals and Apply reachable', async ({
+    page,
+    signedInMember,
+  }) => {
+    void signedInMember;
+    await seedDayRecipes(page);
+    await page.setViewportSize(MOBILE_VIEWPORT);
+
+    const planner = new MealPlanPage(page);
+    const suggestions = new MealPlanSuggestionsPage(page);
+    await planner.goto();
+    await startInMacroMode(page, DEFAULT_GOALS);
+
+    const previewPromise = suggestions.waitForSuggestedDayResponse();
+    await suggestions.openSuggestDayDialog();
+    await previewPromise;
+    await expect(suggestions.suggestDayRows).toHaveCount(4);
+    await expectDialogSettled(suggestions.suggestDayDialog);
+
+    const overflow = await scrollableOverflow(page);
+    expect(overflow.map(entry => entry.id).filter(id => id !== 'suggest-day-pick-list')).toEqual([]);
+
+    const dialogBox = await page.getByRole('dialog').boundingBox();
+    const applyBox = await suggestions.suggestDayApply.boundingBox();
+    expect(dialogBox).not.toBeNull();
+    expect(applyBox).not.toBeNull();
+    expect((applyBox?.y ?? 0) + (applyBox?.height ?? 0)).toBeLessThanOrEqual(
+      (dialogBox?.y ?? 0) + (dialogBox?.height ?? 0)
+    );
+
+    mkdirSync(SHOT_DIR, { recursive: true });
+    await page.screenshot({ path: `${SHOT_DIR}/suggest-day-dialog-mobile-single-scrollbar.png` });
   });
 });

@@ -78,6 +78,10 @@ describe('SuggestDayDialog', () => {
     return el.querySelectorAll('[data-testid="suggest-day-row"]');
   }
 
+  function queryButton(el: HTMLElement, testId: string): HTMLButtonElement | null {
+    return el.querySelector<HTMLButtonElement>(`[data-testid="${testId}"]`);
+  }
+
   function expectSuggestDayPost(httpTesting: HttpTestingController) {
     return httpTesting.expectOne(req => req.method === 'POST' && req.url === '/api/meal-plans/suggestions/day');
   }
@@ -92,23 +96,25 @@ describe('SuggestDayDialog', () => {
     const request = expectSuggestDayPost(httpTesting);
     expect(request.request.body).toEqual({ planDate: PLAN_DATE, mode: 'replace', seed: 0 });
     expect(el.querySelector('[data-testid="suggest-day-loading"]')).not.toBeNull();
+    expect(queryButton(el, 'suggest-day-shuffle')?.disabled).toBe(true);
 
     request.flush(suggestDayResponse());
     await settle(fixture);
 
     expect(el.querySelector('[data-testid="suggest-day-loading"]')).toBeNull();
+    expect(queryButton(el, 'suggest-day-shuffle')?.disabled).toBe(false);
     expect(rows(el).length).toBe(4);
     const firstRow = rows(el)[0]?.textContent ?? '';
     expect(firstRow).toContain('Breakfast');
     expect(firstRow).toContain('Oatmeal with berries');
     expect(firstRow).toContain('12 min');
-    expect(firstRow).toContain('320 kcal · P 10g · C 58g · F 6g');
+    expect(firstRow).toContain('320 kcal · P 10g · F 6g · C 58g');
     const totals = el.querySelector('[data-testid="suggest-day-totals"]')?.textContent ?? '';
-    expect(totals).toContain('Suggested day total');
-    expect(totals).toContain('1,600 kcal (P 76g · C 187g · F 57g)');
+    expect(totals).toContain('Total');
+    expect(totals).toContain('1,600 kcal · P 76g · F 57g · C 187g');
     const apply = el.querySelector<HTMLButtonElement>('[data-testid="suggest-day-apply"]');
     expect(apply?.disabled).toBe(false);
-    expect(apply?.textContent).toContain('Apply full day');
+    expect(apply?.textContent).toContain('Apply');
     httpTesting.verify();
   });
 
@@ -168,24 +174,50 @@ describe('SuggestDayDialog', () => {
     httpTesting.verify();
   });
 
-  it('should keep the newest results when older Shuffle responses land late', async () => {
+  it('should keep the pick list mounted under the loading overlay while Shuffle re-fetches', async () => {
+    const { fixture, el, httpTesting } = await setup();
+    expectSuggestDayPost(httpTesting).flush(suggestDayResponse());
+    await settle(fixture);
+
+    click(el, 'suggest-day-shuffle');
+    await settle(fixture);
+
+    const list = el.querySelector('[data-testid="suggest-day-pick-list"]');
+    const shell = el.querySelector('zen-loading');
+    expect(list).not.toBeNull();
+    expect(shell?.getAttribute('aria-busy')).toBe('true');
+    expect(el.querySelector('[data-testid="suggest-day-loading"]')).toBeNull();
+    expect(rows(el).length).toBe(4);
+
+    const second = expectSuggestDayPost(httpTesting);
+    second.flush(suggestDayResponse({ picks: [suggestDayPick({ title: 'Refreshed pick' })] }));
+    await settle(fixture);
+
+    expect(shell?.getAttribute('aria-busy')).toBe('false');
+    expect(rows(el)[0]?.textContent).toContain('Refreshed pick');
+    httpTesting.verify();
+  });
+
+  it('should keep the newest results when older responses land late', async () => {
     const { fixture, el, httpTesting } = await setup();
 
     const first = expectSuggestDayPost(httpTesting);
     expect(first.request.body).toMatchObject({ seed: 0 });
-    click(el, 'suggest-day-shuffle');
+    first.flush(suggestDayResponse({ occupiedSlots: ['breakfast'] }));
+    await settle(fixture);
+
+    click(el, 'suggest-day-mode-fill');
     await settle(fixture);
     const second = expectSuggestDayPost(httpTesting);
-    expect(second.request.body).toMatchObject({ seed: 1 });
-    click(el, 'suggest-day-shuffle');
+    expect(second.request.body).toMatchObject({ mode: 'fill_empty' });
+    click(el, 'suggest-day-mode-replace');
     await settle(fixture);
     const third = expectSuggestDayPost(httpTesting);
-    expect(third.request.body).toMatchObject({ seed: 2 });
+    expect(third.request.body).toMatchObject({ mode: 'replace' });
 
     third.flush(suggestDayResponse({ picks: [suggestDayPick({ title: 'Newest pick' })] }));
     await settle(fixture);
-    second.flush(suggestDayResponse({ picks: [suggestDayPick({ title: 'Stale middle' })] }));
-    first.flush(suggestDayResponse({ picks: [suggestDayPick({ title: 'Stale first' })] }));
+    second.flush(suggestDayResponse({ picks: [suggestDayPick({ title: 'Stale fill' })] }));
     await settle(fixture);
 
     expect(rows(el).length).toBe(1);
@@ -207,8 +239,8 @@ describe('SuggestDayDialog', () => {
 
     expect(el.querySelector('[data-testid="suggest-day-all-filled"]')?.textContent).toBeTruthy();
     expect(el.querySelector('[data-testid="suggest-day-empty"]')).toBeNull();
-    const apply = el.querySelector<HTMLButtonElement>('[data-testid="suggest-day-apply"]');
-    expect(apply?.disabled).toBe(true);
+    expect(queryButton(el, 'suggest-day-apply')?.disabled).toBe(true);
+    expect(queryButton(el, 'suggest-day-shuffle')?.disabled).toBe(true);
     httpTesting.verify();
   });
 
@@ -219,8 +251,8 @@ describe('SuggestDayDialog', () => {
 
     expect(el.querySelector('[data-testid="suggest-day-empty"]')?.textContent).toContain('No recipes to suggest yet');
     expect(el.querySelector('[data-testid="suggest-day-fetch-failed"]')).toBeNull();
-    const apply = el.querySelector<HTMLButtonElement>('[data-testid="suggest-day-apply"]');
-    expect(apply?.disabled).toBe(true);
+    expect(queryButton(el, 'suggest-day-apply')?.disabled).toBe(true);
+    expect(queryButton(el, 'suggest-day-shuffle')?.disabled).toBe(true);
     httpTesting.verify();
   });
 
@@ -233,8 +265,8 @@ describe('SuggestDayDialog', () => {
       'Could not load suggestions'
     );
     expect(el.querySelector('[data-testid="suggest-day-empty"]')).toBeNull();
-    const apply = el.querySelector<HTMLButtonElement>('[data-testid="suggest-day-apply"]');
-    expect(apply?.disabled).toBe(true);
+    expect(queryButton(el, 'suggest-day-apply')?.disabled).toBe(true);
+    expect(queryButton(el, 'suggest-day-shuffle')?.disabled).toBe(false);
     httpTesting.verify();
   });
 
@@ -331,46 +363,7 @@ describe('SuggestDayDialog', () => {
     httpTesting.verify();
   });
 
-  it('should fall back to the profile kcal goal for the subtitle while loading', async () => {
-    const { el } = await setup({ dailyKcalGoal: 1850 });
-
-    expect(el.querySelector('[data-testid="suggest-day-goal-subtitle"]')?.textContent).toBe(
-      'Matched to your goal (1,850 kcal)'
-    );
-  });
-
-  it('should prefer the response kcal goal for the subtitle once a preview arrives', async () => {
-    const { fixture, el, httpTesting } = await setup({ dailyKcalGoal: 1850 });
-    const request = expectSuggestDayPost(httpTesting);
-
-    request.flush(suggestDayResponse({ dailyKcalGoal: 2100 }));
-    await settle(fixture);
-
-    expect(el.querySelector('[data-testid="suggest-day-goal-subtitle"]')?.textContent).toBe(
-      'Matched to your goal (2,100 kcal)'
-    );
-    httpTesting.verify();
-  });
-
-  it('should hide the subtitle when the response carries a null kcal goal', async () => {
-    const { fixture, el, httpTesting } = await setup({ dailyKcalGoal: 1850 });
-    expectSuggestDayPost(httpTesting).flush(suggestDayResponse({ dailyKcalGoal: null }));
-    await settle(fixture);
-
-    expect(el.querySelector('[data-testid="suggest-day-goal-subtitle"]')).toBeNull();
-    httpTesting.verify();
-  });
-
-  it('should never show the goal subtitle in Simple Mode even when the response carries a goal', async () => {
-    const { fixture, el, httpTesting } = await setup({ macroMode: false });
-    expectSuggestDayPost(httpTesting).flush(suggestDayResponse({ dailyKcalGoal: 1850 }));
-    await settle(fixture);
-
-    expect(el.querySelector('[data-testid="suggest-day-goal-subtitle"]')).toBeNull();
-    httpTesting.verify();
-  });
-
-  it('should flag null-macro rows as Macros unavailable and mark the daily total partial in Macro Mode', async () => {
+  it('should flag null-macro rows as Macros unavailable in Macro Mode', async () => {
     const { fixture, el, httpTesting } = await setup();
     expectSuggestDayPost(httpTesting).flush(
       suggestDayResponse({
@@ -380,19 +373,10 @@ describe('SuggestDayDialog', () => {
     );
     await settle(fixture);
 
+    expect(el.querySelector('[data-testid="suggest-day-row-macros-missing"]')).not.toBeNull();
     expect(rows(el)[0]?.textContent).toContain('Macros unavailable');
     expect(rows(el)[0]?.textContent).not.toContain('kcal');
     expect(rows(el)[1]?.textContent).toContain('320 kcal');
-    expect(el.querySelector('[data-testid="suggest-day-totals-incomplete"]')?.textContent).toContain('Partial total');
-    httpTesting.verify();
-  });
-
-  it('should hide the partial-total note when every pick has macros', async () => {
-    const { fixture, el, httpTesting } = await setup();
-    expectSuggestDayPost(httpTesting).flush(suggestDayResponse({ missingMacroSlots: [] }));
-    await settle(fixture);
-
-    expect(el.querySelector('[data-testid="suggest-day-totals-incomplete"]')).toBeNull();
     httpTesting.verify();
   });
 });

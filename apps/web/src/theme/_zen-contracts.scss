@@ -166,6 +166,13 @@
   --zen-transition-normal: var(--transition-normal, 200ms ease);
   --zen-shadow-xs: var(--shadow-xs);
   --zen-shadow-sm: var(--shadow-sm);
+
+  // Loading overlay (zen-loading component)
+  --zen-loading-overlay-bg: color-mix(in oklch, var(--card) 72%, transparent);
+  --zen-loading-spinner-color: var(--primary);
+  --zen-loading-spinner-duration: 0.7s;
+  --zen-loading-label-color: var(--muted-foreground);
+  --zen-loading-label-font-size: var(--text-2xs);
 }
 
 // Opt-in control tiers: theme classes that re-declare a --zen-* contract on a container so

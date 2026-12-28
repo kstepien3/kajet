@@ -1,23 +1,25 @@
-.suggest-day-dialog {
+:host {
+  // Propagates the dialog content wrapper's height cap so `.pick-list` absorbs the leftover space.
   display: flex;
+  min-height: 0;
   flex-direction: column;
-  gap: var(--space-3);
 }
 
-.goal-subtitle {
-  margin: 0;
-  color: var(--muted-foreground);
-  font-size: var(--text-sm);
-  line-height: 1.4;
+.suggest-day-dialog {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  gap: var(--space-3);
 }
 
 .mode-toggle {
   width: 100%;
 }
 
-.shuffle-bar {
+.apply-row {
   display: flex;
-  justify-content: flex-end;
+  align-items: center;
+  gap: var(--space-2);
 }
 
 .dialog-status {
@@ -32,25 +34,56 @@
   color: var(--destructive);
 }
 
-.dialog-note,
-.day-totals {
+.dialog-note {
   padding: var(--space-3);
   border: 1px solid var(--zen-success-border);
   border-radius: var(--radius-xl);
   background: var(--zen-success-bg);
   color: var(--sage);
   font-size: var(--text-caption);
-}
-
-.dialog-note {
   margin: 0;
   font-weight: var(--font-semibold);
   text-align: center;
 }
 
+.day-totals-grid {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-1) var(--space-2);
+  font-size: var(--text-2xs);
+  font-weight: var(--font-medium);
+}
+
+.day-totals-label {
+  color: var(--muted-foreground);
+}
+
+.day-totals-value {
+  color: var(--sage);
+  font-variant-numeric: tabular-nums;
+}
+
+.day-totals-goal {
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+// Carries the dialog's flex chain down to the scrollable `.pick-list` so the wrapper never
+// forces the dialog to resize while the zen-loading overlay is active.
+.pick-list-shell {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+
+  .pick-list {
+    flex: 1;
+  }
+}
+
 .pick-list {
   display: flex;
-  max-height: 24rem;
+  min-height: 0;
   flex-direction: column;
   gap: var(--space-3);
   margin: 0;
@@ -95,12 +128,31 @@
   text-transform: uppercase;
 }
 
+.pick-title-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
 .pick-title {
   overflow: hidden;
+  flex: 1;
+  min-width: 0;
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: var(--text-body);
   font-weight: var(--font-extrabold);
+}
+
+.pick-time {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--muted-foreground);
+  font-size: var(--text-2xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .pick-meta {
@@ -110,47 +162,17 @@
   gap: var(--space-1) var(--space-2);
 }
 
-.pick-time {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  gap: var(--space-1);
-  color: var(--muted-foreground);
-  font-size: var(--text-caption);
-  font-variant-numeric: tabular-nums;
-}
-
 .pick-macros {
   color: var(--muted-foreground);
-  font-size: var(--text-caption);
+  font-size: var(--text-2xs);
   font-variant-numeric: tabular-nums;
 }
 
 .pick-macros-unavailable {
-  color: var(--muted-foreground);
+  color: var(--destructive);
   font-size: var(--text-2xs);
-}
-
-.day-totals {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-  font-weight: var(--font-extrabold);
-}
-
-.day-totals-incomplete {
-  flex-basis: 100%;
-  color: var(--muted-foreground);
-  font-size: var(--text-2xs);
-  font-weight: var(--font-medium);
-}
-
-.day-totals-value {
-  font-variant-numeric: tabular-nums;
 }
 
 .apply-cta {
-  width: 100%;
+  flex: 1;
 }

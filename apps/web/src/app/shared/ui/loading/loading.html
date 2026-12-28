@@ -1,0 +1,9 @@
+<ng-content />
+@if (loading()) {
+  <div aria-hidden="true" class="zen-loading-overlay">
+    <zen-icon [icon]="icon()" [size]="iconSize()" />
+    @if (label()) {
+      <span class="zen-loading-label">{{ label() }}</span>
+    }
+  </div>
+}

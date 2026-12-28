@@ -1,8 +1,4 @@
 <div class="suggest-day-dialog" data-testid="suggest-day-dialog">
-  @if (goalSubtitle()) {
-    <p class="goal-subtitle" data-testid="suggest-day-goal-subtitle">{{ goalSubtitle() }}</p>
-  }
-
   @if (modeToggleVisible()) {
     <zen-segmented
       class="mode-toggle"
@@ -36,22 +32,7 @@
     </zen-segmented>
   }
 
-  <div class="shuffle-bar">
-    <button
-      color="primary"
-      data-testid="suggest-day-shuffle"
-      size="sm"
-      type="button"
-      variant="outline"
-      zen-button
-      (click)="shuffle()"
-    >
-      <zen-icon [icon]="shuffleIcon" [size]="16" />
-      <span>{{ 'MEAL_PLAN.SHUFFLE' | transloco }}</span>
-    </button>
-  </div>
-
-  @if (isLoading()) {
+  @if (isInitialLoading()) {
     <p class="dialog-status" data-testid="suggest-day-loading">{{ 'MEAL_PLAN.LOADING_SUGGESTIONS' | transloco }}</p>
   } @else if (allFilledNoteVisible()) {
     <p class="dialog-note" data-testid="suggest-day-all-filled">{{ 'MEAL_PLAN.SUGGEST_DAY_ALL_FILLED' | transloco }}</p>
@@ -62,54 +43,76 @@
   } @else if (picks().length === 0) {
     <p class="dialog-status" data-testid="suggest-day-empty">{{ 'MEAL_PLAN.SUGGEST_DAY_EMPTY' | transloco }}</p>
   } @else {
-    <ul class="pick-list">
-      @for (row of rows(); track row.slot) {
-        <li class="pick-row" data-testid="suggest-day-row">
-          <app-recipe-photo class="pick-photo" [imageUrl]="row.imageUrl" [title]="row.title" />
-          <span class="pick-main">
-            <span class="pick-slot">{{ row.slotLabel }}</span>
-            <span class="pick-title">{{ row.title }}</span>
-            <span class="pick-meta">
-              <span class="pick-time">
-                <zen-icon [icon]="clockIcon" [size]="14" />
-                {{ row.timeText }}
+    <zen-loading class="pick-list-shell" [loading]="isRefreshing()">
+      <ul class="pick-list" data-testid="suggest-day-pick-list">
+        @for (row of rows(); track row.slot) {
+          <li class="pick-row" data-testid="suggest-day-row">
+            <app-recipe-photo class="pick-photo" [imageUrl]="row.imageUrl" [title]="row.title" />
+            <span class="pick-main">
+              <span class="pick-slot">{{ row.slotLabel }}</span>
+              <span class="pick-title-row">
+                <span class="pick-title">{{ row.title }}</span>
+                <span class="pick-time">
+                  <zen-icon [icon]="clockIcon" [size]="12" />
+                  {{ row.timeText }}
+                </span>
               </span>
-              @if (row.macroText) {
-                <span class="pick-macros" data-testid="suggest-day-row-macros">{{ row.macroText }}</span>
-              }
-              @if (row.macrosUnavailable) {
-                <span class="pick-macros-unavailable" data-testid="suggest-day-row-macros-missing">
-                  {{ 'MEAL_PLAN.MACROS_UNAVAILABLE' | transloco }}
+              @if (row.macroText || row.macrosUnavailable) {
+                <span class="pick-meta">
+                  @if (row.macroText) {
+                    <span class="pick-macros" data-testid="suggest-day-row-macros">{{ row.macroText }}</span>
+                  }
+                  @if (row.macrosUnavailable) {
+                    <span class="pick-macros-unavailable" data-testid="suggest-day-row-macros-missing">
+                      {{ 'MEAL_PLAN.MACROS_UNAVAILABLE' | transloco }}
+                    </span>
+                  }
                 </span>
               }
             </span>
-          </span>
-        </li>
-      }
-    </ul>
+          </li>
+        }
+      </ul>
+    </zen-loading>
 
     @if (isMacroMode()) {
-      <div class="day-totals" data-testid="suggest-day-totals">
-        <span>{{ 'MEAL_PLAN.SUGGEST_DAY_TOTALS_LABEL' | transloco }}</span>
-        <span class="day-totals-value" data-testid="suggest-day-totals-value">{{ totalsText() }}</span>
-        @if (totalsIncomplete()) {
-          <span class="day-totals-incomplete" data-testid="suggest-day-totals-incomplete">
-            {{ 'MEAL_PLAN.SUGGEST_DAY_TOTALS_INCOMPLETE' | transloco }}
-          </span>
-        }
-      </div>
+      <zen-alert data-testid="suggest-day-totals" role="status" size="sm" variant="success">
+        <div class="day-totals-grid">
+          <span class="day-totals-label">{{ 'MEAL_PLAN.SUGGEST_DAY_TOTALS_SUM_LABEL' | transloco }}</span>
+          <span class="day-totals-value" data-testid="suggest-day-totals-value">{{ totalsText() }}</span>
+          @if (totalsGoalText()) {
+            <span class="day-totals-label">{{ 'MEAL_PLAN.SUGGEST_DAY_TOTALS_GOAL_LABEL' | transloco }}</span>
+            <span class="day-totals-goal" data-testid="suggest-day-totals-goal">{{ totalsGoalText() }}</span>
+          }
+        </div>
+      </zen-alert>
     }
   }
 
-  <button
-    class="apply-cta"
-    color="primary"
-    data-testid="suggest-day-apply"
-    type="button"
-    zen-button
-    [disabled]="!canApply()"
-    (click)="apply()"
-  >
-    {{ applyLabelKey() | transloco }}
-  </button>
+  <div class="apply-row">
+    <button
+      color="primary"
+      data-testid="suggest-day-shuffle"
+      size="sm"
+      type="button"
+      variant="outline"
+      zen-button
+      [disabled]="!canShuffle()"
+      (click)="shuffle()"
+    >
+      <zen-icon [icon]="shuffleIcon" [size]="16" />
+      <span>{{ 'MEAL_PLAN.SHUFFLE' | transloco }}</span>
+    </button>
+    <button
+      class="apply-cta"
+      color="primary"
+      data-testid="suggest-day-apply"
+      type="button"
+      zen-button
+      [disabled]="!canApply()"
+      (click)="apply()"
+    >
+      {{ applyLabelKey() | transloco }}
+    </button>
+  </div>
 </div>

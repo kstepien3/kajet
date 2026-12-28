@@ -111,7 +111,7 @@ test.describe('Simple Mode Parents Test for Suggest, Swap and Suggest Day', () =
     await expectTouchTargetAtLeast(suggestions.suggestDayModeReplace, 'suggest day mode replace');
     await expectTouchTargetAtLeast(suggestions.suggestDayModeFill, 'suggest day mode fill');
     await expect(page.getByText(/Matched to your goal/)).toHaveCount(0);
-    await expect(page.getByText('Suggested day total')).toHaveCount(0);
+    await expect(page.getByTestId('suggest-day-totals')).toHaveCount(0);
     await expect(suggestions.suggestDayDialog.getByTestId('suggest-day-row-macros')).toHaveCount(0);
     await expectTouchTargetAtLeast(suggestions.suggestDayShuffle, 'suggest day shuffle');
     await expectTouchTargetAtLeast(suggestions.suggestDayApply, 'suggest day apply');
