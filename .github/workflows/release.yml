@@ -42,20 +42,22 @@ jobs:
     permissions:
       contents: write
       pull-requests: read
-      models: read
+      copilot-requests: write
     steps:
       - name: Checkout repository history
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
 
-      - name: Generate release notes via GitHub Models
+      - name: Install Copilot CLI
+        run: npm install -g @github/copilot
+
+      - name: Generate release notes via Copilot CLI
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
           TAG_NAME: ${{ needs.release-please.outputs.tag_name }}
           VERSION: ${{ needs.release-please.outputs.version }}
-          GITHUB_MODEL: openai/gpt-4.1-mini
         run: |
           set -euo pipefail
 
@@ -96,45 +98,35 @@ jobs:
             "${PRS:-none}" \
             "${RAW_BODY:-none}")"
 
-          REQUEST_FILE="$(mktemp)"
-          RESPONSE_FILE="$(mktemp)"
+          PROMPT="$(printf '%s\n\n%s' "$SYSTEM_PROMPT" "$USER_PROMPT")"
+
+          OUTPUT_FILE="$(mktemp)"
+          STDERR_FILE="$(mktemp)"
           FINAL_NOTES_FILE="$(mktemp)"
-          trap 'rm -f "$REQUEST_FILE" "$RESPONSE_FILE" "$FINAL_NOTES_FILE"' EXIT
+          trap 'rm -f "$OUTPUT_FILE" "$STDERR_FILE" "$FINAL_NOTES_FILE"' EXIT
 
-          jq -n \
-            --arg model "$GITHUB_MODEL" \
-            --arg system "$SYSTEM_PROMPT" \
-            --arg user "$USER_PROMPT" \
-            '{
-              model: $model,
-              messages: [
-                { role: "system", content: $system },
-                { role: "user", content: $user }
-              ],
-              temperature: 0.4,
-              max_tokens: 1200
-            }' > "$REQUEST_FILE"
+          log_copilot_stderr() {
+            local snippet
+            snippet="$(head -c 800 "$STDERR_FILE" 2>/dev/null | tr -s '\n\t' ' ' || true)"
+            if [ -n "$snippet" ]; then
+              echo "Copilot stderr snippet: ${snippet}"
+            fi
+          }
 
-          HTTP_CODE=""
-          if ! HTTP_CODE="$(curl -sS --max-time 60 \
-            -o "$RESPONSE_FILE" \
-            -w '%{http_code}' \
-            -X POST "https://models.github.ai/inference/chat/completions" \
-            -H "Accept: application/vnd.github+json" \
-            -H "Content-Type: application/json" \
-            -H "Authorization: Bearer ${GH_TOKEN}" \
-            --data-binary "@${REQUEST_FILE}")"; then
-            echo "::warning::GitHub Models request failed; keeping raw release-please changelog."
+          COPILOT_EXIT=0
+          (cd "$RUNNER_TEMP" && timeout 180 copilot -p "$PROMPT" -s --no-ask-user --model auto >"$OUTPUT_FILE" 2>"$STDERR_FILE") || COPILOT_EXIT=$?
+
+          AI_NOTES="$(cat "$OUTPUT_FILE")"
+
+          if [ "$COPILOT_EXIT" -ne 0 ]; then
+            echo "::warning::Copilot CLI failed (exit ${COPILOT_EXIT}); keeping raw release-please changelog."
+            log_copilot_stderr
             exit 0
           fi
 
-          if [ "$HTTP_CODE" != "200" ]; then
-            echo "::warning::GitHub Models returned HTTP ${HTTP_CODE}; keeping raw release-please changelog."
-            exit 0
-          fi
-
-          if ! AI_NOTES="$(jq -er '.choices[0].message.content | select(type == "string" and length > 0)' "$RESPONSE_FILE")"; then
-            echo "::warning::GitHub Models returned an empty or invalid response; keeping raw release-please changelog."
+          if [ -z "$(printf '%s' "$AI_NOTES" | tr -d '[:space:]')" ]; then
+            echo "::warning::Copilot CLI returned an empty response; keeping raw release-please changelog."
+            log_copilot_stderr
             exit 0
           fi
 
