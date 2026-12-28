@@ -215,7 +215,7 @@ describe('SuggestDayDialog', () => {
     httpTesting.verify();
   });
 
-  it('should keep the newest results when older responses land late', async () => {
+  it('should cancel superseded preview requests and keep the newest results', async () => {
     const { fixture, el, httpTesting } = await setup();
 
     const first = expectSuggestDayPost(httpTesting);
@@ -232,9 +232,8 @@ describe('SuggestDayDialog', () => {
     const third = expectSuggestDayPost(httpTesting);
     expect(third.request.body).toMatchObject({ mode: 'replace' });
 
+    expect(second.cancelled).toBe(true);
     third.flush(suggestDayResponse({ picks: [suggestDayPick({ title: 'Newest pick' })] }));
-    await settle(fixture);
-    second.flush(suggestDayResponse({ picks: [suggestDayPick({ title: 'Stale fill' })] }));
     await settle(fixture);
 
     expect(rows(el).length).toBe(1);

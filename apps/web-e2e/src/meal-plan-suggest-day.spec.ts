@@ -33,29 +33,7 @@ const MOBILE_VIEWPORT = { width: 390, height: 844 } as const;
 
 /** Waits out the zen dialog's 0.2s open transition so the capture is not mid-animation. */
 async function expectDialogSettled(dialog: Locator): Promise<void> {
-  await expect
-    .poll(() =>
-      dialog.evaluate(element => {
-        const host = element.closest('dialog') ?? element;
-        return getComputedStyle(host).opacity;
-      })
-    )
-    .toBe('1');
-}
-
-/** Vertical overflow (`px`) of every scrollable box in the dialog, keyed by an identifying testid. */
-async function scrollableOverflow(page: Page): Promise<readonly { id: string; overflow: number }[]> {
-  return page.getByRole('dialog').evaluate(dialog =>
-    [dialog, ...dialog.querySelectorAll('*')]
-      .map(element => ({
-        id:
-          element.getAttribute('data-testid') ??
-          element.closest('[data-testid]')?.getAttribute('data-testid') ??
-          element.tagName.toLowerCase(),
-        overflow: element.scrollHeight - element.clientHeight,
-      }))
-      .filter(entry => entry.overflow > 1)
-  );
+  await expect.poll(() => dialog.evaluate(element => getComputedStyle(element).opacity)).toBe('1');
 }
 
 /** Seeds the six planner Recipes every test here previews against, in `DAY_RECIPES` order. */
@@ -95,7 +73,7 @@ test.describe('Suggest Day preview, Shuffle, Fill empty, Replace full day', () =
     await expect(suggestions.suggestDayDialog).toBeVisible();
     await expect(suggestions.suggestDayModeToggle).toHaveCount(0);
     await expect(suggestions.suggestDayRows).toHaveCount(4);
-    await expect(suggestions.suggestDayDialog.getByTestId('suggest-day-totals-value')).toBeVisible();
+    await expect(suggestions.suggestDayTotalsValue).toBeVisible();
     await expect(suggestions.suggestDayApply).toContainText('Apply');
     await expect(suggestions.suggestDayShuffle).toBeEnabled();
     expect(preview.picks).toHaveLength(4);
@@ -284,10 +262,10 @@ test.describe('Suggest Day preview, Shuffle, Fill empty, Replace full day', () =
     await suggestions.openSuggestDayDialog();
     await previewPromise;
     await expect(suggestions.suggestDayRows).toHaveCount(4);
-    await expectDialogSettled(suggestions.suggestDayDialog);
+    await expectDialogSettled(planner.dialog);
 
-    const overflow = await scrollableOverflow(page);
-    expect(overflow.map(entry => entry.id).filter(id => id !== 'suggest-day-pick-list')).toEqual([]);
+    const overflow = await suggestions.dialogOverflowingIds();
+    expect(overflow.filter(id => id !== 'suggest-day-pick-list')).toEqual([]);
 
     const dialogBox = await page.getByRole('dialog').boundingBox();
     const applyBox = await suggestions.suggestDayApply.boundingBox();

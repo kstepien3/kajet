@@ -167,7 +167,6 @@
   --zen-shadow-xs: var(--shadow-xs);
   --zen-shadow-sm: var(--shadow-sm);
 
-  // Loading overlay (zen-loading component)
   --zen-loading-overlay-bg: color-mix(in oklch, var(--card) 72%, transparent);
   --zen-loading-spinner-color: var(--primary);
   --zen-loading-spinner-duration: 0.7s;

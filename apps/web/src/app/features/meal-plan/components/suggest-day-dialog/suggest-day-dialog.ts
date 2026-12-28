@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, input, signal } from '@angular/core';
+import { Component, computed, effect, type EffectCleanupRegisterFn, inject, input, signal } from '@angular/core';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { marker } from '@jsverse/transloco-keys-manager/marker';
 import type { MacroProfile, SuggestDayMode, SuggestDayResponse, SuggestedDayPick } from '@kajet/shared-contracts';
@@ -91,9 +91,8 @@ export class SuggestDayDialog {
   });
 
   /**
-   * Totals-banner goal line; the suggestion response's kcal goal wins over the profile goal once
-   * a response arrives, so the copy matches the goal the picks were tailored to. Profile macro
-   * goals join only when all three are set, otherwise the line shows the kcal goal alone.
+   * Goal line in the totals banner; prefers the response's kcal goal over the profile value.
+   * Profile macro goals join only when all three are set.
    */
   protected readonly totalsGoalText = computed<string | null>(() => {
     if (!this.isMacroMode()) return null;
@@ -116,7 +115,6 @@ export class SuggestDayDialog {
   readonly #authStore = inject(AuthStore);
   readonly #transloco = inject(TranslocoService);
 
-  // `marker` keeps keys visible to the i18n key manager.
   readonly #messageKeys = {
     applyFill: marker('MEAL_PLAN.SUGGEST_DAY_APPLY_FILL'),
     applyFull: marker('MEAL_PLAN.SUGGEST_DAY_APPLY_FULL'),
@@ -128,7 +126,7 @@ export class SuggestDayDialog {
 
   constructor() {
     // Inputs land via `options.inputs` after construction, and lifecycle hooks are lint-banned.
-    effect(() => this.#fetchSuggestions());
+    effect(onCleanup => this.#fetchSuggestions(onCleanup));
   }
 
   protected setMode(mode: SuggestDayMode): void {
@@ -171,25 +169,24 @@ export class SuggestDayDialog {
     return protein === null || fat === null || carbs === null ? null : { protein, fat, carbs };
   }
 
-  #fetchSuggestions(): void {
+  #fetchSuggestions(onCleanup: EffectCleanupRegisterFn): void {
     const mode = this.mode();
     const seed = this.seed();
     const date = this.planDate();
     this.isLoading.set(true);
     this.fetchFailed.set(false);
-    this.#mealPlansApi.suggestDay({ planDate: date, mode, seed }).subscribe({
+    const subscription = this.#mealPlansApi.suggestDay({ planDate: date, mode, seed }).subscribe({
       next: response => {
-        if (this.mode() !== mode || this.seed() !== seed) return; // a newer mode or Shuffle superseded this response
         this.response.set(response);
         this.isLoading.set(false);
       },
       error: () => {
-        if (this.mode() !== mode || this.seed() !== seed) return;
         this.response.set(null);
         this.fetchFailed.set(true);
         this.isLoading.set(false);
       },
     });
+    onCleanup(() => subscription.unsubscribe());
   }
 
   #rowModel(pick: SuggestedDayPick): SuggestDayRowModel {

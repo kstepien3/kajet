@@ -33,14 +33,7 @@ async function expectNoHorizontalOverflow(page: Page): Promise<void> {
 
 /** Waits out the zen dialog's 0.2s open transition so the capture is not mid-animation. */
 async function expectDialogSettled(dialog: Locator): Promise<void> {
-  await expect
-    .poll(() =>
-      dialog.evaluate(element => {
-        const host = element.closest('dialog') ?? element;
-        return getComputedStyle(host).opacity;
-      })
-    )
-    .toBe('1');
+  await expect.poll(() => dialog.evaluate(element => getComputedStyle(element).opacity)).toBe('1');
 }
 
 for (const viewport of VIEWPORTS) {
@@ -140,7 +133,7 @@ for (const viewport of VIEWPORTS) {
       await expect(suggestions.suggestDayModeToggle).toBeVisible();
       await expect(suggestions.suggestDayRows).toHaveCount(4);
       await expectNoHorizontalOverflow(page);
-      await expectDialogSettled(suggestions.suggestDayDialog);
+      await expectDialogSettled(planner.dialog);
       await page.screenshot({ path: `${SHOT_DIR}/suggest-day-dialog-${viewport.name}.png` });
       await suggestions.closeDialog();
       await expect(planner.dialog).toHaveCount(0);
@@ -148,7 +141,7 @@ for (const viewport of VIEWPORTS) {
       await suggestions.openSlotSuggestions('snack_other');
       await expect(suggestions.swapSuggestRows.first()).toBeVisible();
       await expectNoHorizontalOverflow(page);
-      await expectDialogSettled(suggestions.swapSuggestDialog);
+      await expectDialogSettled(planner.dialog);
       await page.screenshot({ path: `${SHOT_DIR}/slot-suggest-dialog-${viewport.name}.png` });
       await suggestions.closeDialog();
       await expect(planner.dialog).toHaveCount(0);
@@ -156,7 +149,7 @@ for (const viewport of VIEWPORTS) {
       await suggestions.openSwapFromCard(planner.mealCardByTitle('Feast Platter'), 'meal-card-swap');
       await expect(suggestions.swapSuggestRows.first()).toBeVisible();
       await expectNoHorizontalOverflow(page);
-      await expectDialogSettled(suggestions.swapSuggestDialog);
+      await expectDialogSettled(planner.dialog);
       await page.screenshot({ path: `${SHOT_DIR}/swap-dialog-${viewport.name}.png` });
       await suggestions.closeDialog();
       await expect(planner.dialog).toHaveCount(0);
@@ -173,7 +166,7 @@ for (const viewport of VIEWPORTS) {
       await expect(suggestions.swapSuggestDialog).toBeVisible();
       await expect(suggestions.swapSuggestRows.first()).toBeVisible();
       await expectNoHorizontalOverflow(page);
-      await expectDialogSettled(suggestions.swapSuggestDialog);
+      await expectDialogSettled(planner.dialog);
       await page.screenshot({ path: `${SHOT_DIR}/lighter-swap-dialog-${viewport.name}.png` });
       await suggestions.closeDialog();
       await expect(planner.dialog).toHaveCount(0);

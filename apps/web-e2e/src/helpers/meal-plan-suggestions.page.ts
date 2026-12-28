@@ -31,6 +31,10 @@ export class MealPlanSuggestionsPage {
   readonly suggestDayButton: Locator;
   readonly suggestDayDialog: Locator;
   readonly suggestDayRows: Locator;
+  readonly suggestDayRowMacros: Locator;
+  readonly suggestDayTotals: Locator;
+  readonly suggestDayTotalsValue: Locator;
+  readonly suggestDayTotalsGoal: Locator;
   readonly suggestDayModeToggle: Locator;
   readonly suggestDayModeReplace: Locator;
   readonly suggestDayModeFill: Locator;
@@ -51,6 +55,10 @@ export class MealPlanSuggestionsPage {
     this.suggestDayButton = page.getByTestId('suggest-day-button');
     this.suggestDayDialog = page.getByTestId('suggest-day-dialog');
     this.suggestDayRows = this.suggestDayDialog.getByTestId('suggest-day-row');
+    this.suggestDayRowMacros = this.suggestDayDialog.getByTestId('suggest-day-row-macros');
+    this.suggestDayTotals = this.suggestDayDialog.getByTestId('suggest-day-totals');
+    this.suggestDayTotalsValue = this.suggestDayDialog.getByTestId('suggest-day-totals-value');
+    this.suggestDayTotalsGoal = this.suggestDayDialog.getByTestId('suggest-day-totals-goal');
     this.suggestDayModeToggle = page.getByTestId('suggest-day-mode-toggle');
     this.suggestDayModeReplace = page.getByTestId('suggest-day-mode-replace');
     this.suggestDayModeFill = page.getByTestId('suggest-day-mode-fill');
@@ -164,5 +172,21 @@ export class MealPlanSuggestionsPage {
 
   async closeDialog(): Promise<void> {
     await this.dialogCloseButton.click();
+  }
+
+  /** Returns ids of any elements inside the open dialog whose vertical content overflows. */
+  async dialogOverflowingIds(): Promise<readonly string[]> {
+    return this.#page.getByRole('dialog').evaluate(dialog =>
+      [dialog, ...dialog.querySelectorAll('*')]
+        .map(element => ({
+          id:
+            element.getAttribute('data-testid') ??
+            element.closest('[data-testid]')?.getAttribute('data-testid') ??
+            element.tagName.toLowerCase(),
+          overflow: element.scrollHeight - element.clientHeight,
+        }))
+        .filter(entry => entry.overflow > 1)
+        .map(entry => entry.id)
+    );
   }
 }

@@ -1,5 +1,4 @@
 :host {
-  // Propagates the dialog content wrapper's height cap so `.pick-list` absorbs the leftover space.
   display: flex;
   min-height: 0;
   flex-direction: column;
@@ -68,8 +67,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-// Carries the dialog's flex chain down to the scrollable `.pick-list` so the wrapper never
-// forces the dialog to resize while the zen-loading overlay is active.
 .pick-list-shell {
   display: flex;
   min-height: 0;

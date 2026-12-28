@@ -80,7 +80,6 @@
   gap: var(--space-1) var(--space-2);
 }
 
-// Dot + kcal wrap as one unit so the separator never strands at a line end.
 .recipe-kcal-group {
   white-space: nowrap;
 }
