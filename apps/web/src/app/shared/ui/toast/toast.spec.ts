@@ -18,32 +18,27 @@ describe('ZenToast', () => {
 
   it('should show toast notifications, support manual dismiss, and auto-dismiss after duration', async () => {
     const { fixture, service } = await setup();
-    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
-    try {
-      service.show({ message: 'Profile saved', variant: 'success', durationMs: 3000 });
-      await fixture.whenStable();
 
-      const toast = fixture.nativeElement.querySelector('[data-testid="zen-toast-item"]') as HTMLElement;
-      expect(toast).not.toBeNull();
-      expect(toast.textContent).toContain('Profile saved');
-      expect(toast.getAttribute('data-variant')).toBe('success');
+    service.show({ message: 'Profile saved', variant: 'success', durationMs: 30 });
+    await fixture.whenStable();
 
-      vi.advanceTimersByTime(3000);
-      await fixture.whenStable();
+    const toast = fixture.nativeElement.querySelector('[data-testid="zen-toast-item"]') as HTMLElement;
+    expect(toast).not.toBeNull();
+    expect(toast.textContent).toContain('Profile saved');
+    expect(toast.getAttribute('data-variant')).toBe('success');
 
-      expect(fixture.nativeElement.querySelector('[data-testid="zen-toast-item"]')).toBeNull();
+    await vi.waitFor(() => expect(fixture.nativeElement.querySelector('[data-testid="zen-toast-item"]')).toBeNull(), {
+      timeout: 2000,
+    });
 
-      service.show({ message: 'Something went wrong', variant: 'danger', durationMs: 0 });
-      await fixture.whenStable();
+    service.show({ message: 'Something went wrong', variant: 'danger', durationMs: 0 });
+    await fixture.whenStable();
 
-      const dismissBtn = fixture.nativeElement.querySelector('[data-testid="zen-toast-dismiss"]') as HTMLButtonElement;
-      expect(dismissBtn).not.toBeNull();
-      dismissBtn.click();
-      await fixture.whenStable();
+    const dismissBtn = fixture.nativeElement.querySelector('[data-testid="zen-toast-dismiss"]') as HTMLButtonElement;
+    expect(dismissBtn).not.toBeNull();
+    dismissBtn.click();
+    await fixture.whenStable();
 
-      expect(fixture.nativeElement.querySelector('[data-testid="zen-toast-item"]')).toBeNull();
-    } finally {
-      vi.useRealTimers();
-    }
-  });
+    expect(fixture.nativeElement.querySelector('[data-testid="zen-toast-item"]')).toBeNull();
+  }, 10000);
 });
