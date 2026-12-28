@@ -51,7 +51,6 @@
             data-testid="cooking-timer-save-button"
             shape="square"
             type="submit"
-            variant="solid"
             zen-button
             [attr.aria-label]="'COOKING.TIMER_SAVE_TIME_ARIA' | transloco"
           >
@@ -61,7 +60,6 @@
           <button
             data-testid="cooking-timer-cancel-edit-button"
             shape="square"
-            type="button"
             variant="outline"
             zen-button
             [attr.aria-label]="'COOKING.TIMER_CANCEL_EDIT_ARIA' | transloco"
@@ -75,7 +73,6 @@
       <button
         class="cooking-timer-countdown-button"
         data-testid="cooking-timer-edit-button"
-        type="button"
         variant="ghost"
         zen-button
         [attr.aria-label]="'COOKING.TIMER_EDIT_ARIA' | transloco"
@@ -96,8 +93,6 @@
         color="primary"
         data-testid="cooking-timer-toggle-button"
         size="lg"
-        type="button"
-        variant="solid"
         zen-button
         (click)="onToggleTimer(timerCard.stepId)"
       >
@@ -118,7 +113,6 @@
           class="cooking-timer-reset"
           data-testid="cooking-timer-reset-button"
           size="lg"
-          type="button"
           variant="outline"
           zen-button
           (click)="store.resetTimer(timerCard.stepId)"

@@ -66,15 +66,7 @@
     [label]="'MEAL_PLAN.QUICK_SAVE_FOR_FUTURE' | transloco"
   />
 
-  <button
-    class="quick-submit"
-    color="primary"
-    data-testid="quick-form-submit"
-    size="lg"
-    type="submit"
-    variant="solid"
-    zen-button
-  >
+  <button class="quick-submit" color="primary" data-testid="quick-form-submit" size="lg" type="submit" zen-button>
     <zen-icon [icon]="zapIcon" [size]="18" />
     {{ 'MEAL_PLAN.QUICK_SUBMIT' | transloco }}
   </button>
@@ -108,7 +100,6 @@
             class="quick-product-row"
             data-testid="quick-product-row"
             size="lg"
-            type="button"
             variant="outline"
             zen-button
             (click)="logProduct(row.product)"

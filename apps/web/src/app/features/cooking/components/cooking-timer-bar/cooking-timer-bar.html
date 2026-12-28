@@ -14,9 +14,7 @@
         >
           <button
             class="cooking-timer-pill-jump"
-            color="neutral"
             data-testid="cooking-timer-pill-jump"
-            type="button"
             variant="outline"
             zen-button
             (click)="pillJump.emit(pill)"
@@ -33,10 +31,8 @@
             }
             <button
               class="cooking-timer-pill-dismiss"
-              color="neutral"
               data-testid="cooking-timer-pill-dismiss"
               shape="circle"
-              type="button"
               variant="outline"
               zen-button
               [attr.aria-label]="'COOKING.DISMISS_TIMER_PILL' | transloco"

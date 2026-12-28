@@ -10,7 +10,6 @@
     <button
       data-testid="add-meal-tab-recipes"
       role="tab"
-      type="button"
       zen-segmented-item
       [active]="activeTab() === 'recipes'"
       [attr.aria-selected]="activeTab() === 'recipes'"
@@ -21,7 +20,6 @@
     <button
       data-testid="add-meal-tab-compound"
       role="tab"
-      type="button"
       zen-segmented-item
       [active]="activeTab() === 'compound'"
       [attr.aria-selected]="activeTab() === 'compound'"
@@ -33,7 +31,6 @@
       <button
         data-testid="add-meal-tab-quick"
         role="tab"
-        type="button"
         zen-segmented-item
         [active]="activeTab() === 'quick'"
         [attr.aria-selected]="activeTab() === 'quick'"
@@ -66,7 +63,6 @@
             <button
               class="recipe-row recipe-picker-row"
               data-testid="add-meal-recipe-row"
-              type="button"
               variant="outline"
               zen-button
               (click)="pickRecipe(recipe)"
@@ -114,8 +110,6 @@
         color="primary"
         data-testid="add-meal-open-compound"
         size="lg"
-        type="button"
-        variant="solid"
         zen-button
         (click)="openCompoundBuilder()"
       >

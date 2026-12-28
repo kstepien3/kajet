@@ -10,7 +10,6 @@
       <button
         data-testid="suggest-day-mode-replace"
         role="radio"
-        type="button"
         zen-segmented-item
         [active]="mode() === 'replace'"
         [attr.aria-checked]="mode() === 'replace'"
@@ -21,7 +20,6 @@
       <button
         data-testid="suggest-day-mode-fill"
         role="radio"
-        type="button"
         zen-segmented-item
         [active]="mode() === 'fill_empty'"
         [attr.aria-checked]="mode() === 'fill_empty'"
@@ -94,7 +92,6 @@
       color="primary"
       data-testid="suggest-day-shuffle"
       size="sm"
-      type="button"
       variant="outline"
       zen-button
       [disabled]="!canShuffle()"
@@ -107,7 +104,6 @@
       class="apply-cta"
       color="primary"
       data-testid="suggest-day-apply"
-      type="button"
       zen-button
       [disabled]="!canApply()"
       (click)="apply()"

@@ -242,14 +242,13 @@
       />
 
       <div class="editor-submit-bar">
-        <a color="neutral" data-testid="recipe-editor-cancel" variant="outline" zen-button [routerLink]="backLink()">
+        <a data-testid="recipe-editor-cancel" variant="outline" zen-button [routerLink]="backLink()">
           {{ 'COMMON.CANCEL' | transloco }}
         </a>
         <button
           color="primary"
           data-testid="recipe-editor-submit"
           type="submit"
-          variant="solid"
           zen-button
           [disabled]="store.isSaving()"
         >

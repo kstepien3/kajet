@@ -6,11 +6,11 @@ import { ZenButton } from './button';
 describe('ZenButton', () => {
   @Component({
     template: `
-      <button color="primary" size="md" variant="solid" zen-button>Save recipe</button>
+      <button color="primary" zen-button>Save recipe</button>
       <a color="success" href="/recipes" variant="outline" zen-button>Browse</a>
       <button shape="circle" size="lg" variant="outline" zen-button>+</button>
       <button color="primary" variant="soft" zen-button>Edit</button>
-      <button color="primary" size="xl" variant="solid" zen-button>Start cooking</button>
+      <button color="primary" size="xl" zen-button>Start cooking</button>
     `,
     imports: [ZenButton],
   })

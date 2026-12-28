@@ -13,15 +13,7 @@
         </span>
       }
     </div>
-    <button
-      color="primary"
-      data-testid="editor-add-step"
-      size="sm"
-      type="button"
-      variant="ghost"
-      zen-button
-      (click)="addStep.emit()"
-    >
+    <button color="primary" data-testid="editor-add-step" size="sm" variant="ghost" zen-button (click)="addStep.emit()">
       <zen-icon [icon]="plusIcon" [size]="15" />
       <span>{{ 'RECIPE_EDITOR.STEP_ADD' | transloco }}</span>
     </button>
@@ -49,7 +41,6 @@
           <div class="step-header-actions">
             <button
               shape="square"
-              type="button"
               variant="outline"
               zen-button
               [attr.aria-label]="'RECIPE_EDITOR.STEP_MOVE_UP' | transloco"
@@ -61,7 +52,6 @@
             </button>
             <button
               shape="square"
-              type="button"
               variant="outline"
               zen-button
               [attr.aria-label]="'RECIPE_EDITOR.STEP_MOVE_DOWN' | transloco"
@@ -74,7 +64,6 @@
             <button
               color="danger"
               shape="square"
-              type="button"
               variant="outline"
               zen-button
               [attr.aria-label]="'RECIPE_EDITOR.STEP_REMOVE' | transloco"

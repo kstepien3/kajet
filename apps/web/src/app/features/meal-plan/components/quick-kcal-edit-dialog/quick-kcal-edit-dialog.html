@@ -45,24 +45,10 @@
   }
 
   <div class="edit-footer">
-    <button
-      color="neutral"
-      data-testid="quick-edit-cancel"
-      type="button"
-      variant="outline"
-      zen-button
-      (click)="close()"
-    >
+    <button data-testid="quick-edit-cancel" variant="outline" zen-button (click)="close()">
       {{ 'COMMON.CANCEL' | transloco }}
     </button>
-    <button
-      color="primary"
-      data-testid="quick-edit-save"
-      type="submit"
-      variant="solid"
-      zen-button
-      [disabled]="macrosForm().invalid()"
-    >
+    <button color="primary" data-testid="quick-edit-save" type="submit" zen-button [disabled]="macrosForm().invalid()">
       {{ 'COMMON.SAVE' | transloco }}
     </button>
   </div>

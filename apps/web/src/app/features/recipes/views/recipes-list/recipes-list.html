@@ -8,8 +8,6 @@
       color="primary"
       data-testid="recipes-add-recipe-button"
       size="lg"
-      type="button"
-      variant="solid"
       zen-button
       (click)="openAddRecipeDialog()"
     >
@@ -42,7 +40,6 @@
     @if (store.allTags().length > 0) {
       <app-recipe-tag-filter
         showIcon
-        testIdPrefix="recipes-tag-filter-"
         [ariaLabel]="'RECIPES.FILTER_BY_TAG' | transloco"
         [selectedTag]="store.tag()"
         [tags]="store.allTags()"
@@ -55,13 +52,7 @@
     <zen-alert data-testid="recipes-error-alert" variant="danger">
       <div class="error-banner-row">
         <span>{{ errorKey | transloco }}</span>
-        <button
-          color="danger"
-          type="button"
-          variant="outline"
-          zen-button
-          (click)="store.loadRecipes({ ensureAllTags: true })"
-        >
+        <button color="danger" variant="outline" zen-button (click)="store.loadRecipes({ ensureAllTags: true })">
           {{ 'RECIPES.RETRY' | transloco }}
         </button>
       </div>
@@ -85,7 +76,6 @@
           <button
             color="primary"
             data-testid="recipes-clear-filters"
-            type="button"
             variant="outline"
             zen-button
             (click)="store.clearFilters()"
@@ -95,7 +85,7 @@
         } @else {
           <h2>{{ 'RECIPES.EMPTY_TITLE' | transloco }}</h2>
           <p>{{ 'RECIPES.EMPTY_BODY' | transloco }}</p>
-          <button color="primary" size="sm" type="button" variant="solid" zen-button (click)="openAddRecipeDialog()">
+          <button color="primary" size="sm" zen-button (click)="openAddRecipeDialog()">
             <zen-icon [icon]="plusIcon" [size]="18" />
             <span>{{ 'NAV.ADD_RECIPE' | transloco }}</span>
           </button>

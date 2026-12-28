@@ -15,10 +15,8 @@
   @if (showAll()) {
     <button
       class="meal-slot-pill"
-      color="neutral"
       data-slot="all"
       size="sm"
-      type="button"
       variant="outline"
       zen-button
       [attr.aria-pressed]="isAllActive()"
@@ -34,9 +32,7 @@
   @for (option of slotOptions; track option.id) {
     <button
       class="meal-slot-pill"
-      color="neutral"
       size="sm"
-      type="button"
       variant="outline"
       zen-button
       [attr.aria-pressed]="!!selectedSlotMap()[option.id]"

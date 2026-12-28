@@ -9,7 +9,6 @@
         color="primary"
         data-testid="slot-add-meal"
         size="sm"
-        type="button"
         variant="link"
         zen-button
         (click)="addMeal.emit(slot())"
@@ -28,10 +27,8 @@
       <div class="slot-empty-actions">
         <button
           class="slot-empty-add"
-          color="neutral"
           data-testid="slot-empty-add-meal"
           size="lg"
-          type="button"
           variant="outline"
           zen-button
           (click)="addMeal.emit(slot())"
@@ -44,7 +41,6 @@
           color="primary"
           data-testid="slot-empty-suggest"
           size="lg"
-          type="button"
           variant="soft"
           zen-button
           (click)="suggestSlot()"

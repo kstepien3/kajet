@@ -21,7 +21,6 @@
           <zen-segmented role="group" [attr.aria-label]="'MEAL_PLAN.COMPONENT_SOURCE_LABEL' | transloco" [columns]="3">
             <button
               data-testid="compound-source-recipe"
-              type="button"
               zen-segmented-item
               [active]="row.source === 'recipe'"
               (click)="setSource(idx, 'recipe')"
@@ -30,7 +29,6 @@
             </button>
             <button
               data-testid="compound-source-product"
-              type="button"
               zen-segmented-item
               [active]="row.source === 'product'"
               (click)="setSource(idx, 'product')"
@@ -39,7 +37,6 @@
             </button>
             <button
               data-testid="compound-source-adhoc"
-              type="button"
               zen-segmented-item
               [active]="row.source === 'adhoc'"
               (click)="setSource(idx, 'adhoc')"
@@ -52,7 +49,6 @@
             color="danger"
             data-testid="compound-remove-component"
             shape="square"
-            type="button"
             variant="outline"
             zen-button
             [attr.aria-label]="'MEAL_PLAN.COMPONENT_REMOVE' | transloco"
@@ -182,7 +178,6 @@
       color="success"
       data-testid="compound-add-component"
       size="sm"
-      type="button"
       variant="ghost"
       zen-button
       (click)="addComponent()"
@@ -191,17 +186,10 @@
       <span>{{ 'MEAL_PLAN.COMPONENT_ADD' | transloco }}</span>
     </button>
     <div class="builder-actions">
-      <button
-        color="neutral"
-        data-testid="compound-cancel"
-        type="button"
-        variant="outline"
-        zen-button
-        (click)="close()"
-      >
+      <button data-testid="compound-cancel" variant="outline" zen-button (click)="close()">
         {{ 'COMMON.CANCEL' | transloco }}
       </button>
-      <button color="primary" data-testid="compound-save" type="button" variant="solid" zen-button (click)="onSubmit()">
+      <button color="primary" data-testid="compound-save" zen-button (click)="onSubmit()">
         {{ 'COMMON.SAVE' | transloco }}
       </button>
     </div>

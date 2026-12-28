@@ -5,7 +5,7 @@ import { ZenBadge } from './badge';
 
 describe('ZenBadge', () => {
   @Component({
-    template: '<zen-badge color="success" size="md" variant="subtle">Owner</zen-badge>',
+    template: '<zen-badge color="success" variant="subtle">Owner</zen-badge>',
     imports: [ZenBadge],
   })
   class HostComponent {}

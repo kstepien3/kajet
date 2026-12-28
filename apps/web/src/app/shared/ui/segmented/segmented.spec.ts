@@ -9,12 +9,8 @@ describe('ZenSegmented and ZenSegmentedItem', () => {
     @Component({
       template: `
         <zen-segmented [columns]="columns()">
-          <button type="button" zen-segmented-item [active]="selected() === 'a'" (click)="selected.set('a')">
-            Option A
-          </button>
-          <button type="button" zen-segmented-item [active]="selected() === 'b'" (click)="selected.set('b')">
-            Option B
-          </button>
+          <button zen-segmented-item [active]="selected() === 'a'" (click)="selected.set('a')">Option A</button>
+          <button zen-segmented-item [active]="selected() === 'b'" (click)="selected.set('b')">Option B</button>
         </zen-segmented>
       `,
       imports: [ZenSegmented, ZenSegmentedItem],

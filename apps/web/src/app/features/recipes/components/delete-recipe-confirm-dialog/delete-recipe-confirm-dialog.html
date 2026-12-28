@@ -3,17 +3,10 @@
     {{ 'RECIPES.DELETE_CONFIRM_BODY' | transloco: { title: title() } }}
   </p>
   <div class="confirm-dialog-actions">
-    <button data-testid="delete-recipe-cancel-button" type="button" variant="outline" zen-button (click)="cancel()">
+    <button data-testid="delete-recipe-cancel-button" variant="outline" zen-button (click)="cancel()">
       {{ 'COMMON.CANCEL' | transloco }}
     </button>
-    <button
-      color="danger"
-      data-testid="delete-recipe-confirm-button"
-      type="button"
-      variant="solid"
-      zen-button
-      (click)="confirm()"
-    >
+    <button color="danger" data-testid="delete-recipe-confirm-button" zen-button (click)="confirm()">
       {{ 'RECIPES.DELETE_RECIPE' | transloco }}
     </button>
   </div>
