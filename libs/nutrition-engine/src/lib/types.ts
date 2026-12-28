@@ -49,12 +49,73 @@ export interface StepIngredientScope {
   readonly stepText: string;
 }
 
+/** One Meal Plan Entry's recipe contribution to Shopping List aggregation. */
 export interface PlannedShoppingSource {
   memberId: string;
-  eatingOut: boolean;
+  /** Meal label shown when expanding a merged item's sources. */
+  label: string;
+  eatingOut?: boolean;
+  quick?: boolean;
   baseServings: number;
   cookPortions: number;
-  ingredients: ScalableIngredient[];
+  ingredients: readonly ScalableIngredient[];
+  planDate?: string;
+  mealPlanEntryId?: string;
+}
+
+/** One Compound Meal component's contribution to Shopping List aggregation. */
+export interface CompoundShoppingComponent {
+  label: string;
+  eatGrams: number;
+  aisle?: string;
+  productId?: string;
+  recipeId?: string;
+  /** Linked recipe's grams per portion; enables ingredient expansion when positive. */
+  gramsPerPortion?: number;
+  /** Linked recipe's base servings; enables ingredient expansion when positive. */
+  baseServings?: number;
+  /** Linked recipe's ingredients; the component falls back to grams when absent. */
+  ingredients?: readonly ScalableIngredient[];
+}
+
+/** One Compound Meal entry's contribution to Shopping List aggregation. */
+export interface CompoundShoppingSource {
+  memberId: string;
+  /** Meal label shown when expanding a merged item's sources. */
+  label: string;
+  eatingOut?: boolean;
+  quick?: boolean;
+  cookPortions: number;
+  components: readonly CompoundShoppingComponent[];
+  planDate?: string;
+  mealPlanEntryId?: string;
+}
+
+export type ShoppingAggregationSource = PlannedShoppingSource | CompoundShoppingSource;
+
+/** The Household Pantry Staple subset the aggregation matches contributions against. */
+export interface PantryStapleForShopping {
+  productId?: string | null;
+  name: string;
+}
+
+/** A quantity after compatible-unit normalization (`tbsp`/`tsp`/`ml` -> `ml`). */
+export interface NormalizedShoppingUnit {
+  quantity: number;
+  unit: IngredientUnit;
+}
+
+/** Display-only unit labels for `formatShoppingQuantity`, including the `kg`/`l` promotions. */
+export type ShoppingQuantityLabels = Partial<Record<IngredientUnit | 'kg' | 'l', string>>;
+
+/** One contribution's provenance inside a merged Shopping List item. */
+export interface ShoppingItemSourceContribution {
+  kind: 'recipe' | 'compound';
+  label: string;
+  quantity: number;
+  unit: IngredientUnit;
+  planDate?: string;
+  mealPlanEntryId?: string;
 }
 
 export interface AggregatedShoppingItem {
@@ -65,6 +126,7 @@ export interface AggregatedShoppingItem {
   unit: IngredientUnit;
   aisle: string;
   memberIds: string[];
+  sources: ShoppingItemSourceContribution[];
 }
 
 /**

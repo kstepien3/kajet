@@ -90,6 +90,7 @@ describe('nutrition-engine', () => {
     const list = aggregateShoppingIngredients([
       {
         memberId: 'member-1',
+        label: 'Dinner A',
         eatingOut: false,
         baseServings: 2,
         cookPortions: 3,
@@ -106,6 +107,7 @@ describe('nutrition-engine', () => {
       },
       {
         memberId: 'member-2',
+        label: 'Dinner B',
         eatingOut: false,
         baseServings: 1,
         cookPortions: 1,
@@ -122,6 +124,7 @@ describe('nutrition-engine', () => {
       },
       {
         memberId: 'member-3',
+        label: 'Dinner C',
         eatingOut: true,
         baseServings: 1,
         cookPortions: 2,
@@ -147,6 +150,10 @@ describe('nutrition-engine', () => {
         unit: 'ml',
         aisle: 'dairy',
         memberIds: ['member-1', 'member-2'],
+        sources: [
+          { kind: 'recipe', label: 'Dinner A', quantity: 300, unit: 'ml' },
+          { kind: 'recipe', label: 'Dinner B', quantity: 100, unit: 'ml' },
+        ],
       },
     ]);
   });
