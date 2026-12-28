@@ -70,7 +70,6 @@
           @for (option of themeService.themeOptions; track option.value) {
             <button
               role="radio"
-              type="button"
               zen-segmented-item
               [active]="themeService.theme() === option.value"
               [attr.aria-checked]="themeService.theme() === option.value"

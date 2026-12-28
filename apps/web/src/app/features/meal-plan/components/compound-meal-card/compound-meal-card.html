@@ -1,6 +1,6 @@
 <article class="compound-card surface-card" data-testid="compound-meal-card" [class.is-eating-out]="isEatingOut()">
   <div class="compound-card-header">
-    <app-recipe-photo class="compound-photo" [imageUrl]="null" [title]="titleLabel()" />
+    <app-recipe-photo class="compound-photo" [title]="titleLabel()" />
     <div class="compound-title-wrap">
       <zen-badge class="compound-badge" color="success" data-testid="compound-badge" size="sm" variant="subtle">
         {{ 'MEAL_PLAN.COMPOUND_BADGE' | transloco: { count: components().length } }}
@@ -12,18 +12,11 @@
         </span>
       } @else if (isMacroMode()) {
         @if (totalMacros(); as totals) {
-          <app-macro-pill
-            class="compound-total-macros"
-            [isMacroMode]="true"
-            [macros]="totals"
-            [plain]="true"
-            [portions]="1"
-          />
+          <app-macro-pill class="compound-total-macros" [isMacroMode]="true" [macros]="totals" [plain]="true" />
         }
       }
     </div>
     <app-meal-more-menu
-      [allowEatingOut]="true"
       [allowEdit]="true"
       [eatingOut]="isEatingOut()"
       (edit)="editMeal()"
@@ -43,7 +36,6 @@
           <button
             data-testid="compound-cook-decrease"
             shape="square"
-            type="button"
             variant="outline"
             zen-button
             [aria-label]="'MEAL_PLAN.COOK_DECREASE' | transloco"
@@ -56,7 +48,6 @@
           <button
             data-testid="compound-cook-increase"
             shape="square"
-            type="button"
             variant="outline"
             zen-button
             [aria-label]="'MEAL_PLAN.COOK_INCREASE' | transloco"
@@ -86,7 +77,6 @@
               <button
                 data-testid="compound-gram-decrease"
                 shape="square"
-                type="button"
                 variant="outline"
                 zen-button
                 [attr.aria-label]="component.label"
@@ -101,7 +91,6 @@
               <button
                 data-testid="compound-gram-increase"
                 shape="square"
-                type="button"
                 variant="outline"
                 zen-button
                 [attr.aria-label]="component.label"
@@ -119,10 +108,8 @@
   <div class="compound-card-footer">
     <button
       class="compound-swap-button"
-      color="neutral"
       data-testid="compound-card-swap"
       size="lg"
-      type="button"
       variant="outline"
       zen-button
       (click)="openSwapDialog()"
@@ -137,8 +124,6 @@
         color="primary"
         data-testid="compound-card-cook"
         size="lg"
-        type="button"
-        variant="solid"
         zen-button
         [disabled]="cookDisabled()"
         (click)="onCookClick()"

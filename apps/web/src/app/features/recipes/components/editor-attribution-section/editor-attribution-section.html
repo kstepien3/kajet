@@ -4,7 +4,6 @@
   <zen-segmented role="group" [attr.aria-label]="'RECIPE_EDITOR.ATTRIBUTION_HEADING' | transloco" [columns]="2">
     <button
       data-testid="editor-origin-original"
-      type="button"
       zen-segmented-item
       [active]="sourceType() === 'original'"
       [attr.aria-pressed]="sourceType() === 'original'"
@@ -16,7 +15,6 @@
 
     <button
       data-testid="editor-origin-imported"
-      type="button"
       zen-segmented-item
       [active]="sourceType() === 'imported'"
       [attr.aria-pressed]="sourceType() === 'imported'"
@@ -61,7 +59,7 @@
       [placeholder]="'RECIPE_EDITOR.SOURCE_URL_PLACEHOLDER' | transloco"
     />
 
-    <zen-alert data-testid="editor-imported-privacy-lock" size="sm" variant="info">
+    <zen-alert data-testid="editor-imported-privacy-lock" size="sm">
       <zen-icon alert-icon [icon]="lockIcon" [size]="16" />
       <span>{{ 'RECIPE_EDITOR.IMPORTED_PRIVACY_LOCK' | transloco }}</span>
     </zen-alert>

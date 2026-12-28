@@ -5,10 +5,8 @@
     </h2>
     <div class="section-header-actions">
       <button
-        color="neutral"
         data-testid="editor-paste-ingredients-toggle"
         size="sm"
-        type="button"
         variant="ghost"
         zen-button
         (click)="togglePasteHelper()"
@@ -20,7 +18,6 @@
         color="success"
         data-testid="editor-add-ingredient"
         size="sm"
-        type="button"
         variant="ghost"
         zen-button
         (click)="addRow.emit()"
@@ -43,14 +40,7 @@
         (valueChange)="pasteDraft.set($event)"
       />
       <div class="paste-actions">
-        <button
-          color="primary"
-          data-testid="editor-paste-apply"
-          type="button"
-          variant="solid"
-          zen-button
-          (click)="applyPaste()"
-        >
+        <button color="primary" data-testid="editor-paste-apply" zen-button (click)="applyPaste()">
           <zen-icon [icon]="plusIcon" [size]="16" />
           <span>{{ 'RECIPE_EDITOR.PASTE_APPLY' | transloco }}</span>
         </button>
@@ -80,7 +70,6 @@
             class="ing-remove-btn"
             color="danger"
             shape="square"
-            type="button"
             variant="outline"
             zen-button
             [attr.aria-label]="'RECIPE_EDITOR.INGREDIENT_REMOVE' | transloco"

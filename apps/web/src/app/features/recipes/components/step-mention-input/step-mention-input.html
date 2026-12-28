@@ -32,9 +32,7 @@
       @for (ing of filteredIngredients(); track ing.id; let idx = $index) {
         <button
           class="mention-autocomplete-item"
-          color="neutral"
           role="option"
-          type="button"
           variant="ghost"
           zen-button
           [attr.aria-selected]="idx === activeSuggestionIndex()"
@@ -74,7 +72,6 @@
         <button
           data-testid="step-mention-qty-decrease"
           shape="square"
-          type="button"
           variant="outline"
           zen-button
           [attr.aria-label]="'RECIPE_EDITOR.STEP_MENTION_DECREASE' | transloco"
@@ -99,7 +96,6 @@
         <button
           data-testid="step-mention-qty-increase"
           shape="square"
-          type="button"
           variant="outline"
           zen-button
           [attr.aria-label]="'RECIPE_EDITOR.STEP_MENTION_INCREASE' | transloco"
@@ -112,7 +108,6 @@
           color="danger"
           data-testid="step-mention-remove"
           shape="square"
-          type="button"
           variant="outline"
           zen-button
           [attr.aria-label]="'RECIPE_EDITOR.STEP_MENTION_REMOVE' | transloco"

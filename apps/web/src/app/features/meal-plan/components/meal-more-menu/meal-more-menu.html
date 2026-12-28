@@ -1,7 +1,6 @@
 <div class="more-menu">
   <button
     data-testid="meal-more-button"
-    type="button"
     variant="outline"
     zen-button
     [attr.aria-expanded]="open()"
@@ -24,7 +23,6 @@
           class="more-menu-item"
           data-testid="meal-more-eating-out"
           role="menuitem"
-          type="button"
           variant="ghost"
           zen-button
           (click)="onToggleEatingOut()"
@@ -38,7 +36,6 @@
         color="danger"
         data-testid="meal-more-remove"
         role="menuitem"
-        type="button"
         variant="ghost"
         zen-button
         (click)="onRemove()"

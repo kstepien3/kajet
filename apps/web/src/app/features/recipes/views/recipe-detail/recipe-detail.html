@@ -11,7 +11,6 @@
           color="primary"
           data-testid="recipe-pdf-button"
           size="lg"
-          type="button"
           variant="outline"
           zen-button
           [disabled]="isExportingPdf()"
@@ -27,7 +26,6 @@
           color="primary"
           data-testid="recipe-edit-button"
           size="lg"
-          type="button"
           variant="soft"
           zen-button
           (click)="editRecipe()"
@@ -40,7 +38,6 @@
           color="danger"
           data-testid="recipe-delete-button"
           size="lg"
-          type="button"
           variant="outline"
           zen-button
           [disabled]="store.isDeleting()"
@@ -117,7 +114,6 @@
             <button
               data-testid="recipe-scale-decrease"
               shape="square"
-              type="button"
               variant="outline"
               zen-button
               [aria-label]="'RECIPES.SCALE_DECREASE' | transloco"
@@ -134,7 +130,6 @@
             <button
               data-testid="recipe-scale-increase"
               shape="square"
-              type="button"
               variant="outline"
               zen-button
               [aria-label]="'RECIPES.SCALE_INCREASE' | transloco"
@@ -228,7 +223,6 @@
         color="primary"
         data-testid="recipe-start-cooking-button"
         size="xl"
-        type="button"
         zen-button
         (click)="startCooking()"
       >

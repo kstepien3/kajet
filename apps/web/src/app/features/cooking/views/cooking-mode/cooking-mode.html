@@ -6,7 +6,6 @@
           <button
             data-testid="cooking-minimize-button"
             size="sm"
-            type="button"
             variant="outline"
             zen-button
             (click)="minimizeCooking()"
@@ -21,7 +20,6 @@
           <button
             data-testid="cooking-mute-button"
             size="sm"
-            type="button"
             variant="outline"
             zen-button
             [attr.aria-label]="(store.isMuted() ? 'COOKING.UNMUTE_TIMER' : 'COOKING.MUTE_TIMER') | transloco"
@@ -38,14 +36,7 @@
             </span>
           }
 
-          <button
-            data-testid="cooking-close-button"
-            size="sm"
-            type="button"
-            variant="outline"
-            zen-button
-            (click)="exitCooking()"
-          >
+          <button data-testid="cooking-close-button" size="sm" variant="outline" zen-button (click)="exitCooking()">
             <zen-icon [icon]="xIcon" [size]="16" />
             <span>{{ 'COMMON.CLOSE' | transloco }}</span>
           </button>
@@ -59,7 +50,6 @@
           <button
             data-testid="cooking-all-steps-button"
             size="sm"
-            type="button"
             variant="outline"
             zen-button
             (click)="openAllStepsDialog()"
@@ -71,7 +61,6 @@
           <button
             data-testid="cooking-notes-button"
             size="sm"
-            type="button"
             zen-button
             [color]="hasFamilyNote() ? 'warning' : 'neutral'"
             [variant]="hasFamilyNote() ? 'soft' : 'outline'"
@@ -105,7 +94,6 @@
         alert-action
         class="cooking-error-back"
         data-testid="cooking-error-back-button"
-        type="button"
         variant="outline"
         zen-button
         (click)="exitCooking()"
@@ -125,7 +113,6 @@
             <button
               color="warning"
               data-testid="cooking-dependency-jump-button"
-              type="button"
               variant="outline"
               zen-button
               (click)="store.goToStep(banner.dependencyStepIndex)"
@@ -172,7 +159,6 @@
           <button
             data-testid="cooking-previous-button"
             size="lg"
-            type="button"
             variant="outline"
             zen-button
             [disabled]="store.isFirstStep()"
@@ -183,26 +169,12 @@
           </button>
 
           @if (store.isLastStep()) {
-            <button
-              color="success"
-              data-testid="cooking-finish-button"
-              size="lg"
-              type="button"
-              zen-button
-              (click)="finishCooking()"
-            >
+            <button color="success" data-testid="cooking-finish-button" size="lg" zen-button (click)="finishCooking()">
               <zen-icon [icon]="checkIcon" [size]="20" />
               <span>{{ 'COOKING.FINISH' | transloco }}</span>
             </button>
           } @else {
-            <button
-              color="primary"
-              data-testid="cooking-next-button"
-              size="lg"
-              type="button"
-              zen-button
-              (click)="advance()"
-            >
+            <button color="primary" data-testid="cooking-next-button" size="lg" zen-button (click)="advance()">
               <span>{{ 'COOKING.NEXT' | transloco }}</span>
               <zen-icon [icon]="chevronRightIcon" [size]="20" />
             </button>

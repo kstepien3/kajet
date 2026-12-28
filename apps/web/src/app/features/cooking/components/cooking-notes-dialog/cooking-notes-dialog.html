@@ -20,46 +20,22 @@
       <button
         data-testid="cooking-notes-cancel-button"
         size="lg"
-        type="button"
         variant="outline"
         zen-button
         (click)="cancelEditing()"
       >
         {{ 'COMMON.CANCEL' | transloco }}
       </button>
-      <button
-        color="success"
-        data-testid="cooking-notes-save-button"
-        size="lg"
-        type="button"
-        variant="solid"
-        zen-button
-        (click)="save()"
-      >
+      <button color="success" data-testid="cooking-notes-save-button" size="lg" zen-button (click)="save()">
         <zen-icon [icon]="checkIcon" [size]="16" />
         <span>{{ 'COOKING.NOTES_SAVE' | transloco }}</span>
       </button>
     } @else {
-      <button
-        data-testid="cooking-notes-edit-button"
-        size="lg"
-        type="button"
-        variant="outline"
-        zen-button
-        (click)="startEditing()"
-      >
+      <button data-testid="cooking-notes-edit-button" size="lg" variant="outline" zen-button (click)="startEditing()">
         <zen-icon [icon]="pencilIcon" [size]="16" />
         <span>{{ 'COOKING.NOTES_EDIT' | transloco }}</span>
       </button>
-      <button
-        color="primary"
-        data-testid="cooking-notes-close-button"
-        size="lg"
-        type="button"
-        variant="solid"
-        zen-button
-        (click)="close()"
-      >
+      <button color="primary" data-testid="cooking-notes-close-button" size="lg" zen-button (click)="close()">
         {{ 'COMMON.CLOSE' | transloco }}
       </button>
     }
