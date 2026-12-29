@@ -11,6 +11,16 @@ import {
   PDF_PAGE_MARGIN,
 } from './recipe-pdf.styles';
 
+/** Everything a single step needs while being drawn, prepared once per recipe. */
+interface StepDrawContext {
+  doc: PDFKit.PDFDocument;
+  labels: PdfLabels;
+  contentWidth: number;
+  scaleFactor: number;
+  mentionIngredients: StepMentionIngredientInput[];
+  ingredientNameById: Map<string, string>;
+}
+
 export interface PdfRenderContext {
   doc: PDFKit.PDFDocument;
   labels: PdfLabels;
@@ -57,16 +67,6 @@ export function drawIngredientsSection(
   });
 
   doc.moveDown(0.6);
-}
-
-/** Everything a single step needs while being drawn, prepared once per recipe. */
-interface StepDrawContext {
-  doc: PDFKit.PDFDocument;
-  labels: PdfLabels;
-  contentWidth: number;
-  scaleFactor: number;
-  mentionIngredients: StepMentionIngredientInput[];
-  ingredientNameById: Map<string, string>;
 }
 
 function drawStepHeader(ctx: StepDrawContext, step: RecipeResponse['steps'][number], index: number): void {

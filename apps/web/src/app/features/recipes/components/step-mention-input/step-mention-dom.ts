@@ -15,6 +15,13 @@ export interface CaretMentionMatch {
   readonly range: Range;
 }
 
+export interface MentionTokenTarget {
+  readonly occurrenceIndex: number;
+  readonly element: HTMLElement;
+  readonly ingredientId: string;
+  readonly quantity: number | null;
+}
+
 export function createMentionSpan(
   ingredient: StepMentionIngredientInput | undefined,
   ingredientId: string,
@@ -36,13 +43,6 @@ export function createMentionSpan(
   span.textContent = `@${formatStepMentionDisplayText(name, validQty, unitLabel)}`;
 
   return span;
-}
-
-export interface MentionTokenTarget {
-  readonly occurrenceIndex: number;
-  readonly element: HTMLElement;
-  readonly ingredientId: string;
-  readonly quantity: number | null;
 }
 
 export function getMentionTokenTarget(root: HTMLElement, target: HTMLElement): MentionTokenTarget | null {

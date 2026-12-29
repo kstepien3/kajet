@@ -11,6 +11,18 @@ export interface CookingLaunchInputs {
   readonly returnTo: string;
 }
 
+/**
+ * What Cooking Mode should do with a launch for `recipeId` given the persisted single session:
+ * - `resume`: restore the stored session (F5 reload, direct visit, `"Resume cooking"`, or a
+ *   same-recipe launch — different Cook Portions update in place, keeping progress);
+ * - `fresh`: start a new session without asking (no stored session, or an idle session of
+ *   another recipe);
+ * - `confirm-replace`: another recipe holds active timers — confirm before discarding them;
+ * - `confirm-restart`: the same recipe holds active timers and the launch brings different
+ *   Cook Portions — confirm before restarting the session.
+ */
+export type SessionLaunchAction = 'resume' | 'fresh' | 'confirm-replace' | 'confirm-restart';
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
 }
@@ -35,18 +47,6 @@ export function resolveCookingLaunchInputs(rawState: unknown, recipeId: string):
 
   return { cookPortions: readCookPortions(rawState['cookPortions']), returnTo };
 }
-
-/**
- * What Cooking Mode should do with a launch for `recipeId` given the persisted single session:
- * - `resume`: restore the stored session (F5 reload, direct visit, `"Resume cooking"`, or a
- *   same-recipe launch — different Cook Portions update in place, keeping progress);
- * - `fresh`: start a new session without asking (no stored session, or an idle session of
- *   another recipe);
- * - `confirm-replace`: another recipe holds active timers — confirm before discarding them;
- * - `confirm-restart`: the same recipe holds active timers and the launch brings different
- *   Cook Portions — confirm before restarting the session.
- */
-export type SessionLaunchAction = 'resume' | 'fresh' | 'confirm-replace' | 'confirm-restart';
 
 export function resolveSessionLaunchAction(
   stored: PersistedCookingSession | null,

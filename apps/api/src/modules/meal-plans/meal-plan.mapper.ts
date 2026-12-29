@@ -1,3 +1,5 @@
+import { z } from 'zod';
+
 import type { PrismaService } from '@core/index';
 import {
   calculateCompoundMealMacros,
@@ -15,7 +17,6 @@ import {
   type MealPlanEntryResponse,
   UnitConversionsSchema,
 } from '@kajet/shared-contracts';
-import { z } from 'zod';
 
 import { EatUnit, Prisma } from '../../generated/prisma/client';
 import { MEAL_SLOT_TO_CONTRACT } from '../recipes/recipe.mapper';
@@ -72,6 +73,15 @@ export const EAT_UNIT_TO_CONTRACT: Record<EatUnit, ContractEatUnit> = EatUnitSch
 /** The single 404 message for missing or foreign Meal Plan Entries, shared by both meal-plans services. */
 export const MEAL_PLAN_ENTRY_NOT_FOUND_MESSAGE = 'Meal plan entry not found';
 
+/** The recipe data a Compound Meal component needs to resolve its per-100g macros. */
+export interface ComponentRecipeMacroSource {
+  cachedPerPortionMacros: Prisma.JsonValue;
+  unitConversions: Prisma.JsonValue;
+}
+
+/** Component `recipeId` -> referenced recipe macro data, resolved Member-owned only. */
+export type ComponentRecipeMacros = ReadonlyMap<string, ComponentRecipeMacroSource>;
+
 /** Parses a contract `YYYY-MM-DD` plan date into the UTC-midnight `Date` stored by `@db.Date`. */
 export function parsePlanDate(value: string): Date {
   const parsed = new Date(`${value}T00:00:00.000Z`);
@@ -113,15 +123,6 @@ function parseQuickMacrosJson(value: Prisma.JsonValue): MealPlanEntryResponse['q
 function parseComponentsJson(value: Prisma.JsonValue): MealPlanEntryResponse['components'] {
   return value === null ? null : CompoundMealComponentsArraySchema.parse(value);
 }
-
-/** The recipe data a Compound Meal component needs to resolve its per-100g macros. */
-export interface ComponentRecipeMacroSource {
-  cachedPerPortionMacros: Prisma.JsonValue;
-  unitConversions: Prisma.JsonValue;
-}
-
-/** Component `recipeId` -> referenced recipe macro data, resolved Member-owned only. */
-export type ComponentRecipeMacros = ReadonlyMap<string, ComponentRecipeMacroSource>;
 
 /**
  * Parses stored `components` JSONB into contract components, or `null` when absent
