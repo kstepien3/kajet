@@ -1,5 +1,7 @@
 import { HttpClient, type HttpResponse } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
+import type { Observable } from 'rxjs';
+
 import { environment } from '@env/environment';
 import type {
   CreateRecipeInput,
@@ -8,7 +10,6 @@ import type {
   RecipeResponse,
   UpdateRecipeInput,
 } from '@kajet/shared-contracts';
-import type { Observable } from 'rxjs';
 
 @Service()
 export class RecipesApiService {

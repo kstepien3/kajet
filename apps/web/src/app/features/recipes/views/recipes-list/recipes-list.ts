@@ -1,6 +1,8 @@
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
+
+import { AuthStore } from '@/core/auth';
 import { EquipmentIcon, MacroPill, MealSlotBadges, MealSlotPicker, RecipePhoto } from '@shared/components';
 import { ShortDurationPipe } from '@shared/pipes';
 import { ZenAlert } from '@ui/alert';
@@ -10,8 +12,6 @@ import { ZenIcon } from '@ui/icon';
 import { BookOpenIcon, ClockIcon, LockIcon, PlusIcon, SearchIcon } from '@ui/icon/icons';
 import { ZenInput } from '@ui/input';
 import { ZenPageHeader } from '@ui/page-header';
-
-import { AuthStore } from '@/core/auth';
 
 import { RecipeTagFilter, RecipeTags } from '../../components/recipe-tags';
 import { AddRecipeDialogService } from '../../services/add-recipe-dialog.service';

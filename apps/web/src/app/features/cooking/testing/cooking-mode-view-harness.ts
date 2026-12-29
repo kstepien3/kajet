@@ -3,9 +3,10 @@ import { HttpTestingController, provideHttpClientTesting, TestRequest } from '@a
 import { type Provider, provideZonelessChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
-import type { RecipeResponse } from '@kajet/shared-contracts';
 import { BehaviorSubject } from 'rxjs';
 import { type MockInstance, vi } from 'vitest';
+
+import type { RecipeResponse } from '@kajet/shared-contracts';
 
 import { COOKING_SESSION_STORAGE_KEY, serializeCookingSession } from '../cooking-session.record';
 import type { PersistedCookingSession, StepTimerState } from '../cooking-session.types';

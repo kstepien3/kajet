@@ -1,5 +1,6 @@
 import { NgOptimizedImage } from '@angular/common';
 import { Component, computed, input, signal } from '@angular/core';
+
 import { ZenIcon } from '@ui/icon';
 import { UtensilsCrossedIcon } from '@ui/icon/icons';
 

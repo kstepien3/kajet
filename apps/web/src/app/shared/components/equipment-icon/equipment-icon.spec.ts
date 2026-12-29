@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService } from '@jsverse/transloco';
+
 import { type EquipmentType, EquipmentTypeSchema } from '@kajet/shared-contracts';
 
 import { EquipmentIcon } from './equipment-icon';

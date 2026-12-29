@@ -1,6 +1,7 @@
 import { Component, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
+
 import { ZenButton } from '@ui/button';
 import { ZenIcon } from '@ui/icon';
 import { BellRingIcon, XIcon } from '@ui/icon/icons';

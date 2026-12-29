@@ -1,6 +1,7 @@
+import { Injectable, NotFoundException } from '@nestjs/common';
+
 import { PrismaService } from '@core/index';
 import type { CreatePersonalProductInput, ProductQuery, ProductResponse } from '@kajet/shared-contracts';
-import { Injectable, NotFoundException } from '@nestjs/common';
 
 import { Prisma, ProductSource } from '../../generated/prisma/client';
 import {

@@ -3,7 +3,6 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
-import { ZenToastService } from '@ui/toast';
 import { firstValueFrom } from 'rxjs';
 import { vi } from 'vitest';
 
@@ -15,6 +14,7 @@ import type { PersistedCookingSession, StepTimerState } from '@/features/cooking
 import { runningTimer } from '@/features/cooking/testing/cooking-mode-view-harness';
 import { storedSession } from '@/features/cooking/testing/cooking-session.fixture';
 import { createMockCookingRecipe, MOCK_COOKING_RECIPE_ID } from '@/features/cooking/testing/mock-cooking-recipe';
+import { ZenToastService } from '@ui/toast';
 
 import KajetShell from './kajet-shell';
 

@@ -1,6 +1,7 @@
 import { Component, computed, inject, input, output, viewChildren } from '@angular/core';
 import { type FieldTree, FormField } from '@angular/forms/signals';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+
 import type { StepMentionIngredientInput } from '@kajet/nutrition-engine';
 import { errorsWhenDirtyOrTouched } from '@shared/forms';
 import { ZenAlert } from '@ui/alert';

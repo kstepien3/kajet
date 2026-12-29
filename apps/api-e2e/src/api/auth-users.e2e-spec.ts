@@ -1,13 +1,14 @@
 import { randomUUID } from 'node:crypto';
 
-import { AppModule } from '@api/app.module';
-import { buildSwaggerDocument, HttpExceptionFilter, PrismaService, SESSION_COOKIE_NAME } from '@core/index';
-import { AuthSessionSchema } from '@kajet/shared-contracts';
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import cookieParser from 'cookie-parser';
 import request from 'supertest';
 import type { App } from 'supertest/types';
+
+import { AppModule } from '@api/app.module';
+import { buildSwaggerDocument, HttpExceptionFilter, PrismaService, SESSION_COOKIE_NAME } from '@core/index';
+import { AuthSessionSchema } from '@kajet/shared-contracts';
 
 describe('Auth & Users endpoints (E2E)', () => {
   async function setup() {

@@ -1,3 +1,5 @@
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+
 import { PrismaService } from '@core/index';
 import {
   buildSuggestedDayPlan,
@@ -22,7 +24,6 @@ import {
   type SuggestDayResponse,
   UnitConversionsSchema,
 } from '@kajet/shared-contracts';
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 
 import { AppMode, EatUnit, Prisma } from '../../generated/prisma/client';
 import { CONTRACT_TO_MEAL_SLOT, MEAL_SLOT_TO_CONTRACT } from '../recipes/recipe.mapper';

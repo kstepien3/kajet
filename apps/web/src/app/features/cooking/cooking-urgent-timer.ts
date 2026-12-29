@@ -1,10 +1,10 @@
 import type { RecipeMicroStep, RecipeResponse } from '@kajet/shared-contracts';
 
-import { CookingPaths } from './cooking.paths';
 import type { StepTimerState } from './cooking-session.types';
 import { distinctStepLabel, resolveStepDisplayLabel } from './cooking-step-label';
 import { stepOrderIndex } from './cooking-step-order';
 import { formatTimerCountdown } from './cooking-timer';
+import { CookingPaths } from './cooking.paths';
 
 /** The Active Cooking Banner's most-urgent Background Timer, ready to render as a chip. */
 export interface UrgentTimerChipView {

@@ -1,6 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import type { HttpResponse } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
+
 import type { RecipeResponse } from '@kajet/shared-contracts';
 
 @Service()

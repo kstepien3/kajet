@@ -1,5 +1,6 @@
 import { booleanAttribute, Component, computed, input, model } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
+
 import type { MealSlot } from '@kajet/shared-contracts';
 import { ZenButton } from '@ui/button';
 import { ZenFormControl } from '@ui/form-control';

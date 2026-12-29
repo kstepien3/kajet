@@ -1,6 +1,7 @@
+import { Injectable, NotFoundException } from '@nestjs/common';
+
 import { PrismaService } from '@core/index';
 import { type UpdateUserPreferencesInput, type UserProfile } from '@kajet/shared-contracts';
-import { Injectable, NotFoundException } from '@nestjs/common';
 
 import { Prisma } from '../../generated/prisma/client';
 import {

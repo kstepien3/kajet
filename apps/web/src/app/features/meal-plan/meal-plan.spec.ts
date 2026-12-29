@@ -2,12 +2,12 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
-import type { UserProfile } from '@kajet/shared-contracts';
 import { firstValueFrom } from 'rxjs';
 import { vi } from 'vitest';
 
 import { AuthStore, createMockUserProfile } from '@/core';
 import { createMockRecipe } from '@/features/recipes/testing/mock-recipe';
+import type { UserProfile } from '@kajet/shared-contracts';
 
 import MealPlanView from './meal-plan';
 import { addDays, isoWeekStartString, toLocalDateString, weekDateStrings } from './models/meal-plan-date';

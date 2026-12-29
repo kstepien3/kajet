@@ -1,8 +1,9 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
+import type { Observable } from 'rxjs';
+
 import { environment } from '@env/environment';
 import type { AuthSession, LoginInput, LogoutResponse, RegisterInput, UserProfile } from '@kajet/shared-contracts';
-import type { Observable } from 'rxjs';
 
 @Service()
 export class AuthApiService {

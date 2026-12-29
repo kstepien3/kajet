@@ -1,6 +1,9 @@
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslocoPipe } from '@jsverse/transloco';
+
+import { AuthStore } from '@/core/auth';
+import { RecipesApiService } from '@/features/recipes';
 import type { MealSlot, RecipeResponse } from '@kajet/shared-contracts';
 import { RecipePhoto } from '@shared/components';
 import { ShortDurationPipe } from '@shared/pipes';
@@ -10,9 +13,6 @@ import { ZenIcon } from '@ui/icon';
 import { ClockIcon, PlusIcon, SearchIcon } from '@ui/icon/icons';
 import { ZenInput } from '@ui/input';
 import { ZenSegmented, ZenSegmentedItem } from '@ui/segmented';
-
-import { AuthStore } from '@/core/auth';
-import { RecipesApiService } from '@/features/recipes';
 
 import { CompoundMealBuilderDialogService } from '../../services/compound-meal-builder-dialog.service';
 import { MealPlanStore } from '../../store/meal-plan.store';

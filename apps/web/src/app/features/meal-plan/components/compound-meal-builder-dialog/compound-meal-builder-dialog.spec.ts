@@ -1,10 +1,10 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { ZEN_DIALOG_REF, ZenDialogRef } from '@ui/dialog';
 import { vi } from 'vitest';
 
 import { createMockRecipe } from '@/features/recipes/testing/mock-recipe';
+import { ZEN_DIALOG_REF, ZenDialogRef } from '@ui/dialog';
 
 import type { CompoundMealBuilderData } from '../../models/compound-meal.types';
 import { MealPlanStore } from '../../store/meal-plan.store';

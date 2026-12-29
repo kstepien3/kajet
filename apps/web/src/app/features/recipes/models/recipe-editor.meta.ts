@@ -1,4 +1,5 @@
 import { marker } from '@jsverse/transloco-keys-manager/marker';
+
 import {
   type EquipmentType,
   EquipmentTypeSchema,

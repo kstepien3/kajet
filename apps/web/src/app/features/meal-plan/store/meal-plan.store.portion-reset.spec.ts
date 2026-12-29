@@ -1,9 +1,10 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { vi } from 'vitest';
+
 import type { MealPlanEntryResponse } from '@kajet/shared-contracts';
 import { ZenToastService } from '@ui/toast';
-import { vi } from 'vitest';
 
 import { createMockMealPlanEntry } from '../testing/mock-meal-plan-entry';
 import { MealPlanStore } from './meal-plan.store';

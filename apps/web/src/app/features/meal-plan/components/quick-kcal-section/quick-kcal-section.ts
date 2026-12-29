@@ -2,6 +2,7 @@ import { Component, computed, DestroyRef, effect, inject, input, output, signal,
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { type FieldTree, form, FormField, FormRoot, submit } from '@angular/forms/signals';
 import { TranslocoPipe } from '@jsverse/transloco';
+
 import type { MealSlot, ProductResponse } from '@kajet/shared-contracts';
 import { MealSlotSchema } from '@kajet/shared-contracts';
 import { createMeasureFormatter, injectActiveLocale, MEAL_SLOT_OPTIONS } from '@shared/components';

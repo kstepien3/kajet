@@ -1,6 +1,7 @@
 import type { Locator } from '@playwright/test';
 
 import { expect, test } from './helpers/e2e-fixtures';
+import { isoWeekStartString, shiftWeekString, todayLocalString } from './helpers/meal-plan-dates';
 import {
   createMealPlanEntry,
   createPlannerRecipe,
@@ -8,7 +9,6 @@ import {
   startInMacroMode,
 } from './helpers/meal-plan.api';
 import { MealPlanPage } from './helpers/meal-plan.page';
-import { isoWeekStartString, shiftWeekString, todayLocalString } from './helpers/meal-plan-dates';
 
 test.describe('Parents Test: touch targets & suggestion control guards', () => {
   test('should keep the key planner controls at least 40px tall', async ({ page, signedInMember }) => {

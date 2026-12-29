@@ -1,6 +1,7 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { marker } from '@jsverse/transloco-keys-manager/marker';
+
 import { calculateDailyMacros } from '@kajet/nutrition-engine';
 import type { MealPlanEntryResponse } from '@kajet/shared-contracts';
 import { createMeasureFormatter, injectActiveLocale } from '@shared/components';

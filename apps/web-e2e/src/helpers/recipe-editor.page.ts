@@ -1,5 +1,6 @@
-import type { EquipmentType, MealSlot } from '@kajet/shared-contracts';
 import type { Locator, Page } from '@playwright/test';
+
+import type { EquipmentType, MealSlot } from '@kajet/shared-contracts';
 
 export class RecipeEditorPage {
   readonly pageHeading: Locator;

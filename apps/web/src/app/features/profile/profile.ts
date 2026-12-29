@@ -1,6 +1,10 @@
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { form, FormRoot, hidden } from '@angular/forms/signals';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+
+import { AuthStore } from '@/core/auth';
+import { type Theme, ThemeService } from '@/core/theme';
+import { AppLanguage } from '@/core/translations';
 import {
   type UpdateUserPreferencesInput,
   UserPreferencesFieldsSchema,
@@ -18,10 +22,6 @@ import { ZenPageHeader } from '@ui/page-header';
 import { ZenSegmented, ZenSegmentedItem } from '@ui/segmented';
 import { ZenSwitch } from '@ui/switch';
 import { ZenToastService } from '@ui/toast';
-
-import { AuthStore } from '@/core/auth';
-import { type Theme, ThemeService } from '@/core/theme';
-import { AppLanguage } from '@/core/translations';
 
 import { ProfileIdentitySection } from './components/profile-identity-section/profile-identity-section';
 import { ProfileMacroGoalsSection } from './components/profile-macro-goals-section/profile-macro-goals-section';

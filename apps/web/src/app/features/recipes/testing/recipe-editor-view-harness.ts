@@ -2,11 +2,11 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
-import type { RecipeResponse, UserProfile } from '@kajet/shared-contracts';
 import { BehaviorSubject, firstValueFrom } from 'rxjs';
 import { type MockInstance, vi } from 'vitest';
 
 import { AuthStore, createMockUserProfile } from '@/core';
+import type { RecipeResponse, UserProfile } from '@kajet/shared-contracts';
 
 import RecipeEditorView from '../views/recipe-editor/recipe-editor';
 import { createMockOriginalRecipe, createMockRecipe } from './mock-recipe';

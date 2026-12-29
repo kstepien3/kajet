@@ -2,6 +2,10 @@ import { Component, computed, DestroyRef, effect, inject, signal, untracked } fr
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { firstValueFrom, map } from 'rxjs';
+
+import { AuthStore } from '@/core/auth';
+import { AudioCueService, CookingPaths, CookingSessionStorageService, CookingSessionStore } from '@/features/cooking';
 import {
   formatConvertedEatAmount,
   parseStepTextSegments,
@@ -40,10 +44,6 @@ import {
 } from '@ui/icon/icons';
 import { ZenSelect } from '@ui/select';
 import { ZenToastService } from '@ui/toast';
-import { firstValueFrom, map } from 'rxjs';
-
-import { AuthStore } from '@/core/auth';
-import { AudioCueService, CookingPaths, CookingSessionStorageService, CookingSessionStore } from '@/features/cooking';
 
 import { DeleteRecipeConfirmDialog } from '../../components/delete-recipe-confirm-dialog/delete-recipe-confirm-dialog';
 import { RecipeAttributionCard } from '../../components/recipe-attribution-card/recipe-attribution-card';

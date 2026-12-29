@@ -1,7 +1,7 @@
-import type { RecipeResponse } from '@kajet/shared-contracts';
 import { catchError, map, type Observable, of, tap } from 'rxjs';
 
 import type { RecipesApiService } from '@/features/recipes';
+import type { RecipeResponse } from '@kajet/shared-contracts';
 
 /**
  * Builds the store's `saveFamilyNote` action for its `withMethods` context: PATCHes the trimmed

@@ -1,4 +1,5 @@
 import { booleanAttribute, Component, computed, input } from '@angular/core';
+
 import type { MealSlot } from '@kajet/shared-contracts';
 
 import { resolveDisplayMealSlots } from '../meal-slot.meta';

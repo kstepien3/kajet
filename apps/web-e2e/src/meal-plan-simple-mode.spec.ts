@@ -1,4 +1,5 @@
 import { expect, test } from './helpers/e2e-fixtures';
+import { todayLocalString } from './helpers/meal-plan-dates';
 import {
   createMealPlanEntry,
   createPlannerRecipe,
@@ -6,7 +7,6 @@ import {
   startInMacroMode,
 } from './helpers/meal-plan.api';
 import { MealPlanPage } from './helpers/meal-plan.page';
-import { todayLocalString } from './helpers/meal-plan-dates';
 
 test.describe('Simple Mode (Parents Test) hides all macro surfaces', () => {
   test('should hide MacroFooter, Eat Portions and Quick Kcal while keeping Cook Portions and gram amounts', async ({

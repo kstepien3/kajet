@@ -4,6 +4,9 @@ import { form, FormField, FormRoot, hidden, submit, validate } from '@angular/fo
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { marker } from '@jsverse/transloco-keys-manager/marker';
+import { map } from 'rxjs';
+
+import { AuthStore } from '@/core/auth';
 import {
   extractMentionedIngredientIds,
   type StepMentionIngredientInput,
@@ -21,9 +24,6 @@ import { ZenInput } from '@ui/input';
 import { ZenPageHeader } from '@ui/page-header';
 import { ZenTextarea } from '@ui/textarea';
 import { ZenToastService } from '@ui/toast';
-import { map } from 'rxjs';
-
-import { AuthStore } from '@/core/auth';
 
 import { EditorAttributionSection } from '../../components/editor-attribution-section/editor-attribution-section';
 import { EditorIngredientsSection } from '../../components/editor-ingredients-section/editor-ingredients-section';

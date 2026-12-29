@@ -1,5 +1,6 @@
-import type { CreateMealPlanEntryInput } from '@kajet/shared-contracts';
 import { BadRequestException } from '@nestjs/common';
+
+import type { CreateMealPlanEntryInput } from '@kajet/shared-contracts';
 
 import { IngredientUnit, MealSlot, ProductSource, SupermarketAisle } from '../../generated/prisma/client';
 import { MealPlansService } from './meal-plans.service';

@@ -1,5 +1,3 @@
-import { SESSION_COOKIE_NAME, UNAUTHORIZED_RESPONSE_DESCRIPTION } from '@core/index';
-import { type AuthenticatedUser, CurrentUser, JwtAuthGuard } from '@modules/auth';
 import {
   Body,
   Controller,
@@ -19,6 +17,9 @@ import {
 import { ApiBearerAuth, ApiCookieAuth, ApiOperation, ApiProduces, ApiResponse, ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
 import { ZodResponse } from 'nestjs-zod';
+
+import { SESSION_COOKIE_NAME, UNAUTHORIZED_RESPONSE_DESCRIPTION } from '@core/index';
+import { type AuthenticatedUser, CurrentUser, JwtAuthGuard } from '@modules/auth';
 
 import { CreateRecipeDto } from './dto/create-recipe.dto';
 import { RecipeListQueryDto } from './dto/recipe-list-query.dto';

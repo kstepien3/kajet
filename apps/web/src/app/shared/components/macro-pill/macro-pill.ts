@@ -1,5 +1,6 @@
 import { booleanAttribute, Component, computed, input } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
+
 import { calculateRecipeMealMacros } from '@kajet/nutrition-engine';
 import type { MacroProfile } from '@kajet/shared-contracts';
 

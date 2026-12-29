@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService } from '@jsverse/transloco';
+
 import type { MealSlot } from '@kajet/shared-contracts';
 
 import { MealSlotBadge } from './meal-slot-badge';

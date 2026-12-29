@@ -1,4 +1,5 @@
 import { Pipe, type PipeTransform } from '@angular/core';
+
 import { deriveInitials } from '@kajet/shared-contracts';
 
 @Pipe({ name: 'initials' })

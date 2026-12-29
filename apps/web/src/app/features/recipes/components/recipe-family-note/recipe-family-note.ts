@@ -1,5 +1,6 @@
 import { Component, input } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
+
 import { ZenIcon } from '@ui/icon';
 import { StickyNoteIcon } from '@ui/icon/icons';
 

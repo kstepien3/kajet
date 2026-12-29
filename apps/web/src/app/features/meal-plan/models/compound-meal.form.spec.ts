@@ -1,6 +1,5 @@
-import type { CompoundMealComponent, ProductResponse } from '@kajet/shared-contracts';
-
 import { createMockRecipe } from '@/features/recipes/testing/mock-recipe';
+import type { CompoundMealComponent, ProductResponse } from '@kajet/shared-contracts';
 
 import { createMockCompoundEntry } from '../testing/mock-meal-plan-entry';
 import {

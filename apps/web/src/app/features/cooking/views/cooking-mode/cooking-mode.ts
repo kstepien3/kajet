@@ -2,6 +2,10 @@ import { Component, computed, DestroyRef, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { map } from 'rxjs';
+
+import { NavigationHistoryService } from '@/core';
+import { toStepMentionIngredients, UNIT_LABEL_KEYS } from '@/features/recipes';
 import { parseStepTextSegments, type StepMentionIngredientInput, type StepTextSegment } from '@kajet/nutrition-engine';
 import type { RecipeMicroStep } from '@kajet/shared-contracts';
 import { ZenAlert } from '@ui/alert';
@@ -22,10 +26,6 @@ import {
   ZapIcon,
 } from '@ui/icon/icons';
 import { ZenToastService } from '@ui/toast';
-import { map } from 'rxjs';
-
-import { NavigationHistoryService } from '@/core';
-import { toStepMentionIngredients, UNIT_LABEL_KEYS } from '@/features/recipes';
 
 import { AllStepsDialog } from '../../components/all-steps-dialog/all-steps-dialog';
 import { CookingNotesDialog } from '../../components/cooking-notes-dialog/cooking-notes-dialog';
@@ -36,6 +36,7 @@ import type { StepDependencyGate } from '../../cooking-session.types';
 import { distinctStepLabel, distinctStepLabelFor, resolveStepDisplayLabel } from '../../cooking-step-label';
 import { WakeLockService } from '../../services/wake-lock.service';
 import { CookingSessionStore } from '../../store/cooking-session.store';
+import { confirmDependencyAdvance, confirmDiscardCookingSession } from './cooking-mode-dialogs';
 import type {
   DependencyBannerView,
   SheetStepView,
@@ -51,7 +52,6 @@ import {
   buildTimerPillViews,
   DEPENDENCY_BANNER_KEYS,
 } from './cooking-mode.view-model';
-import { confirmDependencyAdvance, confirmDiscardCookingSession } from './cooking-mode-dialogs';
 import { CookingSessionLauncher } from './cooking-session-launcher';
 
 /**

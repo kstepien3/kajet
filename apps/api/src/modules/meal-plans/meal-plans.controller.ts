@@ -1,5 +1,3 @@
-import { SESSION_COOKIE_NAME, UNAUTHORIZED_RESPONSE_DESCRIPTION } from '@core/index';
-import { type AuthenticatedUser, CurrentUser, JwtAuthGuard } from '@modules/auth';
 import {
   Body,
   Controller,
@@ -17,6 +15,9 @@ import {
 import { ApiBearerAuth, ApiCookieAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { ZodResponse } from 'nestjs-zod';
 
+import { SESSION_COOKIE_NAME, UNAUTHORIZED_RESPONSE_DESCRIPTION } from '@core/index';
+import { type AuthenticatedUser, CurrentUser, JwtAuthGuard } from '@modules/auth';
+
 import { ApplySuggestedDayDto } from './dto/apply-suggested-day.dto';
 import { CreateMealPlanEntryDto } from './dto/create-meal-plan-entry.dto';
 import { LighterSwapQueryDto } from './dto/lighter-swap-query.dto';
@@ -29,8 +30,8 @@ import { SlotSuggestionResponseDto } from './dto/slot-suggestion-response.dto';
 import { SuggestDayRequestDto } from './dto/suggest-day-request.dto';
 import { SuggestDayResponseDto } from './dto/suggest-day-response.dto';
 import { UpdateMealPlanEntryDto } from './dto/update-meal-plan-entry.dto';
-import { MealPlansService } from './meal-plans.service';
 import { MealPlansSuggestionsService } from './meal-plans-suggestions.service';
+import { MealPlansService } from './meal-plans.service';
 
 @ApiTags('meal-plans')
 @ApiBearerAuth('user-jwt')

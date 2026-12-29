@@ -1,8 +1,9 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import type { ProductResponse } from '@kajet/shared-contracts';
 import { vi } from 'vitest';
+
+import type { ProductResponse } from '@kajet/shared-contracts';
 
 import { createMockMealPlanEntry } from '../../testing/mock-meal-plan-entry';
 import { QuickKcalSection } from './quick-kcal-section';

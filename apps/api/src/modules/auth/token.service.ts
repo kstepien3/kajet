@@ -1,6 +1,7 @@
-import { type EnvConfig, parseJwtExpiresInSeconds, resolveJwtSecret } from '@core/index';
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+
+import { type EnvConfig, parseJwtExpiresInSeconds, resolveJwtSecret } from '@core/index';
 
 import { type JwtClaimsInput, type JwtPayload, signJwt, verifyJwt } from './utils/jwt.utils';
 

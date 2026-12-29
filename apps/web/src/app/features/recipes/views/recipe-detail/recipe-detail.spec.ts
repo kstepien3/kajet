@@ -3,12 +3,12 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
 import { TranslocoService } from '@jsverse/transloco';
-import type { RecipeResponse, UserProfile } from '@kajet/shared-contracts';
-import { ZenToastService } from '@ui/toast';
 import { BehaviorSubject, firstValueFrom } from 'rxjs';
 import { vi } from 'vitest';
 
 import { AuthStore, createMockUserProfile } from '@/core';
+import type { RecipeResponse, UserProfile } from '@kajet/shared-contracts';
+import { ZenToastService } from '@ui/toast';
 
 import { RecipesStore } from '../../store/recipes.store';
 import { createMockOriginalRecipe, createMockRecipe } from '../../testing/mock-recipe';

@@ -1,6 +1,8 @@
 import type { Locator } from '@playwright/test';
 
 import { expect, test } from './helpers/e2e-fixtures';
+import { todayLocalString } from './helpers/meal-plan-dates';
+import { MealPlanSuggestionsPage } from './helpers/meal-plan-suggestions.page';
 import {
   createMealPlanEntry,
   createPlannerRecipe,
@@ -9,8 +11,6 @@ import {
   startInMacroMode,
 } from './helpers/meal-plan.api';
 import { MealPlanPage } from './helpers/meal-plan.page';
-import { todayLocalString } from './helpers/meal-plan-dates';
-import { MealPlanSuggestionsPage } from './helpers/meal-plan-suggestions.page';
 import { ShellPage } from './helpers/shell.page';
 
 async function expectTouchTargetAtLeast(locator: Locator, name: string): Promise<void> {

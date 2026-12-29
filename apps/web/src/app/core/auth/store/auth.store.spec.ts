@@ -4,11 +4,11 @@ import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { TranslocoService } from '@jsverse/transloco';
-import type { UserProfile } from '@kajet/shared-contracts';
 import { firstValueFrom } from 'rxjs';
 import { vi } from 'vitest';
 
 import { createMockUserProfile } from '@/core';
+import type { UserProfile } from '@kajet/shared-contracts';
 
 import { AuthStore } from './auth.store';
 

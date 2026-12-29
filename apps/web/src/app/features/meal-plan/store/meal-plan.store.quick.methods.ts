@@ -1,5 +1,6 @@
 import type { TranslocoService } from '@jsverse/transloco';
 import { marker } from '@jsverse/transloco-keys-manager/marker';
+
 import type {
   CreateMealPlanEntryInput,
   MacroProfile,

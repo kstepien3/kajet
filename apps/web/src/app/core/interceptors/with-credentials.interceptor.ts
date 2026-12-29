@@ -1,11 +1,11 @@
 import { HttpErrorResponse, type HttpInterceptorFn, HttpStatusCode } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { environment } from '@env/environment';
 import { catchError, throwError } from 'rxjs';
 
 import { AuthStore, RETURN_URL } from '@/core/auth';
 import { AuthPaths } from '@/features/auth/auth.paths';
+import { environment } from '@env/environment';
 
 const AUTH_SESSION_BYPASS_PATHS = [
   `auth/${AuthPaths.LOGIN}`,

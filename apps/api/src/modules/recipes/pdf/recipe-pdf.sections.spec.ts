@@ -1,7 +1,8 @@
 import { join } from 'node:path';
 
-import type { RecipeResponse } from '@kajet/shared-contracts';
 import PDFDocument from 'pdfkit';
+
+import type { RecipeResponse } from '@kajet/shared-contracts';
 
 import { getPdfLabels } from './recipe-pdf.i18n';
 import { drawAttributionFooter, drawStepsSection } from './recipe-pdf.sections';

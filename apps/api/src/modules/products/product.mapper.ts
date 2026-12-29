@@ -1,7 +1,7 @@
 import type {
   IngredientUnit as ContractIngredientUnit,
-  ProductResponse,
   SupermarketAisle as ContractSupermarketAisle,
+  ProductResponse,
 } from '@kajet/shared-contracts';
 
 import { IngredientUnit, Prisma, SupermarketAisle } from '../../generated/prisma/client';

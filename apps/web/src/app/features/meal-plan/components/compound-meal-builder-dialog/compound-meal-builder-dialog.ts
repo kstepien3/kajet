@@ -2,6 +2,8 @@ import { Component, computed, effect, inject, input, signal } from '@angular/cor
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { type FieldTree, form, FormField, FormRoot, submit } from '@angular/forms/signals';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+
+import { AISLE_LABEL_KEYS, RecipesApiService, SUPERMARKET_AISLES } from '@/features/recipes';
 import { type ProductResponse, type RecipeResponse } from '@kajet/shared-contracts';
 import { applyZodSchema, errorsWhenDirtyOrTouched } from '@shared/forms';
 import { ZenAlert } from '@ui/alert';
@@ -12,8 +14,6 @@ import { PlusIcon, Trash2Icon } from '@ui/icon/icons';
 import { ZenInput } from '@ui/input';
 import { ZenSegmented, ZenSegmentedItem } from '@ui/segmented';
 import { ZenSelect } from '@ui/select';
-
-import { AISLE_LABEL_KEYS, RecipesApiService, SUPERMARKET_AISLES } from '@/features/recipes';
 
 import {
   applyProductToRow,

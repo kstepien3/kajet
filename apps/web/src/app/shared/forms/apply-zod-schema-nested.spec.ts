@@ -1,8 +1,9 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { form, FormField, MAX_LENGTH, MIN_LENGTH, MIN_NUMBER, REQUIRED } from '@angular/forms/signals';
-import { ZenInput } from '@ui/input';
 import { z } from 'zod';
+
+import { ZenInput } from '@ui/input';
 
 import { applyZodSchema } from './apply-zod-schema';
 

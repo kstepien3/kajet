@@ -1,10 +1,10 @@
 import { computed, inject } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
-import type { MealPlanEntryResponse, MealSlot } from '@kajet/shared-contracts';
 import { patchState, signalStore, withComputed, withHooks, withMethods, withState } from '@ngrx/signals';
-import { ZenToastService } from '@ui/toast';
 
 import { signalStoreDevtools } from '@/core/devtools';
+import type { MealPlanEntryResponse, MealSlot } from '@kajet/shared-contracts';
+import { ZenToastService } from '@ui/toast';
 
 import { MealPlansApiService } from '../services/meal-plans-api.service';
 import { createMealPlanMethods } from './meal-plan.store.methods';

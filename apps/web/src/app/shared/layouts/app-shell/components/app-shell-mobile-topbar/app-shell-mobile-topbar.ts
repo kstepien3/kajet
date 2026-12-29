@@ -1,6 +1,7 @@
 import { Component, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
+
 import { KajetBrandLogo } from '@shared/components/brand-logo';
 
 import { MacroModeToggle } from '../macro-mode-toggle/macro-mode-toggle';

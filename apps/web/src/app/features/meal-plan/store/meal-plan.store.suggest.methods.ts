@@ -1,10 +1,11 @@
 import type { TranslocoService } from '@jsverse/transloco';
 import { marker } from '@jsverse/transloco-keys-manager/marker';
-import type { MealPlanEntryResponse } from '@kajet/shared-contracts';
 import { tapResponse } from '@ngrx/operators';
 import { type RxMethod, rxMethod } from '@ngrx/signals/rxjs-interop';
-import type { ZenToastService } from '@ui/toast';
 import { concatMap, pipe } from 'rxjs';
+
+import type { MealPlanEntryResponse } from '@kajet/shared-contracts';
+import type { ZenToastService } from '@ui/toast';
 
 import { isoWeekStartString } from '../models/meal-plan-date';
 import type { MealPlansApiService } from '../services/meal-plans-api.service';

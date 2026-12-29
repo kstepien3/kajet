@@ -1,6 +1,9 @@
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { marker } from '@jsverse/transloco-keys-manager/marker';
+
+import { AuthStore } from '@/core/auth';
+import { RecipesApiService } from '@/features/recipes';
 import type {
   LighterSwapResponse,
   MealPlanEntryResponse,
@@ -14,9 +17,6 @@ import { ZEN_DIALOG_REF, type ZenDialogRef } from '@ui/dialog';
 import { ZenIcon } from '@ui/icon';
 import { RefreshCwIcon } from '@ui/icon/icons';
 import { ZenToastService } from '@ui/toast';
-
-import { AuthStore } from '@/core/auth';
-import { RecipesApiService } from '@/features/recipes';
 
 import { MealPlansApiService } from '../../services/meal-plans-api.service';
 import { MealPlanStore } from '../../store/meal-plan.store';

@@ -1,5 +1,6 @@
 import type { TranslocoService } from '@jsverse/transloco';
 import { marker } from '@jsverse/transloco-keys-manager/marker';
+
 import type { EatUnitLabels, UnitConversionTable } from '@kajet/nutrition-engine';
 import { availableEatUnits } from '@kajet/nutrition-engine';
 import type { EatUnit } from '@kajet/shared-contracts';

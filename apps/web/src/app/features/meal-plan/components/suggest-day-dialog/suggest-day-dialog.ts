@@ -1,6 +1,8 @@
 import { Component, computed, effect, type EffectCleanupRegisterFn, inject, input, signal } from '@angular/core';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { marker } from '@jsverse/transloco-keys-manager/marker';
+
+import { AuthStore } from '@/core/auth';
 import type { MacroProfile, SuggestDayMode, SuggestDayResponse, SuggestedDayPick } from '@kajet/shared-contracts';
 import {
   createMeasureFormatter,
@@ -17,8 +19,6 @@ import { ZenIcon } from '@ui/icon';
 import { ClockIcon, RefreshCwIcon } from '@ui/icon/icons';
 import { ZenLoading } from '@ui/loading';
 import { ZenSegmented, ZenSegmentedItem } from '@ui/segmented';
-
-import { AuthStore } from '@/core/auth';
 
 import { MealPlansApiService } from '../../services/meal-plans-api.service';
 import { MealPlanStore } from '../../store/meal-plan.store';

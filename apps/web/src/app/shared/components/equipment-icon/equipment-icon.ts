@@ -1,6 +1,7 @@
 import { booleanAttribute, Component, computed, inject, input } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import { marker } from '@jsverse/transloco-keys-manager/marker';
+
 import type { EquipmentType } from '@kajet/shared-contracts';
 import { ZenIcon } from '@ui/icon';
 

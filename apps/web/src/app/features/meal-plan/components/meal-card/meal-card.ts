@@ -1,6 +1,8 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+
+import { AudioCueService, CookingPaths } from '@/features/cooking';
 import { convertEatAmount, getDirectEatStep } from '@kajet/nutrition-engine';
 import type { MealPlanEntryResponse, RecipeResponse } from '@kajet/shared-contracts';
 import { EatUnitSchema } from '@kajet/shared-contracts';
@@ -27,8 +29,6 @@ import {
   Trash2Icon,
 } from '@ui/icon/icons';
 import { ZenSelect } from '@ui/select';
-
-import { AudioCueService, CookingPaths } from '@/features/cooking';
 
 import { MealPlanPaths } from '../../meal-plan.paths';
 import { SwapAndSuggestDialogService } from '../../services/swap-and-suggest-dialog.service';

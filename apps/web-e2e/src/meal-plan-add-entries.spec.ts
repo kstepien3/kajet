@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 
 import { expect, test } from './helpers/e2e-fixtures';
+import { isoWeekStartString, todayLocalString } from './helpers/meal-plan-dates';
 import {
   createPersonalProduct,
   createPlannerRecipe,
@@ -11,7 +12,6 @@ import {
   startInMacroMode,
 } from './helpers/meal-plan.api';
 import { MealPlanPage } from './helpers/meal-plan.page';
-import { isoWeekStartString, todayLocalString } from './helpers/meal-plan-dates';
 
 /** Signs the fresh member in, flips them to Macro Mode, and lands on the planner for today. */
 async function gotoPlannerInMacroMode(page: Page): Promise<MealPlanPage> {

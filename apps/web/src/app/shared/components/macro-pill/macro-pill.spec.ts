@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService } from '@jsverse/transloco';
+
 import type { MacroProfile } from '@kajet/shared-contracts';
 
 import { MacroPill } from './macro-pill';

@@ -1,7 +1,8 @@
 import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { ZEN_DIALOG_REF } from '@ui/dialog';
 import { vi } from 'vitest';
+
+import { ZEN_DIALOG_REF } from '@ui/dialog';
 
 import { CookingSessionConfirmDialog, type SessionConfirmColor } from './cooking-session-confirm-dialog';
 

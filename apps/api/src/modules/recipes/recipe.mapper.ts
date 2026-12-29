@@ -1,19 +1,20 @@
+import { z } from 'zod';
+
 import {
   type EquipmentType as ContractEquipmentType,
+  type MealSlot as ContractMealSlot,
+  type RecipeOriginType as ContractRecipeOriginType,
   EquipmentTypeSchema,
   MacroProfileSchema,
-  type MealSlot as ContractMealSlot,
   MealSlotSchema,
   type RecipeIngredient,
   RecipeIngredientSchema,
   type RecipeMicroStep,
   RecipeMicroStepSchema,
-  type RecipeOriginType as ContractRecipeOriginType,
   RecipeOriginTypeSchema,
   type RecipeResponse,
   UnitConversionsSchema,
 } from '@kajet/shared-contracts';
-import { z } from 'zod';
 
 import { EquipmentType, MealSlot, Prisma, RecipeOriginType } from '../../generated/prisma/client';
 

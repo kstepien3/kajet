@@ -1,11 +1,11 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import { ZEN_DIALOG_REF, ZenDialogRef } from '@ui/dialog';
 import { firstValueFrom } from 'rxjs';
 import { vi } from 'vitest';
 
 import { AuthStore, createMockUserProfile } from '@/core';
+import { ZEN_DIALOG_REF, ZenDialogRef } from '@ui/dialog';
 
 import { SUGGEST_DAY_PLAN_DATE, suggestDayResponse } from '../../testing/suggest-day-fixtures';
 import { SuggestDayDialog } from './suggest-day-dialog';

@@ -1,5 +1,6 @@
 import { Component, input, output } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
+
 import { RecipePhoto } from '@shared/components';
 import { ZenIcon } from '@ui/icon';
 import { RefreshCwIcon } from '@ui/icon/icons';

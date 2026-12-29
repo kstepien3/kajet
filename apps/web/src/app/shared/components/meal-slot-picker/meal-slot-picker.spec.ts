@@ -1,6 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { form, FormField, required } from '@angular/forms/signals';
+
 import type { MealSlot } from '@kajet/shared-contracts';
 
 import { MealSlotPicker } from './meal-slot-picker';

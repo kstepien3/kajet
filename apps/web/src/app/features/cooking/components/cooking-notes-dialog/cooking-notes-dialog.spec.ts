@@ -2,10 +2,11 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { vi } from 'vitest';
+
 import type { RecipeResponse } from '@kajet/shared-contracts';
 import { ZEN_DIALOG_REF } from '@ui/dialog';
 import { ZenToastService } from '@ui/toast';
-import { vi } from 'vitest';
 
 import { COOKING_SESSION_STORAGE_KEY } from '../../cooking-session.record';
 import { AudioCueService } from '../../services/audio-cue.service';

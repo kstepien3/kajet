@@ -1,5 +1,6 @@
-import type { CompoundMealComponent } from '@kajet/shared-contracts';
 import { BadRequestException } from '@nestjs/common';
+
+import type { CompoundMealComponent } from '@kajet/shared-contracts';
 
 import { Prisma } from '../../generated/prisma/client';
 import { MealPlansService } from './meal-plans.service';

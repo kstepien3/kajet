@@ -1,6 +1,4 @@
 import { marker } from '@jsverse/transloco-keys-manager/marker';
-import type { ShellNavItem } from '@shared/layouts/app-shell';
-import { BookOpenIcon, CalendarDaysIcon, PlusIcon, ShoppingBasketIcon, UserRoundIcon } from '@ui/icon/icons';
 
 // Paths-only deep imports keep the feature barrels (and their page components)
 // out of the shell's statically-imported graph.
@@ -8,6 +6,8 @@ import { MealPlanPaths } from '@/features/meal-plan/meal-plan.paths';
 import { ProfilePaths } from '@/features/profile/profile.paths';
 import { RecipesPaths } from '@/features/recipes/recipes.paths';
 import { ShoppingListPaths } from '@/features/shopping-list/shopping-list.paths';
+import type { ShellNavItem } from '@shared/layouts/app-shell';
+import { BookOpenIcon, CalendarDaysIcon, PlusIcon, ShoppingBasketIcon, UserRoundIcon } from '@ui/icon/icons';
 
 export const DESKTOP_NAV_ITEMS: readonly ShellNavItem[] = [
   {

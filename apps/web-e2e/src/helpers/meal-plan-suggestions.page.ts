@@ -1,9 +1,10 @@
+import type { Locator, Page } from '@playwright/test';
+
 import {
   type ApplySuggestedDayInput,
   type SuggestDayResponse,
   SuggestDayResponseSchema,
 } from '@kajet/shared-contracts';
-import type { Locator, Page } from '@playwright/test';
 
 import { type MealSlotId, SLOT_ORDER } from './meal-plan.page';
 

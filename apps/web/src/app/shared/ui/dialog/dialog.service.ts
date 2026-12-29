@@ -12,8 +12,8 @@ import {
   type Type,
 } from '@angular/core';
 
-import type { ZenDialogOptions } from './dialog.types';
 import { ZenDialogHost } from './dialog-host';
+import type { ZenDialogOptions } from './dialog.types';
 
 export type { ZenDialogOptions, ZenDialogSize } from './dialog.types';
 

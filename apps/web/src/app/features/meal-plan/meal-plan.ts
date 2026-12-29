@@ -2,6 +2,10 @@ import { Component, computed, effect, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { firstValueFrom } from 'rxjs';
+
+import { AuthStore } from '@/core/auth';
+import { RecipesApiService } from '@/features/recipes';
 import type { MealPlanEntryResponse, MealSlot, RecipeResponse } from '@kajet/shared-contracts';
 import { injectActiveLocale, MEAL_SLOT_OPTIONS } from '@shared/components';
 import { ZenAlert } from '@ui/alert';
@@ -10,10 +14,6 @@ import { ZenButton } from '@ui/button';
 import { ZenIcon } from '@ui/icon';
 import { HistoryIcon, RepeatIcon, SparklesIcon, ZapIcon } from '@ui/icon/icons';
 import { ZenToastService } from '@ui/toast';
-import { firstValueFrom } from 'rxjs';
-
-import { AuthStore } from '@/core/auth';
-import { RecipesApiService } from '@/features/recipes';
 
 import { DayStrip, type DayStripDay } from './components/day-strip/day-strip';
 import { MealSlotSection } from './components/meal-slot-section/meal-slot-section';
