@@ -12,6 +12,7 @@ Open-source family cookbook, step-by-step cooking assistant, weekly meal planner
 - **Frontend feature structure:** Read [`docs/architecture/features.md`](docs/architecture/features.md) before creating features, routes, stores, or i18n keys in `apps/web`.
 - **Backend modules & contracts:** Read [`docs/architecture/api.md`](docs/architecture/api.md) before adding NestJS modules, endpoints, Prisma JSONB writes, or AI import pipelines in `apps/api`.
 - **Issue tracker & triage:** Issues live in GitHub (`kstepien3/kajet` via `gh` CLI); see [`docs/agents/issue-tracker.md`](docs/agents/issue-tracker.md) and [`docs/agents/triage-labels.md`](docs/agents/triage-labels.md).
+- **Human dev setup & commands:** Read [`DEVELOPMENT.md`](DEVELOPMENT.md) before local setup, workspace changes, or quality-gate questions.
 - **Domain doc layout:** Glossary and ADR usage rules live in [`docs/agents/domain.md`](docs/agents/domain.md).
 - **Code review standards:** Read [`CODING_STANDARDS.md`](CODING_STANDARDS.md) during code review.
 
@@ -34,5 +35,5 @@ Open-source family cookbook, step-by-step cooking assistant, weekly meal planner
 
 ## Tooling
 
-- **Sandboxed Nx runs:** Set `NX_DAEMON=false NX_ISOLATE_PLUGINS=false` to avoid plugin-worker socket timeouts; scope unit-only runs to `nx run-many -t test -p web,api,shared-contracts,nutrition-engine` (`pnpm test` includes `api-e2e:test`, which requires PostgreSQL).
+- **Sandboxed Nx runs:** Set `NX_DAEMON=false NX_ISOLATE_PLUGINS=false` to avoid plugin-worker socket timeouts; the unit/e2e command matrix (including the unit-only test scope) lives in [`DEVELOPMENT.md`](DEVELOPMENT.md).
 - **Non-interactive git:** Pass `GIT_TERMINAL_PROMPT=0` on `git` network commands (`fetch`, `push`) so unauthenticated runs fail fast instead of hanging.

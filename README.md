@@ -1,34 +1,93 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/branding/logo-dark.svg">
+    <img src="docs/assets/branding/logo-light.svg" alt="Kajet" width="236">
+  </picture>
+</p>
+
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/kstepien3/kajet" alt="License: AGPL-3.0-only"></a>
+  <a href="https://github.com/kstepien3/kajet/releases"><img src="https://img.shields.io/github/v/release/kstepien3/kajet?sort=semver" alt="Latest release"></a>
+  <a href=".github/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/kstepien3/kajet/ci.yml" alt="CI status"></a>
+  <a href="https://github.com/kstepien3/kajet/discussions"><img src="https://img.shields.io/github/discussions/kstepien3/kajet" alt="GitHub Discussions"></a>
+</p>
+
 # Kajet
 
-**Kajet** (_Polish for a classic paper kitchen notebook_) is an open-source **family cookbook, Thermomix-style step-by-step cooking assistant, flexible weekly meal planner, and smart shared shopping list** with optional calorie/macro tracking.
+<p align="center"><strong>The calm digital kitchen notebook — open-source, self-hosted family cookbook, step-by-step cooking assistant, and weekly meal planner with optional macro tracking.</strong></p>
 
-## Philosophy & Core UX
+<p align="center"><em>Kajet</em> (Polish for the classic paper kitchen notebook) · English · Polski</p>
 
-- **Progressive Disclosure ("The Parents Test"):** `Simple Mode` (default) hides all calories, macros, and progress bars for a calm digital family notebook; `Macro Mode` reveals daily nutrition targets, per-meal macros, and lighter swap suggestions.
-- **Accessibility First:** Mobile-first PWA, `>= 48px` touch targets, explicit text labels alongside icons, zero swipe-only gestures, warm paper-notebook palette (`#FAF8F4` paper, `#FFFFFF` cards, `#C85A32` terracotta, `#3D6B52` sage, `#2B2622` charcoal).
-- **International & Metric-First:** Built for `pl` and `en` from day one, defaulting to metric units (`g`, `ml`, `kcal`).
-- **Private Imported Recipes:** Every recipe tracks `sourceType` (`original` | `imported`); imported recipes stay strictly private to the owner or household and are blocked from public publishing at both schema and database layers.
-- **Open-Core Model:** Self-hosted Docker deployments unlock 100% of core features (including BYOK / local Ollama AI import); Cloud SaaS modules stay isolated.
+<p align="center">
+  <a href="#why-kajet"><b>Why Kajet</b></a> ·
+  <a href="#features"><b>Features</b></a> ·
+  <a href="#self-hosting-with-docker"><b>Self-hosting</b></a> ·
+  <a href="#roadmap"><b>Roadmap</b></a> ·
+  <a href="#documentation--community"><b>Docs</b></a>
+</p>
 
-## Workspace Architecture
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/hero-dark.png">
+    <img src="docs/assets/screenshots/hero-light.png" alt="Kartka z Kajetu — the recipe card with meal-slot badge, needed equipment, portion scaling, and scaled ingredients" width="880">
+  </picture>
+</p>
 
-| Project            | Package / Path                                      | Role                                                                                               |
-| ------------------ | --------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `web`              | `apps/web`                                          | Angular standalone SPA + PWA (Signals, Reactive Forms, `esbuild`, no SSR)                          |
-| `api`              | `apps/api`                                          | NestJS modular monolith (REST, WebSockets, BullMQ, Prisma ORM + `@nestjs/config`)                  |
-| `shared-contracts` | `@kajet/shared-contracts` (`libs/shared-contracts`) | Shared Zod validation schemas & TypeScript DTOs                                                    |
-| `nutrition-engine` | `@kajet/nutrition-engine` (`libs/nutrition-engine`) | Pure TypeScript, zero-dependency portion scaling, unit conversion, and shopping aggregation engine |
+> [!TIP]
+> **Kartka z Kajetu** is Kajet's recipe card: every dish scales by portion in `0.5` steps, shows the equipment you need as icons, keeps a warm family note, and launches straight into Cooking Mode.
 
-Nx module boundaries are enforced in `eslint.config.mjs` using `scope:web`, `scope:api`, `scope:shared`, `type:contracts`, and `type:domain` tags.
+## Why Kajet?
 
-## Self-Hosting with Docker
+Most recipe apps are either loud diet trackers or static cookbook links. Kajet is a self-hosted kitchen notebook for real family cooking — and it stays calm by design:
 
-Kajet ships as a single container (`ghcr.io/kstepien3/kajet`) serving both the NestJS API and the Angular PWA on port `3000`, with PostgreSQL and Redis as companion services.
+- **Progressive disclosure ("The Parents Test").** `Simple Mode` (the default) hides every calorie, macro, and nutrition bar — a quiet paper notebook for the whole family. `Macro Mode` is a one-tap switch that reveals daily nutrition targets, per-meal macros, and Lighter Swap suggestions. No screen ever forces diet math on a cook who did not ask for it.
+- **Accessibility first.** Mobile-first PWA with a `40px` minimum touch-target floor, explicit text labels next to every icon, zero swipe-only gestures, and a warm paper palette rendered with CSS `light-dark()` tokens — light and dark themes come from the system, for free.
+- **Private by design.** Every recipe carries an Origin Type (`original` or `imported`). Imported recipes are permanently private: the rule is enforced in Zod contracts, in the API, and by a PostgreSQL `CHECK` constraint — three layers, no "settings toggle" that can leak them.
+- **Open-core, single container.** One Docker image serves the NestJS API and the Angular PWA. `KAJET_EDITION=self-hosted` unlocks 100% of core features; cloud-only modules live isolated in `apps/api/src/cloud/` and stay empty. A hosted Cloud edition is planned on top of the same codebase, but self-hosting is Kajet's home.
+- **International & metric-first.** `pl` and `en` from day one, metric units (`g`, `ml`, `kcal`) by default.
 
-Create a `compose.yaml` file and a matching `.env` file, then start the stack:
+## Features
+
+Everything below ships on `main` today.
+
+### Thermomix-style Cooking Mode
+
+One Micro-Step per screen, distraction-free, outside the app shell: step-scoped scaled ingredients, Screen Wake Lock, parallel Background Timers that keep ticking in the top bar while you move between steps, and non-blocking Step Dependencies that warn without ever locking you out.
+
+<img src="docs/assets/screenshots/cooking-mode-mobile.png" alt="Cooking Mode on mobile: step 4 of 5 with a running Background Timer pill, step ingredients, and a large countdown" width="300">
+
+### Weekly meal planner
+
+A personal ISO-week planner (Monday–Sunday) with four Meal Slots per day, Dual-Portion controls (Cook Portions scale the batch, Eat Portions scale your plate), Compound Meals with per-component grams, Quick Kcal entries, Eating Out marks, and Repeat Day.
+
+<img src="docs/assets/screenshots/planner-simple.png" alt="Weekly meal planner in Simple Mode: day strip, Breakfast/Dinner/Supper slots, dual-portion steppers, and a Compound Meal card" width="640">
+
+### Simple Mode vs Macro Mode
+
+The same day, two philosophies. Left: Simple Mode, a calm notebook. Right: Macro Mode — per-meal macro pills, personal portions, and the docked MacroFooter with daily targets and a Lighter Swap suggestion when the day runs over.
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/assets/screenshots/planner-simple.png" alt="Meal planner in Simple Mode with no nutrition data visible"></td>
+    <td width="50%"><img src="docs/assets/screenshots/planner-macro.png" alt="The same meal planner in Macro Mode with macro pills and the MacroFooter daily totals"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Simple Mode</b></td>
+    <td align="center"><b>Macro Mode</b></td>
+  </tr>
+</table>
+
+### Cookbook & Kartka z Kajetu
+
+Your cookbook with live search, Meal Slot filters, and tag chips; the recipe card (hero image above) scales portions, converts units, shows equipment icons and attribution, keeps a family note, and exports a clean PDF.
+
+## Self-hosting with Docker
+
+Kajet ships as a single container (`ghcr.io/kstepien3/kajet`) serving the API and the PWA on port `3000`, with PostgreSQL and Redis as companions.
+
+**1. Create a `compose.yaml`:**
 
 ```yaml
-# compose.yaml
 services:
   kajet:
     image: ghcr.io/kstepien3/kajet:latest
@@ -42,7 +101,7 @@ services:
       DATABASE_URL: postgresql://${POSTGRES_USER:-kajet}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-kajet}
       REDIS_URL: redis://redis:6379
       JWT_SECRET_PATH: /app/storage/jwt.secret
-      # Optional: set an explicit secret (min 32 chars) instead of auto-generating JWT_SECRET_PATH
+      # Optional: set an explicit secret (min 32 chars) instead of auto-generating at JWT_SECRET_PATH
       # JWT_SECRET: ${JWT_SECRET}
       # Optional: public origin when served behind a reverse proxy (comma-separated)
       # FRONTEND_URL: https://kajet.example.com
@@ -89,71 +148,61 @@ volumes:
   redis_data:
 ```
 
+**2. Create a matching `.env`:**
+
 ```sh
-# .env
 POSTGRES_USER=kajet
 POSTGRES_PASSWORD=change-me-to-a-strong-password
 POSTGRES_DB=kajet
 PORT=3000
 ```
 
-```sh
-# Start Kajet in the background
-docker compose up -d
-
-# Follow application logs
-docker compose logs -f kajet
-
-# Upgrade to the latest release
-docker compose pull && docker compose up -d
-```
-
-- **Image tags:** Use `:latest` for the latest stable release, `:x.y.z` / `:x.y` to pin a version, or `:edge` for builds from `main`.
-- **JWT secret persistence:** In `self-hosted` mode, leaving `JWT_SECRET` unset auto-generates a secret at `JWT_SECRET_PATH` (`/app/storage/jwt.secret`); keep the `kajet_storage` volume so sessions survive container restarts.
-- **Pre-MVP note:** `apps/api/prisma/migrations/` has not been generated yet. Before deploying to production, the initial `0_init` migration will be included because the container entrypoint runs `prisma migrate deploy` on startup.
-
-## Local Development
-
-### Prerequisites
-
-- Node.js & `pnpm` (`pnpm@10.18.3`)
-- Docker / Docker Compose (`postgres:19-alpine` and `redis:7-alpine`)
-
-### Setup & Run
+**3. Start it:**
 
 ```sh
-# 1. Copy environment variables if needed
-cp -n .env.example .env
-
-# 2. Install dependencies
-pnpm install
-
-# 3. Start PostgreSQL & Redis containers
-pnpm services:up
-
-# 4. Generate Prisma Client and sync schema (pre-MVP; single `0_init` migration before first Docker release)
-pnpm db:generate
-pnpm db:push
-
-# 5. Start API + Web dev servers (with Postgres & Redis)
-pnpm dev
+docker compose up -d          # open http://localhost:3000 and register your account
+docker compose logs -f kajet # follow application logs
+docker compose pull && docker compose up -d   # upgrade to the latest release
 ```
 
-### Common Commands
+> [!IMPORTANT]
+> **Image tags:** `:latest` is the latest stable release, `:x.y.z` / `:x.y` pin a version, and `:edge` tracks `main`.
 
-```sh
-# Run unit tests & lint across workspace
-npx nx run-many -t build,lint,test -p shared-contracts,nutrition-engine,api,web
+- **JWT secret persistence:** in `self-hosted` mode, leaving `JWT_SECRET` unset auto-generates a secret at `JWT_SECRET_PATH` (`/app/storage/jwt.secret`) on first boot. Keep the `kajet_storage` volume so sessions survive container restarts.
+- **Pre-MVP note:** the database schema is created by the initial `0_init` migration, which the container applies on startup (`prisma migrate deploy`, run only when `DATABASE_URL` is set). The migration is generated from the current Prisma schema before the first production Docker release.
 
-# Stop local Docker services
-pnpm services:down
-```
+## Roadmap
 
-## Project Documentation
+Grounded in [`docs/plan/roadmap.md`](docs/plan/roadmap.md) — shipped items first, nothing vaporware.
 
-- [`AGENTS.md`](AGENTS.md) — Agent rules, architectural boundaries, and workflow skill pointers
-- [`CLAUDE.md`](CLAUDE.md) — Claude Code entrypoint importing `AGENTS.md`
-- [`GLOSSARY.md`](GLOSSARY.md) — Canonical domain glossary and avoided synonyms
-- [`docs/adr/`](docs/adr/) — Architecture Decision Records
-- [`docs/releasing.md`](docs/releasing.md) — Automated Trunk-Based release pipeline, AI release notes, and GHCR Docker tags
-- [`LICENSE`](LICENSE) — `AGPL-3.0-only` open-core license
+- [x] Auth, default Household, app shell & The Parents Test (Simple / Macro Mode)
+- [x] Cookbook with Kartka z Kajetu: portion scaling, unit conversion, equipment icons, PDF export
+- [x] Thermomix-style Cooking Mode: Micro-Steps, Background Timers, Step Dependencies, Wake Lock
+- [x] Weekly meal planner: Dual-Portion model, Compound Meals, Quick Kcal, Eating Out, Repeat Day
+- [x] Smart suggestions: Slot Suggestion, Suggest Day, Lighter Swap
+- [ ] Smart Shopping List & Pantry Staples (aisle-grouped, aggregated from the week)
+- [ ] Async AI Import — link / PDF / photo recipes — with BYOK keys or local Ollama
+- [ ] Multi-member households & real-time Shopping List sync
+- [ ] Public cookbook & cross-Household content sharing
+- [ ] External food catalogs (Open Food Facts, USDA) & offline PWA sync queue
+- [ ] Open-Core cloud modules for a future hosted edition
+
+## Tech stack
+
+Angular 22 (zoneless, Signals, Signal Forms, `@ngrx/signals`, Transloco i18n, PWA) on the front; a NestJS 12 modular monolith with Prisma 7 on PostgreSQL 19 and Redis on the back; Zod v4 contracts shared between both; a pure-ESM nutrition engine; all wired in an Nx monorepo with enforced module boundaries. Full architecture tables, local setup, and testing commands live in [`DEVELOPMENT.md`](DEVELOPMENT.md).
+
+## Documentation & community
+
+| Document                                                                                                                   | Audience                          |
+| -------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
+| [`DEVELOPMENT.md`](DEVELOPMENT.md)                                                                                         | Contributors: setup, architecture |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md)                                                                                       | Contributors: workflow & rules    |
+| [`SECURITY.md`](SECURITY.md)                                                                                               | Security policy & hardening       |
+| [`GLOSSARY.md`](GLOSSARY.md)                                                                                               | Canonical domain terms            |
+| [`docs/adr/`](docs/adr/)                                                                                                   | Architecture Decision Records     |
+| [`docs/plan/roadmap.md`](docs/plan/roadmap.md)                                                                             | Product roadmap                   |
+| [`docs/releasing.md`](docs/releasing.md)                                                                                   | Release pipeline                  |
+| [`AGENTS.md`](AGENTS.md) / [`CLAUDE.md`](CLAUDE.md)                                                                        | AI coding-agent rules             |
+| [GitHub Discussions](https://github.com/kstepien3/kajet/discussions) · [Issues](https://github.com/kstepien3/kajet/issues) | Questions & bugs                  |
+
+Kajet is open-source core software under the **AGPL-3.0-only** license — free to self-host, fork, and modify; see [`LICENSE`](LICENSE).

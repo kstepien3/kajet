@@ -1,0 +1,26 @@
+<svg width="236" height="56" viewBox="0 0 236 56" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Kajet">
+  <rect x="6" y="6" width="44" height="44" rx="12" fill="#C85A32" />
+  <path
+    d="M15 20.5C15 19.1193 16.1193 18 17.5 18H25.5C26.8807 18 28 19.1193 28 20.5V37.5C28 36.3954 27.1046 35.5 26 35.5H17.5C16.1193 35.5 15 34.3807 15 33V20.5Z"
+    fill="#FAF8F4"
+  />
+  <path
+    d="M41 20.5C41 19.1193 39.8807 18 38.5 18H30.5C29.1193 18 28 19.1193 28 20.5V37.5C28 36.3954 28.8954 35.5 30 35.5H38.5C39.8807 35.5 41 34.3807 41 33V20.5Z"
+    fill="#FFFFFF"
+  />
+  <path d="M18.5 23H24.5M18.5 27H24.5M18.5 31H22.5" stroke="#D8D0C5" stroke-width="1.6" stroke-linecap="round" />
+  <path d="M31.5 23H37.5M31.5 27H37.5M31.5 31H35.5" stroke="#D8D0C5" stroke-width="1.6" stroke-linecap="round" />
+  <path
+    d="M33.5 15.5C33.5 15.5 38.5 15.5 38.5 20.5C38.5 22.5 36.5 24 34.5 24C32.5 24 31.5 22.5 31.5 20.5C31.5 17.5 33.5 15.5 33.5 15.5Z"
+    fill="#3D6B52"
+  />
+  <text
+    x="62"
+    y="40"
+    font-family="Georgia, 'Times New Roman', 'Palatino Linotype', serif"
+    font-size="30"
+    font-weight="600"
+    letter-spacing="0.5"
+    fill="#2B2622"
+  >Kajet</text>
+</svg>
