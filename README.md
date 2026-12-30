@@ -14,7 +14,9 @@
 
 <p align="center"><strong>The calm digital kitchen notebook — open-source, self-hosted family cookbook, step-by-step cooking assistant, and weekly meal planner with optional macro tracking.</strong></p>
 
-<p align="center"><em>Kajet</em> (Polish for the classic paper kitchen notebook) · English · Polski</p>
+<p align="center"><em>Kajet</em> (Polish for the classic paper kitchen notebook)</p>
+
+<p align="center">Available in English and Polish</p>
 
 <p align="center">
   <a href="#why-kajet"><b>Why Kajet</b></a> ·
