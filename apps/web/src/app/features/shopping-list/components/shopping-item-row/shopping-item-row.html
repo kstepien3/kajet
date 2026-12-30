@@ -16,24 +16,33 @@
           [checked]="item().checked"
           (change)="onCheckChange()"
         />
+        @if (item().checked) {
+          <zen-icon aria-hidden="true" class="check-glyph" [icon]="checkIcon" [size]="14" />
+        }
       </label>
 
-      <span class="item-name">{{ item().name }}</span>
-
-      <span class="quantity-pill" data-testid="item-quantity">{{ formattedQuantity() }}</span>
+      <button
+        class="row-toggle"
+        data-testid="item-row-toggle"
+        type="button"
+        [attr.aria-label]="rowToggleLabel()"
+        (click)="toggleChecked()"
+      >
+        <span class="item-name">{{ item().name }}</span>
+      </button>
 
       @if (item().sources.length > 1) {
         <button
           class="sources-toggle"
           data-testid="item-sources-toggle"
+          shape="square"
           variant="ghost"
           zen-button
           [attr.aria-expanded]="expanded()"
-          [attr.aria-label]="(expanded() ? 'SHOPPING_LIST.HIDE_SOURCES' : 'SHOPPING_LIST.SHOW_SOURCES') | transloco"
+          [attr.aria-label]="sourcesToggleLabel()"
           (click)="toggleExpanded()"
         >
           <zen-icon [icon]="expanded() ? chevronUpIcon : chevronDownIcon" [size]="16" />
-          <span>{{ 'SHOPPING_LIST.SOURCE_COUNT' | transloco: { count: item().sources.length } }}</span>
         </button>
       }
 
@@ -62,6 +71,8 @@
           <zen-icon [icon]="trashIcon" [size]="16" />
         </button>
       }
+
+      <span class="quantity-pill" data-testid="item-quantity">{{ formattedQuantity() }}</span>
     </div>
 
     @if (expanded()) {

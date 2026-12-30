@@ -5,17 +5,39 @@
 }
 
 :host:not(:last-child) {
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid color-mix(in oklch, var(--border) 55%, transparent);
 }
 
 .row-main {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-2) var(--space-4);
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-5);
+}
+
+.row-toggle {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  text-align: start;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
 }
 
 .check-target {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -46,6 +68,16 @@
   }
 }
 
+// Native checkmarks are stripped by appearance:none, so the checked state paints its own glyph.
+.check-glyph {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: var(--sage-foreground);
+  pointer-events: none;
+}
+
 .item-name {
   flex: 1;
   min-width: 0;
@@ -72,8 +104,8 @@
 
 .sources-toggle {
   flex-shrink: 0;
+  min-width: 2.5rem;
   min-height: 2.5rem;
-  font-size: var(--text-2xs);
   color: var(--muted-foreground);
 }
 
@@ -99,7 +131,9 @@
   flex-direction: column;
   gap: var(--space-1);
   margin: 0;
-  padding: 0 var(--space-4) var(--space-2);
+  padding: var(--space-2) var(--space-5) var(--space-3);
+  border-top: 1px solid color-mix(in oklch, var(--border) 55%, transparent);
+  background: var(--background);
   list-style: none;
 }
 

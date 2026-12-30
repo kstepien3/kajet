@@ -158,6 +158,51 @@ describe('ShoppingItemRow', () => {
     httpTesting.verify();
   });
 
+  it('should toggle the check state when tapping the row body away from its controls', async () => {
+    const { fixture, el, httpTesting } = setupShoppingListView({
+      items: [createMockShoppingListItem({ id: MANUAL_ITEM_ID, name: 'Milk', isManual: true, aisle: 'dairy' })],
+    });
+    await fixture.whenStable();
+
+    el.querySelector<HTMLElement>('.row-main .item-name')?.click();
+    await fixture.whenStable();
+
+    const req = httpTesting.expectOne(`/api/shopping-list/items/${MANUAL_ITEM_ID}`);
+    expect(req.request.method).toBe('PATCH');
+    expect(req.request.body).toEqual({ checked: true });
+    req.flush(
+      createMockShoppingListItem({ id: MANUAL_ITEM_ID, name: 'Milk', isManual: true, aisle: 'dairy', checked: true })
+    );
+    await fixture.whenStable();
+
+    expect(el.querySelector('.shopping-item-row.is-checked')).not.toBeNull();
+    httpTesting.verify();
+  });
+
+  it('should expose the merged-source count on the expand toggle accessible name', async () => {
+    const { fixture, el } = setupShoppingListView({
+      items: [
+        createMockShoppingListItem({
+          id: MERGED_ITEM_ID,
+          name: 'Flour',
+          aisle: 'dry_goods',
+          sources: [
+            makeSource({ label: 'Monday dinner' }),
+            makeSource({ kind: 'compound', label: 'Pan Bread', planDate: '2026-12-29' }),
+          ],
+        }),
+      ],
+    });
+    await fixture.whenStable();
+
+    const toggle = el.querySelector<HTMLButtonElement>('[data-testid="item-sources-toggle"]');
+    expect(toggle?.getAttribute('aria-label')).toContain('2 sources');
+
+    toggle?.click();
+    await fixture.whenStable();
+    expect(toggle?.getAttribute('aria-label')).toContain('Hide sources');
+  });
+
   it('should toggle checked optimistically and PATCH the item', async () => {
     const { fixture, el, httpTesting } = setupShoppingListView({
       items: [createMockShoppingListItem({ id: MANUAL_ITEM_ID, name: 'Milk', aisle: 'dairy' })],

@@ -15,7 +15,10 @@
   <p class="page-summary" data-testid="shopping-list-summary">
     <span>{{ rangeLabel() }}</span>
     <span>{{ 'SHOPPING_LIST.PLANNED_MEALS' | transloco: { count: store.plannedMealsCount() } }}</span>
-    <span>{{ 'SHOPPING_LIST.TO_BUY' | transloco: { count: store.toBuyCount() } }}</span>
+    <span>
+      {{ 'SHOPPING_LIST.TO_BUY_LABEL' | transloco }}
+      <strong class="to-buy-count" data-testid="shopping-list-to-buy-count">{{ store.toBuyCount() }}</strong>
+    </span>
   </p>
 
   <app-week-navigator
@@ -26,6 +29,10 @@
   />
 
   <app-day-strip mode="multi" [days]="dayStripDays()" (dayToggled)="store.toggleDate($event)" />
+
+  <section class="add-item-card">
+    <app-manual-item-form (submitted)="onAddItem($event)" />
+  </section>
 
   @if (store.error()) {
     <zen-alert data-testid="shopping-list-error-alert" variant="danger">
@@ -52,8 +59,4 @@
       }
     </div>
   }
-
-  <section class="add-item-card">
-    <app-manual-item-form (submitted)="onAddItem($event)" />
-  </section>
 </div>

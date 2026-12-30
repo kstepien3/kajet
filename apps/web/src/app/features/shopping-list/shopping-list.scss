@@ -29,19 +29,23 @@
 }
 
 .page-summary {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-1) var(--space-2);
   margin: 0;
   font-size: var(--text-sm);
   font-weight: var(--font-medium);
   color: var(--muted-foreground);
 
-  span:not(:last-child)::after {
+  // Inline flow so the summary wraps like the prototype sentence; the dot stays
+  // spaced against the stat it introduces.
+  span + span::before {
     content: '·';
-    margin-inline-start: var(--space-2);
+    margin-inline: var(--space-2);
   }
+}
+
+.to-buy-count {
+  color: var(--sage);
+  font-weight: var(--font-extrabold);
+  font-variant-numeric: tabular-nums;
 }
 
 .error-banner-row {

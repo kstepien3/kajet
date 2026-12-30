@@ -18,6 +18,34 @@ describe('ShoppingListView', () => {
     expect(summary).toContain('to buy: 1');
   });
 
+  it('should render the manual add form above the aisle-grouped list', async () => {
+    const { fixture, el } = setupShoppingListView({
+      items: [createMockShoppingListItem({ aisle: 'dairy' })],
+    });
+    await fixture.whenStable();
+
+    const form = el.querySelector('[data-testid="manual-item-form"]');
+    const aisleCard = el.querySelector('[data-testid^="aisle-group-"]');
+    if (!form || !aisleCard) throw new Error('Expected the manual item form and an aisle card');
+
+    const sections = [...(el.querySelector('.shopping-list-page')?.children ?? [])];
+    const formIndex = sections.findIndex(section => section.contains(form));
+    const cardIndex = sections.findIndex(section => section.contains(aisleCard));
+    expect(formIndex).toBeGreaterThanOrEqual(0);
+    expect(cardIndex).toBeGreaterThan(formIndex);
+  });
+
+  it('should emphasize the to-buy count in the header summary', async () => {
+    const { fixture, el } = setupShoppingListView({
+      items: [createMockShoppingListItem()],
+    });
+    await fixture.whenStable();
+
+    const count = el.querySelector('[data-testid="shopping-list-to-buy-count"]');
+    expect(count?.tagName).toBe('STRONG');
+    expect(count?.textContent).toBe('1');
+  });
+
   it('should render the empty header-actions hook without a Share button', async () => {
     const { fixture, el } = setupShoppingListView();
     await fixture.whenStable();

@@ -7,7 +7,7 @@ import type { ShoppingListItem } from '@kajet/shared-contracts';
 import { injectActiveLocale } from '@shared/components';
 import { ZenButton } from '@ui/button';
 import { ZenIcon } from '@ui/icon';
-import { ChevronDownIcon, ChevronUpIcon, PencilIcon, Trash2Icon } from '@ui/icon/icons';
+import { CheckIcon, ChevronDownIcon, ChevronUpIcon, PencilIcon, Trash2Icon } from '@ui/icon/icons';
 
 import type { ManualItemFormModel } from '../../models/manual-item.form';
 import { formatShortDate } from '../../models/shopping-list-format';
@@ -15,9 +15,10 @@ import { ShoppingListStore } from '../../store/shopping-list.store';
 import { ManualItemForm } from '../manual-item-form/manual-item-form';
 
 /**
- * One Shopping List row: 40px checkbox, bold name, formatted quantity pill, an optional
- * expandable merged-sources panel, and inline edit/delete for manual rows. Checked rows
- * dim with a line-through label and stay visible (sorted to the bottom by the aisle card).
+ * One Shopping List row: 40px checkbox with a check glyph, bold name, right-pinned quantity
+ * pill, an icon-only expandable merged-sources toggle, and inline edit/delete for manual rows.
+ * Tapping the row body (away from its controls) toggles the check. Checked rows dim with a
+ * line-through label and stay visible (sorted to the bottom by the aisle card).
  */
 @Component({
   selector: 'app-shopping-item-row',
@@ -33,6 +34,7 @@ export class ShoppingItemRow {
 
   protected readonly chevronDownIcon = ChevronDownIcon;
   protected readonly chevronUpIcon = ChevronUpIcon;
+  protected readonly checkIcon = CheckIcon;
   protected readonly pencilIcon = PencilIcon;
   protected readonly trashIcon = Trash2Icon;
 
@@ -60,9 +62,31 @@ export class ShoppingItemRow {
     }))
   );
 
+  /** Accessible name for the icon-only toggle: state action plus the merged-source count. */
+  protected readonly sourcesToggleLabel = computed(() => {
+    const action = this.expanded()
+      ? this.#transloco.translate('SHOPPING_LIST.HIDE_SOURCES')
+      : this.#transloco.translate('SHOPPING_LIST.SHOW_SOURCES');
+    const count = this.#transloco.translate('SHOPPING_LIST.SOURCE_COUNT', { count: this.item().sources.length });
+    return `${action} (${count})`;
+  });
+
+  /** Item name plus the check action so screen readers hear what the name button does. */
+  protected readonly rowToggleLabel = computed(() => {
+    const action = this.item().checked
+      ? this.#transloco.translate('SHOPPING_LIST.MARK_UNCHECKED')
+      : this.#transloco.translate('SHOPPING_LIST.MARK_CHECKED');
+    return `${this.item().name}, ${action}`;
+  });
+
   readonly #transloco = inject(TranslocoService);
 
   protected onCheckChange(): void {
+    this.toggleChecked();
+  }
+
+  /** Tapping the name button toggles the check, matching the whole-row tap of the prototype. */
+  protected toggleChecked(): void {
     const item = this.item();
     this.store.setChecked(item, !item.checked);
   }

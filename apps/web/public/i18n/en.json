@@ -540,11 +540,12 @@
     "HIDE_SOURCES": "Hide sources",
     "LOADING": "Loading your shopping list...",
     "MARK_CHECKED": "Mark as bought",
+    "MARK_UNCHECKED": "Mark as not bought",
     "PLANNED_MEALS": "{{count}} planned meals",
     "RETRY": "Try again",
     "SHOW_SOURCES": "Show sources",
     "SOURCE_COUNT": "{{count}} sources",
-    "TO_BUY": "to buy: {{count}}"
+    "TO_BUY_LABEL": "to buy:"
   },
   "SITE": {
     "NAME": "Kajet",
