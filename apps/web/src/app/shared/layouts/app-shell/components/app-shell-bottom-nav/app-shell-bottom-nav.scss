@@ -93,5 +93,10 @@
     top: 0;
     inset-inline-start: 100%;
     margin-inline-start: calc(-1 * var(--space-2));
+
+    // The overlay tier stays compact so the 20px icon remains readable (v2 mobile badge is 9px).
+    min-width: 0;
+    padding: 0 var(--space-1);
+    font-size: var(--text-2xs);
   }
 }

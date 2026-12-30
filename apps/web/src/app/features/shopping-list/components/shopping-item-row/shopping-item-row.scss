@@ -1,5 +1,11 @@
 $subtle-divider: color-mix(in oklch, var(--border) 55%, transparent);
 
+// The global reset caps `li` at 65ch for prose readability; aisle rows are UI rows and
+// need the full card width on wide screens.
+li {
+  max-width: none;
+}
+
 :host {
   display: flex;
   flex-direction: column;

@@ -23,16 +23,6 @@
         }
       </label>
 
-      <button
-        class="row-toggle"
-        data-testid="item-row-toggle"
-        type="button"
-        [attr.aria-label]="rowToggleLabel()"
-        (click)="toggleChecked()"
-      >
-        <span class="item-name">{{ item().name }}</span>
-      </button>
-
       @if (item().sources.length > 1) {
         <button
           class="sources-toggle"
@@ -47,6 +37,16 @@
           <zen-icon [icon]="expanded() ? chevronUpIcon : chevronDownIcon" [size]="16" />
         </button>
       }
+
+      <button
+        class="row-toggle"
+        data-testid="item-row-toggle"
+        type="button"
+        [attr.aria-label]="rowToggleLabel()"
+        (click)="toggleChecked()"
+      >
+        <span class="item-name">{{ item().name }}</span>
+      </button>
 
       @if (item().isManual) {
         <button

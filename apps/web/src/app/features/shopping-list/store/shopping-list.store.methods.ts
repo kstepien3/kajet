@@ -13,6 +13,10 @@ const ERROR_KEYS = {
   delete: marker('ERRORS.SHOPPING_LIST_DELETE_FAILED'),
 } as const;
 
+const SUCCESS_KEYS = {
+  itemAdded: marker('SHOPPING_LIST.ITEM_ADDED'),
+} as const;
+
 /** Runs a `saving`-flagged mutation, toasting and recording `errorKey` on failure. */
 function runSave<T>(
   deps: ShoppingListMethodsDeps,
@@ -144,7 +148,10 @@ export function createShoppingListManualItems(
           aisle: params.aisle,
         }),
         ERROR_KEYS.save,
-        params.onSuccess
+        saved => {
+          deps.toast.success(deps.transloco.translate(SUCCESS_KEYS.itemAdded));
+          params.onSuccess?.(saved);
+        }
       ),
     updateManualItem: params =>
       runSave(

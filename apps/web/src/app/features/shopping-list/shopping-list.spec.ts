@@ -224,6 +224,11 @@ describe('ShoppingListView', () => {
     });
     flushFetch(createMockShoppingListResponse({ items: [created] }));
     expect(store.items()[0]?.name).toBe('Sourdough loaf');
+
+    const clearedName = el.querySelector<HTMLInputElement>('[data-testid="manual-item-name"] input');
+    expect(clearedName?.value).toBe('');
+    const clearedQuantity = el.querySelector<HTMLInputElement>('[data-testid="manual-item-quantity"] input');
+    expect(clearedQuantity?.value).toBe('1');
     httpTesting.verify();
   });
 

@@ -63,6 +63,11 @@ export class ManualItemForm {
     });
   }
 
+  /** Restores the default empty values; used after a successful add. */
+  reset(): void {
+    this.model.set({ name: '', quantity: 1, unit: 'pcs', aisle: 'other' });
+  }
+
   protected onSubmit(): void {
     void submit(this.manualItemForm, () => {
       this.submitted.emit({ ...this.model() });

@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, viewChild } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 
 import { formatDayOfMonth, formatWeekdayShort, parseLocalDateString } from '@/features/meal-plan';
@@ -73,6 +73,8 @@ export default class ShoppingListView {
     })
   );
 
+  private readonly addItemForm = viewChild(ManualItemForm);
+
   constructor() {
     this.store.ensureLoaded();
   }
@@ -93,7 +95,10 @@ export default class ShoppingListView {
     this.store.createManualItem({
       anchorDate: this.store.anchorDate(),
       ...model,
-      onSuccess: () => this.store.refreshSilently(),
+      onSuccess: () => {
+        this.addItemForm()?.reset();
+        this.store.refreshSilently();
+      },
     });
   }
 }

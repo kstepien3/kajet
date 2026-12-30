@@ -35,7 +35,7 @@ describe('ShoppingListStore', () => {
     const httpTesting = TestBed.inject(HttpTestingController);
     const toast = TestBed.inject(ZenToastService);
 
-    return { store, storage, httpTesting, errorSpy: vi.spyOn(toast, 'error') };
+    return { store, storage, httpTesting, errorSpy: vi.spyOn(toast, 'error'), successSpy: vi.spyOn(toast, 'success') };
   }
 
   function flushFetch(
@@ -288,8 +288,8 @@ describe('ShoppingListStore', () => {
   });
 
   describe('manual item mutations', () => {
-    it('should POST a manual item under the saving flag and report the created item', () => {
-      const { store, httpTesting } = setup();
+    it('should POST a manual item under the saving flag, toast success, and report the created item', () => {
+      const { store, httpTesting, successSpy } = setup();
       const created = createMockShoppingListItem({ name: 'Sourdough loaf', isManual: true, aisle: 'bakery' });
       const onSuccess = vi.fn();
 
@@ -315,6 +315,7 @@ describe('ShoppingListStore', () => {
       req.flush(created);
 
       expect(store.saving()).toBe(false);
+      expect(successSpy).toHaveBeenCalledWith('Added to your shopping list');
       expect(onSuccess).toHaveBeenCalledWith(created);
       httpTesting.verify();
     });

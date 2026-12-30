@@ -44,7 +44,7 @@ export interface ShoppingListMethodsDeps {
   sources: ShoppingListMethodSources;
   api: Pick<ShoppingListApiService, 'list' | 'listStaples' | 'create' | 'update' | 'remove'>;
   storage: Pick<LocalStorageService, 'setItem'>;
-  toast: Pick<ZenToastService, 'error'>;
+  toast: Pick<ZenToastService, 'error' | 'success'>;
   transloco: Pick<TranslocoService, 'translate'>;
 }
 
