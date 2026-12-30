@@ -24,8 +24,8 @@ Follow [`DEVELOPMENT.md`](DEVELOPMENT.md) for prerequisites, local setup, and th
 
 ## Licensing & contributor rights
 
-You **retain copyright** to your contributions — no ownership is ever transferred.
+**Outbound** — Kajet as a whole is distributed under the **AGPL-3.0-only** license (see [`LICENSE`](LICENSE)); that license covers the project, not your contribution.
 
-By submitting a Pull Request or patch to Kajet, you grant the project maintainer a **perpetual, worldwide, non-exclusive, irrevocable license** to your contribution under the **Apache License 2.0** (including its patent grant), permitting redistribution as part of Kajet under **AGPL-3.0-only** as well as in commercial/hosted editions (Open-Core / Cloud).
+**Inbound** — you **retain copyright** to your contributions; no ownership is ever transferred. By submitting a Pull Request or patch, you grant the project maintainer a **perpetual, worldwide, non-exclusive, irrevocable license** to your **original contribution** under the **Apache License 2.0** (including its patent grant), allowing Kajet to distribute it under **AGPL-3.0-only** as well as in commercial/hosted editions (Open-Core / Cloud).
 
 **Origin warranty (DCO-style):** by submitting, you confirm that you wrote the contribution yourself, or that you have the legal right and your employer's permission to submit it under these terms.

@@ -11,5 +11,4 @@
 - [ ] Tests pass (`pnpm lint`, `pnpm typecheck`, `pnpm test`, and e2e suites as applicable)
 - [ ] Translations added or updated (`pnpm i18n:find` is clean)
 - [ ] Docs updated (`README.md`, `DEVELOPMENT.md`, `GLOSSARY.md`, ADRs as applicable)
-- [ ] Contributed under the licensing terms described in [CONTRIBUTING.md](../CONTRIBUTING.md)
-- [ ] I confirm that I have the right to submit this contribution and that I license it under the **Apache-2.0** inbound terms described in [CONTRIBUTING.md](../CONTRIBUTING.md) (allowing inclusion in Kajet's `AGPL-3.0-only` and commercial/Cloud editions).
+- [ ] I confirm that I have the right to submit this contribution and that I license my original contribution under the **Apache-2.0** inbound terms described in [CONTRIBUTING.md](https://github.com/kstepien3/kajet/blob/main/CONTRIBUTING.md), allowing Kajet to distribute it under `AGPL-3.0-only` as well as in commercial/hosted editions.
