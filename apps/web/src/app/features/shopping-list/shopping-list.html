@@ -39,20 +39,25 @@
         </button>
       </div>
     </zen-alert>
-  } @else if (store.loading()) {
-    <div class="shopping-list-loading" data-testid="shopping-list-loading">
-      {{ 'SHOPPING_LIST.LOADING' | transloco }}
-    </div>
   } @else {
-    <div class="aisle-groups">
-      @for (group of aisleGroups(); track group.aisle) {
-        <app-aisle-group-card [aisle]="group.aisle" [items]="group.items" />
-      } @empty {
-        <section class="empty-state" data-testid="shopping-list-empty">
-          <h2 class="empty-title">{{ 'SHOPPING_LIST.EMPTY_TITLE' | transloco }}</h2>
-          <p class="empty-body">{{ 'SHOPPING_LIST.EMPTY_BODY' | transloco }}</p>
-        </section>
-      }
-    </div>
+    <zen-loading
+      class="shopping-list-loading"
+      data-testid="shopping-list-loading"
+      [label]="'SHOPPING_LIST.LOADING' | transloco"
+      [loading]="store.loading()"
+    >
+      <div class="aisle-groups">
+        @for (group of aisleGroups(); track group.aisle) {
+          <app-aisle-group-card [aisle]="group.aisle" [items]="group.items" />
+        } @empty {
+          @if (!store.loading()) {
+            <section class="empty-state" data-testid="shopping-list-empty">
+              <h2 class="empty-title">{{ 'SHOPPING_LIST.EMPTY_TITLE' | transloco }}</h2>
+              <p class="empty-body">{{ 'SHOPPING_LIST.EMPTY_BODY' | transloco }}</p>
+            </section>
+          }
+        }
+      </div>
+    </zen-loading>
   }
 </div>

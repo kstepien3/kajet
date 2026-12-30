@@ -348,6 +348,7 @@ export function createMealPlanMethods(deps: {
     toast,
     replaceEntry,
     updateFailedMessage: () => transloco.translate(MEAL_PLAN_ERROR_KEYS.updateFailed),
+    refreshShopping,
   });
 
   const mutationDeps = { sources, mealPlansApi, toast, transloco, machine, refreshShopping };

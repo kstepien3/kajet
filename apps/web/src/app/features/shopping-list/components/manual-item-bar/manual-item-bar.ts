@@ -12,17 +12,12 @@ import { CheckIcon, PencilIcon, PlusIcon, SlidersHorizontalIcon, XIcon } from '@
 import { ZenInput } from '@ui/input';
 import { ZenSelect } from '@ui/select';
 
-import {
-  createManualItemFormSchema,
-  type ManualItemFormModel,
-  manualItemModelFromItem,
-} from '../../models/manual-item.form';
+import { createManualItemFormSchema, manualItemModelFromItem } from '../../models/manual-item.form';
+import type { ManualItemFields } from '../../store/shopping-list.store.types';
 
 /**
- * Docked quick-add / quick-edit bar for the Shopping List: a single name field plus quantity,
- * unit, and aisle controls (inline on desktop, behind a compact toggle on mobile) and a submit
- * button that flips to save mode when the store edits a manual item. Emits the validated model;
- * the parent owns the store mutation.
+ * Quick-add and quick-edit bar for manual Shopping List items. Switches to edit mode when
+ * `item` is provided and emits the validated fields for the parent to persist.
  */
 @Component({
   selector: 'app-manual-item-bar',
@@ -34,15 +29,10 @@ export class ManualItemBar {
   /** When provided, the bar edits this manual item instead of adding a new one. */
   readonly item = input<ShoppingListItem | null>(null);
 
-  readonly submitted = output<ManualItemFormModel>();
+  readonly submitted = output<ManualItemFields>();
   readonly cancelled = output<void>();
 
-  protected readonly model = signal<ManualItemFormModel>({
-    name: '',
-    quantity: 1,
-    unit: 'pcs',
-    aisle: 'other',
-  });
+  protected readonly model = signal<ManualItemFields>(this.#createEmptyItem());
 
   /** Mobile-only disclosure for the quantity/unit/aisle fields; edit mode opens it by default. */
   protected readonly optionsOpen = signal(false);
@@ -82,7 +72,7 @@ export class ManualItemBar {
   readonly #transloco = inject(TranslocoService);
 
   constructor() {
-    /** The `item` input lands after the constructor, so the seed/clear runs in an effect. */
+    // The `item` input lands after the constructor, so seeding runs in an effect.
     effect(() => {
       const item = this.item();
       untracked(() => {
@@ -90,16 +80,16 @@ export class ManualItemBar {
           this.model.set(manualItemModelFromItem(item));
           this.optionsOpen.set(true);
         } else {
-          this.model.set({ name: '', quantity: 1, unit: 'pcs', aisle: 'other' });
+          this.model.set(this.#createEmptyItem());
           this.optionsOpen.set(false);
         }
       });
     });
   }
 
-  /** Restores the default empty values; used after a successful add. */
+  /** Restores the default empty values after a successful add. */
   reset(): void {
-    this.model.set({ name: '', quantity: 1, unit: 'pcs', aisle: 'other' });
+    this.model.set(this.#createEmptyItem());
   }
 
   protected toggleOptions(): void {
@@ -116,5 +106,9 @@ export class ManualItemBar {
 
   protected onCancel(): void {
     this.cancelled.emit();
+  }
+
+  #createEmptyItem(): ManualItemFields {
+    return { name: '', quantity: 1, unit: 'pcs', aisle: 'other' };
   }
 }

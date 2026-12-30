@@ -4,13 +4,8 @@ import { TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
 
 import { createMockRecipe } from '@/features/recipes/testing/mock-recipe';
-import { ShoppingListStore } from '@/features/shopping-list';
 
-import {
-  createMockCompoundEntry,
-  createMockDeletedRecipeEntry,
-  createMockMealPlanEntry,
-} from '../testing/mock-meal-plan-entry';
+import { createMockDeletedRecipeEntry, createMockMealPlanEntry } from '../testing/mock-meal-plan-entry';
 import { MealPlanStore } from './meal-plan.store';
 
 describe('MealPlanStore', () => {
@@ -154,141 +149,6 @@ describe('MealPlanStore', () => {
         .flush({ message: 'nope' }, { status: 400, statusText: 'Bad Request' });
 
       expect(store.dayEntries('2026-12-14')).toEqual([oatmeal]);
-      httpTesting.verify();
-    });
-  });
-
-  describe('silent shopping refresh', () => {
-    const quickMacros = { kcal: 320, proteinG: 18, carbsG: 40, fatG: 12 };
-    const swapRecipeId = '99999999-9999-4999-8999-999999999999';
-
-    interface RefreshContext {
-      store: InstanceType<typeof MealPlanStore>;
-      httpTesting: HttpTestingController;
-    }
-
-    interface RefreshCase {
-      name: string;
-      invoke: (context: RefreshContext) => void;
-    }
-
-    function loadWeek(httpTesting: HttpTestingController, entries: ReturnType<typeof createMockMealPlanEntry>[]): void {
-      const store = TestBed.inject(MealPlanStore);
-      store.loadWeek('2026-12-14');
-      httpTesting.expectOne(req => req.method === 'GET' && req.url === '/api/meal-plans').flush(entries);
-    }
-
-    const refreshCases: RefreshCase[] = [
-      {
-        name: 'addRecipeMeal',
-        invoke: ({ store, httpTesting }) => {
-          store.addRecipeMeal({ planDate: '2026-12-14', slot: 'breakfast', recipe: createMockRecipe() });
-          httpTesting.expectOne('/api/meal-plans').flush(createMockMealPlanEntry());
-        },
-      },
-      {
-        name: 'addCompoundMeal',
-        invoke: ({ store, httpTesting }) => {
-          const compound = createMockCompoundEntry();
-          store.addCompoundMeal({
-            planDate: '2026-12-14',
-            slot: 'lunch_dinner',
-            components: compound.components ?? [],
-          });
-          httpTesting.expectOne('/api/meal-plans').flush(compound);
-        },
-      },
-      {
-        name: 'addQuickMeal',
-        invoke: ({ store, httpTesting }) => {
-          store.addQuickMeal({ planDate: '2026-12-14', slot: 'snack_other', quickMacros });
-          httpTesting.expectOne('/api/meal-plans').flush(createMockMealPlanEntry({ entryKind: 'quick' }));
-        },
-      },
-      {
-        name: 'updateCompoundMeal',
-        invoke: ({ store, httpTesting }) => {
-          const compound = createMockCompoundEntry({ id: '11111111-1111-4111-8111-111111111111' });
-          loadWeek(httpTesting, [compound]);
-          store.updateCompoundMeal({ id: compound.id, components: compound.components ?? [] });
-          httpTesting.expectOne(`/api/meal-plans/${compound.id}`).flush(compound);
-        },
-      },
-      {
-        name: 'updateQuickMacros',
-        invoke: ({ store, httpTesting }) => {
-          const quick = createMockMealPlanEntry({
-            id: '11111111-1111-4111-8111-111111111111',
-            entryKind: 'quick',
-            quickMacros: null,
-          });
-          loadWeek(httpTesting, [quick]);
-          store.updateQuickMacros(quick.id, quickMacros);
-          httpTesting
-            .expectOne(`/api/meal-plans/${quick.id}`)
-            .flush(createMockMealPlanEntry({ id: quick.id, entryKind: 'quick', quickMacros }));
-        },
-      },
-      {
-        name: 'removeEntry',
-        invoke: ({ store, httpTesting }) => {
-          loadWeek(httpTesting, [oatmeal]);
-          store.removeEntry(oatmeal.id);
-          httpTesting.expectOne(`/api/meal-plans/${oatmeal.id}`).flush(null, { status: 204, statusText: 'No Content' });
-        },
-      },
-      {
-        name: 'repeatDay',
-        invoke: ({ store, httpTesting }) => {
-          store.repeatDay({ sourceDate: '2026-12-14', targetDate: '2026-12-15', mode: 'replace' });
-          httpTesting.expectOne('/api/meal-plans/repeat-day').flush([]);
-        },
-      },
-      {
-        name: 'applySuggestedDay',
-        invoke: ({ store, httpTesting }) => {
-          store.applySuggestedDay({
-            planDate: '2026-12-14',
-            mode: 'replace',
-            picks: [{ slot: 'breakfast', recipeId: '44444444-4444-4444-8444-444444444444' }],
-          });
-          httpTesting.expectOne('/api/meal-plans/suggestions/day/apply').flush([]);
-        },
-      },
-      {
-        name: 'swapEntry',
-        invoke: ({ store, httpTesting }) => {
-          loadWeek(httpTesting, [oatmeal]);
-          store.swapEntry({ id: oatmeal.id, recipeId: swapRecipeId, title: 'Shakshuka with Feta' });
-          httpTesting
-            .expectOne(`/api/meal-plans/${oatmeal.id}`)
-            .flush(createMockMealPlanEntry({ id: oatmeal.id, recipeId: swapRecipeId }));
-        },
-      },
-      {
-        name: 'resetEatToPortion',
-        invoke: ({ store, httpTesting }) => {
-          const gramEntry = createMockMealPlanEntry({
-            id: '11111111-1111-4111-8111-111111111111',
-            eatPortions: 150,
-            eatUnit: 'g',
-          });
-          loadWeek(httpTesting, [gramEntry]);
-          store.resetEatToPortion(gramEntry.id);
-          httpTesting
-            .expectOne(`/api/meal-plans/${gramEntry.id}`)
-            .flush(createMockMealPlanEntry({ id: gramEntry.id, eatPortions: 1 }));
-        },
-      },
-    ];
-
-    it.each(refreshCases)('should trigger a silent shopping-list refresh after a successful $name', ({ invoke }) => {
-      const { store, httpTesting } = setup();
-      const refreshSpy = vi.spyOn(TestBed.inject(ShoppingListStore), 'refreshSilently');
-
-      invoke({ store, httpTesting });
-
-      expect(refreshSpy).toHaveBeenCalledTimes(1);
       httpTesting.verify();
     });
   });

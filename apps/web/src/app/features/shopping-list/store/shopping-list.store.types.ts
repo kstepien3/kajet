@@ -22,7 +22,7 @@ export interface ShoppingListState {
   editingManualItemId: string | null;
   loading: boolean;
   saving: boolean;
-  /** Translated-error i18n key for the last failed mutation; `null` when healthy. */
+  /** Translated-error i18n key for the last list-load failure; `null` when healthy. */
   error: string | null;
 }
 
@@ -84,7 +84,7 @@ export interface ShoppingListMethods {
   /** Hydrates when no successful load has happened yet; otherwise refreshes silently. */
   ensureLoaded: () => void;
   refreshSilently: () => void;
-  shiftWindow: (days: number) => void;
+  shiftWindow: (weeks: number) => void;
   toggleDate: (date: string) => void;
   setChecked: (item: ShoppingListItem, checked: boolean) => void;
   createManualItem: (params: ShoppingListCreateManualItemParams) => void;

@@ -22,7 +22,11 @@ export const ShoppingListStore = signalStore(
     if (stored) {
       try {
         const parsed: unknown = JSON.parse(stored);
-        if (Array.isArray(parsed) && parsed.every((entry): entry is string => typeof entry === 'string')) {
+        if (
+          Array.isArray(parsed) &&
+          parsed.length > 0 &&
+          parsed.every((entry): entry is string => typeof entry === 'string')
+        ) {
           selectedDates = parsed;
         }
       } catch {

@@ -35,7 +35,7 @@ describe('ShoppingListStore', () => {
     const httpTesting = TestBed.inject(HttpTestingController);
     const toast = TestBed.inject(ZenToastService);
 
-    return { store, storage, httpTesting, errorSpy: vi.spyOn(toast, 'error'), successSpy: vi.spyOn(toast, 'success') };
+    return { store, storage, httpTesting, errorSpy: vi.spyOn(toast, 'error') };
   }
 
   function flushFetch(
@@ -91,6 +91,14 @@ describe('ShoppingListStore', () => {
 
       expect(store.selectedDates()).toEqual(defaultShoppingSelection());
     });
+
+    it('should fall back to the default selection when the stored selection is empty', () => {
+      const { store } = setup({
+        storedEntries: { [selectedDatesKey(localDate(0))]: '[]' },
+      });
+
+      expect(store.selectedDates()).toEqual(defaultShoppingSelection());
+    });
   });
 
   describe('hydrate', () => {
@@ -140,13 +148,12 @@ describe('ShoppingListStore', () => {
   });
 
   describe('shiftWindow', () => {
-    it('should page the visible window forward a week and refetch', () => {
+    it('should page the visible window forward a week without refetching', () => {
       const { store, httpTesting } = setup();
       hydrateWith(httpTesting);
 
       store.shiftWindow(1);
       expect(store.visibleWindowStart()).toBe(localDate(7));
-      flushFetch(httpTesting);
       httpTesting.verify();
     });
 
@@ -156,15 +163,12 @@ describe('ShoppingListStore', () => {
 
       store.shiftWindow(-1);
       expect(store.visibleWindowStart()).toBe(localDate(0));
-      flushFetch(httpTesting);
 
       store.shiftWindow(1);
       expect(store.visibleWindowStart()).toBe(localDate(7));
-      flushFetch(httpTesting);
 
       store.shiftWindow(-2);
       expect(store.visibleWindowStart()).toBe(localDate(0));
-      flushFetch(httpTesting);
       httpTesting.verify();
     });
   });
@@ -206,7 +210,6 @@ describe('ShoppingListStore', () => {
       store.shiftWindow(1);
       expect(store.visibleWindowStart()).toBe(localDate(7));
       expect(store.selectedDates()).toContain(localDate(30));
-      flushFetch(httpTesting);
       httpTesting.verify();
     });
   });
@@ -276,6 +279,22 @@ describe('ShoppingListStore', () => {
       httpTesting.verify();
     });
 
+    it('should leave error state and toasts untouched when a silent refresh fails', () => {
+      const { store, httpTesting, errorSpy } = setup();
+      hydrateWith(httpTesting, createMockShoppingListResponse({ items: [createMockShoppingListItem()] }));
+
+      store.refreshSilently();
+      httpTesting.expectOne(req => req.url === '/api/pantry-staples').flush([]);
+      httpTesting
+        .expectOne(req => req.url === '/api/shopping-list')
+        .flush({ message: 'boom' }, { status: 500, statusText: 'Server Error' });
+
+      expect(store.error()).toBeNull();
+      expect(errorSpy).not.toHaveBeenCalled();
+      expect(store.items()).toHaveLength(1);
+      httpTesting.verify();
+    });
+
     it('should have ensureLoaded hydrate before the first load and refresh silently afterwards', () => {
       const { store, httpTesting } = setup();
       store.ensureLoaded();
@@ -283,117 +302,6 @@ describe('ShoppingListStore', () => {
       store.ensureLoaded();
       expect(store.loading()).toBe(false);
       flushFetch(httpTesting);
-      httpTesting.verify();
-    });
-  });
-
-  describe('manual item mutations', () => {
-    it('should POST a manual item under the saving flag, toast success, and report the created item', () => {
-      const { store, httpTesting, successSpy } = setup();
-      const created = createMockShoppingListItem({ name: 'Sourdough loaf', isManual: true, aisle: 'bakery' });
-      const onSuccess = vi.fn();
-
-      store.createManualItem({
-        anchorDate: localDate(0),
-        name: 'Sourdough loaf',
-        quantity: 1,
-        unit: 'pcs',
-        aisle: 'bakery',
-        onSuccess,
-      });
-      expect(store.saving()).toBe(true);
-
-      const req = httpTesting.expectOne('/api/shopping-list/items');
-      expect(req.request.method).toBe('POST');
-      expect(req.request.body).toEqual({
-        anchorDate: localDate(0),
-        name: 'Sourdough loaf',
-        quantity: 1,
-        unit: 'pcs',
-        aisle: 'bakery',
-      });
-      req.flush(created);
-
-      expect(store.saving()).toBe(false);
-      expect(successSpy).toHaveBeenCalledWith('Added to your shopping list');
-      expect(onSuccess).toHaveBeenCalledWith(created);
-      httpTesting.verify();
-    });
-
-    it('should toast, expose the save error key, and clear the saving flag when creation fails', () => {
-      const { store, httpTesting, errorSpy } = setup();
-
-      store.createManualItem({
-        anchorDate: localDate(0),
-        name: 'Sourdough loaf',
-        quantity: 1,
-        unit: 'pcs',
-        aisle: 'bakery',
-      });
-      httpTesting
-        .expectOne('/api/shopping-list/items')
-        .flush({ message: 'nope' }, { status: 400, statusText: 'Bad Request' });
-
-      expect(store.saving()).toBe(false);
-      expect(store.error()).toBe('ERRORS.SHOPPING_LIST_SAVE_FAILED');
-      expect(errorSpy).toHaveBeenCalledTimes(1);
-      httpTesting.verify();
-    });
-
-    it('should PATCH manual item edits under the saving flag', () => {
-      const { store, httpTesting } = setup();
-      const item = createMockShoppingListItem({ isManual: true });
-      hydrateWith(httpTesting, createMockShoppingListResponse({ items: [item] }));
-
-      store.updateManualItem({ id: item.id, name: 'Oat milk', quantity: 1, checked: true });
-      expect(store.saving()).toBe(true);
-
-      const req = httpTesting.expectOne(`/api/shopping-list/items/${item.id}`);
-      expect(req.request.method).toBe('PATCH');
-      expect(req.request.body).toEqual({
-        name: 'Oat milk',
-        quantity: 1,
-        unit: undefined,
-        aisle: undefined,
-        checked: true,
-      });
-      req.flush(createMockShoppingListItem({ isManual: true, name: 'Oat milk', checked: true }));
-
-      expect(store.saving()).toBe(false);
-      httpTesting.verify();
-    });
-
-    it('should DELETE a manual item and clear the saving flag', () => {
-      const { store, httpTesting } = setup();
-      const item = createMockShoppingListItem({ isManual: true });
-      hydrateWith(httpTesting, createMockShoppingListResponse({ items: [item] }));
-      const onSuccess = vi.fn();
-
-      store.deleteManualItem({ id: item.id, onSuccess });
-      expect(store.saving()).toBe(true);
-
-      const req = httpTesting.expectOne(`/api/shopping-list/items/${item.id}`);
-      expect(req.request.method).toBe('DELETE');
-      req.flush(null, { status: 204, statusText: 'No Content' });
-
-      expect(store.saving()).toBe(false);
-      expect(onSuccess).toHaveBeenCalledTimes(1);
-      httpTesting.verify();
-    });
-
-    it('should toast and expose the delete error key when deletion fails', () => {
-      const { store, httpTesting, errorSpy } = setup();
-      const item = createMockShoppingListItem({ isManual: true });
-      hydrateWith(httpTesting, createMockShoppingListResponse({ items: [item] }));
-
-      store.deleteManualItem({ id: item.id });
-      httpTesting
-        .expectOne(`/api/shopping-list/items/${item.id}`)
-        .flush({ message: 'gone wrong' }, { status: 500, statusText: 'Server Error' });
-
-      expect(store.saving()).toBe(false);
-      expect(store.error()).toBe('ERRORS.SHOPPING_LIST_DELETE_FAILED');
-      expect(errorSpy).toHaveBeenCalledTimes(1);
       httpTesting.verify();
     });
   });

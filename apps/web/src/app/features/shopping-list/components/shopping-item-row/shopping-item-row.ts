@@ -13,12 +13,8 @@ import { formatShortDate } from '../../models/shopping-list-format';
 import { ShoppingListStore } from '../../store/shopping-list.store';
 
 /**
- * One Shopping List row: 40px checkbox with a check glyph, bold name, right-pinned quantity
- * pill, an icon-only expandable merged-sources toggle, and edit/delete for manual rows. Tapping
- * the row body (away from its controls) toggles the check. Manual editing happens in the docked
- * quick bar: the pencil hands the item to the store, which tints this row while it is edited.
- * Checked rows dim with a line-through label and stay visible (sorted to the bottom by the
- * aisle card).
+ * Renders one Shopping List item with check toggle, formatted quantity, expandable source
+ * breakdown, and manual edit or delete actions. Checked items stay visible and dimmed.
  */
 @Component({
   selector: 'app-shopping-item-row',

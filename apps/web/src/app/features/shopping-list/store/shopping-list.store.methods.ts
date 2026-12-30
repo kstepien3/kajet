@@ -18,7 +18,7 @@ const SUCCESS_KEYS = {
   itemUpdated: marker('SHOPPING_LIST.ITEM_UPDATED'),
 } as const;
 
-/** Runs a `saving`-flagged mutation, toasting and recording `errorKey` on failure. */
+/** Runs a `saving`-flagged mutation, toasting on failure without blanking the loaded list. */
 function runSave<T>(
   deps: ShoppingListMethodsDeps,
   request$: Observable<T>,
@@ -34,7 +34,7 @@ function runSave<T>(
           onSuccess?.(saved);
         },
         error: () => {
-          deps.sources.patch({ saving: false, error: errorKey });
+          deps.sources.patch({ saving: false });
           deps.toast.error(deps.transloco.translate(errorKey));
         },
       })
@@ -68,6 +68,7 @@ export function createShoppingListFetch(deps: ShoppingListMethodsDeps): Shopping
             });
           },
           error: () => {
+            if (!showLoading) return;
             sources.patch({ loading: false, error: ERROR_KEYS.load });
             toast.error(transloco.translate(ERROR_KEYS.load));
           },
@@ -90,11 +91,10 @@ export function createShoppingListLoader(
     hydrate: () => fetchAll(true),
     ensureLoaded: () => (hasLoaded() ? fetchAll(false) : fetchAll(true)),
     refreshSilently: () => fetchAll(false),
-    shiftWindow: (days: number): void => {
+    shiftWindow: (weeks: number): void => {
       const anchor = sources.anchorDate();
-      const target = addDaysToDateString(sources.visibleWindowStart(), days * 7);
+      const target = addDaysToDateString(sources.visibleWindowStart(), weeks * 7);
       sources.patch({ visibleWindowStart: target < anchor ? anchor : target });
-      fetchAll(true);
     },
     toggleDate: (date: string): void => {
       const dates = sources.selectedDates();

@@ -7,6 +7,7 @@ import { DayStrip, type DayStripDay, injectActiveLocale, WeekNavigator } from '@
 import { ZenAlert } from '@ui/alert';
 import { ZenBadge } from '@ui/badge';
 import { ZenButton } from '@ui/button';
+import { ZenLoading } from '@ui/loading';
 
 import { AisleGroupCard } from './components/aisle-group-card/aisle-group-card';
 import { formatDateRange } from './models/shopping-list-format';
@@ -15,14 +16,12 @@ import { ShoppingListStore } from './store/shopping-list.store';
 import { addDaysToDateString, DEFAULT_WINDOW_DAYS, defaultSelectedDates } from './store/shopping-list.store.selection';
 
 /**
- * `/shopping-list`: the rolling-window Household Shopping List — a header with the selected
- * range, planned-meal and to-buy counts, a multi-select day strip, and aisle-grouped item
- * cards. Manual items are added and edited through the docked quick bar in the app shell.
- * The header-actions area is the reserved Share hook.
+ * Rolling-window Household Shopping List view with date selection, summary counts,
+ * and aisle-grouped item cards. Manual items are managed outside the list cards.
  */
 @Component({
   selector: 'app-shopping-list',
-  imports: [TranslocoPipe, DayStrip, WeekNavigator, ZenAlert, ZenBadge, ZenButton, AisleGroupCard],
+  imports: [TranslocoPipe, DayStrip, WeekNavigator, ZenAlert, ZenBadge, ZenButton, ZenLoading, AisleGroupCard],
   templateUrl: './shopping-list.html',
   styleUrl: './shopping-list.scss',
 })

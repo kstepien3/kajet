@@ -161,7 +161,7 @@ describe('ShoppingListView', () => {
   });
 
   it('should disable the previous week control at the anchor date and re-enable after paging forward', async () => {
-    const { fixture, el, flushFetch } = setupShoppingListView();
+    const { fixture, el, httpTesting } = setupShoppingListView();
     await fixture.whenStable();
 
     const previous = el.querySelector<HTMLButtonElement>('[data-testid="week-previous"]');
@@ -169,9 +169,9 @@ describe('ShoppingListView', () => {
 
     el.querySelector<HTMLButtonElement>('[data-testid="week-next"]')?.click();
     await fixture.whenStable();
-    flushFetch();
 
     expect(el.querySelector<HTMLButtonElement>('[data-testid="week-previous"]')?.disabled).toBe(false);
+    httpTesting.verify();
   });
 
   it('should promote gram and millilitre quantities in the item pill', async () => {

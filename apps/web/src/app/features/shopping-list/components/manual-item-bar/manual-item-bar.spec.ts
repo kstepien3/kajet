@@ -6,8 +6,8 @@ import { vi } from 'vitest';
 
 import type { ShoppingListItem } from '@kajet/shared-contracts';
 
-import type { ManualItemFormModel } from '../../models/manual-item.form';
 import { ShoppingListStore } from '../../store/shopping-list.store';
+import type { ManualItemFields } from '../../store/shopping-list.store.types';
 import { createMockShoppingListItem, createMockShoppingListResponse } from '../../testing/mock-shopping-list';
 import { ManualItemBar } from './manual-item-bar';
 
@@ -23,7 +23,7 @@ const MANUAL_ITEM_ID = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 class BarHost {
   readonly store = inject(ShoppingListStore);
   readonly bar = viewChild(ManualItemBar);
-  readonly submitted = vi.fn<(model: ManualItemFormModel) => void>();
+  readonly submitted = vi.fn<(model: ManualItemFields) => void>();
   readonly cancelled = vi.fn<() => void>();
 
   readonly editingItem = computed<ShoppingListItem | null>(() => {
@@ -36,7 +36,7 @@ class BarHost {
     this.store.hydrate();
   }
 
-  onSubmitted(model: ManualItemFormModel): void {
+  onSubmitted(model: ManualItemFields): void {
     this.submitted(model);
   }
 

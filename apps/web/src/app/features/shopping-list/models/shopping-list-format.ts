@@ -8,7 +8,7 @@ export function formatDateRange(start: string, end: string, locale: string): str
   return new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric' }).formatRange(fromDate, toDate);
 }
 
-/** Short localized date for a source's `planDate` (e.g. `Dec 14` / `14 gru`). */
+/** Short localized date for a source's `planDate`. */
 export function formatShortDate(dateString: string, locale: string): string {
   const date = parseLocalDateString(dateString);
   return date ? new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric' }).format(date) : '';

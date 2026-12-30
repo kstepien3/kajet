@@ -15,9 +15,8 @@ import {
 import { MacroFooter, type MacroFooterGoals, MealPlanPaths, MealPlanStore } from '@/features/meal-plan';
 import { ProfilePaths } from '@/features/profile/profile.paths';
 import { AddRecipeDialogService } from '@/features/recipes';
-import { ManualItemBar, ShoppingListStore } from '@/features/shopping-list';
+import { ManualItemBar, type ManualItemFields, ShoppingListStore } from '@/features/shopping-list';
 import { ShoppingListPaths } from '@/features/shopping-list/shopping-list.paths';
-import type { IngredientUnit, SupermarketAisle } from '@kajet/shared-contracts';
 import { AppShell, type ShellNavItem } from '@shared/layouts/app-shell';
 import { ZenDialogService } from '@ui/dialog';
 import { ZenToastService } from '@ui/toast';
@@ -46,8 +45,7 @@ export default class KajetShell {
   /** Docked MacroFooter: exact Meal Plan route (ignoring query/hash) in Macro Mode only. */
   readonly showMacroFooter = computed(() => {
     if (!this.isMacroMode()) return false;
-    const path = this.#currentUrl().split(/[?#]/, 1)[0];
-    return path === `/${MealPlanPaths.ROOT}`;
+    return this.#currentPath() === `/${MealPlanPaths.ROOT}`;
   });
 
   readonly macroFooterGoals = computed<MacroFooterGoals>(() => {
@@ -65,10 +63,7 @@ export default class KajetShell {
   readonly selectedPlanDate = computed(() => this.#mealPlanStore.selectedDate() ?? '');
 
   /** Docked quick-add/edit bar: exact Shopping List route (ignoring query/hash). */
-  readonly showShoppingQuickBar = computed(() => {
-    const path = this.#currentUrl().split(/[?#]/, 1)[0];
-    return path === `/${ShoppingListPaths.ROOT}`;
-  });
+  readonly showShoppingQuickBar = computed(() => this.#currentPath() === `/${ShoppingListPaths.ROOT}`);
 
   /** The manual item the store points the quick bar at, resolved from the live list. */
   readonly editingManualItem = computed(() => {
@@ -101,6 +96,7 @@ export default class KajetShell {
   readonly #router = inject(Router);
   readonly #toast = inject(ZenToastService);
   readonly #transloco = inject(TranslocoService);
+  // Kept private rather than #field because Angular's viewChild query analyzer rejects private fields (NG1053).
   private readonly quickBarForm = viewChild(ManualItemBar);
 
   #shoppingListHydrated = false;
@@ -141,7 +137,7 @@ export default class KajetShell {
   }
 
   /** Routes the docked quick bar's submit into create or edit mode and refreshes the list. */
-  onQuickBarSubmit(model: { name: string; quantity: number; unit: IngredientUnit; aisle: SupermarketAisle }): void {
+  onQuickBarSubmit(model: ManualItemFields): void {
     const editing = this.editingManualItem();
     if (editing) {
       this.#shoppingListStore.updateManualItem({
@@ -175,6 +171,10 @@ export default class KajetShell {
     if (await confirmDiscardCookingSession(this.#dialog, this.#transloco)) {
       this.#cookingSession.clearSession();
     }
+  }
+
+  #currentPath(): string {
+    return this.#currentUrl().split(/[?#]/, 1)[0];
   }
 
   /** Spreads the live "to buy" count onto the Shopping List nav entry so both shells show one badge. */
