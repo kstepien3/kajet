@@ -25,11 +25,13 @@
         [routerLink]="item.path ?? '/'"
         [routerLinkActiveOptions]="{ exact: !!item.exact }"
       >
-        <zen-icon [icon]="item.icon" [size]="20" />
+        <span class="bottom-nav-icon">
+          <zen-icon [icon]="item.icon" [size]="20" />
+          @if ((item.badge ?? 0) > 0) {
+            <span class="nav-badge">{{ item.badge }}</span>
+          }
+        </span>
         <span class="bottom-nav-label">{{ item.shortLabelKey | transloco }}</span>
-        @if ((item.badge ?? 0) > 0) {
-          <span class="nav-badge">{{ item.badge }}</span>
-        }
       </a>
     }
   }

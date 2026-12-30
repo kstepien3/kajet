@@ -221,6 +221,7 @@ describe('ShoppingItemRow', () => {
     await fixture.whenStable();
 
     expect(el.querySelector('.shopping-item-row.is-checked')).not.toBeNull();
+    expect(checkbox.getAttribute('aria-label')).toBe('Mark as not bought');
     httpTesting.verify();
   });
 });

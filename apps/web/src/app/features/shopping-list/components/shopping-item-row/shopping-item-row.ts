@@ -41,6 +41,7 @@ export class ShoppingItemRow {
   protected readonly store = inject(ShoppingListStore);
   protected readonly locale = injectActiveLocale();
   protected readonly unitLabels = computed<ShoppingQuantityLabels>(() => {
+    this.locale();
     const labels: Record<string, string> = {};
     for (const [unit, key] of Object.entries(UNIT_LABEL_KEYS)) {
       labels[unit] = this.#transloco.translate(key);
@@ -64,6 +65,7 @@ export class ShoppingItemRow {
 
   /** Accessible name for the icon-only toggle: state action plus the merged-source count. */
   protected readonly sourcesToggleLabel = computed(() => {
+    this.locale();
     const action = this.expanded()
       ? this.#transloco.translate('SHOPPING_LIST.HIDE_SOURCES')
       : this.#transloco.translate('SHOPPING_LIST.SHOW_SOURCES');
@@ -73,6 +75,7 @@ export class ShoppingItemRow {
 
   /** Item name plus the check action so screen readers hear what the name button does. */
   protected readonly rowToggleLabel = computed(() => {
+    this.locale();
     const action = this.item().checked
       ? this.#transloco.translate('SHOPPING_LIST.MARK_UNCHECKED')
       : this.#transloco.translate('SHOPPING_LIST.MARK_CHECKED');

@@ -1,3 +1,5 @@
+$subtle-divider: color-mix(in oklch, var(--border) 55%, transparent);
+
 :host {
   display: flex;
   flex-direction: column;
@@ -5,7 +7,7 @@
 }
 
 :host:not(:last-child) {
-  border-bottom: 1px solid color-mix(in oklch, var(--border) 55%, transparent);
+  border-bottom: 1px solid $subtle-divider;
 }
 
 .row-main {
@@ -132,7 +134,7 @@
   gap: var(--space-1);
   margin: 0;
   padding: var(--space-2) var(--space-5) var(--space-3);
-  border-top: 1px solid color-mix(in oklch, var(--border) 55%, transparent);
+  border-top: 1px solid $subtle-divider;
   background: var(--background);
   list-style: none;
 }

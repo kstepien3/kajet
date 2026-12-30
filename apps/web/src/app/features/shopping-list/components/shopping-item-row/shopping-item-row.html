@@ -12,7 +12,9 @@
         <input
           data-testid="item-check"
           type="checkbox"
-          [attr.aria-label]="'SHOPPING_LIST.MARK_CHECKED' | transloco"
+          [attr.aria-label]="
+            (item().checked ? 'SHOPPING_LIST.MARK_UNCHECKED' : 'SHOPPING_LIST.MARK_CHECKED') | transloco
+          "
           [checked]="item().checked"
           (change)="onCheckChange()"
         />
