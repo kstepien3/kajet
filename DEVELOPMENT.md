@@ -36,7 +36,7 @@ The schema is still evolving, so Kajet uses `pnpm db:push` for local sync instea
 | `@kajet/shared-contracts` | `libs/shared-contracts` | Zod v4 schemas & DTOs shared by web and api                                                                                                                                 |
 | `@kajet/nutrition-engine` | `libs/nutrition-engine` | Pure ESM, zero-dependency engine: portion scaling, unit conversion, macro & suggestion math (consumed by the external landing-page repo — keep it framework- and Node-free) |
 
-Nx module boundaries are enforced in `eslint.config.mjs` (`scope:web`, `scope:api`, `scope:shared`, `type:contracts`, `type:domain`). Cloud-only code is isolated under `apps/api/src/cloud/` and loaded exclusively when `KAJET_EDITION=cloud`; everything else must work under `self-hosted`.
+Nx module boundaries are enforced in `eslint.config.mjs` (`scope:web`, `scope:api`, `scope:shared`, `type:contracts`, `type:domain`). Cloud-only code is isolated behind the edition flag and loaded exclusively when `KAJET_EDITION=cloud`; everything else must work under `self-hosted`.
 
 ## Quality gates
 
