@@ -22,6 +22,10 @@ Follow [`DEVELOPMENT.md`](DEVELOPMENT.md) for prerequisites, local setup, and th
 - **Architecture boundaries are enforced:** Nx module tags in `eslint.config.mjs`; cloud-only code stays in `apps/api/src/cloud/` and never leaks into self-hosted behavior.
 - **Tests are part of the change:** unit tests for logic, API e2e for contracts, Playwright for journeys — conventions in [`docs/architecture/testing.md`](docs/architecture/testing.md).
 
-## License
+## Licensing & contributor rights
 
-By contributing you agree that your contributions are licensed under the project's **AGPL-3.0-only** license.
+You **retain copyright** to your contributions — no ownership is ever transferred.
+
+By submitting a Pull Request or patch to Kajet, you grant the project maintainer a **perpetual, worldwide, non-exclusive, irrevocable license** to your contribution under the **Apache License 2.0** (including its patent grant), permitting redistribution as part of Kajet under **AGPL-3.0-only** as well as in commercial/hosted editions (Open-Core / Cloud).
+
+**Origin warranty (DCO-style):** by submitting, you confirm that you wrote the contribution yourself, or that you have the legal right and your employer's permission to submit it under these terms.

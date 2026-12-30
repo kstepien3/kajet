@@ -29,7 +29,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/hero-dark.png">
-    <img src="docs/assets/screenshots/hero-light.png" alt="Kartka z Kajetu — the recipe card with meal-slot badge, needed equipment, portion scaling, and scaled ingredients" width="880">
+    <img src="docs/assets/screenshots/hero-light.png" alt="Kajet on a phone: the Kartka z Kajetu recipe card with meal-slot badge, time, tags, needed equipment, and portion scaling" width="340">
   </picture>
 </p>
 
@@ -60,7 +60,7 @@ One Micro-Step per screen, distraction-free, outside the app shell: step-scoped 
 
 A personal ISO-week planner (Monday–Sunday) with four Meal Slots per day, Dual-Portion controls (Cook Portions scale the batch, Eat Portions scale your plate), Compound Meals with per-component grams, Quick Kcal entries, Eating Out marks, and Repeat Day.
 
-<img src="docs/assets/screenshots/planner-simple.png" alt="Weekly meal planner in Simple Mode: day strip, Breakfast/Dinner/Supper slots, dual-portion steppers, and a Compound Meal card" width="640">
+<img src="docs/assets/screenshots/planner-simple.png" alt="Weekly meal planner in Simple Mode on a phone: day strip, meal slots, dual-portion steppers, and a Compound Meal card" width="340">
 
 ### Simple Mode vs Macro Mode
 
@@ -68,8 +68,8 @@ The same day, two philosophies. Left: Simple Mode, a calm notebook. Right: Macro
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/assets/screenshots/planner-simple.png" alt="Meal planner in Simple Mode with no nutrition data visible"></td>
-    <td width="50%"><img src="docs/assets/screenshots/planner-macro.png" alt="The same meal planner in Macro Mode with macro pills and the MacroFooter daily totals"></td>
+    <td width="50%"><img src="docs/assets/screenshots/planner-simple.png" alt="Meal planner in Simple Mode on a phone: slots, portion steppers, and cards with no nutrition data visible" width="320"></td>
+    <td width="50%"><img src="docs/assets/screenshots/planner-macro.png" alt="The same meal planner in Macro Mode on a phone: per-meal macro pills, personal portions, and the MacroFooter daily totals" width="320"></td>
   </tr>
   <tr>
     <td align="center"><b>Simple Mode</b></td>
@@ -77,9 +77,15 @@ The same day, two philosophies. Left: Simple Mode, a calm notebook. Right: Macro
   </tr>
 </table>
 
+Close-up: the MacroFooter in Macro Mode — four daily target bars, per-slot totals, and the over-goal Lighter Swap strip, docked above the meal cards.
+
+<img src="docs/assets/screenshots/macro-footer.png" alt="MacroFooter close-up on a phone: four daily target bars with totals and an over-goal warning strip above the meal cards" width="360">
+
 ### Cookbook & Kartka z Kajetu
 
-Your cookbook with live search, Meal Slot filters, and tag chips; the recipe card (hero image above) scales portions, converts units, shows equipment icons and attribution, keeps a family note, and exports a clean PDF.
+Your cookbook with live search, Meal Slot filters, and tag chips; the recipe card scales portions, converts units, shows equipment icons and attribution, keeps a family note, and exports a clean PDF. Imported recipes carry a `Private (Imported)` badge and their source attribution on the card, and stay locked to their owner.
+
+<img src="docs/assets/screenshots/kartka-imported.png" alt="Imported recipe card on a phone: Private (Imported) badge, source attribution, equipment icons, portion scaling, and scaled ingredients" width="320">
 
 ## Self-hosting with Docker
 
