@@ -1,5 +1,12 @@
 import { randomUUID } from 'node:crypto';
 
+import type { INestApplication } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
+import cookieParser from 'cookie-parser';
+import request from 'supertest';
+import type { App } from 'supertest/types';
+import { z } from 'zod';
+
 import { AppModule } from '@api/app.module';
 import { HttpExceptionFilter, PrismaService } from '@core/index';
 import {
@@ -14,12 +21,6 @@ import {
   type ShoppingListResponse,
   ShoppingListResponseSchema,
 } from '@kajet/shared-contracts';
-import type { INestApplication } from '@nestjs/common';
-import { Test } from '@nestjs/testing';
-import cookieParser from 'cookie-parser';
-import request from 'supertest';
-import type { App } from 'supertest/types';
-import { z } from 'zod';
 
 export interface ShoppingE2EContext {
   app: INestApplication<App>;

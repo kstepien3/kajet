@@ -29,6 +29,12 @@ import {
   type RecipeRecord,
 } from './recipe.mapper';
 
+interface PantryStapleSeed {
+  productId?: string;
+  name: string;
+  aisle: SupermarketAisle;
+}
+
 @Injectable()
 export class RecipesService {
   readonly #prisma: PrismaService;
@@ -334,10 +340,4 @@ export class RecipesService {
       await this.#prisma.pantryStaple.createMany({ data: toCreate });
     }
   }
-}
-
-interface PantryStapleSeed {
-  productId?: string;
-  name: string;
-  aisle: SupermarketAisle;
 }

@@ -1,3 +1,5 @@
+import { Injectable, NotFoundException } from '@nestjs/common';
+
 import { PrismaService } from '@core/index';
 import { normalizeCompatibleShoppingUnit, roundTo, stapleIdentitiesMatch } from '@kajet/nutrition-engine';
 import type {
@@ -7,7 +9,6 @@ import type {
   PantryStaplesQuery,
   UpdatePantryStapleInput,
 } from '@kajet/shared-contracts';
-import { Injectable, NotFoundException } from '@nestjs/common';
 
 import { requireActiveHouseholdId } from '../households';
 import { parsePlanDate } from '../meal-plans/meal-plan.mapper';

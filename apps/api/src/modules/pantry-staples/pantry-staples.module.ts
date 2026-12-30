@@ -1,5 +1,6 @@
-import { AuthModule } from '@modules/auth';
 import { Module } from '@nestjs/common';
+
+import { AuthModule } from '@modules/auth';
 
 import { PantryStaplesController } from './pantry-staples.controller';
 import { PantryStaplesService } from './pantry-staples.service';

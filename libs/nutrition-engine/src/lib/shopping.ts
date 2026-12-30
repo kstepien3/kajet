@@ -38,6 +38,11 @@ interface ShoppingContribution {
   provenance: ShoppingItemSourceContribution;
 }
 
+export interface PantryStapleIdentity {
+  productId?: string | null;
+  name: string;
+}
+
 function assertValidShoppingQuantity(quantity: number): void {
   if (!Number.isFinite(quantity) || quantity < 0) {
     throw new RangeError('Shopping quantity must be a non-negative finite number');
@@ -100,11 +105,6 @@ function collectRecipeContributions(source: PlannedShoppingSource): ShoppingCont
       mealPlanEntryId: source.mealPlanEntryId,
     },
   }));
-}
-
-export interface PantryStapleIdentity {
-  productId?: string | null;
-  name: string;
 }
 
 /** Matches two Pantry Staple identities by `productId` first, then trimmed lowercase name. */

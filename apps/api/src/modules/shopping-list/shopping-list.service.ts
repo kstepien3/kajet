@@ -1,3 +1,5 @@
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+
 import { PrismaService } from '@core/index';
 import type { AggregatedShoppingItem } from '@kajet/nutrition-engine';
 import {
@@ -15,7 +17,6 @@ import type {
   UpdateManualShoppingItemInput,
 } from '@kajet/shared-contracts';
 import { SupermarketAisleSchema } from '@kajet/shared-contracts';
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 
 import { Prisma } from '../../generated/prisma/client';
 import { requireActiveHouseholdId } from '../households';

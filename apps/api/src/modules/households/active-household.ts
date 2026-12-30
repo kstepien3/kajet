@@ -1,5 +1,6 @@
-import type { PrismaService } from '@core/index';
 import { NotFoundException } from '@nestjs/common';
+
+import type { PrismaService } from '@core/index';
 
 /** Resolves the caller's active Household id for scoping shared kitchen state, or null when unset. */
 export async function resolveActiveHouseholdId(

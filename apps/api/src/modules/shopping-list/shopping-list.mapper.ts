@@ -1,7 +1,7 @@
 import type {
   IngredientUnit as ContractIngredientUnit,
-  ShoppingListItem,
   SupermarketAisle as ContractSupermarketAisle,
+  ShoppingListItem,
 } from '@kajet/shared-contracts';
 import { IngredientUnitSchema, SupermarketAisleSchema } from '@kajet/shared-contracts';
 
