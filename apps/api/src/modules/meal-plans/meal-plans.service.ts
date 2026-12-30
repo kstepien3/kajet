@@ -12,6 +12,7 @@ import type {
 } from '@kajet/shared-contracts';
 
 import { IngredientUnit, Prisma, ProductSource, SupermarketAisle } from '../../generated/prisma/client';
+import { resolveActiveHouseholdId } from '../households';
 import { CONTRACT_TO_MEAL_SLOT } from '../recipes/recipe.mapper';
 import {
   collectComponentReferenceIds,
@@ -51,14 +52,15 @@ export class MealPlansService {
   async create(userId: string, input: CreateMealPlanEntryInput): Promise<MealPlanEntryResponse> {
     if (input.recipeId) await this.#assertRecipeOwnership(userId, input.recipeId);
     await this.#assertComponentOwnership(userId, input.components);
+    const householdId = await resolveActiveHouseholdId(this.#prisma, userId);
 
     if (input.saveQuickAsProduct) {
       const snapshot = this.#assertQuickSaveSnapshot(input);
-      return this.#createQuickEntryWithProduct(userId, input, snapshot);
+      return this.#createQuickEntryWithProduct(userId, input, snapshot, householdId);
     }
 
     const created = await this.#prisma.mealPlanEntry.create({
-      data: this.#entryWriteData(userId, input),
+      data: this.#entryWriteData(userId, householdId, input),
       select: MEAL_PLAN_ENTRY_SELECT,
     });
 
@@ -102,6 +104,7 @@ export class MealPlansService {
 
     const sourceDay = parsePlanDate(input.sourceDate);
     const targetDay = parsePlanDate(input.targetDate);
+    const householdId = await resolveActiveHouseholdId(this.#prisma, userId);
 
     await this.#prisma.$transaction(async tx => {
       const sourceEntries = await tx.mealPlanEntry.findMany({
@@ -119,7 +122,7 @@ export class MealPlansService {
         await tx.mealPlanEntry.createMany({
           data: sourceEntries.map(entry => ({
             userId,
-            householdId: entry.householdId,
+            householdId,
             planDate: targetDay,
             slot: entry.slot,
             recipeId: entry.recipeId,
@@ -149,9 +152,14 @@ export class MealPlansService {
   }
 
   /** Maps a create input onto the Prisma write data shared by the plain and transactional Quick paths. */
-  #entryWriteData(userId: string, input: CreateMealPlanEntryInput): Prisma.MealPlanEntryUncheckedCreateInput {
+  #entryWriteData(
+    userId: string,
+    householdId: string | null,
+    input: CreateMealPlanEntryInput
+  ): Prisma.MealPlanEntryUncheckedCreateInput {
     return {
       userId,
+      householdId,
       planDate: parsePlanDate(input.planDate),
       slot: CONTRACT_TO_MEAL_SLOT[input.slot],
       recipeId: input.recipeId ?? null,
@@ -172,7 +180,8 @@ export class MealPlansService {
   async #createQuickEntryWithProduct(
     userId: string,
     input: CreateMealPlanEntryInput,
-    snapshot: QuickSaveSnapshot
+    snapshot: QuickSaveSnapshot,
+    householdId: string | null
   ): Promise<MealPlanEntryResponse> {
     const created = await this.#prisma.$transaction(async tx => {
       await tx.product.create({
@@ -192,7 +201,7 @@ export class MealPlansService {
       });
 
       return tx.mealPlanEntry.create({
-        data: this.#entryWriteData(userId, input),
+        data: this.#entryWriteData(userId, householdId, input),
         select: MEAL_PLAN_ENTRY_SELECT,
       });
     });

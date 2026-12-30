@@ -9,6 +9,7 @@
     "db:generate": "prisma generate --config apps/api/prisma7.config.ts",
     "db:push": "prisma db push --config apps/api/prisma7.config.ts && node scripts/db-constraints.mjs",
     "db:constraints": "node scripts/db-constraints.mjs",
+    "db:backfill-pantry-staples": "node scripts/backfill-pantry-staples.mjs",
     "db:migrate": "prisma migrate dev --config apps/api/prisma7.config.ts",
     "db:migrate:deploy": "prisma migrate deploy --config apps/api/prisma7.config.ts",
     "lint": "nx run-many -t lint",

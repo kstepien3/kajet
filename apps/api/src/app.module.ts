@@ -10,8 +10,10 @@ import { ZodSerializerInterceptor, ZodValidationPipe } from 'nestjs-zod';
 import { PrismaModule, validateEnv } from '@core/index';
 import { AuthModule } from '@modules/auth';
 import { MealPlansModule } from '@modules/meal-plans';
+import { PantryStaplesModule } from '@modules/pantry-staples';
 import { ProductsModule } from '@modules/products';
 import { RecipesModule } from '@modules/recipes';
+import { ShoppingListModule } from '@modules/shopping-list';
 import { SystemModule } from '@modules/system';
 import { UsersModule } from '@modules/users';
 
@@ -49,6 +51,8 @@ function resolveWebStaticModule(): DynamicModule[] {
     RecipesModule,
     MealPlansModule,
     ProductsModule,
+    PantryStaplesModule,
+    ShoppingListModule,
     SystemModule,
     CloudModule.forEdition(),
     ...resolveWebStaticModule(),

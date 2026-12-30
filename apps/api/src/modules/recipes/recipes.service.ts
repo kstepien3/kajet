@@ -1,7 +1,7 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 
 import { PrismaService, toPrismaJson } from '@core/index';
-import { calculateRecipePerPortionMacros } from '@kajet/nutrition-engine';
+import { calculateRecipePerPortionMacros, stapleIdentitiesMatch } from '@kajet/nutrition-engine';
 import type {
   CreateRecipeInput,
   RecipeIngredient,
@@ -13,7 +13,9 @@ import type {
 } from '@kajet/shared-contracts';
 import { RECIPE_ERROR_CODES } from '@kajet/shared-contracts';
 
-import { Prisma } from '../../generated/prisma/client';
+import { Prisma, SupermarketAisle } from '../../generated/prisma/client';
+import { resolveActiveHouseholdId } from '../households';
+import { CONTRACT_TO_SUPERMARKET_AISLE } from '../products/product.mapper';
 import {
   CONTRACT_TO_EQUIPMENT_TYPE,
   CONTRACT_TO_MEAL_SLOT,
@@ -26,6 +28,12 @@ import {
   RECIPE_SELECT,
   type RecipeRecord,
 } from './recipe.mapper';
+
+interface PantryStapleSeed {
+  productId?: string;
+  name: string;
+  aisle: SupermarketAisle;
+}
 
 @Injectable()
 export class RecipesService {
@@ -92,6 +100,8 @@ export class RecipesService {
       select: RECIPE_SELECT,
     });
 
+    await this.#seedPantryStaples(userId, input.ingredients);
+
     return mapRecipeToResponse(created);
   }
 
@@ -110,6 +120,8 @@ export class RecipesService {
       data,
       select: RECIPE_SELECT,
     });
+
+    if (input.ingredients !== undefined) await this.#seedPantryStaples(userId, input.ingredients);
 
     return mapRecipeToResponse(updated);
   }
@@ -249,5 +261,83 @@ export class RecipesService {
     }
 
     return true;
+  }
+
+  /**
+   * Write-time Pantry Staple seeding: idempotently creates the caller's Household staples
+   * for `isStaple` ingredients, matching existing rows by `productId` first, then trimmed
+   * lowercase name. Runs only on recipe writes (never on Shopping List reads), so staples
+   * a Member deleted stay deleted; existing rows are never overwritten.
+   */
+  async #seedPantryStaples(userId: string, ingredients: readonly RecipeIngredient[]): Promise<void> {
+    const staples = ingredients.filter(ingredient => ingredient.isStaple);
+    if (staples.length === 0) return;
+
+    const householdId = await resolveActiveHouseholdId(this.#prisma, userId);
+    if (!householdId) return;
+
+    const productNames = await this.#resolveSeedProductNames(userId, staples);
+    const candidates = this.#stapleSeedCandidates(staples, productNames);
+    const existing = await this.#prisma.pantryStaple.findMany({
+      where: { householdId },
+      select: { name: true, productId: true },
+    });
+    await this.#createMissingStaples(householdId, candidates, existing);
+  }
+
+  /** Product names for staple ingredients, resolved among the caller's own and catalog Products only. */
+  async #resolveSeedProductNames(
+    userId: string,
+    staples: readonly RecipeIngredient[]
+  ): Promise<ReadonlyMap<string, string>> {
+    const productIds = [
+      ...new Set(staples.map(ingredient => ingredient.productId).filter((id): id is string => id !== undefined)),
+    ];
+    if (productIds.length === 0) return new Map();
+
+    const products = await this.#prisma.product.findMany({
+      where: { id: { in: productIds }, OR: [{ ownerUserId: userId }, { ownerUserId: null }] },
+      select: { id: true, name: true },
+    });
+    return new Map(products.map(product => [product.id, product.name]));
+  }
+
+  #stapleSeedCandidates(
+    staples: readonly RecipeIngredient[],
+    productNames: ReadonlyMap<string, string>
+  ): PantryStapleSeed[] {
+    return staples.flatMap(ingredient => {
+      const resolvedName = ingredient.productId ? productNames.get(ingredient.productId) : undefined;
+      const name = ingredient.customName ?? resolvedName;
+      if (!name) return [];
+      return [
+        {
+          productId: ingredient.productId && productNames.has(ingredient.productId) ? ingredient.productId : undefined,
+          name,
+          aisle: CONTRACT_TO_SUPERMARKET_AISLE[ingredient.aisle],
+        },
+      ];
+    });
+  }
+
+  async #createMissingStaples(
+    householdId: string,
+    candidates: readonly PantryStapleSeed[],
+    existing: { name: string; productId: string | null }[]
+  ): Promise<void> {
+    const toCreate: Prisma.PantryStapleCreateManyInput[] = [];
+    for (const candidate of candidates) {
+      if (existing.some(staple => stapleIdentitiesMatch(staple, candidate))) continue;
+      existing.push({ name: candidate.name, productId: candidate.productId ?? null });
+      toCreate.push({
+        householdId,
+        name: candidate.name,
+        aisle: candidate.aisle,
+        productId: candidate.productId ?? null,
+      });
+    }
+    if (toCreate.length > 0) {
+      await this.#prisma.pantryStaple.createMany({ data: toCreate });
+    }
   }
 }

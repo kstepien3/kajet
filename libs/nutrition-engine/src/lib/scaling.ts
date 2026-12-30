@@ -1,13 +1,11 @@
 import { resolvePiecesPerPortion, roundTo } from './internal.js';
 import { extractMentionedIngredientIds, sumMentionedQuantities } from './step-mentions.js';
 import type {
-  AggregatedShoppingItem,
   EatUnit,
   EatUnitLabels,
   IngredientUnit,
   MacroCalculableIngredient,
   MacroTotals,
-  PlannedShoppingSource,
   ScalableIngredient,
   ScaledIngredient,
   StepIngredientScope,
@@ -323,55 +321,4 @@ export function getEatStepIncrement(eatUnit: EatUnit, conversions: UnitConversio
     case 'ml':
       return conversions.mlPerPortion && conversions.mlPerPortion > 0 ? roundTo(50 / conversions.mlPerPortion, 6) : 0.5;
   }
-}
-
-/** Groups Shopping List items by product id when known, otherwise by trimmed lowercased name, plus unit. */
-function shoppingItemKey(item: ScaledIngredient): string {
-  const identity = item.productId ? `product:${item.productId}` : `name:${item.name.trim().toLowerCase()}`;
-  return `${identity}|${item.unit}`;
-}
-
-/**
- * Merges one scaled ingredient into the aggregation map: an existing entry gains
- * quantity and the contributing member, a new entry starts fresh.
- */
-function mergeScaledItem(map: Map<string, AggregatedShoppingItem>, memberId: string, item: ScaledIngredient): void {
-  const key = shoppingItemKey(item);
-  const existing = map.get(key);
-
-  if (existing) {
-    existing.quantity = roundTo(existing.quantity + item.scaledQuantity, 2);
-    if (!existing.memberIds.includes(memberId)) existing.memberIds.push(memberId);
-    return;
-  }
-
-  map.set(key, {
-    key,
-    productId: item.productId,
-    name: item.name.trim(),
-    quantity: item.scaledQuantity,
-    unit: item.unit,
-    aisle: item.aisle,
-    memberIds: [memberId],
-  });
-}
-
-/**
- * Aggregates ingredients across household meal plan entries for Shopping List generation.
- * Skips entries marked `eatingOut` and tracks contributing `memberIds` per item.
- */
-export function aggregateShoppingIngredients(sources: readonly PlannedShoppingSource[]): AggregatedShoppingItem[] {
-  const map = new Map<string, AggregatedShoppingItem>();
-
-  for (const source of sources) {
-    if (source.eatingOut) continue;
-
-    const scaled = scaleIngredientsForCookPortions(source.ingredients, source.baseServings, source.cookPortions);
-
-    for (const item of scaled) {
-      mergeScaledItem(map, source.memberId, item);
-    }
-  }
-
-  return Array.from(map.values());
 }

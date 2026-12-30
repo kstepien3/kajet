@@ -8,16 +8,18 @@ function setup() {
   const entryMocks = { findMany: vi.fn(), findFirst: vi.fn(), create: vi.fn(), update: vi.fn(), deleteMany: vi.fn() };
   const recipeMocks = { findFirst: vi.fn(), findMany: vi.fn() };
   const productMocks = { findMany: vi.fn() };
+  const userMocks = { findUnique: vi.fn() };
   const txEntryMocks = { findMany: vi.fn(), deleteMany: vi.fn(), createMany: vi.fn() };
   const tx = { mealPlanEntry: txEntryMocks };
   const prisma = {
     mealPlanEntry: entryMocks,
     recipe: recipeMocks,
     product: productMocks,
+    user: userMocks,
     $transaction: vi.fn((callback: (client: typeof tx) => Promise<unknown>) => callback(tx)),
   };
   const service = new MealPlansService(prisma as never);
-  return { service, entryMocks, recipeMocks, productMocks, txEntryMocks };
+  return { service, entryMocks, recipeMocks, productMocks, userMocks, txEntryMocks };
 }
 
 describe('MealPlansService', () => {
@@ -245,6 +247,47 @@ describe('MealPlansService', () => {
     );
     expect(entryMocks.findMany).toHaveBeenCalledWith(
       expect.objectContaining({ where: expect.objectContaining({ userId: OTHER_USER_ID }) })
+    );
+  });
+
+  it('should populate householdId from the caller active Household on create', async () => {
+    const { service, entryMocks, recipeMocks, userMocks } = setup();
+    const householdId = '550e8400-e29b-41d4-a716-446655440040';
+    userMocks.findUnique.mockResolvedValueOnce({ activeHouseholdId: householdId });
+    recipeMocks.findFirst.mockResolvedValueOnce({ id: RECIPE_ID });
+    entryMocks.create.mockResolvedValueOnce(makeEntryRecord({ householdId }));
+
+    await service.create(USER_ID, {
+      planDate: '2027-01-04',
+      slot: 'breakfast',
+      recipeId: RECIPE_ID,
+      cookPortions: 1,
+      eatPortions: 1,
+      eatUnit: 'portion',
+      eatingOut: false,
+      saveQuickAsProduct: false,
+    });
+
+    expect(entryMocks.create).toHaveBeenCalledWith(
+      expect.objectContaining({ data: expect.objectContaining({ userId: USER_ID, householdId }) })
+    );
+  });
+
+  it('should clone repeated entries into the caller active Household instead of the source row household', async () => {
+    const { service, entryMocks, txEntryMocks, userMocks } = setup();
+    const householdId = '550e8400-e29b-41d4-a716-446655440040';
+    const legacySource = makeEntryRecord({ householdId: null });
+    userMocks.findUnique.mockResolvedValueOnce({ activeHouseholdId: householdId });
+    txEntryMocks.findMany.mockResolvedValueOnce([legacySource]);
+    txEntryMocks.createMany.mockResolvedValueOnce({ count: 1 });
+    entryMocks.findMany.mockResolvedValueOnce([]);
+
+    await service.repeatDay(USER_ID, { sourceDate: '2027-01-04', targetDate: '2027-01-05', mode: 'append' });
+
+    expect(txEntryMocks.createMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: [expect.objectContaining({ userId: USER_ID, householdId })],
+      })
     );
   });
 });

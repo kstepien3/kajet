@@ -8,9 +8,7 @@ import {
   ImportedRecipeDraftSchema,
   MealPlanEntryResponseSchema,
   MealPlanWeekQuerySchema,
-  PantryStapleSchema,
   RepeatDaySchema,
-  ShoppingListItemSchema,
   UpdateMealPlanEntrySchema,
 } from '../index';
 
@@ -323,7 +321,7 @@ describe('shared-contracts', () => {
     expect(RepeatDaySchema.safeParse({ targetDate: '2026-12-07', mode: 'replace' }).success).toBe(false);
   });
 
-  it('should validate imported draft, shopping aggregationKey, and PantryStaple schemas', () => {
+  it('should validate imported drafts', () => {
     const job = CreateImportJobSchema.parse({
       sourceKind: 'link',
       sourceUrl: 'https://example.com/pie',
@@ -345,29 +343,5 @@ describe('shared-contracts', () => {
       isPublic: false,
     });
     expect(draft.success).toBe(true);
-
-    const shoppingItem = ShoppingListItemSchema.safeParse({
-      id: '550e8400-e29b-41d4-a716-446655440001',
-      householdId: '550e8400-e29b-41d4-a716-446655440002',
-      aggregationKey: 'name:milk|ml',
-      name: 'Milk',
-      quantity: 400,
-      unit: 'ml',
-      aisle: 'dairy',
-      checked: true,
-      isManual: false,
-      memberIds: ['550e8400-e29b-41d4-a716-446655440003'],
-    });
-    expect(shoppingItem.success).toBe(true);
-
-    const staple = PantryStapleSchema.safeParse({
-      id: '550e8400-e29b-41d4-a716-446655440004',
-      householdId: '550e8400-e29b-41d4-a716-446655440002',
-      name: 'Olive oil',
-      aisle: 'spices',
-      lastBoughtAt: null,
-      isLow: false,
-    });
-    expect(staple.success).toBe(true);
   });
 });
