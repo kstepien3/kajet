@@ -8,7 +8,7 @@
         </zen-badge>
       }
     </div>
-    <!-- Reserved hook for the Slice 6.3 Share action; intentionally empty in this slice. -->
+    <!-- Intentionally empty: reserved hook for the Share action. -->
     <div class="header-actions" data-testid="shopping-list-header-actions"></div>
   </header>
 
@@ -20,9 +20,7 @@
 
   <app-week-navigator
     [disablePrevious]="disablePrevious()"
-    [showToday]="showToday()"
     [weekLabel]="windowLabel()"
-    (goToToday)="goToToday()"
     (nextWeek)="nextWeek()"
     (previousWeek)="previousWeek()"
   />

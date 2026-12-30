@@ -1,15 +1,12 @@
 import { z } from 'zod';
 
-import type { IngredientUnit, ShoppingListItem, SupermarketAisle } from '@kajet/shared-contracts';
+import type { ShoppingListItem } from '@kajet/shared-contracts';
 import { CreateManualShoppingItemSchema } from '@kajet/shared-contracts';
 
+import type { ManualItemFields } from '../store/shopping-list.store.types';
+
 /** Flat Signal Forms model shared by the manual-add form and the inline manual-item edit form. */
-export interface ManualItemFormModel {
-  name: string;
-  quantity: number;
-  unit: IngredientUnit;
-  aisle: SupermarketAisle;
-}
+export type ManualItemFormModel = ManualItemFields;
 
 const ManualItemFieldsSchema = CreateManualShoppingItemSchema.omit({ anchorDate: true });
 

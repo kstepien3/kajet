@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, effect, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
@@ -88,6 +88,8 @@ export default class KajetShell {
   readonly #toast = inject(ZenToastService);
   readonly #transloco = inject(TranslocoService);
 
+  #shoppingListHydrated = false;
+
   readonly #currentUrl = toSignal(
     this.#router.events.pipe(
       filter((event): event is NavigationEnd => event instanceof NavigationEnd),
@@ -99,7 +101,11 @@ export default class KajetShell {
 
   constructor() {
     this.#cookingSession.hydratePersistedSession();
-    if (this.#authStore.user() !== null) this.#shoppingListStore.hydrate();
+    effect(() => {
+      if (this.#shoppingListHydrated || this.#authStore.user() === null) return;
+      this.#shoppingListHydrated = true;
+      this.#shoppingListStore.hydrate();
+    });
   }
 
   openAddRecipeDialog(): void {

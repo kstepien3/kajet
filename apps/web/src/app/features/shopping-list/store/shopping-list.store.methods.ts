@@ -4,8 +4,8 @@ import { forkJoin, type Observable } from 'rxjs';
 
 import type { ShoppingListItem } from '@kajet/shared-contracts';
 
-import type { ShoppingListMethods, ShoppingListMethodsDeps } from './shopping-list.store.types';
-import { addDays, selectedDatesKey } from './shopping-list.store.window';
+import { addDaysToDateString, selectedDatesKey } from './shopping-list.store.selection';
+import type { ShoppingListFetchState, ShoppingListMethods, ShoppingListMethodsDeps } from './shopping-list.store.types';
 
 const ERROR_KEYS = {
   load: marker('ERRORS.SHOPPING_LIST_LOAD_FAILED'),
@@ -18,7 +18,7 @@ function runSave<T>(
   deps: ShoppingListMethodsDeps,
   request$: Observable<T>,
   errorKey: string,
-  callbacks: { onSuccess?: (item: T) => void; onError?: () => void }
+  onSuccess?: (item: T) => void
 ): void {
   deps.sources.patch({ saving: true });
   request$
@@ -26,12 +26,11 @@ function runSave<T>(
       tapResponse({
         next: saved => {
           deps.sources.patch({ saving: false });
-          callbacks.onSuccess?.(saved);
+          onSuccess?.(saved);
         },
         error: () => {
           deps.sources.patch({ saving: false, error: errorKey });
           deps.toast.error(deps.transloco.translate(errorKey));
-          callbacks.onError?.();
         },
       })
     )
@@ -39,11 +38,11 @@ function runSave<T>(
 }
 
 /** Fan-out GET of the rolling Shopping List plus its Pantry Staples, with the silent-refresh guard. */
-export function createShoppingListFetch(deps: ShoppingListMethodsDeps): (showLoading: boolean) => void {
+export function createShoppingListFetch(deps: ShoppingListMethodsDeps): ShoppingListFetchState {
   const { api, sources, toast, transloco } = deps;
   let loaded = false;
 
-  return (showLoading: boolean): void => {
+  const fetch = (showLoading: boolean): void => {
     if (!showLoading && !loaded) return;
     if (showLoading) sources.patch({ loading: true, error: null });
     forkJoin({
@@ -71,20 +70,24 @@ export function createShoppingListFetch(deps: ShoppingListMethodsDeps): (showLoa
       )
       .subscribe();
   };
+
+  return { fetch, hasLoaded: () => loaded };
 }
 
 export function createShoppingListLoader(
   deps: ShoppingListMethodsDeps,
-  fetchAll: (showLoading: boolean) => void
-): Pick<ShoppingListMethods, 'hydrate' | 'refreshSilently' | 'shiftWindow' | 'toggleDate'> {
+  fetchAll: (showLoading: boolean) => void,
+  hasLoaded: () => boolean
+): Pick<ShoppingListMethods, 'hydrate' | 'ensureLoaded' | 'refreshSilently' | 'shiftWindow' | 'toggleDate'> {
   const { sources, storage } = deps;
 
   return {
     hydrate: () => fetchAll(true),
+    ensureLoaded: () => (hasLoaded() ? fetchAll(false) : fetchAll(true)),
     refreshSilently: () => fetchAll(false),
     shiftWindow: (days: number): void => {
       const anchor = sources.anchorDate();
-      const target = addDays(sources.visibleWindowStart(), days * 7);
+      const target = addDaysToDateString(sources.visibleWindowStart(), days * 7);
       sources.patch({ visibleWindowStart: target < anchor ? anchor : target });
       fetchAll(true);
     },
@@ -141,7 +144,7 @@ export function createShoppingListManualItems(
           aisle: params.aisle,
         }),
         ERROR_KEYS.save,
-        params
+        params.onSuccess
       ),
     updateManualItem: params =>
       runSave(
@@ -154,17 +157,17 @@ export function createShoppingListManualItems(
           checked: params.checked,
         }),
         ERROR_KEYS.save,
-        params
+        params.onSuccess
       ),
-    deleteManualItem: params =>
-      runSave(deps, api.remove(params.id), ERROR_KEYS.delete, { onSuccess: params.onSuccess, onError: params.onError }),
+    deleteManualItem: params => runSave(deps, api.remove(params.id), ERROR_KEYS.delete, params.onSuccess),
   };
 }
 
 /** Assembles every `withMethods` action of `ShoppingListStore` from narrow, typed dependencies. */
 export function createShoppingListMethods(deps: ShoppingListMethodsDeps): ShoppingListMethods {
+  const fetchState = createShoppingListFetch(deps);
   return {
-    ...createShoppingListLoader(deps, createShoppingListFetch(deps)),
+    ...createShoppingListLoader(deps, fetchState.fetch, fetchState.hasLoaded),
     ...createShoppingListCheck(deps),
     ...createShoppingListManualItems(deps),
   };

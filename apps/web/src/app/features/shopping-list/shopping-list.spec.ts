@@ -1,12 +1,9 @@
 import { createMockShoppingListItem, createMockShoppingListResponse, localDate } from './testing/mock-shopping-list';
+import { clearSelectedDatesStorage } from './testing/selection-storage-cleanup';
 import { setupShoppingListView } from './testing/shopping-list-view-harness';
 
 describe('ShoppingListView', () => {
-  afterEach(() => {
-    Object.keys(window.localStorage)
-      .filter(key => key.startsWith('kajet:shopping-list:selected-dates:'))
-      .forEach(key => window.localStorage.removeItem(key));
-  });
+  afterEach(clearSelectedDatesStorage);
 
   it('should render the page title with the selected range, planned meals, and to-buy counts', async () => {
     const { fixture, el } = setupShoppingListView({
@@ -108,6 +105,24 @@ describe('ShoppingListView', () => {
 
     expect(el.querySelector('[data-testid="days-selected-chip"]')).toBeNull();
     httpTesting.verify();
+  });
+
+  it('should show the days-selected chip for a stored selection of 7 non-default days', async () => {
+    const { fixture, el } = setupShoppingListView({
+      storedSelection: [
+        localDate(30),
+        localDate(31),
+        localDate(32),
+        localDate(33),
+        localDate(34),
+        localDate(35),
+        localDate(36),
+      ],
+    });
+    await fixture.whenStable();
+
+    const chip = el.querySelector('[data-testid="days-selected-chip"]');
+    expect(chip?.textContent).toContain('7 days selected');
   });
 
   it('should disable the previous week control at the anchor date and re-enable after paging forward', async () => {

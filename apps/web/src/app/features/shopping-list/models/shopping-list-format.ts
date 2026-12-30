@@ -1,4 +1,4 @@
-import { parseLocalDateString } from '@/features/meal-plan/models/meal-plan-date';
+import { parseLocalDateString } from '@/features/meal-plan';
 
 /** Locale-aware `Intl.DateTimeFormat` range across two local `YYYY-MM-DD` days. */
 export function formatDateRange(start: string, end: string, locale: string): string {

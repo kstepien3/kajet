@@ -1,15 +1,12 @@
 import { createMockShoppingListItem } from '../../testing/mock-shopping-list';
+import { clearSelectedDatesStorage } from '../../testing/selection-storage-cleanup';
 import { makeSource, setupShoppingListView, SOURCE_ITEM_ID } from '../../testing/shopping-list-view-harness';
 
 const MERGED_ITEM_ID = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const MANUAL_ITEM_ID = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
 
 describe('ShoppingItemRow', () => {
-  afterEach(() => {
-    Object.keys(window.localStorage)
-      .filter(key => key.startsWith('kajet:shopping-list:selected-dates:'))
-      .forEach(key => window.localStorage.removeItem(key));
-  });
+  afterEach(clearSelectedDatesStorage);
 
   it('should expand a merged row to reveal every source with quantities and plan dates', async () => {
     const { fixture, el } = setupShoppingListView({

@@ -1,20 +1,18 @@
+import { todayLocalString } from '@/features/meal-plan';
 import type { PantryStaple, ShoppingListItem, ShoppingListResponse } from '@kajet/shared-contracts';
+
+import { addDaysToDateString, defaultSelectedDates } from '../store/shopping-list.store.selection';
 
 const HOUSEHOLD_ID = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
 
 /** Local `YYYY-MM-DD` offset from today, matching the store's anchorDate format. */
 export function localDate(daysFromToday: number): string {
-  const date = new Date();
-  date.setDate(date.getDate() + daysFromToday);
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
+  return addDaysToDateString(todayLocalString(), daysFromToday);
 }
 
-/** The default 7-day rolling selection starting at today. */
+/** The default rolling selection starting at today. */
 export function defaultShoppingSelection(): string[] {
-  return Array.from({ length: 7 }, (_unused, index) => localDate(index));
+  return defaultSelectedDates(todayLocalString());
 }
 
 export function createMockShoppingListItem(overrides: Partial<ShoppingListItem> = {}): ShoppingListItem {

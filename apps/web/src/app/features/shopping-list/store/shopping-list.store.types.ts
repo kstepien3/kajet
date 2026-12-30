@@ -24,6 +24,12 @@ export interface ShoppingListState {
   error: string | null;
 }
 
+/** Live fetch closure plus a predicate telling whether the list loaded successfully at least once. */
+export interface ShoppingListFetchState {
+  fetch: (showLoading: boolean) => void;
+  hasLoaded: () => boolean;
+}
+
 /** Signal-accessor view of the state the method factories read and mutate. */
 export interface ShoppingListMethodSources {
   patch: (partial: Partial<ShoppingListState>) => void;
@@ -42,39 +48,38 @@ export interface ShoppingListMethodsDeps {
   transloco: Pick<TranslocoService, 'translate'>;
 }
 
-/** Parameters of the store's `createManualItem` action. */
-export interface ShoppingListCreateManualItemParams {
-  anchorDate: string;
+/** Editable fields shared by the manual-item form model and the store's manual-item params. */
+export interface ManualItemFields {
   name: string;
   quantity: number;
   unit: IngredientUnit;
   aisle: SupermarketAisle;
+}
+
+/** Parameters of the store's `createManualItem` action. */
+export interface ShoppingListCreateManualItemParams extends ManualItemFields {
+  anchorDate: string;
   onSuccess?: (item: ShoppingListItem) => void;
-  onError?: () => void;
 }
 
 /** Parameters of the store's `updateManualItem` action. */
-export interface ShoppingListUpdateManualItemParams {
+export interface ShoppingListUpdateManualItemParams extends Partial<ManualItemFields> {
   id: string;
-  name?: string;
-  quantity?: number;
-  unit?: IngredientUnit;
-  aisle?: SupermarketAisle;
   checked?: boolean;
   onSuccess?: (item: ShoppingListItem) => void;
-  onError?: () => void;
 }
 
 /** Parameters of the store's `deleteManualItem` action. */
 export interface ShoppingListDeleteManualItemParams {
   id: string;
   onSuccess?: () => void;
-  onError?: () => void;
 }
 
 /** The store's full `withMethods` surface, assembled from the factories in `shopping-list.store.methods`. */
 export interface ShoppingListMethods {
   hydrate: () => void;
+  /** Hydrates when no successful load has happened yet; otherwise refreshes silently. */
+  ensureLoaded: () => void;
   refreshSilently: () => void;
   shiftWindow: (days: number) => void;
   toggleDate: (date: string) => void;

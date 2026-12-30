@@ -4,12 +4,13 @@ import { patchState, signalStore, withComputed, withHooks, withMethods, withStat
 
 import { signalStoreDevtools } from '@/core/devtools';
 import { LocalStorageService } from '@/core/storage';
+import { todayLocalString } from '@/features/meal-plan';
 import { ZenToastService } from '@ui/toast';
 
 import { ShoppingListApiService } from '../services/shopping-list-api.service';
 import { createShoppingListMethods } from './shopping-list.store.methods';
+import { defaultSelectedDates, selectedDatesKey } from './shopping-list.store.selection';
 import type { ShoppingListMethodSources, ShoppingListState } from './shopping-list.store.types';
-import { defaultSelectedDates, selectedDatesKey, todayLocalString } from './shopping-list.store.window';
 
 export const ShoppingListStore = signalStore(
   { providedIn: 'root' },

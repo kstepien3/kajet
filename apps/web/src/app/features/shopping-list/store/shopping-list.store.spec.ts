@@ -14,15 +14,12 @@ import {
   defaultShoppingSelection,
   localDate,
 } from '../testing/mock-shopping-list';
+import { clearSelectedDatesStorage } from '../testing/selection-storage-cleanup';
 import { ShoppingListStore } from './shopping-list.store';
-import { selectedDatesKey } from './shopping-list.store.window';
+import { selectedDatesKey } from './shopping-list.store.selection';
 
 describe('ShoppingListStore', () => {
-  afterEach(() => {
-    Object.keys(window.localStorage)
-      .filter(key => key.startsWith('kajet:shopping-list:selected-dates:'))
-      .forEach(key => window.localStorage.removeItem(key));
-  });
+  afterEach(clearSelectedDatesStorage);
 
   function setup(options: { storedEntries?: Record<string, string> } = {}) {
     TestBed.configureTestingModule({
@@ -38,12 +35,7 @@ describe('ShoppingListStore', () => {
     const httpTesting = TestBed.inject(HttpTestingController);
     const toast = TestBed.inject(ZenToastService);
 
-    return {
-      store,
-      storage,
-      httpTesting,
-      errorSpy: vi.spyOn(toast, 'error'),
-    };
+    return { store, storage, httpTesting, errorSpy: vi.spyOn(toast, 'error') };
   }
 
   function flushFetch(
@@ -283,6 +275,16 @@ describe('ShoppingListStore', () => {
       expect(store.items()).toEqual([]);
       httpTesting.verify();
     });
+
+    it('should have ensureLoaded hydrate before the first load and refresh silently afterwards', () => {
+      const { store, httpTesting } = setup();
+      store.ensureLoaded();
+      flushFetch(httpTesting);
+      store.ensureLoaded();
+      expect(store.loading()).toBe(false);
+      flushFetch(httpTesting);
+      httpTesting.verify();
+    });
   });
 
   describe('manual item mutations', () => {
@@ -319,7 +321,6 @@ describe('ShoppingListStore', () => {
 
     it('should toast, expose the save error key, and clear the saving flag when creation fails', () => {
       const { store, httpTesting, errorSpy } = setup();
-      const onError = vi.fn();
 
       store.createManualItem({
         anchorDate: localDate(0),
@@ -327,7 +328,6 @@ describe('ShoppingListStore', () => {
         quantity: 1,
         unit: 'pcs',
         aisle: 'bakery',
-        onError,
       });
       httpTesting
         .expectOne('/api/shopping-list/items')
@@ -336,7 +336,6 @@ describe('ShoppingListStore', () => {
       expect(store.saving()).toBe(false);
       expect(store.error()).toBe('ERRORS.SHOPPING_LIST_SAVE_FAILED');
       expect(errorSpy).toHaveBeenCalledTimes(1);
-      expect(onError).toHaveBeenCalledTimes(1);
       httpTesting.verify();
     });
 

@@ -6,7 +6,8 @@ import type { PantryStaple, ShoppingItemSource, ShoppingListItem, ShoppingListRe
 
 import ShoppingListView from '../shopping-list';
 import { ShoppingListStore } from '../store/shopping-list.store';
-import { createMockShoppingListResponse } from './mock-shopping-list';
+import { selectedDatesKey } from '../store/shopping-list.store.selection';
+import { createMockShoppingListResponse, localDate } from './mock-shopping-list';
 
 export interface ShoppingListViewOptions {
   items?: ShoppingListItem[];
@@ -14,6 +15,8 @@ export interface ShoppingListViewOptions {
   dayMealCounts?: Record<string, number>;
   staples?: PantryStaple[];
   failListRequest?: boolean;
+  /** Pre-seeds the persisted selection before the store instantiates. */
+  storedSelection?: readonly string[];
 }
 
 export interface ShoppingListViewSetup {
@@ -53,6 +56,10 @@ export function setupShoppingListView(options: ShoppingListViewOptions = {}): Sh
     imports: [ShoppingListView],
     providers: [provideHttpClient(), provideHttpClientTesting()],
   });
+
+  if (options.storedSelection) {
+    window.localStorage.setItem(selectedDatesKey(localDate(0)), JSON.stringify([...options.storedSelection]));
+  }
 
   const fixture = TestBed.createComponent(ShoppingListView);
   const httpTesting = TestBed.inject(HttpTestingController);

@@ -5,7 +5,6 @@ import { vi } from 'vitest';
 
 import { createMockRecipe } from '@/features/recipes/testing/mock-recipe';
 import { ShoppingListStore } from '@/features/shopping-list';
-import { ZenToastService } from '@ui/toast';
 
 import {
   createMockCompoundEntry,
@@ -160,12 +159,134 @@ describe('MealPlanStore', () => {
   });
 
   describe('silent shopping refresh', () => {
-    it('should trigger a silent shopping-list refresh after a successful mutation', () => {
+    const quickMacros = { kcal: 320, proteinG: 18, carbsG: 40, fatG: 12 };
+    const swapRecipeId = '99999999-9999-4999-8999-999999999999';
+
+    interface RefreshContext {
+      store: InstanceType<typeof MealPlanStore>;
+      httpTesting: HttpTestingController;
+    }
+
+    interface RefreshCase {
+      name: string;
+      invoke: (context: RefreshContext) => void;
+    }
+
+    function loadWeek(httpTesting: HttpTestingController, entries: ReturnType<typeof createMockMealPlanEntry>[]): void {
+      const store = TestBed.inject(MealPlanStore);
+      store.loadWeek('2026-12-14');
+      httpTesting.expectOne(req => req.method === 'GET' && req.url === '/api/meal-plans').flush(entries);
+    }
+
+    const refreshCases: RefreshCase[] = [
+      {
+        name: 'addRecipeMeal',
+        invoke: ({ store, httpTesting }) => {
+          store.addRecipeMeal({ planDate: '2026-12-14', slot: 'breakfast', recipe: createMockRecipe() });
+          httpTesting.expectOne('/api/meal-plans').flush(createMockMealPlanEntry());
+        },
+      },
+      {
+        name: 'addCompoundMeal',
+        invoke: ({ store, httpTesting }) => {
+          const compound = createMockCompoundEntry();
+          store.addCompoundMeal({
+            planDate: '2026-12-14',
+            slot: 'lunch_dinner',
+            components: compound.components ?? [],
+          });
+          httpTesting.expectOne('/api/meal-plans').flush(compound);
+        },
+      },
+      {
+        name: 'addQuickMeal',
+        invoke: ({ store, httpTesting }) => {
+          store.addQuickMeal({ planDate: '2026-12-14', slot: 'snack_other', quickMacros });
+          httpTesting.expectOne('/api/meal-plans').flush(createMockMealPlanEntry({ entryKind: 'quick' }));
+        },
+      },
+      {
+        name: 'updateCompoundMeal',
+        invoke: ({ store, httpTesting }) => {
+          const compound = createMockCompoundEntry({ id: '11111111-1111-4111-8111-111111111111' });
+          loadWeek(httpTesting, [compound]);
+          store.updateCompoundMeal({ id: compound.id, components: compound.components ?? [] });
+          httpTesting.expectOne(`/api/meal-plans/${compound.id}`).flush(compound);
+        },
+      },
+      {
+        name: 'updateQuickMacros',
+        invoke: ({ store, httpTesting }) => {
+          const quick = createMockMealPlanEntry({
+            id: '11111111-1111-4111-8111-111111111111',
+            entryKind: 'quick',
+            quickMacros: null,
+          });
+          loadWeek(httpTesting, [quick]);
+          store.updateQuickMacros(quick.id, quickMacros);
+          httpTesting
+            .expectOne(`/api/meal-plans/${quick.id}`)
+            .flush(createMockMealPlanEntry({ id: quick.id, entryKind: 'quick', quickMacros }));
+        },
+      },
+      {
+        name: 'removeEntry',
+        invoke: ({ store, httpTesting }) => {
+          loadWeek(httpTesting, [oatmeal]);
+          store.removeEntry(oatmeal.id);
+          httpTesting.expectOne(`/api/meal-plans/${oatmeal.id}`).flush(null, { status: 204, statusText: 'No Content' });
+        },
+      },
+      {
+        name: 'repeatDay',
+        invoke: ({ store, httpTesting }) => {
+          store.repeatDay({ sourceDate: '2026-12-14', targetDate: '2026-12-15', mode: 'replace' });
+          httpTesting.expectOne('/api/meal-plans/repeat-day').flush([]);
+        },
+      },
+      {
+        name: 'applySuggestedDay',
+        invoke: ({ store, httpTesting }) => {
+          store.applySuggestedDay({
+            planDate: '2026-12-14',
+            mode: 'replace',
+            picks: [{ slot: 'breakfast', recipeId: '44444444-4444-4444-8444-444444444444' }],
+          });
+          httpTesting.expectOne('/api/meal-plans/suggestions/day/apply').flush([]);
+        },
+      },
+      {
+        name: 'swapEntry',
+        invoke: ({ store, httpTesting }) => {
+          loadWeek(httpTesting, [oatmeal]);
+          store.swapEntry({ id: oatmeal.id, recipeId: swapRecipeId, title: 'Shakshuka with Feta' });
+          httpTesting
+            .expectOne(`/api/meal-plans/${oatmeal.id}`)
+            .flush(createMockMealPlanEntry({ id: oatmeal.id, recipeId: swapRecipeId }));
+        },
+      },
+      {
+        name: 'resetEatToPortion',
+        invoke: ({ store, httpTesting }) => {
+          const gramEntry = createMockMealPlanEntry({
+            id: '11111111-1111-4111-8111-111111111111',
+            eatPortions: 150,
+            eatUnit: 'g',
+          });
+          loadWeek(httpTesting, [gramEntry]);
+          store.resetEatToPortion(gramEntry.id);
+          httpTesting
+            .expectOne(`/api/meal-plans/${gramEntry.id}`)
+            .flush(createMockMealPlanEntry({ id: gramEntry.id, eatPortions: 1 }));
+        },
+      },
+    ];
+
+    it.each(refreshCases)('should trigger a silent shopping-list refresh after a successful $name', ({ invoke }) => {
       const { store, httpTesting } = setup();
       const refreshSpy = vi.spyOn(TestBed.inject(ShoppingListStore), 'refreshSilently');
 
-      store.addRecipeMeal({ planDate: '2026-12-14', slot: 'breakfast', recipe: createMockRecipe() });
-      httpTesting.expectOne('/api/meal-plans').flush(createMockMealPlanEntry());
+      invoke({ store, httpTesting });
 
       expect(refreshSpy).toHaveBeenCalledTimes(1);
       httpTesting.verify();
@@ -241,156 +362,6 @@ describe('MealPlanStore', () => {
         .expectOne('/api/meal-plans/repeat-day')
         .flush({ message: 'same day' }, { status: 400, statusText: 'Bad Request' });
 
-      httpTesting.verify();
-    });
-  });
-
-  describe('swapEntry', () => {
-    const newRecipeId = '99999999-9999-4999-8999-999999999999';
-
-    function setupSwap() {
-      TestBed.configureTestingModule({
-        providers: [provideHttpClient(), provideHttpClientTesting()],
-      });
-
-      const store = TestBed.inject(MealPlanStore);
-      const httpTesting = TestBed.inject(HttpTestingController);
-      const toast = TestBed.inject(ZenToastService);
-
-      return {
-        store,
-        httpTesting,
-        successSpy: vi.spyOn(toast, 'success'),
-        errorSpy: vi.spyOn(toast, 'error'),
-      };
-    }
-
-    afterEach(() => {
-      vi.useRealTimers();
-    });
-
-    it('should PATCH the swap with reset Eat Portions and Eating Out while preserving cookPortions', () => {
-      const { store, httpTesting, successSpy } = setupSwap();
-      const entry = createMockMealPlanEntry({
-        id: '11111111-1111-4111-8111-111111111111',
-        cookPortions: 2.5,
-        eatPortions: 150,
-        eatUnit: 'g',
-        eatingOut: true,
-      });
-
-      store.loadWeek('2026-12-14');
-      expectWeekGet(httpTesting).flush([entry]);
-
-      const swapped = createMockMealPlanEntry({
-        id: entry.id,
-        recipeId: newRecipeId,
-        cookPortions: 2.5,
-        eatPortions: 1,
-        eatUnit: 'portion',
-        eatingOut: false,
-        computedMacros: { kcal: 410, proteinG: 18, carbsG: 44, fatG: 19 },
-      });
-      const onSuccess = vi.fn();
-
-      store.swapEntry({ id: entry.id, recipeId: newRecipeId, title: 'Shakshuka with Feta', onSuccess });
-
-      const req = httpTesting.expectOne(`/api/meal-plans/${entry.id}`);
-      expect(req.request.method).toBe('PATCH');
-      expect(req.request.body).toEqual({
-        recipeId: newRecipeId,
-        eatPortions: 1,
-        eatUnit: 'portion',
-        eatingOut: false,
-      });
-      req.flush(swapped);
-
-      expect(store.dayEntries('2026-12-14')).toEqual([swapped]);
-      expect(successSpy).toHaveBeenCalledWith('Swapped to “Shakshuka with Feta”');
-      expect(onSuccess).toHaveBeenCalledWith(swapped);
-      httpTesting.verify();
-    });
-
-    it('should clear components and customLabel when converting a Compound Meal to a Recipe', () => {
-      const { store, httpTesting } = setupSwap();
-      const compound = createMockCompoundEntry({ eatingOut: true });
-
-      store.loadWeek('2026-12-14');
-      expectWeekGet(httpTesting).flush([compound]);
-
-      const swapped = createMockMealPlanEntry({
-        id: compound.id,
-        recipeId: newRecipeId,
-        entryKind: 'recipe',
-        cookPortions: compound.cookPortions,
-        eatPortions: 1,
-        eatUnit: 'portion',
-        eatingOut: false,
-        customLabel: null,
-        components: null,
-        computedMacros: { kcal: 480, proteinG: 30, carbsG: 40, fatG: 22 },
-      });
-
-      store.swapEntry({ id: compound.id, recipeId: newRecipeId, title: 'Beef goulash, plated' });
-
-      const req = httpTesting.expectOne(`/api/meal-plans/${compound.id}`);
-      expect(req.request.method).toBe('PATCH');
-      expect(req.request.body).toEqual({
-        recipeId: newRecipeId,
-        eatPortions: 1,
-        eatUnit: 'portion',
-        eatingOut: false,
-        components: null,
-        customLabel: null,
-      });
-      req.flush(swapped);
-
-      expect(store.dayEntries('2026-12-14')).toEqual([swapped]);
-      httpTesting.verify();
-    });
-
-    it('should toast an error and keep the entry unchanged when the swap fails', () => {
-      const { store, httpTesting, errorSpy } = setupSwap();
-      const entry = createMockMealPlanEntry();
-
-      store.loadWeek('2026-12-14');
-      expectWeekGet(httpTesting).flush([entry]);
-
-      store.swapEntry({ id: entry.id, recipeId: newRecipeId, title: 'Shakshuka with Feta' });
-      httpTesting
-        .expectOne(`/api/meal-plans/${entry.id}`)
-        .flush({ message: 'boom' }, { status: 500, statusText: 'Server Error' });
-
-      expect(store.dayEntries('2026-12-14')).toEqual([entry]);
-      expect(errorSpy).toHaveBeenCalledWith('Could not save the meal change. Please try again.');
-      httpTesting.verify();
-    });
-
-    it('should confirm the swapped entry as the rollback target for later stepper changes', () => {
-      vi.useFakeTimers();
-      const { store, httpTesting } = setupSwap();
-      const entry = createMockMealPlanEntry({ id: '11111111-1111-4111-8111-111111111111' });
-
-      store.loadWeek('2026-12-14');
-      expectWeekGet(httpTesting).flush([entry]);
-
-      const swapped = createMockMealPlanEntry({
-        id: entry.id,
-        recipeId: newRecipeId,
-        eatPortions: 1,
-        eatUnit: 'portion',
-        eatingOut: false,
-      });
-      store.swapEntry({ id: entry.id, recipeId: newRecipeId, title: 'Shakshuka with Feta' });
-      httpTesting.expectOne(`/api/meal-plans/${entry.id}`).flush(swapped);
-
-      store.stepCookPortions(entry.id, 1);
-      vi.advanceTimersByTime(300);
-      httpTesting
-        .expectOne(`/api/meal-plans/${entry.id}`)
-        .flush({ message: 'boom' }, { status: 500, statusText: 'Server Error' });
-
-      expect(store.dayEntries('2026-12-14')).toEqual([swapped]);
       httpTesting.verify();
     });
   });

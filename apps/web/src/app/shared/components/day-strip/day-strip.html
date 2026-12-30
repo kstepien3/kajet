@@ -5,7 +5,7 @@
       data-testid="day-strip-day"
       zen-button
       [attr.aria-current]="day.isToday ? 'date' : null"
-      [attr.aria-pressed]="day.isSelected"
+      [attr.aria-pressed]="mode() === 'multi' ? day.isSelected : null"
       [attr.data-date]="day.date"
       [class.is-dim]="mode() === 'multi' && !day.isSelected"
       [color]="day.isSelected ? 'primary' : 'neutral'"
