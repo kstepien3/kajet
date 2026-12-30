@@ -15,7 +15,9 @@ import {
 import { MacroFooter, type MacroFooterGoals, MealPlanPaths, MealPlanStore } from '@/features/meal-plan';
 import { ProfilePaths } from '@/features/profile/profile.paths';
 import { AddRecipeDialogService } from '@/features/recipes';
-import { AppShell } from '@shared/layouts/app-shell';
+import { ShoppingListStore } from '@/features/shopping-list';
+import { ShoppingListPaths } from '@/features/shopping-list/shopping-list.paths';
+import { AppShell, type ShellNavItem } from '@shared/layouts/app-shell';
 import { ZenDialogService } from '@ui/dialog';
 import { ZenToastService } from '@ui/toast';
 
@@ -27,8 +29,12 @@ import { DESKTOP_NAV_ITEMS, MOBILE_BOTTOM_NAV_ITEMS } from './kajet-shell.consta
   templateUrl: './kajet-shell.html',
 })
 export default class KajetShell {
-  readonly desktopNavItems = DESKTOP_NAV_ITEMS;
-  readonly mobileNavItems = MOBILE_BOTTOM_NAV_ITEMS;
+  readonly desktopNavItems = computed(() =>
+    this.#withShoppingListBadge(DESKTOP_NAV_ITEMS, this.#shoppingListStore.toBuyCount())
+  );
+  readonly mobileNavItems = computed(() =>
+    this.#withShoppingListBadge(MOBILE_BOTTOM_NAV_ITEMS, this.#shoppingListStore.toBuyCount())
+  );
   readonly profilePath = `/${ProfilePaths.ROOT}`;
 
   readonly displayName = computed(() => this.#authStore.displayName());
@@ -76,6 +82,7 @@ export default class KajetShell {
   readonly #addRecipeDialog = inject(AddRecipeDialogService);
   readonly #cookingSession = inject(CookingSessionStore);
   readonly #mealPlanStore = inject(MealPlanStore);
+  readonly #shoppingListStore = inject(ShoppingListStore);
   readonly #dialog = inject(ZenDialogService);
   readonly #router = inject(Router);
   readonly #toast = inject(ZenToastService);
@@ -92,6 +99,7 @@ export default class KajetShell {
 
   constructor() {
     this.#cookingSession.hydratePersistedSession();
+    if (this.#authStore.user() !== null) this.#shoppingListStore.hydrate();
   }
 
   openAddRecipeDialog(): void {
@@ -115,5 +123,11 @@ export default class KajetShell {
     if (await confirmDiscardCookingSession(this.#dialog, this.#transloco)) {
       this.#cookingSession.clearSession();
     }
+  }
+
+  /** Spreads the live "to buy" count onto the Shopping List nav entry so both shells show one badge. */
+  #withShoppingListBadge(items: readonly ShellNavItem[], count: number): readonly ShellNavItem[] {
+    const path = `/${ShoppingListPaths.ROOT}`;
+    return items.map(item => (item.path === path ? { ...item, badge: count } : item));
   }
 }

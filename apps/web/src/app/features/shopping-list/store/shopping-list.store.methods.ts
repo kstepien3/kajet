@@ -1,0 +1,171 @@
+import { marker } from '@jsverse/transloco-keys-manager/marker';
+import { tapResponse } from '@ngrx/operators';
+import { forkJoin, type Observable } from 'rxjs';
+
+import type { ShoppingListItem } from '@kajet/shared-contracts';
+
+import type { ShoppingListMethods, ShoppingListMethodsDeps } from './shopping-list.store.types';
+import { addDays, selectedDatesKey } from './shopping-list.store.window';
+
+const ERROR_KEYS = {
+  load: marker('ERRORS.SHOPPING_LIST_LOAD_FAILED'),
+  save: marker('ERRORS.SHOPPING_LIST_SAVE_FAILED'),
+  delete: marker('ERRORS.SHOPPING_LIST_DELETE_FAILED'),
+} as const;
+
+/** Runs a `saving`-flagged mutation, toasting and recording `errorKey` on failure. */
+function runSave<T>(
+  deps: ShoppingListMethodsDeps,
+  request$: Observable<T>,
+  errorKey: string,
+  callbacks: { onSuccess?: (item: T) => void; onError?: () => void }
+): void {
+  deps.sources.patch({ saving: true });
+  request$
+    .pipe(
+      tapResponse({
+        next: saved => {
+          deps.sources.patch({ saving: false });
+          callbacks.onSuccess?.(saved);
+        },
+        error: () => {
+          deps.sources.patch({ saving: false, error: errorKey });
+          deps.toast.error(deps.transloco.translate(errorKey));
+          callbacks.onError?.();
+        },
+      })
+    )
+    .subscribe();
+}
+
+/** Fan-out GET of the rolling Shopping List plus its Pantry Staples, with the silent-refresh guard. */
+export function createShoppingListFetch(deps: ShoppingListMethodsDeps): (showLoading: boolean) => void {
+  const { api, sources, toast, transloco } = deps;
+  let loaded = false;
+
+  return (showLoading: boolean): void => {
+    if (!showLoading && !loaded) return;
+    if (showLoading) sources.patch({ loading: true, error: null });
+    forkJoin({
+      list: api.list(sources.anchorDate(), sources.selectedDates()),
+      staples: api.listStaples(sources.anchorDate()),
+    })
+      .pipe(
+        tapResponse({
+          next: ({ list, staples }) => {
+            loaded = true;
+            sources.patch({
+              items: list.items,
+              pantryStaples: staples,
+              plannedMealsCount: list.plannedMealsCount,
+              dayMealCounts: list.dayMealCounts,
+              loading: false,
+              error: null,
+            });
+          },
+          error: () => {
+            sources.patch({ loading: false, error: ERROR_KEYS.load });
+            toast.error(transloco.translate(ERROR_KEYS.load));
+          },
+        })
+      )
+      .subscribe();
+  };
+}
+
+export function createShoppingListLoader(
+  deps: ShoppingListMethodsDeps,
+  fetchAll: (showLoading: boolean) => void
+): Pick<ShoppingListMethods, 'hydrate' | 'refreshSilently' | 'shiftWindow' | 'toggleDate'> {
+  const { sources, storage } = deps;
+
+  return {
+    hydrate: () => fetchAll(true),
+    refreshSilently: () => fetchAll(false),
+    shiftWindow: (days: number): void => {
+      const anchor = sources.anchorDate();
+      const target = addDays(sources.visibleWindowStart(), days * 7);
+      sources.patch({ visibleWindowStart: target < anchor ? anchor : target });
+      fetchAll(true);
+    },
+    toggleDate: (date: string): void => {
+      const dates = sources.selectedDates();
+      const next = dates.includes(date) ? dates.filter(item => item !== date) : [...dates, date];
+      if (!next.length) return;
+      storage.setItem(selectedDatesKey(sources.anchorDate()), JSON.stringify(next));
+      sources.patch({ selectedDates: next });
+      fetchAll(true);
+    },
+  };
+}
+
+export function createShoppingListCheck(deps: ShoppingListMethodsDeps): Pick<ShoppingListMethods, 'setChecked'> {
+  const { api, sources, toast, transloco } = deps;
+
+  return {
+    setChecked: (item: ShoppingListItem, checked: boolean): void => {
+      const updated = { ...item, checked };
+      sources.patch({ items: sources.items().map(entry => (entry.id === item.id ? updated : entry)) });
+      api
+        .update(item.id, { checked })
+        .pipe(
+          tapResponse({
+            next: () => {
+              // the optimistic patch already holds the new checked state
+            },
+            error: () => {
+              sources.patch({ items: sources.items().map(entry => (entry.id === item.id ? item : entry)) });
+              toast.error(transloco.translate(ERROR_KEYS.save));
+            },
+          })
+        )
+        .subscribe();
+    },
+  };
+}
+
+export function createShoppingListManualItems(
+  deps: ShoppingListMethodsDeps
+): Pick<ShoppingListMethods, 'createManualItem' | 'updateManualItem' | 'deleteManualItem'> {
+  const { api } = deps;
+
+  return {
+    createManualItem: params =>
+      runSave(
+        deps,
+        api.create({
+          anchorDate: params.anchorDate,
+          name: params.name,
+          quantity: params.quantity,
+          unit: params.unit,
+          aisle: params.aisle,
+        }),
+        ERROR_KEYS.save,
+        params
+      ),
+    updateManualItem: params =>
+      runSave(
+        deps,
+        api.update(params.id, {
+          name: params.name,
+          quantity: params.quantity,
+          unit: params.unit,
+          aisle: params.aisle,
+          checked: params.checked,
+        }),
+        ERROR_KEYS.save,
+        params
+      ),
+    deleteManualItem: params =>
+      runSave(deps, api.remove(params.id), ERROR_KEYS.delete, { onSuccess: params.onSuccess, onError: params.onError }),
+  };
+}
+
+/** Assembles every `withMethods` action of `ShoppingListStore` from narrow, typed dependencies. */
+export function createShoppingListMethods(deps: ShoppingListMethodsDeps): ShoppingListMethods {
+  return {
+    ...createShoppingListLoader(deps, createShoppingListFetch(deps)),
+    ...createShoppingListCheck(deps),
+    ...createShoppingListManualItems(deps),
+  };
+}

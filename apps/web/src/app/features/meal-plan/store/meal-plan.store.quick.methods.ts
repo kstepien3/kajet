@@ -28,6 +28,7 @@ export function createAddQuickMeal(deps: {
   toast: Pick<ZenToastService, 'success' | 'error'>;
   transloco: Pick<TranslocoService, 'translate'>;
   machine: Pick<EntryPatchMachine, 'confirmServer'>;
+  refreshShopping: () => void;
 }): (params: MealPlanAddQuickParams) => void {
   return params => {
     const input: CreateMealPlanEntryInput = {
@@ -46,6 +47,7 @@ export function createAddQuickMeal(deps: {
         deps.sources.patch({ entries: [...deps.sources.entries(), entry] });
         deps.machine.confirmServer(entry);
         deps.toast.success(deps.transloco.translate(QUICK_MESSAGES.mealAdded, { title: params.customLabel ?? '' }));
+        deps.refreshShopping();
         params.onSuccess?.(entry);
       },
       error: () => {
@@ -66,6 +68,7 @@ export function createUpdateQuickMacros(deps: {
   transloco: Pick<TranslocoService, 'translate'>;
   machine: Pick<EntryPatchMachine, 'cancelPending' | 'confirmServer' | 'rollbackToServer'>;
   replaceEntry: (id: string, next: MealPlanEntryResponse) => void;
+  refreshShopping: () => void;
 }): (id: string, quickMacros: MacroProfile, onSuccess?: (entry: MealPlanEntryResponse) => void) => void {
   return (id, quickMacros, onSuccess) => {
     const entry = deps.sources.entries().find(item => item.id === id);
@@ -81,6 +84,7 @@ export function createUpdateQuickMacros(deps: {
       next: saved => {
         deps.machine.confirmServer(saved);
         deps.replaceEntry(id, saved);
+        deps.refreshShopping();
         onSuccess?.(saved);
       },
       error: () => {

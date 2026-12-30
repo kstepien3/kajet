@@ -39,12 +39,8 @@ export function createDialogPickActions(deps: {
   transloco: Pick<TranslocoService, 'translate'>;
   machine: Pick<EntryPatchMachine, 'cancelPending' | 'confirmServer' | 'rollbackToServer'>;
   replaceEntry: (id: string, next: MealPlanEntryResponse) => void;
+  refreshShopping: () => void;
 }): Pick<MealPlanMethods, 'swapEntry' | 'resetEatToPortion'> {
-  const failWithRollback = (id: string): void => {
-    deps.machine.rollbackToServer(id);
-    deps.toast.error(deps.transloco.translate(DIALOG_PICK_ERROR_KEYS.updateFailed));
-  };
-
   const patchEntry = (
     id: string,
     payload: UpdateMealPlanEntryInput,
@@ -54,9 +50,13 @@ export function createDialogPickActions(deps: {
       next: saved => {
         deps.machine.confirmServer(saved);
         deps.replaceEntry(id, saved);
+        deps.refreshShopping();
         onSaved(saved);
       },
-      error: () => failWithRollback(id),
+      error: () => {
+        deps.machine.rollbackToServer(id);
+        deps.toast.error(deps.transloco.translate(DIALOG_PICK_ERROR_KEYS.updateFailed));
+      },
     });
   };
 

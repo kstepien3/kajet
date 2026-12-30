@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
 
 import { createMockRecipe } from '@/features/recipes/testing/mock-recipe';
+import { ShoppingListStore } from '@/features/shopping-list';
 import { ZenToastService } from '@ui/toast';
 
 import {
@@ -154,6 +155,19 @@ describe('MealPlanStore', () => {
         .flush({ message: 'nope' }, { status: 400, statusText: 'Bad Request' });
 
       expect(store.dayEntries('2026-12-14')).toEqual([oatmeal]);
+      httpTesting.verify();
+    });
+  });
+
+  describe('silent shopping refresh', () => {
+    it('should trigger a silent shopping-list refresh after a successful mutation', () => {
+      const { store, httpTesting } = setup();
+      const refreshSpy = vi.spyOn(TestBed.inject(ShoppingListStore), 'refreshSilently');
+
+      store.addRecipeMeal({ planDate: '2026-12-14', slot: 'breakfast', recipe: createMockRecipe() });
+      httpTesting.expectOne('/api/meal-plans').flush(createMockMealPlanEntry());
+
+      expect(refreshSpy).toHaveBeenCalledTimes(1);
       httpTesting.verify();
     });
   });

@@ -21,6 +21,9 @@
       >
         <zen-icon [icon]="item.icon" [size]="20" />
         <span class="nav-link-label">{{ item.labelKey | transloco }}</span>
+        @if ((item.badge ?? 0) > 0) {
+          <span class="nav-badge">{{ item.badge }}</span>
+        }
       </a>
     }
 

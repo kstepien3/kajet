@@ -59,9 +59,9 @@ describe('AppShell', () => {
         displayName="Maria Nowak"
         householdName="Household"
         profilePath="/profile"
-        [desktopNavItems]="desktopItems"
+        [desktopNavItems]="desktopItems()"
         [isMacroMode]="isMacroMode()"
-        [mobileNavItems]="mobileItems"
+        [mobileNavItems]="mobileItems()"
         (addRecipe)="addCount = addCount + 1"
         (toggleMode)="toggleCount = toggleCount + 1"
       >
@@ -72,12 +72,19 @@ describe('AppShell', () => {
     `,
   })
   class HostComponent {
-    readonly desktopItems = desktopItems;
-    readonly mobileItems = mobileItems;
+    readonly desktopItems = signal(desktopItems);
+    readonly mobileItems = signal(mobileItems);
     readonly isMacroMode = signal(false);
     readonly showDock = signal(false);
     addCount = 0;
     toggleCount = 0;
+
+    setShoppingBadge(badge: number): void {
+      const withBadge = (items: readonly ShellNavItem[]): readonly ShellNavItem[] =>
+        items.map(item => (item.path === '/shopping-list' ? { ...item, badge } : item));
+      this.desktopItems.set(withBadge(desktopItems));
+      this.mobileItems.set(withBadge(mobileItems));
+    }
   }
 
   async function setup() {
@@ -122,6 +129,27 @@ describe('AppShell', () => {
     const sidebarHeaderText = sidebar?.querySelector('.sidebar-header')?.textContent ?? '';
     expect(sidebarHeaderText).not.toContain('Simple Mode');
     expect(sidebarHeaderText).not.toContain('Macro Mode');
+  });
+
+  it('should render the shopping-list nav badge only when the count is above zero', async () => {
+    const { fixture, component, el } = await setup();
+    const sidebarBadge = el.querySelector('[data-testid="desktop-nav-shopping-list"] .nav-badge');
+    const bottomNavBadge = el.querySelector('[data-testid="mobile-nav-shopping-list"] .nav-badge');
+
+    expect(sidebarBadge).toBeNull();
+    expect(bottomNavBadge).toBeNull();
+
+    component.setShoppingBadge(3);
+    await fixture.whenStable();
+
+    expect(el.querySelector('[data-testid="desktop-nav-shopping-list"] .nav-badge')?.textContent?.trim()).toBe('3');
+    expect(el.querySelector('[data-testid="mobile-nav-shopping-list"] .nav-badge')?.textContent?.trim()).toBe('3');
+
+    component.setShoppingBadge(0);
+    await fixture.whenStable();
+
+    expect(el.querySelector('[data-testid="desktop-nav-shopping-list"] .nav-badge')).toBeNull();
+    expect(el.querySelector('[data-testid="mobile-nav-shopping-list"] .nav-badge')).toBeNull();
   });
 
   it('should emit addRecipe when desktop CTA or mobile add button is clicked', async () => {

@@ -3,6 +3,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import { patchState, signalStore, withComputed, withHooks, withMethods, withState } from '@ngrx/signals';
 
 import { signalStoreDevtools } from '@/core/devtools';
+import { ShoppingListStore } from '@/features/shopping-list';
 import type { MealPlanEntryResponse, MealSlot } from '@kajet/shared-contracts';
 import { ZenToastService } from '@ui/toast';
 
@@ -56,6 +57,7 @@ export const MealPlanStore = signalStore(
     (
       store,
       mealPlansApi = inject(MealPlansApiService),
+      shoppingList = inject(ShoppingListStore),
       toast = inject(ZenToastService),
       transloco = inject(TranslocoService)
     ) => {
@@ -67,7 +69,7 @@ export const MealPlanStore = signalStore(
       };
 
       return {
-        ...createMealPlanMethods({ sources, mealPlansApi, toast, transloco }),
+        ...createMealPlanMethods({ sources, mealPlansApi, shoppingList, toast, transloco }),
       };
     }
   ),
