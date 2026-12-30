@@ -6,6 +6,13 @@ li {
   max-width: none;
 }
 
+// The inline edit form replaces the row content, so it needs the card's breathing room
+// (matching .add-item-card) instead of the row-main's compact vertical padding.
+app-manual-item-form {
+  display: block;
+  padding: var(--space-4) var(--space-5);
+}
+
 :host {
   display: flex;
   flex-direction: column;
