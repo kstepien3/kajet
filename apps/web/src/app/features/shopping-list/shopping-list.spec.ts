@@ -61,6 +61,30 @@ describe('ShoppingListView', () => {
     expect(cards).toEqual(['aisle-group-produce', 'aisle-group-dairy']);
   });
 
+  it('should collapse and re-expand an aisle card from its header toggle', async () => {
+    const { fixture, el } = setupShoppingListView({
+      items: [createMockShoppingListItem({ id: '11111111-1111-4111-8111-111111111111', name: 'Milk', aisle: 'dairy' })],
+    });
+    await fixture.whenStable();
+
+    const card = el.querySelector('[data-testid="aisle-group-dairy"]');
+    const toggle = card?.querySelector<HTMLButtonElement>('[data-testid="aisle-toggle"]');
+    expect(toggle?.getAttribute('aria-expanded')).toBe('true');
+    expect(card?.querySelector('[data-testid="aisle-rows"]')).not.toBeNull();
+
+    toggle?.click();
+    await fixture.whenStable();
+    expect(toggle?.getAttribute('aria-expanded')).toBe('false');
+    expect(card?.querySelector('[data-testid="aisle-rows"]')).toBeNull();
+    expect(card?.classList.contains('is-collapsed')).toBe(true);
+
+    toggle?.click();
+    await fixture.whenStable();
+    expect(toggle?.getAttribute('aria-expanded')).toBe('true');
+    expect(card?.querySelector('[data-testid="aisle-rows"]')).not.toBeNull();
+    expect(card?.classList.contains('is-collapsed')).toBe(false);
+  });
+
   it('should sort checked items to the bottom of the aisle and dim them', async () => {
     const { fixture, el } = setupShoppingListView({
       items: [
