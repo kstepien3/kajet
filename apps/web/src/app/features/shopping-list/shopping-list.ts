@@ -1,4 +1,4 @@
-import { Component, computed, inject, viewChild } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 
 import { formatDayOfMonth, formatWeekdayShort, parseLocalDateString } from '@/features/meal-plan';
@@ -9,8 +9,6 @@ import { ZenBadge } from '@ui/badge';
 import { ZenButton } from '@ui/button';
 
 import { AisleGroupCard } from './components/aisle-group-card/aisle-group-card';
-import { ManualItemForm } from './components/manual-item-form/manual-item-form';
-import type { ManualItemFormModel } from './models/manual-item.form';
 import { formatDateRange } from './models/shopping-list-format';
 import { groupItemsByAisle } from './models/shopping-list-groups';
 import { ShoppingListStore } from './store/shopping-list.store';
@@ -18,12 +16,13 @@ import { addDaysToDateString, DEFAULT_WINDOW_DAYS, defaultSelectedDates } from '
 
 /**
  * `/shopping-list`: the rolling-window Household Shopping List — a header with the selected
- * range, planned-meal and to-buy counts, a multi-select day strip, aisle-grouped item cards,
- * and a manual-item add form. The header-actions area is the reserved Share hook.
+ * range, planned-meal and to-buy counts, a multi-select day strip, and aisle-grouped item
+ * cards. Manual items are added and edited through the docked quick bar in the app shell.
+ * The header-actions area is the reserved Share hook.
  */
 @Component({
   selector: 'app-shopping-list',
-  imports: [TranslocoPipe, DayStrip, WeekNavigator, ZenAlert, ZenBadge, ZenButton, AisleGroupCard, ManualItemForm],
+  imports: [TranslocoPipe, DayStrip, WeekNavigator, ZenAlert, ZenBadge, ZenButton, AisleGroupCard],
   templateUrl: './shopping-list.html',
   styleUrl: './shopping-list.scss',
 })
@@ -73,8 +72,6 @@ export default class ShoppingListView {
     })
   );
 
-  private readonly addItemForm = viewChild(ManualItemForm);
-
   constructor() {
     this.store.ensureLoaded();
   }
@@ -89,16 +86,5 @@ export default class ShoppingListView {
 
   protected retryLoad(): void {
     this.store.hydrate();
-  }
-
-  protected onAddItem(model: ManualItemFormModel): void {
-    this.store.createManualItem({
-      anchorDate: this.store.anchorDate(),
-      ...model,
-      onSuccess: () => {
-        this.addItemForm()?.reset();
-        this.store.refreshSilently();
-      },
-    });
   }
 }

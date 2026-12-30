@@ -29,4 +29,13 @@
       [planDate]="selectedPlanDate()"
     />
   }
+  @if (showShoppingQuickBar()) {
+    <app-manual-item-bar
+      data-testid="shopping-quick-bar"
+      shell-dock
+      [item]="editingManualItem()"
+      (cancelled)="onQuickBarCancel()"
+      (submitted)="onQuickBarSubmit($event)"
+    />
+  }
 </zen-app-shell>

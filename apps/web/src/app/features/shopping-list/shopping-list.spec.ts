@@ -18,23 +18,6 @@ describe('ShoppingListView', () => {
     expect(summary).toContain('to buy: 1');
   });
 
-  it('should render the manual add form above the aisle-grouped list', async () => {
-    const { fixture, el } = setupShoppingListView({
-      items: [createMockShoppingListItem({ aisle: 'dairy' })],
-    });
-    await fixture.whenStable();
-
-    const form = el.querySelector('[data-testid="manual-item-form"]');
-    const aisleCard = el.querySelector('[data-testid^="aisle-group-"]');
-    if (!form || !aisleCard) throw new Error('Expected the manual item form and an aisle card');
-
-    const sections = [...(el.querySelector('.shopping-list-page')?.children ?? [])];
-    const formIndex = sections.findIndex(section => section.contains(form));
-    const cardIndex = sections.findIndex(section => section.contains(aisleCard));
-    expect(formIndex).toBeGreaterThanOrEqual(0);
-    expect(cardIndex).toBeGreaterThan(formIndex);
-  });
-
   it('should emphasize the to-buy count in the header summary', async () => {
     const { fixture, el } = setupShoppingListView({
       items: [createMockShoppingListItem()],
@@ -188,48 +171,6 @@ describe('ShoppingListView', () => {
 
     const pills = [...el.querySelectorAll('[data-testid="item-quantity"]')].map(pill => pill.textContent);
     expect(pills).toEqual(['1 kg', '1.5 l']);
-  });
-
-  it('should POST a manual item on form submit and refresh the list afterwards', async () => {
-    const { fixture, el, httpTesting, store, flushFetch } = setupShoppingListView();
-    await fixture.whenStable();
-
-    const nameInput = el.querySelector<HTMLInputElement>('[data-testid="manual-item-name"] input');
-    if (!nameInput) throw new Error('Expected the manual item name input');
-    nameInput.value = 'Sourdough loaf';
-    nameInput.dispatchEvent(new Event('input'));
-    await fixture.whenStable();
-
-    el.querySelector<HTMLButtonElement>('[data-testid="manual-item-submit"]')?.click();
-    await fixture.whenStable();
-
-    const req = httpTesting.expectOne('/api/shopping-list/items');
-    expect(req.request.method).toBe('POST');
-    expect(req.request.body).toEqual({
-      anchorDate: localDate(0),
-      name: 'Sourdough loaf',
-      quantity: 1,
-      unit: 'pcs',
-      aisle: 'other',
-    });
-    req.flush(
-      createMockShoppingListItem({ id: '77777777-7777-4777-8777-777777777777', name: 'Sourdough loaf', isManual: true })
-    );
-    await fixture.whenStable();
-
-    const created = createMockShoppingListItem({
-      id: '77777777-7777-4777-8777-777777777777',
-      name: 'Sourdough loaf',
-      isManual: true,
-    });
-    flushFetch(createMockShoppingListResponse({ items: [created] }));
-    expect(store.items()[0]?.name).toBe('Sourdough loaf');
-
-    const clearedName = el.querySelector<HTMLInputElement>('[data-testid="manual-item-name"] input');
-    expect(clearedName?.value).toBe('');
-    const clearedQuantity = el.querySelector<HTMLInputElement>('[data-testid="manual-item-quantity"] input');
-    expect(clearedQuantity?.value).toBe('1');
-    httpTesting.verify();
   });
 
   it('should show the error alert with a retry action when the initial load fails', async () => {

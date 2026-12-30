@@ -30,10 +30,6 @@
 
   <app-day-strip mode="multi" [days]="dayStripDays()" (dayToggled)="store.toggleDate($event)" />
 
-  <section class="add-item-card">
-    <app-manual-item-form (submitted)="onAddItem($event)" />
-  </section>
-
   @if (store.error()) {
     <zen-alert data-testid="shopping-list-error-alert" variant="danger">
       <div class="error-banner-row">

@@ -8,7 +8,7 @@ import { todayLocalString } from '@/features/meal-plan';
 import { ZenToastService } from '@ui/toast';
 
 import { ShoppingListApiService } from '../services/shopping-list-api.service';
-import { createShoppingListMethods } from './shopping-list.store.methods';
+import { createShoppingListEditing, createShoppingListMethods } from './shopping-list.store.methods';
 import { defaultSelectedDates, selectedDatesKey } from './shopping-list.store.selection';
 import type { ShoppingListMethodSources, ShoppingListState } from './shopping-list.store.types';
 
@@ -37,6 +37,7 @@ export const ShoppingListStore = signalStore(
       pantryStaples: [],
       plannedMealsCount: 0,
       dayMealCounts: {},
+      editingManualItemId: null,
       loading: false,
       saving: false,
       error: null,
@@ -59,8 +60,12 @@ export const ShoppingListStore = signalStore(
         selectedDates: store.selectedDates,
         anchorDate: store.anchorDate,
         visibleWindowStart: store.visibleWindowStart,
+        editingManualItemId: store.editingManualItemId,
       };
-      return { ...createShoppingListMethods({ sources, api, storage, toast, transloco }) };
+      return {
+        ...createShoppingListMethods({ sources, api, storage, toast, transloco }),
+        ...createShoppingListEditing({ sources }),
+      };
     }
   ),
   withHooks({

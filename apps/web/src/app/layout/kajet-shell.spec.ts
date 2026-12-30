@@ -38,7 +38,10 @@ describe('KajetShell', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
-        provideRouter([{ path: 'cook/:id', component: CookRouteStub }]),
+        provideRouter([
+          { path: 'cook/:id', component: CookRouteStub },
+          { path: 'shopping-list', component: CookRouteStub },
+        ]),
       ],
     }).compileComponents();
 
@@ -110,6 +113,20 @@ describe('KajetShell', () => {
 
     httpTesting.expectOne(req => req.url === '/api/pantry-staples').flush([]);
     httpTesting.verify();
+  });
+
+  it('should dock the manual item quick bar only on the Shopping List route', async () => {
+    const { el, fixture, router } = await setup();
+
+    expect(el.querySelector('app-manual-item-bar')).toBeNull();
+
+    await router.navigate(['/shopping-list']);
+    await fixture.whenStable();
+    expect(el.querySelector('app-manual-item-bar')).not.toBeNull();
+
+    await router.navigate(['/cook/1']);
+    await fixture.whenStable();
+    expect(el.querySelector('app-manual-item-bar')).toBeNull();
   });
 
   it('should hydrate the persisted cooking session and dock the banner when the shell boots', async () => {

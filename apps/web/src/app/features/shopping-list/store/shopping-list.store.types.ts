@@ -18,6 +18,8 @@ export interface ShoppingListState {
   pantryStaples: readonly PantryStaple[];
   plannedMealsCount: number;
   dayMealCounts: Record<string, number>;
+  /** Id of the manual item the docked quick bar edits; `null` while the bar adds. */
+  editingManualItemId: string | null;
   loading: boolean;
   saving: boolean;
   /** Translated-error i18n key for the last failed mutation; `null` when healthy. */
@@ -37,6 +39,7 @@ export interface ShoppingListMethodSources {
   selectedDates: () => string[];
   anchorDate: () => string;
   visibleWindowStart: () => string;
+  editingManualItemId: () => string | null;
 }
 
 /** Narrow, typed dependencies shared by the `shopping-list.store.methods` factories. */
@@ -87,4 +90,8 @@ export interface ShoppingListMethods {
   createManualItem: (params: ShoppingListCreateManualItemParams) => void;
   updateManualItem: (params: ShoppingListUpdateManualItemParams) => void;
   deleteManualItem: (params: ShoppingListDeleteManualItemParams) => void;
+  /** Points the docked quick bar at a manual item for editing. */
+  beginEditingManualItem: (id: string) => void;
+  /** Returns the docked quick bar to add mode. */
+  cancelEditingManualItem: () => void;
 }

@@ -9,20 +9,20 @@ import { ZenButton } from '@ui/button';
 import { ZenIcon } from '@ui/icon';
 import { CheckIcon, ChevronDownIcon, ChevronUpIcon, PencilIcon, Trash2Icon } from '@ui/icon/icons';
 
-import type { ManualItemFormModel } from '../../models/manual-item.form';
 import { formatShortDate } from '../../models/shopping-list-format';
 import { ShoppingListStore } from '../../store/shopping-list.store';
-import { ManualItemForm } from '../manual-item-form/manual-item-form';
 
 /**
  * One Shopping List row: 40px checkbox with a check glyph, bold name, right-pinned quantity
- * pill, an icon-only expandable merged-sources toggle, and inline edit/delete for manual rows.
- * Tapping the row body (away from its controls) toggles the check. Checked rows dim with a
- * line-through label and stay visible (sorted to the bottom by the aisle card).
+ * pill, an icon-only expandable merged-sources toggle, and edit/delete for manual rows. Tapping
+ * the row body (away from its controls) toggles the check. Manual editing happens in the docked
+ * quick bar: the pencil hands the item to the store, which tints this row while it is edited.
+ * Checked rows dim with a line-through label and stay visible (sorted to the bottom by the
+ * aisle card).
  */
 @Component({
   selector: 'app-shopping-item-row',
-  imports: [TranslocoPipe, ManualItemForm, ZenButton, ZenIcon],
+  imports: [TranslocoPipe, ZenButton, ZenIcon],
   templateUrl: './shopping-item-row.html',
   styleUrl: './shopping-item-row.scss',
 })
@@ -30,7 +30,9 @@ export class ShoppingItemRow {
   readonly item = input.required<ShoppingListItem>();
 
   protected readonly expanded = signal(false);
-  protected readonly editing = signal(false);
+
+  /** The quick bar edits this row's manual item while the store points at its id. */
+  protected readonly isEditing = computed(() => this.store.editingManualItemId() === this.item().id);
 
   protected readonly chevronDownIcon = ChevronDownIcon;
   protected readonly chevronUpIcon = ChevronUpIcon;
@@ -99,26 +101,7 @@ export class ShoppingItemRow {
   }
 
   protected startEdit(): void {
-    this.editing.set(true);
-  }
-
-  protected onSaveEdit(model: ManualItemFormModel): void {
-    const item = this.item();
-    this.store.updateManualItem({
-      id: item.id,
-      name: model.name,
-      quantity: model.quantity,
-      unit: model.unit,
-      aisle: model.aisle,
-      onSuccess: () => {
-        this.editing.set(false);
-        this.store.refreshSilently();
-      },
-    });
-  }
-
-  protected onCancelEdit(): void {
-    this.editing.set(false);
+    this.store.beginEditingManualItem(this.item().id);
   }
 
   protected onDeleteItem(): void {

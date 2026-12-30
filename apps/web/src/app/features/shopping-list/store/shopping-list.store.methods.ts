@@ -15,6 +15,7 @@ const ERROR_KEYS = {
 
 const SUCCESS_KEYS = {
   itemAdded: marker('SHOPPING_LIST.ITEM_ADDED'),
+  itemUpdated: marker('SHOPPING_LIST.ITEM_UPDATED'),
 } as const;
 
 /** Runs a `saving`-flagged mutation, toasting and recording `errorKey` on failure. */
@@ -164,14 +165,33 @@ export function createShoppingListManualItems(
           checked: params.checked,
         }),
         ERROR_KEYS.save,
-        params.onSuccess
+        saved => {
+          deps.toast.success(deps.transloco.translate(SUCCESS_KEYS.itemUpdated));
+          params.onSuccess?.(saved);
+        }
       ),
-    deleteManualItem: params => runSave(deps, api.remove(params.id), ERROR_KEYS.delete, params.onSuccess),
+    deleteManualItem: params =>
+      runSave(deps, api.remove(params.id), ERROR_KEYS.delete, () => {
+        // Deleting the item being edited returns the quick bar to add mode.
+        if (deps.sources.editingManualItemId() === params.id) deps.sources.patch({ editingManualItemId: null });
+        params.onSuccess?.();
+      }),
+  };
+}
+
+export function createShoppingListEditing(
+  deps: Pick<ShoppingListMethodsDeps, 'sources'>
+): Pick<ShoppingListMethods, 'beginEditingManualItem' | 'cancelEditingManualItem'> {
+  return {
+    beginEditingManualItem: id => deps.sources.patch({ editingManualItemId: id }),
+    cancelEditingManualItem: () => deps.sources.patch({ editingManualItemId: null }),
   };
 }
 
 /** Assembles every `withMethods` action of `ShoppingListStore` from narrow, typed dependencies. */
-export function createShoppingListMethods(deps: ShoppingListMethodsDeps): ShoppingListMethods {
+export function createShoppingListMethods(
+  deps: ShoppingListMethodsDeps
+): Omit<ShoppingListMethods, 'beginEditingManualItem' | 'cancelEditingManualItem'> {
   const fetchState = createShoppingListFetch(deps);
   return {
     ...createShoppingListLoader(deps, fetchState.fetch, fetchState.hasLoaded),

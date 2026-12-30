@@ -83,8 +83,8 @@ describe('ShoppingItemRow', () => {
     httpTesting.verify();
   });
 
-  it('should inline-edit a manual item and PATCH the change', async () => {
-    const { fixture, el, httpTesting, flushFetch } = setupShoppingListView({
+  it('should hand the manual item to the quick bar and tint the row while it is edited', async () => {
+    const { fixture, el, store, httpTesting } = setupShoppingListView({
       items: [
         createMockShoppingListItem({
           id: MANUAL_ITEM_ID,
@@ -101,43 +101,25 @@ describe('ShoppingItemRow', () => {
     el.querySelector<HTMLButtonElement>('[data-testid="item-edit"]')?.click();
     await fixture.whenStable();
 
-    const row = el.querySelector('[data-testid="shopping-item-row"]');
-    const nameInput = row?.querySelector<HTMLInputElement>('[data-testid="manual-item-name"] input');
-    if (!nameInput) throw new Error('Expected the inline edit name input');
-    expect(nameInput.value).toBe('Milk');
-
-    nameInput.value = 'Oat milk';
-    nameInput.dispatchEvent(new Event('input'));
-    await fixture.whenStable();
-
-    row?.querySelector<HTMLButtonElement>('[data-testid="manual-item-submit"]')?.click();
-    await fixture.whenStable();
-
-    const req = httpTesting.expectOne(`/api/shopping-list/items/${MANUAL_ITEM_ID}`);
-    expect(req.request.method).toBe('PATCH');
-    expect(req.request.body).toEqual({ name: 'Oat milk', quantity: 2, unit: 'ml', aisle: 'dairy', checked: undefined });
-    req.flush(createMockShoppingListItem({ id: MANUAL_ITEM_ID, name: 'Oat milk', isManual: true }));
-    await fixture.whenStable();
-
-    expect(el.querySelector('[data-testid="shopping-item-row"] [data-testid="manual-item-form"]')).toBeNull();
-
-    flushFetch();
+    expect(store.editingManualItemId()).toBe(MANUAL_ITEM_ID);
+    expect(el.querySelector('.shopping-item-row.is-editing')).not.toBeNull();
+    expect(el.querySelector('[data-testid="item-edit"]')?.getAttribute('data-color')).toBe('primary');
     httpTesting.verify();
   });
 
-  it('should cancel the inline edit form without requesting anything', async () => {
-    const { fixture, el, httpTesting } = setupShoppingListView({
+  it('should drop the row highlight when the quick bar leaves edit mode', async () => {
+    const { fixture, el, store } = setupShoppingListView({
       items: [createMockShoppingListItem({ id: MANUAL_ITEM_ID, name: 'Milk', isManual: true, aisle: 'dairy' })],
     });
     await fixture.whenStable();
 
     el.querySelector<HTMLButtonElement>('[data-testid="item-edit"]')?.click();
     await fixture.whenStable();
-    el.querySelector<HTMLButtonElement>('[data-testid="manual-item-cancel"]')?.click();
+    store.cancelEditingManualItem();
     await fixture.whenStable();
 
-    expect(el.querySelector('[data-testid="shopping-item-row"] [data-testid="manual-item-form"]')).toBeNull();
-    httpTesting.verify();
+    expect(el.querySelector('.shopping-item-row.is-editing')).toBeNull();
+    expect(el.querySelector('[data-testid="item-edit"]')?.getAttribute('data-color')).toBe('neutral');
   });
 
   it('should delete a manual item with a DELETE request and refresh the list', async () => {

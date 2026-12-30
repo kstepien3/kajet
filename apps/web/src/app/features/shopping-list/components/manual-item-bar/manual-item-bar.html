@@ -1,0 +1,99 @@
+<div class="manual-item-bar" data-testid="manual-item-bar" [class.is-editing]="!!item()">
+  @if (item()) {
+    <div class="edit-context">
+      <span class="edit-context-label">
+        <zen-icon aria-hidden="true" [icon]="pencilIcon" [size]="14" />
+        {{ 'SHOPPING_LIST.EDITING_CONTEXT' | transloco }}
+      </span>
+      <button
+        class="edit-context-cancel"
+        data-testid="manual-item-cancel"
+        variant="outline"
+        zen-button
+        (click)="onCancel()"
+      >
+        <zen-icon aria-hidden="true" [icon]="closeIcon" [size]="14" />
+        {{ 'COMMON.CANCEL' | transloco }}
+      </button>
+    </div>
+  }
+
+  <form
+    class="manual-item-form"
+    data-testid="manual-item-form"
+    novalidate
+    [class.is-options-open]="optionsOpen()"
+    [formRoot]="manualItemForm"
+    (submit)="onSubmit(); $event.preventDefault()"
+  >
+    <div class="bar-row">
+      <zen-input
+        class="bar-name"
+        data-testid="manual-item-name"
+        [formField]="nameField"
+        [id]="'manual-item-name-' + (item()?.id ?? 'new')"
+        [label]="'SHOPPING_LIST.FIELD_NAME' | transloco"
+        [placeholder]="'SHOPPING_LIST.FIELD_NAME_PLACEHOLDER' | transloco"
+      />
+
+      <div class="bar-fields">
+        <zen-input
+          data-testid="manual-item-quantity"
+          step="any"
+          type="number"
+          [formField]="quantityField"
+          [id]="'manual-item-quantity-' + (item()?.id ?? 'new')"
+          [label]="'SHOPPING_LIST.FIELD_QUANTITY' | transloco"
+        />
+
+        <zen-select
+          data-testid="manual-item-unit"
+          [formField]="unitField"
+          [id]="'manual-item-unit-' + (item()?.id ?? 'new')"
+          [label]="'SHOPPING_LIST.FIELD_UNIT' | transloco"
+        >
+          @for (unit of ingredientUnits; track unit) {
+            <option [value]="unit">{{ unitLabelKeys[unit] | transloco }}</option>
+          }
+        </zen-select>
+
+        <zen-select
+          data-testid="manual-item-aisle"
+          [formField]="aisleField"
+          [id]="'manual-item-aisle-' + (item()?.id ?? 'new')"
+          [label]="'SHOPPING_LIST.FIELD_AISLE' | transloco"
+        >
+          @for (aisle of supermarketAisles; track aisle) {
+            <option [value]="aisle">{{ aisleLabelKeys[aisle] | transloco }}</option>
+          }
+        </zen-select>
+      </div>
+
+      <button
+        class="options-toggle"
+        data-testid="manual-item-options-toggle"
+        variant="outline"
+        zen-button
+        [attr.aria-expanded]="optionsOpen()"
+        [attr.aria-label]="'SHOPPING_LIST.OPTIONS_TOGGLE_LABEL' | transloco"
+        [class.is-active]="optionsOpen()"
+        (click)="toggleOptions()"
+      >
+        <zen-icon aria-hidden="true" [icon]="slidersIcon" [size]="16" />
+        <span class="options-summary">{{ optionsSummary() }}</span>
+      </button>
+
+      <button
+        class="bar-submit"
+        data-testid="manual-item-submit"
+        type="submit"
+        zen-button
+        [color]="item() ? 'success' : 'primary'"
+        [disabled]="!canSubmit()"
+      >
+        <zen-icon aria-hidden="true" [icon]="item() ? checkIcon : plusIcon" [size]="16" />
+        <span class="submit-label">{{ (item() ? 'COMMON.SAVE' : 'SHOPPING_LIST.ADD_ITEM') | transloco }}</span>
+      </button>
+    </div>
+  </form>
+</div>
