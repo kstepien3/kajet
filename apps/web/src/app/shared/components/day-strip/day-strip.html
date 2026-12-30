@@ -7,9 +7,10 @@
       [attr.aria-current]="day.isToday ? 'date' : null"
       [attr.aria-pressed]="day.isSelected"
       [attr.data-date]="day.date"
+      [class.is-dim]="mode() === 'multi' && !day.isSelected"
       [color]="day.isSelected ? 'primary' : 'neutral'"
       [variant]="day.isSelected ? 'solid' : 'outline'"
-      (click)="daySelected.emit(day.date)"
+      (click)="onDayTap(day)"
     >
       <span class="day-weekday">{{ day.weekdayLabel }}</span>
       <span class="day-number">{{ day.dayNumber }}</span>

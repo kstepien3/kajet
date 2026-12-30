@@ -5,6 +5,7 @@
     variant="outline"
     zen-button
     [attr.aria-label]="'MEAL_PLAN.PREVIOUS_WEEK' | transloco"
+    [disabled]="disablePrevious()"
     (click)="previousWeek.emit()"
   >
     <zen-icon [icon]="chevronLeftIcon" [size]="18" />

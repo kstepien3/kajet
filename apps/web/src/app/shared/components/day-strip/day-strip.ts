@@ -20,6 +20,17 @@ export interface DayStripDay {
 })
 export class DayStrip {
   readonly days = input.required<readonly DayStripDay[]>();
+  /** `multi` turns each cell into a toggle; the parent owns the toggle semantics. */
+  readonly mode = input<'single' | 'multi'>('single');
 
   readonly daySelected = output<string>();
+  readonly dayToggled = output<string>();
+
+  protected onDayTap(day: DayStripDay): void {
+    if (this.mode() === 'multi') {
+      this.dayToggled.emit(day.date);
+      return;
+    }
+    this.daySelected.emit(day.date);
+  }
 }

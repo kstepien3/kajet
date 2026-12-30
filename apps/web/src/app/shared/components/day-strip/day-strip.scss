@@ -10,6 +10,11 @@
   align-items: center;
   justify-content: center;
   gap: var(--space-0-5);
+
+  // Multi-mode dimming: an unselected day reads as inactive next to the solid-primary selected cell.
+  &.is-dim {
+    opacity: 0.55;
+  }
 }
 
 .day-weekday {
