@@ -38,7 +38,7 @@ Most recipe apps are either loud diet trackers or static cookbook links. Kajet i
 - **Progressive disclosure ("The Parents Test").** `Simple Mode` (the default) hides every calorie, macro, and nutrition bar — a quiet paper notebook for the whole family. `Macro Mode` is a one-tap switch that reveals daily nutrition targets, per-meal macros, and lighter-swap suggestions. No screen ever forces diet math on a cook who did not ask for it.
 - **Accessibility first.** Mobile-first PWA with large touch targets, explicit text labels next to every icon, zero swipe-only gestures, and automatic light/dark themes that follow your system preference.
 - **Private by design.** Imported recipes stay strictly private to their owner and cannot be published or shared publicly.
-- **Open-core, single container.** One Docker container runs the full app with 100% of core features unlocked for self-hosting; a hosted Cloud edition is planned on the same core for people who'd rather not run a server.
+- **Own your recipes, with no lock-in.** Your cookbook lives in your own database on your own hardware, running from a single Docker container under `AGPL-3.0-only`. You never have to worry about a service shutting down and taking years of family recipes with it, or core self-hosted features disappearing behind a paywall. A hosted Cloud edition is planned for people who prefer not to run a server, while self-hosting stays a complete, first-class home for Kajet.
 - **International & metric-first.** `pl` and `en` from day one, metric units (`g`, `ml`, `kcal`) by default.
 
 ## Features
