@@ -1,6 +1,12 @@
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 
+import { DynamicModule, Module } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
+import { APP_INTERCEPTOR, APP_PIPE } from '@nestjs/core';
+import { ServeStaticModule } from '@nestjs/serve-static';
+import { ZodSerializerInterceptor, ZodValidationPipe } from 'nestjs-zod';
+
 import { PrismaModule, validateEnv } from '@core/index';
 import { AuthModule } from '@modules/auth';
 import { MealPlansModule } from '@modules/meal-plans';
@@ -8,11 +14,6 @@ import { ProductsModule } from '@modules/products';
 import { RecipesModule } from '@modules/recipes';
 import { SystemModule } from '@modules/system';
 import { UsersModule } from '@modules/users';
-import { DynamicModule, Module } from '@nestjs/common';
-import { ConfigModule } from '@nestjs/config';
-import { APP_INTERCEPTOR, APP_PIPE } from '@nestjs/core';
-import { ServeStaticModule } from '@nestjs/serve-static';
-import { ZodSerializerInterceptor, ZodValidationPipe } from 'nestjs-zod';
 
 import { CloudModule } from './cloud/cloud.module';
 

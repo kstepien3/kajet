@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
-import { ZenToastService } from '@ui/toast';
 import { vi } from 'vitest';
 
 import { NavigationHistoryService } from '@/core';
+import { ZenToastService } from '@ui/toast';
 
 import {
   bodyDialog,

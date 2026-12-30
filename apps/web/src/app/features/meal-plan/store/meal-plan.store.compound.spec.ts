@@ -1,12 +1,12 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { calculateCompoundMealMacros } from '@kajet/nutrition-engine';
-import type { MealPlanEntryResponse } from '@kajet/shared-contracts';
-import { ZenToastService } from '@ui/toast';
 import { vi } from 'vitest';
 
 import { createMockRecipe } from '@/features/recipes/testing/mock-recipe';
+import { calculateCompoundMealMacros } from '@kajet/nutrition-engine';
+import type { MealPlanEntryResponse } from '@kajet/shared-contracts';
+import { ZenToastService } from '@ui/toast';
 
 import { resolveComponentMacrosPer100g } from '../models/compound-meal.macros';
 import { createMockCompoundEntry, createMockMealPlanEntry } from '../testing/mock-meal-plan-entry';

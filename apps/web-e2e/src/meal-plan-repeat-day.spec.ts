@@ -1,4 +1,5 @@
 import { expect, test } from './helpers/e2e-fixtures';
+import { isoWeekStartString, shiftWeekString, todayLocalString } from './helpers/meal-plan-dates';
 import {
   createMealPlanEntry,
   createPlannerRecipe,
@@ -6,7 +7,6 @@ import {
   startInMacroMode,
 } from './helpers/meal-plan.api';
 import { MealPlanPage } from './helpers/meal-plan.page';
-import { isoWeekStartString, shiftWeekString, todayLocalString } from './helpers/meal-plan-dates';
 
 const QUICK_MACROS = { kcal: 180, proteinG: 12, carbsG: 22, fatG: 4 };
 

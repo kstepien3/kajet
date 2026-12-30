@@ -1,5 +1,6 @@
 import { inject, Service } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
+
 import type { MealPlanEntryResponse, MealSlot } from '@kajet/shared-contracts';
 import { type ZenDialogRef, ZenDialogService } from '@ui/dialog';
 

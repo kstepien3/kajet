@@ -1,6 +1,7 @@
+import { z } from 'zod';
+
 import type { MacroProfile, MealSlot } from '@kajet/shared-contracts';
 import { MealSlotSchema } from '@kajet/shared-contracts';
-import { z } from 'zod';
 
 /** Flat Signal Forms model for the Quick Kcal manual-entry form (Quick Kcal tab + edit dialog). */
 export interface QuickKcalFormModel {

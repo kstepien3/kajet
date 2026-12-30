@@ -2,12 +2,12 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
-import type { MealPlanEntryResponse } from '@kajet/shared-contracts';
-import { ZenDialogRef } from '@ui/dialog';
 import { vi } from 'vitest';
 
 import { AudioCueService } from '@/features/cooking';
 import { createMockRecipe } from '@/features/recipes/testing/mock-recipe';
+import type { MealPlanEntryResponse } from '@kajet/shared-contracts';
+import { ZenDialogRef } from '@ui/dialog';
 
 import { CompoundMealBuilderDialogService } from '../../services/compound-meal-builder-dialog.service';
 import { SwapAndSuggestDialogService } from '../../services/swap-and-suggest-dialog.service';

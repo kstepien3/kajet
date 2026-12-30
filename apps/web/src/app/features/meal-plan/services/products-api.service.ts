@@ -1,8 +1,9 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
+import type { Observable } from 'rxjs';
+
 import { environment } from '@env/environment';
 import type { ProductResponse } from '@kajet/shared-contracts';
-import type { Observable } from 'rxjs';
 
 /** HTTP client for Member-owned personal Products. */
 @Service()

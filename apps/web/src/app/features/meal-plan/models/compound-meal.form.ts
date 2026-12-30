@@ -1,3 +1,5 @@
+import { z } from 'zod';
+
 import {
   type CompoundMealComponent,
   type MacroProfile,
@@ -6,7 +8,6 @@ import {
   type RecipeResponse,
 } from '@kajet/shared-contracts';
 import { CompoundMealComponentSchema } from '@kajet/shared-contracts';
-import { z } from 'zod';
 
 import { macrosPer100gFromRecipe } from './compound-meal.macros';
 import type {

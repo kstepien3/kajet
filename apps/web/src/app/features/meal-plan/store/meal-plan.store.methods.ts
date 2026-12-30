@@ -1,15 +1,16 @@
 import type { TranslocoService } from '@jsverse/transloco';
 import { marker } from '@jsverse/transloco-keys-manager/marker';
+import { tapResponse } from '@ngrx/operators';
+import { type RxMethod, rxMethod } from '@ngrx/signals/rxjs-interop';
+import { concatMap, EMPTY, mergeMap, pipe, switchMap, tap } from 'rxjs';
+
 import { getDirectEatStep, roundTo, roundToHalfStep } from '@kajet/nutrition-engine';
 import type {
   CreateMealPlanEntryInput,
   MealPlanEntryResponse,
   UpdateMealPlanEntryInput,
 } from '@kajet/shared-contracts';
-import { tapResponse } from '@ngrx/operators';
-import { type RxMethod, rxMethod } from '@ngrx/signals/rxjs-interop';
 import type { ZenToastService } from '@ui/toast';
-import { concatMap, EMPTY, mergeMap, pipe, switchMap, tap } from 'rxjs';
 
 import type { MealPlansApiService } from '../services/meal-plans-api.service';
 import { createDayQueries } from './meal-plan.store.day-queries';

@@ -1,10 +1,11 @@
 // @ts-check
+import { fileURLToPath } from 'node:url';
 import eslint from '@eslint/js';
 import nx from '@nx/eslint-plugin';
 import { defineConfig } from 'eslint/config';
+import eslintConfigPrettier from 'eslint-config-prettier/flat';
 import { importX } from 'eslint-plugin-import-x';
-import prettierRecommended from 'eslint-plugin-prettier/recommended';
-import simpleImportSort from 'eslint-plugin-simple-import-sort';
+import perfectionist from 'eslint-plugin-perfectionist';
 import sonarjs from 'eslint-plugin-sonarjs';
 import unicorn from 'eslint-plugin-unicorn';
 import unusedImports from 'eslint-plugin-unused-imports';
@@ -20,6 +21,10 @@ import { kajetRulesPlugin } from './eslint-rules/index.mjs';
  * matcher receives the absolute file path and works regardless of base path.
  */
 const isE2eTestFile = filePath => /[\\/]apps[\\/](?:web|api)-e2e[\\/]/.test(filePath);
+
+// Anchors `perfectionist/sort-imports` tsconfig lookup at the repo root so the
+// nearest per-project tsconfig.json is found regardless of the lint cwd.
+const REPO_ROOT = fileURLToPath(new URL('.', import.meta.url));
 
 export const PRODUCTION_CODE_IGNORES = [
   '**/*.spec.ts',
@@ -104,12 +109,12 @@ export default defineConfig([
       eslint.configs.recommended,
       ...tseslint.configs.recommendedTypeChecked,
       ...tseslint.configs.stylisticTypeChecked,
-      importX.flatConfigs.typescript,
     ],
     plugins: {
       'unused-imports': unusedImports,
-      'simple-import-sort': simpleImportSort,
       unicorn,
+      'import-x': importX,
+      perfectionist,
     },
     languageOptions: {
       parserOptions: {
@@ -128,9 +133,24 @@ export default defineConfig([
       ],
 
       // --- Imports & Exports ---
-      'simple-import-sort/imports': 'error',
-      'simple-import-sort/exports': 'error',
       'import-x/no-duplicates': 'warn',
+      'perfectionist/sort-imports': [
+        'error',
+        {
+          groups: [
+            ['side-effect', 'side-effect-style'],
+            'builtin',
+            'external',
+            ['tsconfig-path', 'internal', 'subpath'],
+            ['parent', 'sibling', 'index'],
+            'unknown',
+          ],
+          tsconfig: { rootDir: REPO_ROOT },
+        },
+      ],
+      'perfectionist/sort-named-imports': 'error',
+      'perfectionist/sort-exports': 'error',
+      'perfectionist/sort-named-exports': 'error',
 
       // --- TypeScript Best Practices ---
       '@typescript-eslint/array-type': ['warn'],
@@ -139,34 +159,65 @@ export default defineConfig([
       '@typescript-eslint/consistent-type-definitions': ['error', 'interface'],
       '@typescript-eslint/explicit-function-return-type': 'error',
       '@typescript-eslint/explicit-member-accessibility': ['error', { accessibility: 'no-public' }],
-      '@typescript-eslint/member-ordering': [
+      // `type: 'unsorted'` keeps the original order inside each group so field
+      // initialization order (signals, `computed`, `this.*` references) is
+      // never reshuffled. Groups mirror the previous `member-ordering`
+      // segments; `#private` maps to the `private` modifier, and getters,
+      // setters and arrow-function fields share their method rank.
+      // Dependency detection stays constrained: lazy callbacks (`computed`,
+      // `signal`, …) run after construction, so references inside them must
+      // not reorder fields; only eager initializer references are honored.
+      'perfectionist/sort-classes': [
         'error',
         {
-          default: [
-            'signature',
-            'public-static-field',
-            'protected-static-field',
-            'private-static-field',
-            '#private-static-field',
-            'public-decorated-field',
-            'protected-decorated-field',
-            'private-decorated-field',
-            'public-instance-field',
-            'protected-instance-field',
-            'private-instance-field',
-            '#private-instance-field',
+          type: 'unsorted',
+          useExperimentalDependencyDetection: false,
+          ignoreCallbackDependenciesPatterns: [
+            'computed',
+            'linkedSignal',
+            'signal',
+            'effect',
+            'input',
+            'model',
+            'viewChild',
+            'viewChildren',
+            'contentChild',
+            'contentChildren',
+            'afterNextRender',
+            'afterEveryRender',
+            'untracked',
+            'toSignal',
+            'toObservable',
+            'resource',
+            'httpResource',
+            // `@angular/forms/signals` validators run on validation, not during
+            // construction, so their callbacks hold no initialization ordering.
+            'form',
+            'validate',
+            'hidden',
+          ],
+          groups: [
+            'index-signature',
+            'public-static-property',
+            'protected-static-property',
+            'private-static-property',
+            'public-decorated-property',
+            'protected-decorated-property',
+            'private-decorated-property',
+            'public-property',
+            'protected-property',
+            'private-property',
             'constructor',
             'public-static-method',
             'protected-static-method',
             'private-static-method',
-            '#private-static-method',
             'public-decorated-method',
             'protected-decorated-method',
             'private-decorated-method',
-            'public-instance-method',
-            'protected-instance-method',
-            'private-instance-method',
-            '#private-instance-method',
+            ['public-method', 'public-get-method', 'public-set-method', 'public-function-property'],
+            ['protected-method', 'protected-get-method', 'protected-set-method', 'protected-function-property'],
+            ['private-method', 'private-get-method', 'private-set-method', 'private-function-property'],
+            'unknown',
           ],
         },
       ],
@@ -183,10 +234,8 @@ export default defineConfig([
       // --- JavaScript Best Practices ---
       eqeqeq: 'error',
       complexity: ['error', 20],
-      curly: ['error', 'multi-line'],
       'guard-for-in': 'error',
       'max-classes-per-file': ['error', 1],
-      'max-len': ['warn', { code: 120, comments: 160 }],
       'max-lines': ['error', 400],
       'no-bitwise': 'error',
       'no-console': 'off',
@@ -197,7 +246,6 @@ export default defineConfig([
       'no-useless-concat': 'error',
       'no-var': 'error',
       'one-var': ['error', 'never'],
-      'prefer-arrow-callback': 'error',
       'prefer-const': 'error',
 
       // --- Unicorn Best Practices ---
@@ -216,7 +264,6 @@ export default defineConfig([
       'unicorn/prefer-array-flat-map': 'error',
       'unicorn/prefer-array-some': 'error',
       'unicorn/prefer-date-now': 'error',
-      'unicorn/prefer-includes': 'error',
       'unicorn/prefer-keyboard-event-key': 'error',
       'unicorn/prefer-modern-dom-apis': 'error',
       'unicorn/prefer-modern-math-apis': 'error',
@@ -225,7 +272,6 @@ export default defineConfig([
       'unicorn/prefer-node-protocol': 'error',
       'unicorn/prefer-prototype-methods': 'error',
       'unicorn/prefer-regexp-test': 'error',
-      'unicorn/prefer-string-starts-ends-with': 'error',
       'unicorn/prefer-string-trim-start-end': 'error',
       'unicorn/prefer-structured-clone': 'error',
       'unicorn/throw-new-error': 'error',
@@ -272,6 +318,22 @@ export default defineConfig([
     },
   },
   {
+    files: ['**/*.ts'],
+    ignores: ['**/*.spec.ts', '**/*.test.ts', isE2eTestFile],
+    plugins: {
+      perfectionist,
+    },
+    rules: {
+      'perfectionist/sort-modules': [
+        'error',
+        {
+          type: 'unsorted',
+          groups: [['type', 'interface'], ['export-type', 'export-interface'], 'enum', 'function', 'class', 'unknown'],
+        },
+      ],
+    },
+  },
+  {
     // Repo-wide custom rules live under the `kajetShared` namespace. The app
     // configs (`apps/web`, ...) reserve the `kajet` name for their own
     // app-specific rules; ESLint rejects redefining the same plugin name with a
@@ -305,28 +367,7 @@ export default defineConfig([
     },
   },
   {
-    files: ['libs/shared-contracts/src/lib/**/*.ts'],
-    ignores: ['**/*.spec.ts', '**/url.ts'],
-    rules: {
-      'no-restricted-syntax': [
-        'error',
-        {
-          selector: 'CallExpression[callee.property.name="url"]',
-          message:
-            "Use HttpUrlSchema or HttpUrlInputSchema from './url' instead of bare .url() so non-HTTP(S) schemes are rejected.",
-        },
-      ],
-    },
-  },
-  {
-    files: [
-      '**/*.spec.ts',
-      '**/*.test.ts',
-      '**/*.e2e-spec.ts',
-      '**/*.routes.ts',
-      '**/*.config.ts',
-      'apps/*-e2e/**/*.ts',
-    ],
+    files: ['**/*.spec.ts', '**/*.test.ts', '**/*.e2e-spec.ts', '**/*.routes.ts', '**/*.config.ts'],
     rules: {
       '@typescript-eslint/unbound-method': 'off',
       '@typescript-eslint/no-unsafe-return': 'off',
@@ -340,7 +381,7 @@ export default defineConfig([
     },
   },
   {
-    files: ['**/*.spec.ts', '**/*.test.ts', '**/*.e2e-spec.ts', 'apps/*-e2e/**/*.ts'],
+    files: ['**/*.spec.ts', '**/*.test.ts', '**/*.e2e-spec.ts'],
     rules: {
       'no-restricted-syntax': [
         'error',
@@ -352,5 +393,5 @@ export default defineConfig([
       ],
     },
   },
-  prettierRecommended,
+  eslintConfigPrettier,
 ]);

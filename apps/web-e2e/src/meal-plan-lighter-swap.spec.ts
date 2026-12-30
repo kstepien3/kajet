@@ -1,6 +1,8 @@
 import type { Page } from '@playwright/test';
 
 import { expect, test } from './helpers/e2e-fixtures';
+import { isoWeekStartString, todayLocalString } from './helpers/meal-plan-dates';
+import { MealPlanSuggestionsPage } from './helpers/meal-plan-suggestions.page';
 import {
   createMealPlanEntry,
   createPlannerRecipe,
@@ -10,8 +12,6 @@ import {
   startInMacroMode,
 } from './helpers/meal-plan.api';
 import { MealPlanPage } from './helpers/meal-plan.page';
-import { isoWeekStartString, todayLocalString } from './helpers/meal-plan-dates';
-import { MealPlanSuggestionsPage } from './helpers/meal-plan-suggestions.page';
 
 /** Resolves a CSS color token through the live theme so the assertion follows `light-dark()`. */
 async function resolvedTokenColor(page: Page, token: string): Promise<string> {

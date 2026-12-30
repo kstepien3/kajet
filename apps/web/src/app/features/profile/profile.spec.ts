@@ -3,12 +3,12 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { TranslocoService } from '@jsverse/transloco';
-import type { UserProfile } from '@kajet/shared-contracts';
-import { ZenToastService } from '@ui/toast';
 import { firstValueFrom } from 'rxjs';
 import { vi } from 'vitest';
 
 import { AuthStore, createMockUserProfile, ThemeService } from '@/core';
+import type { UserProfile } from '@kajet/shared-contracts';
+import { ZenToastService } from '@ui/toast';
 
 import ProfileView from './profile';
 

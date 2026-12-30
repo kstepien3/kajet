@@ -1,4 +1,5 @@
 import { Component, input } from '@angular/core';
+
 import { ZenIcon, type ZenIconInput } from '@ui/icon';
 import { LoaderCircleIcon } from '@ui/icon/icons';
 

@@ -1,4 +1,5 @@
 import { marker } from '@jsverse/transloco-keys-manager/marker';
+
 import type { RecipeResponse, SlotSuggestionItem } from '@kajet/shared-contracts';
 
 import type { RowViewModel, SuggestionRowModel, ViewModelDeps } from './swap-and-suggest-dialog.types';

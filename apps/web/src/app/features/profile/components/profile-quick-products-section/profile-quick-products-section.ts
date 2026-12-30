@@ -1,12 +1,6 @@
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import type { ProductResponse } from '@kajet/shared-contracts';
-import { createMeasureFormatter, injectActiveLocale } from '@shared/components';
-import { ZenButton } from '@ui/button';
-import { ZenIcon } from '@ui/icon';
-import { Trash2Icon, ZapIcon } from '@ui/icon/icons';
-import { ZenToastService } from '@ui/toast';
 
 import {
   MealPlanStore,
@@ -15,6 +9,12 @@ import {
   todayLocalString,
   toQuickProductRow,
 } from '@/features/meal-plan';
+import type { ProductResponse } from '@kajet/shared-contracts';
+import { createMeasureFormatter, injectActiveLocale } from '@shared/components';
+import { ZenButton } from '@ui/button';
+import { ZenIcon } from '@ui/icon';
+import { Trash2Icon, ZapIcon } from '@ui/icon/icons';
+import { ZenToastService } from '@ui/toast';
 
 /** Profile's saved personal Products list (Macro Mode only). */
 @Component({

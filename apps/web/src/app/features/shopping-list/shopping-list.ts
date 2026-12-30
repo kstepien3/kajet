@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
+
 import { PlaceholderPage } from '@shared/components/placeholder-page';
 import { ShoppingBasketIcon } from '@ui/icon/icons';
 

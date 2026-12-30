@@ -1,3 +1,5 @@
+import { type APIResponse, type Page } from '@playwright/test';
+
 import {
   type CreateMealPlanEntryInput,
   type CreatePersonalProductInput,
@@ -13,7 +15,6 @@ import {
   RecipeResponseSchema,
   type UpdateUserPreferencesInput,
 } from '@kajet/shared-contracts';
-import { type APIResponse, type Page } from '@playwright/test';
 
 /**
  * API-side seeding for the planner specs (the repo's hybrid backend strategy): recipes,

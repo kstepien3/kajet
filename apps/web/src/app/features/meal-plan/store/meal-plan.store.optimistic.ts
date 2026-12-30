@@ -7,6 +7,15 @@ import type { EntryPatchMachine, PendingEntryPatch } from './meal-plan.store.typ
 /** Trailing debounce for coalesced per-entry PATCH bursts (rapid +/- stepper taps). */
 const PATCH_DEBOUNCE_MS = 300;
 
+export interface EntryPatchMachineDeps {
+  mealPlansApi: MealPlansApiService;
+  toast: ZenToastService;
+  /** Applies a full entry replacement to the store's `entries` state. */
+  replaceEntry: (id: string, next: MealPlanEntryResponse) => void;
+  /** Translated PATCH-failure toast, resolved lazily at rollback time. */
+  updateFailedMessage: () => string;
+}
+
 function payloadsEqual(a: UpdateMealPlanEntryInput, b: UpdateMealPlanEntryInput): boolean {
   const entriesA = Object.entries(a);
   const entriesB = new Map(Object.entries(b));
@@ -62,15 +71,6 @@ function sendQueuedPatch(
       runner.toast.error(runner.updateFailedMessage());
     },
   });
-}
-
-export interface EntryPatchMachineDeps {
-  mealPlansApi: MealPlansApiService;
-  toast: ZenToastService;
-  /** Applies a full entry replacement to the store's `entries` state. */
-  replaceEntry: (id: string, next: MealPlanEntryResponse) => void;
-  /** Translated PATCH-failure toast, resolved lazily at rollback time. */
-  updateFailedMessage: () => string;
 }
 
 /**

@@ -1,12 +1,12 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import type { UserProfile } from '@kajet/shared-contracts';
-import { type ZenDialogOptions, type ZenDialogRef, ZenDialogService } from '@ui/dialog';
 import { firstValueFrom } from 'rxjs';
 import { vi } from 'vitest';
 
 import { AuthStore, createMockUserProfile } from '@/core';
+import type { UserProfile } from '@kajet/shared-contracts';
+import { type ZenDialogOptions, type ZenDialogRef, ZenDialogService } from '@ui/dialog';
 
 import { SuggestDayDialog } from '../components/suggest-day-dialog/suggest-day-dialog';
 import { SuggestDayDialogService } from './suggest-day-dialog.service';

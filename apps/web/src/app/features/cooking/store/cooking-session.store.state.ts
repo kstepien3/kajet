@@ -1,5 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { marker } from '@jsverse/transloco-keys-manager/marker';
+
 import type { RecipeMicroStep, RecipeResponse } from '@kajet/shared-contracts';
 
 import { hasActiveTimerStates } from '../cooking-session.record';
@@ -127,6 +128,32 @@ export function dependencyGateFor(params: {
 /** Comparison token for the 404 error state; the key stays discoverable via the literal `marker()` below. */
 export const RECIPE_NOT_FOUND_ERROR_KEY = 'ERRORS.RECIPE_NOT_FOUND';
 
+/** The launch commit: what to persist away, and the state patch to apply. */
+export interface LaunchCommit {
+  readonly clearStoredSession: boolean;
+  readonly patch: Partial<CookingSessionState>;
+}
+
+/** Signal-accessor view of the state `toPersistedSession` snapshots (the store satisfies it). */
+export interface PersistedSessionSources {
+  cookPortions: () => number | null;
+  currentStepIndex: () => number;
+  completedStepIds: () => readonly string[];
+  autoCompletedStepIds: () => readonly string[];
+  acknowledgedDependencyStepIds: () => readonly string[];
+  timers: () => Readonly<Record<string, StepTimerState>>;
+  isMuted: () => boolean;
+}
+
+/** Signal-accessor view of the state `validateRestoredSession` sanitizes (the store satisfies it). */
+export interface RestoredSessionSources {
+  currentStepIndex: () => number;
+  completedStepIds: () => readonly string[];
+  autoCompletedStepIds: () => readonly string[];
+  acknowledgedDependencyStepIds: () => readonly string[];
+  timers: () => Readonly<Record<string, StepTimerState>>;
+}
+
 /** Maps a recipe fetch rejection to an i18n key; raw server text is never surfaced to the user. */
 export function resolveCookingErrorKey(err: unknown): string {
   if (err instanceof HttpErrorResponse) {
@@ -188,12 +215,6 @@ export function freshLaunchPatch(cookPortions: number | null): Partial<CookingSe
   return baseLaunchPatch(cookPortions);
 }
 
-/** The launch commit: what to persist away, and the state patch to apply. */
-export interface LaunchCommit {
-  readonly clearStoredSession: boolean;
-  readonly patch: Partial<CookingSessionState>;
-}
-
 /**
  * Turns the view-resolved launch decision into the store commit. The recipe-id check is an
  * invariant guard (never restore another recipe's session into this launch), not a second
@@ -212,26 +233,6 @@ export function resolveLaunchCommit(
     clearStoredSession: mode === 'fresh' && stored !== null && hasActiveTimerStates(stored.timers),
     patch: resuming && stored ? resumeLaunchPatch(stored, cookPortions) : freshLaunchPatch(cookPortions),
   };
-}
-
-/** Signal-accessor view of the state `toPersistedSession` snapshots (the store satisfies it). */
-export interface PersistedSessionSources {
-  cookPortions: () => number | null;
-  currentStepIndex: () => number;
-  completedStepIds: () => readonly string[];
-  autoCompletedStepIds: () => readonly string[];
-  acknowledgedDependencyStepIds: () => readonly string[];
-  timers: () => Readonly<Record<string, StepTimerState>>;
-  isMuted: () => boolean;
-}
-
-/** Signal-accessor view of the state `validateRestoredSession` sanitizes (the store satisfies it). */
-export interface RestoredSessionSources {
-  currentStepIndex: () => number;
-  completedStepIds: () => readonly string[];
-  autoCompletedStepIds: () => readonly string[];
-  acknowledgedDependencyStepIds: () => readonly string[];
-  timers: () => Readonly<Record<string, StepTimerState>>;
 }
 
 /** Persistence snapshot of the live state for the loaded recipe. */

@@ -3,8 +3,6 @@ import ngZen from '@ng-zen/cli/eslint-config';
 import nx from '@nx/eslint-plugin';
 import angular from 'angular-eslint';
 import { defineConfig } from 'eslint/config';
-import { createTypeScriptImportResolver } from 'eslint-import-resolver-typescript';
-import prettierRecommended from 'eslint-plugin-prettier/recommended';
 import baseConfig, { PRODUCTION_CODE_IGNORES, PRODUCTION_RESTRICTED_SYNTAX } from '../../eslint.config.mjs';
 import { noRedundantDefaultInputs } from './eslint-rules/no-redundant-default-inputs.mjs';
 
@@ -177,14 +175,6 @@ export default defineConfig([
   {
     files: ['**/*.ts'],
     processor: angular.processInlineTemplates,
-    settings: {
-      'import-x/resolver-next': [
-        createTypeScriptImportResolver({
-          alwaysTryTypes: true,
-          project: ['apps/web/tsconfig.json', 'apps/web/tsconfig.app.json', 'apps/web/tsconfig.spec.json'],
-        }),
-      ],
-    },
     languageOptions: {
       parserOptions: {
         projectService: true,
@@ -242,7 +232,8 @@ export default defineConfig([
     ignores: PRODUCTION_CODE_IGNORES,
     rules: {
       // Flat config is last-wins per rule, so this block spreads the shared root
-      // selectors alongside the Angular lifecycle bans and carries RESTRICTED_IMPORT_PATHS.
+      // selectors alongside the Angular lifecycle bans. `no-restricted-imports`
+      // is inherited from the general `**/*.ts` block above.
       'no-restricted-syntax': [
         'error',
         ...PRODUCTION_RESTRICTED_SYNTAX,
@@ -257,12 +248,10 @@ export default defineConfig([
             'Do not implement Angular lifecycle interfaces. Use modern Angular primitives (signals, `DestroyRef`, `afterNextRender`) instead.',
         },
       ],
-      'no-restricted-imports': ['error', { paths: RESTRICTED_IMPORT_PATHS }],
     },
   },
   {
     files: ['**/*.html'],
-    extends: [prettierRecommended],
     plugins: {
       kajet: {
         rules: {
@@ -311,13 +300,6 @@ export default defineConfig([
         {
           max: 300,
           skipBlankLines: true,
-        },
-      ],
-      'prettier/prettier': [
-        'error',
-        {
-          parser: 'angular',
-          endOfLine: 'auto',
         },
       ],
     },

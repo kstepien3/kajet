@@ -89,16 +89,16 @@ importers:
     devDependencies:
       '@angular-devkit/core':
         specifier: ~22.2.0
-        version: 22.2.8(chokidar@6.0.0)
+        version: 22.2.8
       '@angular-devkit/schematics':
         specifier: ~22.2.0
-        version: 22.2.7(chokidar@6.0.0)
+        version: 22.2.7
       '@angular/build':
         specifier: ~22.3.2
         version: 22.3.2(@angular/compiler-cli@22.2.7(@angular/compiler@22.2.7)(typescript@6.0.3))(@angular/compiler@22.2.7)(@angular/core@22.2.7(@angular/compiler@22.2.7)(rxjs@7.8.2))(@angular/platform-browser@22.2.7(@angular/common@22.2.7(@angular/core@22.2.7(@angular/compiler@22.2.7)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.2.7(@angular/compiler@22.2.7)(rxjs@7.8.2)))(@angular/service-worker@22.2.7(@angular/core@22.2.7(@angular/compiler@22.2.7)(rxjs@7.8.2))(rxjs@7.8.2))(@types/node@22.20.7)(istanbul-lib-instrument@6.0.3)(jiti@2.7.0)(less@4.8.1)(postcss@8.5.35)(terser@5.51.4)(tslib@2.9.1)(typescript@6.0.3)(vitest@5.1.2)(yaml@2.9.1)
       '@angular/cli':
         specifier: ~22.3.2
-        version: 22.3.2(@types/node@22.20.7)(chokidar@6.0.0)
+        version: 22.3.2(@types/node@22.20.7)
       '@angular/compiler-cli':
         specifier: ~22.2.0
         version: 22.2.7(@angular/compiler@22.2.7)(typescript@6.0.3)
@@ -107,7 +107,7 @@ importers:
         version: 22.2.7
       '@angular/pwa':
         specifier: ~22.2.8
-        version: 22.2.8(@angular/cli@22.3.2(@types/node@22.20.7)(chokidar@6.0.0))(chokidar@6.0.0)
+        version: 22.2.8(@angular/cli@22.3.2(@types/node@22.20.7))
       '@commitlint/cli':
         specifier: ^21.3.0
         version: 21.3.0(conventional-commits-parser@7.1.4)(typescript@6.0.3)
@@ -125,16 +125,16 @@ importers:
         version: 8.4.0(typescript@6.0.3)
       '@nestjs/schematics':
         specifier: ^12.0.0
-        version: 12.0.17(chokidar@6.0.0)(prettier@3.10.1)(typescript@6.0.3)
+        version: 12.0.17(prettier@3.10.1)(typescript@6.0.3)
       '@nestjs/testing':
         specifier: ^12.0.0
         version: 12.6.3(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.6.3)(@nestjs/platform-express@12.6.3)
       '@ng-zen/cli':
         specifier: ^22.12.0
-        version: 22.12.0(chokidar@6.0.0)
+        version: 22.12.0
       '@nx/angular':
         specifier: 24.1.0
-        version: 24.1.0(b086e3527c9ab6a29f6326599c990d6a)
+        version: 24.1.0(06b155d166e809531b66f1ea441b82f7)
       '@nx/devkit':
         specifier: 24.1.0
         version: 24.1.0(nx@24.1.0(@swc/core@1.15.47(@swc/helpers@0.5.24))(typescript@6.0.3))
@@ -149,7 +149,7 @@ importers:
         version: 24.1.0(@babel/traverse@7.29.20)(@swc/core@1.15.47(@swc/helpers@0.5.24))(nx@24.1.0(@swc/core@1.15.47(@swc/helpers@0.5.24))(typescript@6.0.3))(typescript@6.0.3)(verdaccio@6.11.4(bare-buffer@3.7.4)(encoding@0.1.14)(typanion@3.14.0))
       '@nx/nest':
         specifier: 24.1.0
-        version: 24.1.0(cb200280e4bf0ce30887411bf9df18e2)
+        version: 24.1.0(b797012c401a43548058b151e084beab)
       '@nx/node':
         specifier: 24.1.0
         version: 24.1.0(@babel/traverse@7.29.20)(@swc/core@1.15.47(@swc/helpers@0.5.24))(@types/node@22.20.7)(@zkochan/js-yaml@0.0.7)(babel-plugin-macros@3.1.0)(eslint@10.16.0(jiti@2.7.0))(express@5.3.0)(jest@30.3.0(@types/node@22.20.7)(babel-plugin-macros@3.1.0)(ts-node@10.9.1(@swc/core@1.15.47(@swc/helpers@0.5.24))(@types/node@22.20.7)(typescript@6.0.3)))(nx@24.1.0(@swc/core@1.15.47(@swc/helpers@0.5.24))(typescript@6.0.3))(ts-jest@29.4.15(@babel/core@8.1.0)(@jest/transform@30.5.2)(@jest/types@30.5.1)(babel-jest@30.5.2(@babel/core@8.1.0))(esbuild@0.28.2)(jest-util@30.5.1)(jest@30.3.0(@types/node@22.20.7)(babel-plugin-macros@3.1.0)(ts-node@10.9.1(@swc/core@1.15.47(@swc/helpers@0.5.24))(@types/node@22.20.7)(typescript@6.0.3)))(typescript@6.0.3))(ts-node@10.9.1(@swc/core@1.15.47(@swc/helpers@0.5.24))(@types/node@22.20.7)(typescript@6.0.3))(typescript@6.0.3)(verdaccio@6.11.4(bare-buffer@3.7.4)(encoding@0.1.14)(typanion@3.14.0))
@@ -173,7 +173,7 @@ importers:
         version: 1.65.1
       '@schematics/angular':
         specifier: ~22.2.0
-        version: 22.2.8(chokidar@6.0.0)
+        version: 22.2.8
       '@standard-schema/spec':
         specifier: ^1.1.0
         version: 1.1.0
@@ -209,28 +209,22 @@ importers:
         version: 5.1.2(vitest@5.1.2)
       angular-eslint:
         specifier: ^22.5.0
-        version: 22.8.0(chokidar@6.0.0)(eslint@10.16.0(jiti@2.7.0))(typescript-eslint@8.74.0(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3))(typescript@6.0.3)
+        version: 22.8.0(eslint@10.16.0(jiti@2.7.0))(typescript-eslint@8.74.0(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3))(typescript@6.0.3)
       eslint:
         specifier: ^10.0.0
         version: 10.16.0(jiti@2.7.0)
       eslint-config-prettier:
         specifier: ^10.0.0
         version: 10.1.9(eslint@10.16.0(jiti@2.7.0))
-      eslint-import-resolver-typescript:
-        specifier: ^4.4.5
-        version: 4.4.5(eslint-plugin-import-x@4.18.1(@typescript-eslint/utils@8.74.0(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3))(eslint@10.16.0(jiti@2.7.0)))(eslint@10.16.0(jiti@2.7.0))
       eslint-plugin-import-x:
         specifier: ^4.18.1
         version: 4.18.1(@typescript-eslint/utils@8.74.0(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3))(eslint@10.16.0(jiti@2.7.0))
+      eslint-plugin-perfectionist:
+        specifier: ^5.14.0
+        version: 5.14.0(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3)
       eslint-plugin-playwright:
         specifier: ^1.6.2
         version: 1.8.3(eslint@10.16.0(jiti@2.7.0))
-      eslint-plugin-prettier:
-        specifier: ^5.5.7
-        version: 5.5.7(eslint-config-prettier@10.1.9(eslint@10.16.0(jiti@2.7.0)))(eslint@10.16.0(jiti@2.7.0))(prettier@3.10.1)
-      eslint-plugin-simple-import-sort:
-        specifier: ^14.0.0
-        version: 14.0.0(eslint@10.16.0(jiti@2.7.0))
       eslint-plugin-sonarjs:
         specifier: ^4.2.3
         version: 4.2.3(eslint@10.16.0(jiti@2.7.0))
@@ -1470,9 +1464,6 @@ packages:
   '@discoveryjs/json-ext@1.1.0':
     resolution: {integrity: sha512-Xc3VhU02wqZ1HvHRJUwL09HkZSTvidqY5Ya0NXBSYOxAp+Ln9dcJr9fySI+CkONzP3PekQo9WdzCv0PGER/mOA==}
     engines: {node: '>=14.17.0'}
-
-  '@dual-bundle/import-meta-resolve@4.2.1':
-    resolution: {integrity: sha512-id+7YRUgoUX6CgV0DtuhirQWodeeA7Lf4i2x71JS/vtA5pRb/hIGWlw+G6MeXvsM+MXrz0VAydTGElX1rAfgPg==}
 
   '@electric-sql/pglite-socket@0.1.3':
     resolution: {integrity: sha512-LAciWM0M1dCL8hlsxu2venbVZcdxema0BtDfpWYVqr+Y468UADw0pFWidhKw1M8sfJ8rdLT71tjMmnirf/IZRQ==}
@@ -5849,19 +5840,6 @@ packages:
       unrs-resolver:
         optional: true
 
-  eslint-import-resolver-typescript@4.4.5:
-    resolution: {integrity: sha512-nbE5XLph6TLtGYcu/U6e6ZVXyKBhbDWK5cLGk76eJ7NdZpwf1P9EFkpt1Z01mNZNrrilsAYWKH6zUkL4reoXbw==}
-    engines: {node: ^16.17.0 || >=18.6.0}
-    peerDependencies:
-      eslint: '*'
-      eslint-plugin-import: '*'
-      eslint-plugin-import-x: '*'
-    peerDependenciesMeta:
-      eslint-plugin-import:
-        optional: true
-      eslint-plugin-import-x:
-        optional: true
-
   eslint-plugin-import-x@4.18.1:
     resolution: {integrity: sha512-D1h++38NS2Z40zf8jbd2OHqDrnIFRKpdp8sL0jP4xSDGZj6MNwEQua8F+r3tOWjcHrsWuhHOJ7wASWioJ31tfg==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
@@ -5875,6 +5853,15 @@ packages:
       eslint-import-resolver-node:
         optional: true
 
+  eslint-plugin-perfectionist@5.14.0:
+    resolution: {integrity: sha512-z8mINHD3a4lMwtCuBJ5d5oZjfKwFjWF1gVKXxnUr04beCFwFYQP4TWd+182Mnk038n5Wc+LtSuvQMpbnPvdVSg==}
+    engines: {node: ^20.0.0 || >=22.0.0}
+    peerDependencies:
+      eslint: ^8.45.0 || ^9.0.0 || ^10.0.0
+    peerDependenciesMeta:
+      eslint:
+        optional: true
+
   eslint-plugin-playwright@1.8.3:
     resolution: {integrity: sha512-h87JPFHkz8a6oPhn8GRGGhSQoAJjx0AkOv1jME6NoMk2FpEsfvfJJNaQDxLSqSALkCr0IJXPGTnp6SIRVu5Nqg==}
     engines: {node: '>=16.6.0'}
@@ -5884,25 +5871,6 @@ packages:
     peerDependenciesMeta:
       eslint-plugin-jest:
         optional: true
-
-  eslint-plugin-prettier@5.5.7:
-    resolution: {integrity: sha512-WjHyn3GrFd+ZR0rzsLiM4zJZ35PZMOE0SUIxzGmnWNG0126yNfJKJzObmmkYDwHJfGlkz3PSlzyG9ez/LJntwg==}
-    engines: {node: ^14.18.0 || >=16.0.0}
-    peerDependencies:
-      '@types/eslint': '>=8.0.0'
-      eslint: '>=8.0.0'
-      eslint-config-prettier: '>= 7.0.0 <10.0.0 || >=10.1.0'
-      prettier: '>=3.0.0'
-    peerDependenciesMeta:
-      '@types/eslint':
-        optional: true
-      eslint-config-prettier:
-        optional: true
-
-  eslint-plugin-simple-import-sort@14.0.0:
-    resolution: {integrity: sha512-NUJO0+XFCkk+o5EsAJruTgnfMEpeWrPWeJS15UVF60GgXmqz1BJ9/3hzlvG7lkL8Bubzos5cCLptThbFfPnSMQ==}
-    peerDependencies:
-      eslint: '>=5.0.0'
 
   eslint-plugin-sonarjs@4.2.3:
     resolution: {integrity: sha512-yR0AflB1rmuHUYarKknnSi5Fc5uxwnkE/CdMiGLgQz2XnUt4Aj6oMyB9OfGkgZ+uhhbYxHFtReX0UpH1nZLn5A==}
@@ -6049,9 +6017,6 @@ packages:
 
   fast-deep-equal@3.1.3:
     resolution: {integrity: sha512-f3qQ9oQy9j2AhBe/H9VC91wLmKBCCU/gDOnKNAYG5hswO7BLKj09Hc5HYNz9cGI++xlpDCIgDaitVs03ATR84Q==}
-
-  fast-diff@1.3.0:
-    resolution: {integrity: sha512-VxPP4NqbUjj6MaAOafWeUn2cXWLcCtljklUtZf0Ind4XQ+QPtmA0b18zZy0jIQx+ExRVCR/ZQpBmik5lXshNsw==}
 
   fast-fifo@1.3.2:
     resolution: {integrity: sha512-/d9sfos4yxzpwkDkuN7k2SqFKtYNmCTzgfEpz82x34IM9/zc8KGxQoXg1liNC/izpRM/MBdt44Nmx41ZWqk+FQ==}
@@ -6680,9 +6645,6 @@ packages:
   is-builtin-module@5.0.0:
     resolution: {integrity: sha512-f4RqJKBUe5rQkJ2eJEJBXSticB3hGbN9j0yxxMQFqIW89Jp9WYFtzfTcRlstDKVUTRzSOTLKRfO9vIztenwtxA==}
     engines: {node: '>=18.20'}
-
-  is-bun-module@2.0.0:
-    resolution: {integrity: sha512-gNCGbnnnnFAUGKeZ9PdbyeGYJqewpmc2aKHUEMO5nQPWU9lOmv7jcmQIv+qHD8fXW6W7qfuCwX4rY9LNRjXrkQ==}
 
   is-core-module@2.18.0:
     resolution: {integrity: sha512-qyax9fgaKOEC4qK8WZn7Q4IcoZC9RC1O1fFxRcRTq/oMMkWT/uXpqpXa12kzWR409zAt1drYN9N9BO26UmBCmw==}
@@ -7710,6 +7672,10 @@ packages:
   natural-compare@1.4.0:
     resolution: {integrity: sha512-OWND8ei3VtNC9h7V60qff3SVobHr996CTwgxubgyQYEpg290h9J0buyECNNJexkFm5sOajh5G116RYA1c8ZMSw==}
 
+  natural-orderby@5.0.0:
+    resolution: {integrity: sha512-kKHJhxwpR/Okycz4HhQKKlhWe4ASEfPgkSWNmKFHd7+ezuQlxkA5cM3+XkBPvm1gmHen3w53qsYAv+8GwRrBlg==}
+    engines: {node: '>=18'}
+
   needle@2.9.1:
     resolution: {integrity: sha512-6R9fqJ5Zcmf+uYaFgdIHmLwNldn5HbK8L5ybn7Uz+ylX/rnOsSp1AHcvQSrCaFN+qNM1wpymHqD7mVasEOlHGQ==}
     engines: {node: '>= 4.4.x'}
@@ -8403,10 +8369,6 @@ packages:
   prelude-ls@1.2.1:
     resolution: {integrity: sha512-vkcDPrRZo1QZLbn5RLGPpg/WmIQ65qoWWhcGKf/b5eplkkarX0m9z8ppCat4mlOqUsWpyNuYgO3VRyrYHSzX5g==}
     engines: {node: '>= 0.8.0'}
-
-  prettier-linter-helpers@1.0.1:
-    resolution: {integrity: sha512-SxToR7P8Y2lWmv/kTzVLC1t/GDI2WGjMwNhLLE9qtH8Q13C+aEmuRlzDst4Up4s0Wc8sF2M+J57iB3cMLqftfg==}
-    engines: {node: '>=6.0.0'}
 
   prettier@3.10.1:
     resolution: {integrity: sha512-70vp3ZUYoPlFbF9uiTdXHUUCGEIp7d4+6p+8DYbkm2jP7x/3i/paXVF6dopSI3zd/CEitrZN1rc4i85xWmmXlg==}
@@ -9433,10 +9395,6 @@ packages:
     resolution: {integrity: sha512-eNRKgb3z66Yp3D2CixVujOUvXLFUTij/zVnV8KRyvFdQwpz7I5DS8UfRkTeLzb64u+dkzDSdelE24izu+zSSUg==}
     engines: {node: ^14.18.0 || >=16.0.0}
 
-  synckit@0.12.3:
-    resolution: {integrity: sha512-U+/AXT6LWsxnj2vz9HeUuPWBNgdWxjyIEjEPdbJARC9txmgPzo2VEdqnFo4hHaNyMPtycyVJrSaQYeQv/PoyyA==}
-    engines: {node: ^14.18.0 || >=16.0.0}
-
   table-layout@4.1.1:
     resolution: {integrity: sha512-iK5/YhZxq5GO5z8wb0bY1317uDF3Zjpha0QFFLA8/trAoiLbQD0HUbMesEaxyzUgDxi2QlcbM8IvqOlEjgoXBA==}
     engines: {node: '>=12.17'}
@@ -10396,7 +10354,7 @@ snapshots:
     transitivePeerDependencies:
       - chokidar
 
-  '@angular-devkit/core@22.2.7(chokidar@6.0.0)':
+  '@angular-devkit/core@22.2.7':
     dependencies:
       ajv: 8.20.0
       ajv-formats: 3.0.1(ajv@8.20.0)
@@ -10404,10 +10362,8 @@ snapshots:
       picomatch: 4.0.7
       rxjs: 7.8.2
       source-map: 0.8.0
-    optionalDependencies:
-      chokidar: 6.0.0
 
-  '@angular-devkit/core@22.2.8(chokidar@6.0.0)':
+  '@angular-devkit/core@22.2.8':
     dependencies:
       ajv: 8.20.0
       ajv-formats: 3.0.1(ajv@8.20.0)
@@ -10415,8 +10371,6 @@ snapshots:
       picomatch: 4.0.7
       rxjs: 7.8.2
       source-map: 0.8.0
-    optionalDependencies:
-      chokidar: 6.0.0
 
   '@angular-devkit/core@22.3.2(chokidar@6.0.0)':
     dependencies:
@@ -10429,9 +10383,9 @@ snapshots:
     optionalDependencies:
       chokidar: 6.0.0
 
-  '@angular-devkit/schematics@22.2.7(chokidar@6.0.0)':
+  '@angular-devkit/schematics@22.2.7':
     dependencies:
-      '@angular-devkit/core': 22.2.7(chokidar@6.0.0)
+      '@angular-devkit/core': 22.2.7
       jsonc-parser: 3.3.1
       magic-string: 1.4.1
       ora: 9.4.1
@@ -10439,9 +10393,9 @@ snapshots:
     transitivePeerDependencies:
       - chokidar
 
-  '@angular-devkit/schematics@22.2.8(chokidar@6.0.0)':
+  '@angular-devkit/schematics@22.2.8':
     dependencies:
-      '@angular-devkit/core': 22.2.8(chokidar@6.0.0)
+      '@angular-devkit/core': 22.2.8
       jsonc-parser: 3.3.1
       magic-string: 1.4.1
       ora: 9.4.1
@@ -10449,7 +10403,7 @@ snapshots:
     transitivePeerDependencies:
       - chokidar
 
-  '@angular-devkit/schematics@22.3.2(chokidar@6.0.0)':
+  '@angular-devkit/schematics@22.3.2':
     dependencies:
       '@angular-devkit/core': 22.3.2(chokidar@6.0.0)
       jsonc-parser: 3.3.1
@@ -10459,10 +10413,10 @@ snapshots:
     transitivePeerDependencies:
       - chokidar
 
-  '@angular-eslint/builder@22.8.0(chokidar@6.0.0)(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3)':
+  '@angular-eslint/builder@22.8.0(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3)':
     dependencies:
       '@angular-devkit/architect': 0.2203.2(chokidar@6.0.0)
-      '@angular-devkit/core': 22.2.8(chokidar@6.0.0)
+      '@angular-devkit/core': 22.2.8
       eslint: 10.16.0(jiti@2.7.0)
       typescript: 6.0.3
     transitivePeerDependencies:
@@ -10491,10 +10445,10 @@ snapshots:
       ts-api-utils: 2.5.0(typescript@6.0.3)
       typescript: 6.0.3
 
-  '@angular-eslint/schematics@22.8.0(@angular-eslint/template-parser@22.8.0(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3))(@typescript-eslint/types@8.74.0)(@typescript-eslint/utils@8.74.0(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3))(chokidar@6.0.0)(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3)':
+  '@angular-eslint/schematics@22.8.0(@angular-eslint/template-parser@22.8.0(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3))(@typescript-eslint/types@8.74.0)(@typescript-eslint/utils@8.74.0(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3))(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3)':
     dependencies:
-      '@angular-devkit/core': 22.2.8(chokidar@6.0.0)
-      '@angular-devkit/schematics': 22.2.8(chokidar@6.0.0)
+      '@angular-devkit/core': 22.2.8
+      '@angular-devkit/schematics': 22.2.8
       '@angular-eslint/eslint-plugin': 22.8.0(@typescript-eslint/utils@8.74.0(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3))(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3)
       '@angular-eslint/eslint-plugin-template': 22.8.0(@angular-eslint/template-parser@22.8.0(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3))(@typescript-eslint/types@8.74.0)(@typescript-eslint/utils@8.74.0(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3))(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3)
       ignore: 7.0.14
@@ -10584,15 +10538,15 @@ snapshots:
       - vue-tsc
       - yaml
 
-  '@angular/cli@22.3.2(@types/node@22.20.7)(chokidar@6.0.0)':
+  '@angular/cli@22.3.2(@types/node@22.20.7)':
     dependencies:
       '@angular-devkit/architect': 0.2203.2(chokidar@6.0.0)
       '@angular-devkit/core': 22.3.2(chokidar@6.0.0)
-      '@angular-devkit/schematics': 22.3.2(chokidar@6.0.0)
+      '@angular-devkit/schematics': 22.3.2
       '@inquirer/prompts': 8.8.0(@types/node@22.20.7)
       '@listr2/prompt-adapter-inquirer': 4.3.4(@inquirer/prompts@8.8.0(@types/node@22.20.7))(@types/node@22.20.7)(listr2@11.4.1)
       '@modelcontextprotocol/server': 2.4.0
-      '@schematics/angular': 22.3.2(chokidar@6.0.0)
+      '@schematics/angular': 22.3.2
       jsonc-parser: 3.3.1
       listr2: 11.4.1
       npm-package-arg: 14.0.0
@@ -10653,13 +10607,13 @@ snapshots:
       '@angular/core': 22.2.7(@angular/compiler@22.2.7)(rxjs@7.8.2)
       tslib: 2.9.1
 
-  '@angular/pwa@22.2.8(@angular/cli@22.3.2(@types/node@22.20.7)(chokidar@6.0.0))(chokidar@6.0.0)':
+  '@angular/pwa@22.2.8(@angular/cli@22.3.2(@types/node@22.20.7))':
     dependencies:
-      '@angular-devkit/schematics': 22.2.8(chokidar@6.0.0)
-      '@schematics/angular': 22.2.8(chokidar@6.0.0)
+      '@angular-devkit/schematics': 22.2.8
+      '@schematics/angular': 22.2.8
       parse5-html-rewriting-stream: 8.0.1
     optionalDependencies:
-      '@angular/cli': 22.3.2(@types/node@22.20.7)(chokidar@6.0.0)
+      '@angular/cli': 22.3.2(@types/node@22.20.7)
     transitivePeerDependencies:
       - chokidar
 
@@ -11996,8 +11950,6 @@ snapshots:
 
   '@discoveryjs/json-ext@1.1.0': {}
 
-  '@dual-bundle/import-meta-resolve@4.2.1': {}
-
   '@electric-sql/pglite-socket@0.1.3(@electric-sql/pglite@0.4.3)':
     dependencies:
       '@electric-sql/pglite': 0.4.3
@@ -13075,10 +13027,10 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@nestjs/schematics@12.0.17(chokidar@6.0.0)(prettier@3.10.1)(typescript@6.0.3)':
+  '@nestjs/schematics@12.0.17(prettier@3.10.1)(typescript@6.0.3)':
     dependencies:
-      '@angular-devkit/core': 22.2.7(chokidar@6.0.0)
-      '@angular-devkit/schematics': 22.2.7(chokidar@6.0.0)
+      '@angular-devkit/core': 22.2.7
+      '@angular-devkit/schematics': 22.2.7
       comment-json: 5.0.0
       jsonc-parser: 3.3.1
       pluralize: 8.0.0
@@ -13119,10 +13071,10 @@ snapshots:
     optionalDependencies:
       '@nestjs/platform-express': 12.6.3(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.6.3)(rxjs@7.8.2)
 
-  '@ng-zen/cli@22.12.0(chokidar@6.0.0)':
+  '@ng-zen/cli@22.12.0':
     dependencies:
-      '@angular-devkit/core': 22.2.8(chokidar@6.0.0)
-      '@angular-devkit/schematics': 22.2.8(chokidar@6.0.0)
+      '@angular-devkit/core': 22.2.8
+      '@angular-devkit/schematics': 22.2.8
       tslib: 2.9.1
     transitivePeerDependencies:
       - chokidar
@@ -13157,15 +13109,15 @@ snapshots:
       '@nodelib/fs.scandir': 2.1.5
       fastq: 1.20.3
 
-  '@nx/angular@24.1.0(b086e3527c9ab6a29f6326599c990d6a)':
+  '@nx/angular@24.1.0(06b155d166e809531b66f1ea441b82f7)':
     dependencies:
-      '@angular-devkit/core': 22.2.8(chokidar@6.0.0)
-      '@angular-devkit/schematics': 22.2.7(chokidar@6.0.0)
+      '@angular-devkit/core': 22.2.8
+      '@angular-devkit/schematics': 22.2.7
       '@nx/devkit': 24.1.0(nx@24.1.0(@swc/core@1.15.47(@swc/helpers@0.5.24))(typescript@6.0.3))
       '@nx/eslint': 24.1.0(277a1c28dbd86ef2f6d016a545ad5b7d)
       '@nx/js': 24.1.0(@babel/traverse@7.29.20)(@swc/core@1.15.47(@swc/helpers@0.5.24))(nx@24.1.0(@swc/core@1.15.47(@swc/helpers@0.5.24))(typescript@6.0.3))(typescript@6.0.3)(verdaccio@6.11.4(bare-buffer@3.7.4)(encoding@0.1.14)(typanion@3.14.0))
       '@phenomnomnominal/tsquery': 6.2.0(typescript@6.0.3)
-      '@schematics/angular': 22.2.8(chokidar@6.0.0)
+      '@schematics/angular': 22.2.8
       '@typescript-eslint/type-utils': 8.74.0(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3)
       jsonc-parser: 3.3.1
       magic-string: 0.30.21
@@ -13331,9 +13283,9 @@ snapshots:
       - '@swc/core'
       - supports-color
 
-  '@nx/nest@24.1.0(cb200280e4bf0ce30887411bf9df18e2)':
+  '@nx/nest@24.1.0(b797012c401a43548058b151e084beab)':
     dependencies:
-      '@nestjs/schematics': 12.0.17(chokidar@6.0.0)(prettier@3.10.1)(typescript@6.0.3)
+      '@nestjs/schematics': 12.0.17(prettier@3.10.1)(typescript@6.0.3)
       '@nx/devkit': 24.1.0(nx@24.1.0(@swc/core@1.15.47(@swc/helpers@0.5.24))(typescript@6.0.3))
       '@nx/js': 24.1.0(@babel/traverse@7.29.20)(@swc/core@1.15.47(@swc/helpers@0.5.24))(nx@24.1.0(@swc/core@1.15.47(@swc/helpers@0.5.24))(typescript@6.0.3))(typescript@6.0.3)(verdaccio@6.11.4(bare-buffer@3.7.4)(encoding@0.1.14)(typanion@3.14.0))
       '@nx/node': 24.1.0(@babel/traverse@7.29.20)(@swc/core@1.15.47(@swc/helpers@0.5.24))(@types/node@22.20.7)(@zkochan/js-yaml@0.0.7)(babel-plugin-macros@3.1.0)(eslint@10.16.0(jiti@2.7.0))(express@5.3.0)(jest@30.3.0(@types/node@22.20.7)(babel-plugin-macros@3.1.0)(ts-node@10.9.1(@swc/core@1.15.47(@swc/helpers@0.5.24))(@types/node@22.20.7)(typescript@6.0.3)))(nx@24.1.0(@swc/core@1.15.47(@swc/helpers@0.5.24))(typescript@6.0.3))(ts-jest@29.4.15(@babel/core@8.1.0)(@jest/transform@30.5.2)(@jest/types@30.5.1)(babel-jest@30.5.2(@babel/core@8.1.0))(esbuild@0.28.2)(jest-util@30.5.1)(jest@30.3.0(@types/node@22.20.7)(babel-plugin-macros@3.1.0)(ts-node@10.9.1(@swc/core@1.15.47(@swc/helpers@0.5.24))(@types/node@22.20.7)(typescript@6.0.3)))(typescript@6.0.3))(ts-node@10.9.1(@swc/core@1.15.47(@swc/helpers@0.5.24))(@types/node@22.20.7)(typescript@6.0.3))(typescript@6.0.3)(verdaccio@6.11.4(bare-buffer@3.7.4)(encoding@0.1.14)(typanion@3.14.0))
@@ -14149,20 +14101,20 @@ snapshots:
 
   '@scarf/scarf@1.4.0': {}
 
-  '@schematics/angular@22.2.8(chokidar@6.0.0)':
+  '@schematics/angular@22.2.8':
     dependencies:
-      '@angular-devkit/core': 22.2.8(chokidar@6.0.0)
-      '@angular-devkit/schematics': 22.2.8(chokidar@6.0.0)
+      '@angular-devkit/core': 22.2.8
+      '@angular-devkit/schematics': 22.2.8
       jsonc-parser: 3.3.1
       oxc-parser: 0.156.0
       typescript: 6.0.3
     transitivePeerDependencies:
       - chokidar
 
-  '@schematics/angular@22.3.2(chokidar@6.0.0)':
+  '@schematics/angular@22.3.2':
     dependencies:
       '@angular-devkit/core': 22.3.2(chokidar@6.0.0)
-      '@angular-devkit/schematics': 22.3.2(chokidar@6.0.0)
+      '@angular-devkit/schematics': 22.3.2
       jsonc-parser: 3.3.1
       oxc-parser: 0.158.0
       typescript: 6.0.3
@@ -15197,14 +15149,14 @@ snapshots:
       json-schema-traverse: 1.0.0
       require-from-string: 2.0.2
 
-  angular-eslint@22.8.0(chokidar@6.0.0)(eslint@10.16.0(jiti@2.7.0))(typescript-eslint@8.74.0(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3))(typescript@6.0.3):
+  angular-eslint@22.8.0(eslint@10.16.0(jiti@2.7.0))(typescript-eslint@8.74.0(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3))(typescript@6.0.3):
     dependencies:
-      '@angular-devkit/core': 22.2.8(chokidar@6.0.0)
-      '@angular-devkit/schematics': 22.2.7(chokidar@6.0.0)
-      '@angular-eslint/builder': 22.8.0(chokidar@6.0.0)(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3)
+      '@angular-devkit/core': 22.2.8
+      '@angular-devkit/schematics': 22.2.7
+      '@angular-eslint/builder': 22.8.0(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3)
       '@angular-eslint/eslint-plugin': 22.8.0(@typescript-eslint/utils@8.74.0(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3))(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3)
       '@angular-eslint/eslint-plugin-template': 22.8.0(@angular-eslint/template-parser@22.8.0(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3))(@typescript-eslint/types@8.74.0)(@typescript-eslint/utils@8.74.0(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3))(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3)
-      '@angular-eslint/schematics': 22.8.0(@angular-eslint/template-parser@22.8.0(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3))(@typescript-eslint/types@8.74.0)(@typescript-eslint/utils@8.74.0(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3))(chokidar@6.0.0)(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3)
+      '@angular-eslint/schematics': 22.8.0(@angular-eslint/template-parser@22.8.0(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3))(@typescript-eslint/types@8.74.0)(@typescript-eslint/utils@8.74.0(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3))(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3)
       '@angular-eslint/template-parser': 22.8.0(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3)
       '@typescript-eslint/types': 8.74.0
       '@typescript-eslint/utils': 8.74.0(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3)
@@ -16651,21 +16603,6 @@ snapshots:
     optionalDependencies:
       unrs-resolver: 1.13.0
 
-  eslint-import-resolver-typescript@4.4.5(eslint-plugin-import-x@4.18.1(@typescript-eslint/utils@8.74.0(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3))(eslint@10.16.0(jiti@2.7.0)))(eslint@10.16.0(jiti@2.7.0)):
-    dependencies:
-      debug: 4.4.3
-      eslint: 10.16.0(jiti@2.7.0)
-      eslint-import-context: 0.1.9(unrs-resolver@1.13.0)
-      get-tsconfig: 4.14.3
-      is-bun-module: 2.0.0
-      stable-hash-x: 0.2.0
-      tinyglobby: 0.2.17
-      unrs-resolver: 1.13.0
-    optionalDependencies:
-      eslint-plugin-import-x: 4.18.1(@typescript-eslint/utils@8.74.0(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3))(eslint@10.16.0(jiti@2.7.0))
-    transitivePeerDependencies:
-      - supports-color
-
   eslint-plugin-import-x@4.18.1(@typescript-eslint/utils@8.74.0(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3))(eslint@10.16.0(jiti@2.7.0)):
     dependencies:
       '@typescript-eslint/types': 8.74.0
@@ -16685,23 +16622,22 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
+  eslint-plugin-perfectionist@5.14.0(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3):
+    dependencies:
+      '@typescript-eslint/types': 8.74.0
+      '@typescript-eslint/utils': 8.74.0(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3)
+      natural-orderby: 5.0.0
+    optionalDependencies:
+      eslint: 10.16.0(jiti@2.7.0)
+    transitivePeerDependencies:
+      - '@typescript/native'
+      - supports-color
+      - typescript
+
   eslint-plugin-playwright@1.8.3(eslint@10.16.0(jiti@2.7.0)):
     dependencies:
       eslint: 10.16.0(jiti@2.7.0)
       globals: 13.24.0
-
-  eslint-plugin-prettier@5.5.7(eslint-config-prettier@10.1.9(eslint@10.16.0(jiti@2.7.0)))(eslint@10.16.0(jiti@2.7.0))(prettier@3.10.1):
-    dependencies:
-      eslint: 10.16.0(jiti@2.7.0)
-      prettier: 3.10.1
-      prettier-linter-helpers: 1.0.1
-      synckit: 0.12.3
-    optionalDependencies:
-      eslint-config-prettier: 10.1.9(eslint@10.16.0(jiti@2.7.0))
-
-  eslint-plugin-simple-import-sort@14.0.0(eslint@10.16.0(jiti@2.7.0)):
-    dependencies:
-      eslint: 10.16.0(jiti@2.7.0)
 
   eslint-plugin-sonarjs@4.2.3(eslint@10.16.0(jiti@2.7.0)):
     dependencies:
@@ -16970,8 +16906,6 @@ snapshots:
   fast-decode-uri-component@1.0.1: {}
 
   fast-deep-equal@3.1.3: {}
-
-  fast-diff@1.3.0: {}
 
   fast-fifo@1.3.2:
     optional: true
@@ -17668,10 +17602,6 @@ snapshots:
   is-builtin-module@5.0.0:
     dependencies:
       builtin-modules: 5.5.0
-
-  is-bun-module@2.0.0:
-    dependencies:
-      semver: 7.8.6
 
   is-core-module@2.18.0:
     dependencies:
@@ -19042,6 +18972,8 @@ snapshots:
 
   natural-compare@1.4.0: {}
 
+  natural-orderby@5.0.0: {}
+
   needle@2.9.1:
     dependencies:
       debug: 3.2.7
@@ -19867,10 +19799,6 @@ snapshots:
   postgres@3.4.7: {}
 
   prelude-ls@1.2.1: {}
-
-  prettier-linter-helpers@1.0.1:
-    dependencies:
-      fast-diff: 1.3.0
 
   prettier@3.10.1: {}
 
@@ -20972,11 +20900,6 @@ snapshots:
 
   synckit@0.11.13:
     dependencies:
-      '@pkgr/core': 0.3.6
-
-  synckit@0.12.3:
-    dependencies:
-      '@dual-bundle/import-meta-resolve': 4.2.1
       '@pkgr/core': 0.3.6
 
   table-layout@4.1.1:

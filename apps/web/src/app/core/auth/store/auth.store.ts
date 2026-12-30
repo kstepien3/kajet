@@ -2,14 +2,6 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { computed, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslocoService } from '@jsverse/transloco';
-import type {
-  AppMode,
-  AuthSession,
-  LoginInput,
-  RegisterInput,
-  UpdateUserPreferencesInput,
-  UserProfile,
-} from '@kajet/shared-contracts';
 import { tapResponse } from '@ngrx/operators';
 import { patchState, signalStore, withComputed, withHooks, withMethods, withState } from '@ngrx/signals';
 import { type RxMethod, rxMethod } from '@ngrx/signals/rxjs-interop';
@@ -19,6 +11,14 @@ import { signalStoreDevtools } from '@/core/devtools';
 import { LocalStorageService } from '@/core/storage';
 import { AppLanguage } from '@/core/translations';
 import { AuthPaths } from '@/features/auth/auth.paths';
+import type {
+  AppMode,
+  AuthSession,
+  LoginInput,
+  RegisterInput,
+  UpdateUserPreferencesInput,
+  UserProfile,
+} from '@kajet/shared-contracts';
 
 import { isSafeReturnUrl } from '../guards/auth.guard';
 import { AuthApiService } from '../services/auth-api.service';

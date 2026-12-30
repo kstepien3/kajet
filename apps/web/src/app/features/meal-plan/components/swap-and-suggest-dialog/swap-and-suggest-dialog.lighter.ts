@@ -1,4 +1,5 @@
 import { marker } from '@jsverse/transloco-keys-manager/marker';
+
 import type { LighterSwapCandidate, MealPlanEntryResponse } from '@kajet/shared-contracts';
 
 import { qualifiesAsLighterTarget } from '../../models/meal-plan-entry-eligibility';

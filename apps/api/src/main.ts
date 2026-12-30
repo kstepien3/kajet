@@ -1,10 +1,11 @@
-import { buildSwaggerDocument, HttpExceptionFilter, isSwaggerEnabled, parseFrontendUrls } from '@core/index';
 import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { type OpenAPIObject, SwaggerModule } from '@nestjs/swagger';
 import cookieParser from 'cookie-parser';
 import type { NextFunction, Request, Response } from 'express';
+
+import { buildSwaggerDocument, HttpExceptionFilter, isSwaggerEnabled, parseFrontendUrls } from '@core/index';
 
 import { AppModule } from './app.module';
 

@@ -1,5 +1,6 @@
 import { Component, effect, inject, input, signal } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
+
 import { ZenButton } from '@ui/button';
 import { ZenIcon } from '@ui/icon';
 import { CheckIcon, PauseIcon, PencilIcon, PlayIcon, RotateCcwIcon, XIcon } from '@ui/icon/icons';

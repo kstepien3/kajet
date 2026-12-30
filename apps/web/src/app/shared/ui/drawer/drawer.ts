@@ -11,8 +11,8 @@ import {
   viewChild,
 } from '@angular/core';
 
-import type { DrawerSide, DrawerSize, GestureCallbacks } from './drawer.types';
 import { DrawerGesture } from './drawer-gesture';
+import type { DrawerSide, DrawerSize, GestureCallbacks } from './drawer.types';
 
 /**
  * ZenDrawer is a reusable drawer component imported from `@ng-zen/cli` and

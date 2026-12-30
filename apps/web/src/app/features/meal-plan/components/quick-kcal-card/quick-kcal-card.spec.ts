@@ -2,8 +2,9 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import type { MealPlanEntryResponse } from '@kajet/shared-contracts';
 import { vi } from 'vitest';
+
+import type { MealPlanEntryResponse } from '@kajet/shared-contracts';
 
 import { QuickKcalEditDialogService } from '../../services/quick-kcal-edit-dialog.service';
 import { MealPlanStore } from '../../store/meal-plan.store';

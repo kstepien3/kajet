@@ -1,6 +1,7 @@
+import { ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
+
 import { PrismaService } from '@core/index';
 import { type AuthSession, type LoginInput, type RegisterInput, type UserProfile } from '@kajet/shared-contracts';
-import { ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
 
 import { AppMode, HouseholdRole, Prisma } from '../../generated/prisma/client';
 import {

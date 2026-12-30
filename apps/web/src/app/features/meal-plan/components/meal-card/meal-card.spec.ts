@@ -2,13 +2,13 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
-import type { UserProfile } from '@kajet/shared-contracts';
 import { firstValueFrom } from 'rxjs';
 import { vi } from 'vitest';
 
 import { AuthStore, createMockUserProfile } from '@/core';
 import { AudioCueService } from '@/features/cooking';
 import { createMockRecipe } from '@/features/recipes/testing/mock-recipe';
+import type { UserProfile } from '@kajet/shared-contracts';
 
 import { SwapAndSuggestDialogService } from '../../services/swap-and-suggest-dialog.service';
 import { MealPlanStore } from '../../store/meal-plan.store';

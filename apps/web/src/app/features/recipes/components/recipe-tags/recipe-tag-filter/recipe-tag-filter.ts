@@ -1,4 +1,5 @@
 import { booleanAttribute, Component, computed, input, model } from '@angular/core';
+
 import { type ChipGroupValue, ZenChip, ZenChipGroup } from '@ui/chip';
 import { ZenIcon } from '@ui/icon';
 import { TagIcon } from '@ui/icon/icons';

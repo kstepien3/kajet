@@ -1,8 +1,9 @@
-import { SESSION_COOKIE_NAME, UNAUTHORIZED_RESPONSE_DESCRIPTION } from '@core/index';
-import { type AuthenticatedUser, CurrentUser, JwtAuthGuard } from '@modules/auth';
 import { Body, Controller, Get, Patch, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiCookieAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { ZodResponse } from 'nestjs-zod';
+
+import { SESSION_COOKIE_NAME, UNAUTHORIZED_RESPONSE_DESCRIPTION } from '@core/index';
+import { type AuthenticatedUser, CurrentUser, JwtAuthGuard } from '@modules/auth';
 
 import { UpdateUserPreferencesDto } from './dto/update-user-preferences.dto';
 import { UserProfileDto } from './dto/user-profile.dto';

@@ -1,5 +1,6 @@
 import { Component, computed, inject, input, output } from '@angular/core';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+
 import type { MealPlanEntryResponse, MealSlot, RecipeResponse } from '@kajet/shared-contracts';
 import { MEAL_SLOT_META } from '@shared/components';
 import { ZenButton } from '@ui/button';

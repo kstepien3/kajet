@@ -1,6 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { form, FormField, required } from '@angular/forms/signals';
+
 import type { StepMentionIngredientInput } from '@kajet/nutrition-engine';
 
 import { StepMentionInput } from './step-mention-input';

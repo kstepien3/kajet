@@ -1,5 +1,6 @@
-import { type CreateRecipeInput, type RecipeResponse, RecipeResponseSchema } from '@kajet/shared-contracts';
 import type { Locator, Page } from '@playwright/test';
+
+import { type CreateRecipeInput, type RecipeResponse, RecipeResponseSchema } from '@kajet/shared-contracts';
 
 export class RecipesPage {
   readonly searchInput: Locator;

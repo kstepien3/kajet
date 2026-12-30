@@ -1,5 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
+
 import type { RepeatDayMode } from '@kajet/shared-contracts';
 import { ZenButton } from '@ui/button';
 import { ZEN_DIALOG_REF, type ZenDialogRef } from '@ui/dialog';

@@ -1,4 +1,5 @@
 import { marker } from '@jsverse/transloco-keys-manager/marker';
+
 import type { MealSlot } from '@kajet/shared-contracts';
 import { AppleIcon, CoffeeIcon, MoonIcon, UtensilsCrossedIcon, UtensilsIcon } from '@ui/icon/icons';
 

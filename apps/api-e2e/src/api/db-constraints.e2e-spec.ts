@@ -2,12 +2,13 @@ import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-import { AppModule } from '@api/app.module';
-import { PrismaService } from '@core/index';
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { Pool } from 'pg';
 import type { App } from 'supertest/types';
+
+import { AppModule } from '@api/app.module';
+import { PrismaService } from '@core/index';
 
 describe('PostgreSQL integrity constraints (E2E)', () => {
   async function setup() {

@@ -1,9 +1,9 @@
 import { DOCUMENT } from '@angular/common';
 import { computed, DestroyRef, effect, inject, Service, type Signal, signal, type WritableSignal } from '@angular/core';
 import { marker } from '@jsverse/transloco-keys-manager/marker';
-import { MonitorSmartphoneIcon, MoonIcon, SunIcon } from '@ui/icon/icons';
 
 import { LocalStorageService } from '@/core/storage';
+import { MonitorSmartphoneIcon, MoonIcon, SunIcon } from '@ui/icon/icons';
 
 import {
   type EffectiveTheme,

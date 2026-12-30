@@ -2,9 +2,6 @@ import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import { AppShell } from '@shared/layouts/app-shell';
-import { ZenDialogService } from '@ui/dialog';
-import { ZenToastService } from '@ui/toast';
 import { filter, map, startWith } from 'rxjs';
 
 import { AuthStore } from '@/core/auth';
@@ -18,6 +15,9 @@ import {
 import { MacroFooter, type MacroFooterGoals, MealPlanPaths, MealPlanStore } from '@/features/meal-plan';
 import { ProfilePaths } from '@/features/profile/profile.paths';
 import { AddRecipeDialogService } from '@/features/recipes';
+import { AppShell } from '@shared/layouts/app-shell';
+import { ZenDialogService } from '@ui/dialog';
+import { ZenToastService } from '@ui/toast';
 
 import { DESKTOP_NAV_ITEMS, MOBILE_BOTTOM_NAV_ITEMS } from './kajet-shell.constants';
 

@@ -1,7 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
-import { ZEN_DIALOG_REF, type ZenDialogRef } from '@ui/dialog';
 import { vi } from 'vitest';
+
+import { ZEN_DIALOG_REF, type ZenDialogRef } from '@ui/dialog';
 
 import { AddRecipeDialog } from './add-recipe-dialog';
 

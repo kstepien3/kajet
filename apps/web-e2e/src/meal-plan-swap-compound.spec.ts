@@ -1,4 +1,6 @@
 import { expect, test } from './helpers/e2e-fixtures';
+import { isoWeekStartString, todayLocalString } from './helpers/meal-plan-dates';
+import { MealPlanSuggestionsPage } from './helpers/meal-plan-suggestions.page';
 import {
   createMealPlanEntry,
   createPlannerRecipe,
@@ -6,8 +8,6 @@ import {
   plannerRecipePayload,
 } from './helpers/meal-plan.api';
 import { MealPlanPage } from './helpers/meal-plan.page';
-import { isoWeekStartString, todayLocalString } from './helpers/meal-plan-dates';
-import { MealPlanSuggestionsPage } from './helpers/meal-plan-suggestions.page';
 
 test.describe('Compound Meal Swap converts to a Recipe entry and persists', () => {
   test('should convert a Compound Meal to a Recipe entry, clear components/label, and survive a reload', async ({

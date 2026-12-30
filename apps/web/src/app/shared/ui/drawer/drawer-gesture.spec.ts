@@ -1,7 +1,7 @@
 import { vi } from 'vitest';
 
-import type { GestureCallbacks } from './drawer.types';
 import { DrawerGesture } from './drawer-gesture';
+import type { GestureCallbacks } from './drawer.types';
 
 const DRAWER_WIDTH = 384;
 

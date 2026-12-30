@@ -1,4 +1,5 @@
 import { Component, input, output } from '@angular/core';
+
 import { ZenButton } from '@ui/button';
 
 /** One day cell of the 7-day strip: pre-formatted labels + planning state. */

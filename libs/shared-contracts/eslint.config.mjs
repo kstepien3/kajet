@@ -1,4 +1,4 @@
-import baseConfig from '../../eslint.config.mjs';
+import baseConfig, { PRODUCTION_RESTRICTED_SYNTAX } from '../../eslint.config.mjs';
 
 const eslintConfig = [
   ...baseConfig,
@@ -17,6 +17,23 @@ const eslintConfig = [
     },
     languageOptions: {
       parser: await import('jsonc-eslint-parser'),
+    },
+  },
+  {
+    // basePath-relative globs: this config's base path is `libs/shared-contracts`,
+    // so the root config's `libs/shared-contracts/...` pattern could never match here.
+    files: ['src/lib/**/*.ts'],
+    ignores: ['**/*.spec.ts', '**/url.ts'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        ...PRODUCTION_RESTRICTED_SYNTAX,
+        {
+          selector: 'CallExpression[callee.property.name="url"]',
+          message:
+            "Use HttpUrlSchema or HttpUrlInputSchema from './url' instead of bare .url() so non-HTTP(S) schemes are rejected.",
+        },
+      ],
     },
   },
 ];

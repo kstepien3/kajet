@@ -1,5 +1,6 @@
 import { Component, output } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
+
 import { ZenButton } from '@ui/button';
 import { ZenCard } from '@ui/card';
 import { ZenIcon } from '@ui/icon';

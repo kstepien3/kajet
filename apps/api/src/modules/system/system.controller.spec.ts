@@ -1,6 +1,7 @@
-import { type EnvConfig, PrismaService } from '@core/index';
 import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
+
+import { type EnvConfig, PrismaService } from '@core/index';
 
 import { SystemController } from './system.controller';
 

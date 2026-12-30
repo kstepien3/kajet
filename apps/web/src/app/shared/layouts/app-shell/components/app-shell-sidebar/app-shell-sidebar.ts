@@ -1,6 +1,7 @@
 import { Component, input, output } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
+
 import { KajetBrandLogo } from '@shared/components/brand-logo';
 import { InitialsPipe } from '@shared/pipes';
 import { ZenAvatar } from '@ui/avatar';

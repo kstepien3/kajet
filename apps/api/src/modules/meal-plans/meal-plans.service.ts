@@ -1,3 +1,5 @@
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+
 import { PrismaService, toPrismaJson } from '@core/index';
 import type {
   CompoundMealComponent,
@@ -8,7 +10,6 @@ import type {
   RepeatDayInput,
   UpdateMealPlanEntryInput,
 } from '@kajet/shared-contracts';
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 
 import { IngredientUnit, Prisma, ProductSource, SupermarketAisle } from '../../generated/prisma/client';
 import { CONTRACT_TO_MEAL_SLOT } from '../recipes/recipe.mapper';

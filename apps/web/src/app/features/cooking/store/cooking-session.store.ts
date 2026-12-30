@@ -2,10 +2,10 @@ import { DOCUMENT } from '@angular/common';
 import { computed, DestroyRef, inject } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import { patchState, signalStore, withComputed, withHooks, withMethods, withState } from '@ngrx/signals';
-import { ZenToastService } from '@ui/toast';
 
 import { signalStoreDevtools } from '@/core/devtools';
 import { RecipesApiService } from '@/features/recipes';
+import { ZenToastService } from '@ui/toast';
 
 import { hasActiveTimerStates } from '../cooking-session.record';
 import type { StepDependencyBanner } from '../cooking-session.types';

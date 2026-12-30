@@ -1,4 +1,5 @@
 import { marker } from '@jsverse/transloco-keys-manager/marker';
+
 import type { ScalableIngredient, StepMentionIngredientInput } from '@kajet/nutrition-engine';
 import type { RecipeIngredient } from '@kajet/shared-contracts';
 

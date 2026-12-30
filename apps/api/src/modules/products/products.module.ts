@@ -1,5 +1,6 @@
-import { AuthModule } from '@modules/auth';
 import { Module } from '@nestjs/common';
+
+import { AuthModule } from '@modules/auth';
 
 import { ProductsController } from './products.controller';
 import { ProductsService } from './products.service';

@@ -2,6 +2,8 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { form, FormField, FormRoot } from '@angular/forms/signals';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
+
+import { AuthStore, RETURN_URL } from '@/core/auth';
 import { LoginSchema } from '@kajet/shared-contracts';
 import { KajetBrandLogo } from '@shared/components/brand-logo';
 import { applyZodSchema } from '@shared/forms';
@@ -10,8 +12,6 @@ import { ZenAlert } from '@ui/alert';
 import { ZenButton } from '@ui/button';
 import { ZenCard } from '@ui/card';
 import { ZenInput } from '@ui/input';
-
-import { AuthStore, RETURN_URL } from '@/core/auth';
 
 import { AuthPaths } from '../../auth.paths';
 

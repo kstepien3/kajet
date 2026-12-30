@@ -1,7 +1,7 @@
 import { expect, test } from './helpers/e2e-fixtures';
+import { isoWeekStartString, todayLocalString } from './helpers/meal-plan-dates';
 import { createPlannerRecipe, listMealPlanWeek, plannerRecipePayload, startInMacroMode } from './helpers/meal-plan.api';
 import { MealPlanPage } from './helpers/meal-plan.page';
-import { isoWeekStartString, todayLocalString } from './helpers/meal-plan-dates';
 
 test.describe('Dual-Portion model: Cook Portions vs Eat Portions & unit switching', () => {
   test('should step Cook Portions in 0.5 increments and convert Eat Portions cleanly across eat units', async ({

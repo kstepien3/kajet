@@ -1,3 +1,5 @@
+import { Injectable, NotFoundException } from '@nestjs/common';
+
 import { PrismaService } from '@core/index';
 import {
   calculateRecipeMealMacros,
@@ -5,7 +7,6 @@ import {
   scaleIngredientsForCookPortions,
 } from '@kajet/nutrition-engine';
 import type { Language, RecipePdfQuery } from '@kajet/shared-contracts';
-import { Injectable, NotFoundException } from '@nestjs/common';
 
 import { Language as PrismaLanguage } from '../../generated/prisma/client';
 import { getPdfLabels } from './pdf/recipe-pdf.i18n';

@@ -1,6 +1,7 @@
-import { PrismaService, SESSION_COOKIE_NAME } from '@core/index';
 import { type CanActivate, type ExecutionContext, Injectable, UnauthorizedException } from '@nestjs/common';
 import type { Request } from 'express';
+
+import { PrismaService, SESSION_COOKIE_NAME } from '@core/index';
 
 import { TokenService } from '../token.service';
 import type { AuthenticatedUser } from '../types/authenticated-user';

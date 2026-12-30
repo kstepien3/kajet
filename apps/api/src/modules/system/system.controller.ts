@@ -1,7 +1,8 @@
-import { EnvConfig, PrismaService } from '@core/index';
 import { Controller, Get } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+
+import { EnvConfig, PrismaService } from '@core/index';
 
 import { HealthStatusDto } from './dto/health-status.dto';
 import { SystemInfoDto } from './dto/system-info.dto';

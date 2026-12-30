@@ -1,12 +1,12 @@
 import type { DestroyRef } from '@angular/core';
 import type { TranslocoService } from '@jsverse/transloco';
-import type { RecipeMicroStep, RecipeResponse } from '@kajet/shared-contracts';
 import { tapResponse } from '@ngrx/operators';
 import { type RxMethod, rxMethod } from '@ngrx/signals/rxjs-interop';
-import type { ZenToastService } from '@ui/toast';
 import { type Observable, pipe, switchMap, tap } from 'rxjs';
 
 import type { RecipesApiService } from '@/features/recipes';
+import type { RecipeMicroStep, RecipeResponse } from '@kajet/shared-contracts';
+import type { ZenToastService } from '@ui/toast';
 
 import { COOKING_SESSION_STORAGE_KEY } from '../cooking-session.record';
 import type { StepDependencyGate, StepTimerState } from '../cooking-session.types';

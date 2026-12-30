@@ -1,8 +1,8 @@
 import { marker } from '@jsverse/transloco-keys-manager/marker';
-import { parseStepTextSegments, scaleStepIngredients, type StepMentionIngredientInput } from '@kajet/nutrition-engine';
-import type { RecipeMicroStep, RecipeResponse } from '@kajet/shared-contracts';
 
 import { toScalableIngredients, toStepTimerMinutes } from '@/features/recipes';
+import { parseStepTextSegments, scaleStepIngredients, type StepMentionIngredientInput } from '@kajet/nutrition-engine';
+import type { RecipeMicroStep, RecipeResponse } from '@kajet/shared-contracts';
 
 import type { StepDependencyBanner, StepTimerState } from '../../cooking-session.types';
 import { distinctStepLabel } from '../../cooking-step-label';

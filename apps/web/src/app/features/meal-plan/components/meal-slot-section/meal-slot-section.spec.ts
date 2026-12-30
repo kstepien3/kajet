@@ -2,11 +2,11 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import type { MealSlot } from '@kajet/shared-contracts';
 import { firstValueFrom } from 'rxjs';
 import { vi } from 'vitest';
 
 import { AuthStore, createMockUserProfile } from '@/core';
+import type { MealSlot } from '@kajet/shared-contracts';
 
 import { SwapAndSuggestDialogService } from '../../services/swap-and-suggest-dialog.service';
 import { createMockMealPlanEntry } from '../../testing/mock-meal-plan-entry';

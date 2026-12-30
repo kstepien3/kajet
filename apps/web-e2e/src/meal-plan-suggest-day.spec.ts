@@ -1,10 +1,13 @@
 import { mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-import type { RecipeResponse } from '@kajet/shared-contracts';
 import type { Locator, Page } from '@playwright/test';
 
+import type { RecipeResponse } from '@kajet/shared-contracts';
+
 import { expect, test } from './helpers/e2e-fixtures';
+import { isoWeekStartString, todayLocalString } from './helpers/meal-plan-dates';
+import { MealPlanSuggestionsPage } from './helpers/meal-plan-suggestions.page';
 import {
   createMealPlanEntry,
   createPlannerRecipe,
@@ -14,8 +17,6 @@ import {
   startInMacroMode,
 } from './helpers/meal-plan.api';
 import { MealPlanPage } from './helpers/meal-plan.page';
-import { isoWeekStartString, todayLocalString } from './helpers/meal-plan-dates';
-import { MealPlanSuggestionsPage } from './helpers/meal-plan-suggestions.page';
 
 const DAY_RECIPES = [
   { title: 'Sunny Oats', kcal: 350, slot: 'breakfast' },

@@ -1,8 +1,9 @@
 import { join } from 'node:path';
 
+import PDFDocument from 'pdfkit';
+
 import type { MacroTotals, ScaledIngredient } from '@kajet/nutrition-engine';
 import type { Language, RecipeResponse } from '@kajet/shared-contracts';
-import PDFDocument from 'pdfkit';
 
 import { getPdfLabels } from './recipe-pdf.i18n';
 import {

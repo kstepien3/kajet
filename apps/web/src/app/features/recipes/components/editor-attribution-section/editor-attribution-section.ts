@@ -1,6 +1,7 @@
 import { Component, input, output } from '@angular/core';
 import { type FieldTree, FormField } from '@angular/forms/signals';
 import { TranslocoPipe } from '@jsverse/transloco';
+
 import type { RecipeOriginType } from '@kajet/shared-contracts';
 import { ZenAlert } from '@ui/alert';
 import { ZenIcon } from '@ui/icon';

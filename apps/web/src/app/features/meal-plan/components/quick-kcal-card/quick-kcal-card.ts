@@ -1,5 +1,6 @@
 import { Component, inject, input } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
+
 import type { MealPlanEntryResponse } from '@kajet/shared-contracts';
 import { MacroPill } from '@shared/components';
 import { ZenButton } from '@ui/button';

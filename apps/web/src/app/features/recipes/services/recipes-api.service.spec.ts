@@ -2,8 +2,9 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import type { CreateRecipeInput, UpdateRecipeInput } from '@kajet/shared-contracts';
 import { firstValueFrom } from 'rxjs';
+
+import type { CreateRecipeInput, UpdateRecipeInput } from '@kajet/shared-contracts';
 
 import { createMockRecipe } from '../testing/mock-recipe';
 import { RecipesApiService } from './recipes-api.service';

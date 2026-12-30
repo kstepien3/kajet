@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
-import { ZenDialogService } from '@ui/dialog';
 import { vi } from 'vitest';
+
+import { ZenDialogService } from '@ui/dialog';
 
 import { SwapAndSuggestDialog } from '../components/swap-and-suggest-dialog/swap-and-suggest-dialog';
 import { SwapAndSuggestDialogService } from './swap-and-suggest-dialog.service';

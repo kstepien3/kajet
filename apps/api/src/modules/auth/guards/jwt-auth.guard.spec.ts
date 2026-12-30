@@ -1,5 +1,6 @@
-import { SESSION_COOKIE_NAME } from '@core/index';
 import { type ExecutionContext, UnauthorizedException } from '@nestjs/common';
+
+import { SESSION_COOKIE_NAME } from '@core/index';
 
 import { JwtAuthGuard } from './jwt-auth.guard';
 

@@ -1,10 +1,10 @@
 import { Component, input } from '@angular/core';
 import { Field, FormField } from '@angular/forms/signals';
 import { TranslocoPipe } from '@jsverse/transloco';
-import type { Language, UnitSystem } from '@kajet/shared-contracts';
-import { ZenSelect } from '@ui/select';
 
 import { AppLanguage } from '@/core/translations';
+import type { Language, UnitSystem } from '@kajet/shared-contracts';
+import { ZenSelect } from '@ui/select';
 
 @Component({
   selector: 'app-profile-preferences-section',

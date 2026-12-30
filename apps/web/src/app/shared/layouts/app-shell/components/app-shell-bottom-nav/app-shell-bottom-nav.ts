@@ -1,6 +1,7 @@
 import { Component, input, output } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
+
 import { ZenIcon } from '@ui/icon';
 
 import type { ShellNavItem } from '../../app-shell';

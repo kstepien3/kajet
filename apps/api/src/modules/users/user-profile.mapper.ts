@@ -1,21 +1,21 @@
 import {
-  type AppMode as ContractAppMode,
   AppModeSchema,
+  type AppMode as ContractAppMode,
+  type Language as ContractLanguage,
+  type UnitSystem as ContractUnitSystem,
   type HouseholdRole,
   HouseholdRoleSchema,
-  type Language as ContractLanguage,
   LanguageSchema,
-  type UnitSystem as ContractUnitSystem,
   UnitSystemSchema,
   type UserProfile,
 } from '@kajet/shared-contracts';
 
 import {
   AppMode,
-  HouseholdRole as PrismaHouseholdRole,
   Language,
   Prisma,
   PrismaClient,
+  HouseholdRole as PrismaHouseholdRole,
   UnitSystem,
 } from '../../generated/prisma/client';
 

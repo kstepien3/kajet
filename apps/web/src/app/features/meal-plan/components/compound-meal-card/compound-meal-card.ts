@@ -1,6 +1,8 @@
 import { Component, computed, ElementRef, inject, input, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+
+import { AudioCueService, CookingPaths } from '@/features/cooking';
 import { calculateCompoundMealMacros } from '@kajet/nutrition-engine';
 import type {
   CompoundMealComponent,
@@ -13,8 +15,6 @@ import { ZenBadge } from '@ui/badge';
 import { ZenButton } from '@ui/button';
 import { ZenIcon } from '@ui/icon';
 import { ChefHatIcon, MinusIcon, PlusIcon, RefreshCwIcon, ShoppingBasketIcon } from '@ui/icon/icons';
-
-import { AudioCueService, CookingPaths } from '@/features/cooking';
 
 import { MealPlanPaths } from '../../meal-plan.paths';
 import { deriveCompoundCustomLabel } from '../../models/compound-meal.form';

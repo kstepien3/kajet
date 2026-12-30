@@ -4,6 +4,8 @@ import { resolve } from 'node:path';
 import type { Locator, Page } from '@playwright/test';
 
 import { expect, test } from './helpers/e2e-fixtures';
+import { todayLocalString } from './helpers/meal-plan-dates';
+import { MealPlanSuggestionsPage } from './helpers/meal-plan-suggestions.page';
 import {
   createMealPlanEntry,
   createPlannerRecipe,
@@ -12,8 +14,6 @@ import {
   startInMacroMode,
 } from './helpers/meal-plan.api';
 import { MealPlanPage } from './helpers/meal-plan.page';
-import { todayLocalString } from './helpers/meal-plan-dates';
-import { MealPlanSuggestionsPage } from './helpers/meal-plan-suggestions.page';
 import { ProfilePage } from './helpers/profile.page';
 
 const SHOT_DIR = resolve(__dirname, '../../../docs/reference/screenshots/live');

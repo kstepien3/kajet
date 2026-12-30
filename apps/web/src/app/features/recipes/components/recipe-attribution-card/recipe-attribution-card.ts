@@ -1,5 +1,6 @@
 import { Component, computed, input } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
+
 import type { RecipeResponse } from '@kajet/shared-contracts';
 import { ZenIcon } from '@ui/icon';
 import { ExternalLinkIcon, FileTextIcon, GlobeIcon, HeartIcon, LockIcon } from '@ui/icon/icons';

@@ -1,12 +1,12 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import type { MealSlot } from '@kajet/shared-contracts';
-import { ZEN_DIALOG_REF, ZenDialogRef } from '@ui/dialog';
 import { firstValueFrom } from 'rxjs';
 import { vi } from 'vitest';
 
 import { AuthStore, createMockUserProfile } from '@/core';
+import type { MealSlot } from '@kajet/shared-contracts';
+import { ZEN_DIALOG_REF, ZenDialogRef } from '@ui/dialog';
 
 import { createMockMealPlanEntry } from '../../testing/mock-meal-plan-entry';
 import {

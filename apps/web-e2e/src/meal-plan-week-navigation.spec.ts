@@ -1,6 +1,4 @@
 import { expect, test } from './helpers/e2e-fixtures';
-import { createMealPlanEntry, createPlannerRecipe, plannerRecipePayload } from './helpers/meal-plan.api';
-import { MealPlanPage } from './helpers/meal-plan.page';
 import {
   addDaysString,
   formatFullDayHeading,
@@ -10,6 +8,8 @@ import {
   todayLocalString,
   weekDateStrings,
 } from './helpers/meal-plan-dates';
+import { createMealPlanEntry, createPlannerRecipe, plannerRecipePayload } from './helpers/meal-plan.api';
+import { MealPlanPage } from './helpers/meal-plan.page';
 
 test.describe('Planner ISO week navigation & ?date= URL sync', () => {
   test('should default to local today, fall back on a missing or invalid ?date=, and render four empty slots', async ({

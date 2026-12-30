@@ -1,5 +1,11 @@
 import { randomUUID } from 'node:crypto';
 
+import type { INestApplication } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
+import cookieParser from 'cookie-parser';
+import request from 'supertest';
+import type { App } from 'supertest/types';
+
 import { AppModule } from '@api/app.module';
 import { Prisma } from '@api/generated/prisma/client';
 import { HttpExceptionFilter, PrismaService } from '@core/index';
@@ -13,11 +19,6 @@ import {
   type MealSlot,
   RecipeResponseSchema,
 } from '@kajet/shared-contracts';
-import type { INestApplication } from '@nestjs/common';
-import { Test } from '@nestjs/testing';
-import cookieParser from 'cookie-parser';
-import request from 'supertest';
-import type { App } from 'supertest/types';
 
 export interface MealPlansE2EContext {
   app: INestApplication<App>;

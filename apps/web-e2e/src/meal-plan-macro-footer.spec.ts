@@ -1,7 +1,7 @@
 import { expect, test } from './helpers/e2e-fixtures';
+import { addDaysString, formatFullDayHeading, todayLocalString } from './helpers/meal-plan-dates';
 import { createPlannerRecipe, plannerRecipePayload, startInMacroMode } from './helpers/meal-plan.api';
 import { MealPlanPage } from './helpers/meal-plan.page';
-import { addDaysString, formatFullDayHeading, todayLocalString } from './helpers/meal-plan-dates';
 
 test.describe('Docked MacroFooter & Cooking Mode round trip', () => {
   test('should hide the missing-macros row when every meal has macros', async ({ page, signedInMember }) => {

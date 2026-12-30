@@ -2,8 +2,8 @@ import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { ZenChip } from './chip';
-import { type ChipGroupValue, type ChipOption } from './chip.tokens';
 import { ZenChipGroup } from './chip-group';
+import { type ChipGroupValue, type ChipOption } from './chip.tokens';
 
 describe('ZenChip and ZenChipGroup', () => {
   async function setup(options?: {

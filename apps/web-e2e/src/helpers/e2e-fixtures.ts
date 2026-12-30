@@ -1,8 +1,9 @@
 /* eslint-disable no-empty-pattern */
 import { randomUUID } from 'node:crypto';
 
+import { type APIRequestContext, test as base, request as playwrightRequest } from '@playwright/test';
+
 import { AuthSessionSchema, type RegisterInput } from '@kajet/shared-contracts';
-import { type APIRequestContext, request as playwrightRequest, test as base } from '@playwright/test';
 
 import { closeE2EDbPool, deleteUsersByEmails } from './e2e-db';
 import type { E2EMemberCredentials, E2ETestFixtures, E2EWorkerFixtures } from './e2e-fixtures.types';

@@ -1,5 +1,6 @@
 import { Component, computed, input, output } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
+
 import { ZenIcon } from '@ui/icon';
 import { FlameIcon } from '@ui/icon/icons';
 import { ZenSwitch } from '@ui/switch';

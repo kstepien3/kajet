@@ -1,4 +1,5 @@
 import { marker } from '@jsverse/transloco-keys-manager/marker';
+
 import { calculateMacrosFromPer100 } from '@kajet/nutrition-engine';
 import type { MacroProfile, ProductResponse } from '@kajet/shared-contracts';
 
