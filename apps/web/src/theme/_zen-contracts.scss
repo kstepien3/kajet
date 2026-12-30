@@ -193,6 +193,12 @@
   --zen-button-height: 2.75rem;
 }
 
+.row-chevron {
+  // Shopping List row triggers: the 2rem (32px) compact icon-only tier; the row's name button
+  // is the primary check/uncheck tap target, so these may sit below the 40px floor.
+  --zen-button-height: 2rem;
+}
+
 .recipe-picker-row {
   // AddMealToSlotDialog and Swap/Suggest dialog rows share this tier: the reference's warm-paper
   // card rows (`bg-[#FAF8F4]` + hairline border + rounded-2xl) as zen-button outline tiers.

@@ -111,9 +111,10 @@ li {
 }
 
 .sources-toggle {
+  // 32px tier via the .row-chevron theme contract; feature rules may not declare --zen-* tokens.
   flex-shrink: 0;
-  min-width: 2.5rem;
-  min-height: 2.5rem;
+  min-width: 2rem;
+  min-height: 2rem;
   color: var(--muted-foreground);
 }
 
