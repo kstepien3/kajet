@@ -16,11 +16,11 @@
   />
   <text
     x="62"
-    y="40"
-    font-family="Georgia, 'Times New Roman', 'Palatino Linotype', serif"
-    font-size="30"
-    font-weight="600"
-    letter-spacing="0.5"
+    y="35"
+    font-family="system-ui, -apple-system, blinkmacsystemfont, 'Segoe UI', roboto, 'Helvetica Neue', arial, sans-serif"
+    font-size="20"
+    font-weight="800"
+    letter-spacing="-0.015em"
     fill="#FAF8F4"
   >Kajet</text>
 </svg>
