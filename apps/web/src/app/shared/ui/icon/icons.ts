@@ -16,6 +16,7 @@ export { default as ChefHatIcon } from 'lucide-static/icons/chef-hat.svg';
 export { default as ChevronDownIcon } from 'lucide-static/icons/chevron-down.svg';
 export { default as ChevronLeftIcon } from 'lucide-static/icons/chevron-left.svg';
 export { default as ChevronRightIcon } from 'lucide-static/icons/chevron-right.svg';
+export { default as ChevronUpIcon } from 'lucide-static/icons/chevron-up.svg';
 export { default as CircleAlertIcon } from 'lucide-static/icons/circle-alert.svg';
 export { default as CircleIcon } from 'lucide-static/icons/circle.svg';
 export { default as ClipboardPasteIcon } from 'lucide-static/icons/clipboard-paste.svg';

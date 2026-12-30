@@ -1,0 +1,24 @@
+.manual-item-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.manual-item-fields {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+}
+
+@media (width >= 40rem) {
+  .manual-item-fields {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.manual-item-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}

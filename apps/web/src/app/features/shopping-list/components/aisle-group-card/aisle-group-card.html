@@ -1,0 +1,8 @@
+<section class="aisle-card" [attr.data-testid]="'aisle-group-' + aisle()">
+  <h2 class="aisle-header">{{ aisleLabelKey() | transloco }}</h2>
+  <ul class="aisle-rows">
+    @for (item of items(); track item.id) {
+      <app-shopping-item-row [item]="item" />
+    }
+  </ul>
+</section>

@@ -334,10 +334,7 @@
   },
   "PLACEHOLDERS": {
     "ADD_RECIPE_CARD_BODY": "Dodaj przepis ręcznie już teraz, a import z linku, PDF i zdjęcia pojawi się w kolejnej aktualizacji.",
-    "ADD_RECIPE_CARD_TITLE": "Nowy przepis",
-    "SHOPPING_LIST_CARD_BODY": "Wspólna lista zakupów według działów i spiżarnia pojawią się wkrótce.",
-    "SHOPPING_LIST_CARD_TITLE": "Wspólna lista zakupów",
-    "SHOPPING_LIST_SUBTITLE": "Synchronizowana w ramach Twojego Gospodarstwa."
+    "ADD_RECIPE_CARD_TITLE": "Nowy przepis"
   },
   "PROFILE": {
     "APPEARANCE_SUBTITLE": "Ciepły jasny papier lub ciemny atrament.",
@@ -526,6 +523,28 @@
     "MACRO_MODE_HINT": "Makro włączone",
     "SIMPLE_MODE": "Tryb prosty",
     "SIMPLE_MODE_HINT": "Spokojny zeszyt"
+  },
+  "SHOPPING_LIST": {
+    "ADD_ITEM": "Dodaj pozycję",
+    "DAYS_SELECTED": "Wybrano dni: {{count}}",
+    "DELETE_ITEM": "Usuń pozycję",
+    "DELETE_SOURCE": "Usuń ten wkład na listę",
+    "EDIT_ITEM": "Edytuj pozycję",
+    "EMPTY_BODY": "Zaplanuj posiłki albo dodaj pozycje ręcznie — Lista zakupów ułoży się alejkami sama.",
+    "EMPTY_TITLE": "Nie ma jeszcze nic do kupienia",
+    "FIELD_AISLE": "Alejka",
+    "FIELD_NAME": "Pozycja",
+    "FIELD_NAME_PLACEHOLDER": "np. chleb na zakwasie",
+    "FIELD_QUANTITY": "Ilość",
+    "FIELD_UNIT": "Jednostka",
+    "HIDE_SOURCES": "Ukryj źródła",
+    "LOADING": "Ładowanie listy zakupów...",
+    "MARK_CHECKED": "Oznacz jako kupione",
+    "PLANNED_MEALS": "Zaplanowane posiłki: {{count}}",
+    "RETRY": "Spróbuj ponownie",
+    "SHOW_SOURCES": "Pokaż źródła",
+    "SOURCE_COUNT": "Źródła: {{count}}",
+    "TO_BUY": "do kupienia: {{count}}"
   },
   "SITE": {
     "NAME": "Kajet",

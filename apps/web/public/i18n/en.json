@@ -334,10 +334,7 @@
   },
   "PLACEHOLDERS": {
     "ADD_RECIPE_CARD_BODY": "Write a recipe manually right away, or import from Link, PDF, or Photo in an upcoming update.",
-    "ADD_RECIPE_CARD_TITLE": "New Recipe",
-    "SHOPPING_LIST_CARD_BODY": "Your aisle-grouped Household Shopping List and Pantry Staples arrive soon.",
-    "SHOPPING_LIST_CARD_TITLE": "Shared Shopping List",
-    "SHOPPING_LIST_SUBTITLE": "Synced across your Household kitchen."
+    "ADD_RECIPE_CARD_TITLE": "New Recipe"
   },
   "PROFILE": {
     "APPEARANCE_SUBTITLE": "Warm paper light mode or warm ink dark mode.",
@@ -526,6 +523,28 @@
     "MACRO_MODE_HINT": "Macros enabled",
     "SIMPLE_MODE": "Simple Mode",
     "SIMPLE_MODE_HINT": "Calm cookbook"
+  },
+  "SHOPPING_LIST": {
+    "ADD_ITEM": "Add item",
+    "DAYS_SELECTED": "{{count}} days selected",
+    "DELETE_ITEM": "Delete item",
+    "DELETE_SOURCE": "Remove this contribution from the list",
+    "EDIT_ITEM": "Edit item",
+    "EMPTY_BODY": "Plan meals or add items manually — your Shopping List builds itself aisle by aisle.",
+    "EMPTY_TITLE": "Nothing to buy yet",
+    "FIELD_AISLE": "Aisle",
+    "FIELD_NAME": "Item",
+    "FIELD_NAME_PLACEHOLDER": "e.g. Sourdough loaf",
+    "FIELD_QUANTITY": "Quantity",
+    "FIELD_UNIT": "Unit",
+    "HIDE_SOURCES": "Hide sources",
+    "LOADING": "Loading your shopping list...",
+    "MARK_CHECKED": "Mark as bought",
+    "PLANNED_MEALS": "{{count}} planned meals",
+    "RETRY": "Try again",
+    "SHOW_SOURCES": "Show sources",
+    "SOURCE_COUNT": "{{count}} sources",
+    "TO_BUY": "to buy: {{count}}"
   },
   "SITE": {
     "NAME": "Kajet",

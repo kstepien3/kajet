@@ -1,0 +1,61 @@
+<div class="shopping-list-page">
+  <header class="page-header-row">
+    <div class="page-heading-wrap">
+      <h1 class="page-title" data-testid="shopping-list-title">{{ 'NAV.SHOPPING_LIST' | transloco }}</h1>
+      @if (daysSelectedChip()) {
+        <zen-badge data-testid="days-selected-chip" size="sm" variant="subtle">
+          {{ 'SHOPPING_LIST.DAYS_SELECTED' | transloco: { count: selectedDates().length } }}
+        </zen-badge>
+      }
+    </div>
+    <!-- Reserved hook for the Slice 6.3 Share action; intentionally empty in this slice. -->
+    <div class="header-actions" data-testid="shopping-list-header-actions"></div>
+  </header>
+
+  <p class="page-summary" data-testid="shopping-list-summary">
+    <span>{{ rangeLabel() }}</span>
+    <span>{{ 'SHOPPING_LIST.PLANNED_MEALS' | transloco: { count: store.plannedMealsCount() } }}</span>
+    <span>{{ 'SHOPPING_LIST.TO_BUY' | transloco: { count: store.toBuyCount() } }}</span>
+  </p>
+
+  <app-week-navigator
+    [disablePrevious]="disablePrevious()"
+    [showToday]="showToday()"
+    [weekLabel]="windowLabel()"
+    (goToToday)="goToToday()"
+    (nextWeek)="nextWeek()"
+    (previousWeek)="previousWeek()"
+  />
+
+  <app-day-strip mode="multi" [days]="dayStripDays()" (dayToggled)="store.toggleDate($event)" />
+
+  @if (store.error()) {
+    <zen-alert data-testid="shopping-list-error-alert" variant="danger">
+      <div class="error-banner-row">
+        <span>{{ store.error() | transloco }}</span>
+        <button color="danger" data-testid="shopping-list-retry" variant="outline" zen-button (click)="retryLoad()">
+          {{ 'SHOPPING_LIST.RETRY' | transloco }}
+        </button>
+      </div>
+    </zen-alert>
+  } @else if (store.loading()) {
+    <div class="shopping-list-loading" data-testid="shopping-list-loading">
+      {{ 'SHOPPING_LIST.LOADING' | transloco }}
+    </div>
+  } @else {
+    <div class="aisle-groups">
+      @for (group of aisleGroups(); track group.aisle) {
+        <app-aisle-group-card [aisle]="group.aisle" [items]="group.items" />
+      } @empty {
+        <section class="empty-state" data-testid="shopping-list-empty">
+          <h2 class="empty-title">{{ 'SHOPPING_LIST.EMPTY_TITLE' | transloco }}</h2>
+          <p class="empty-body">{{ 'SHOPPING_LIST.EMPTY_BODY' | transloco }}</p>
+        </section>
+      }
+    </div>
+  }
+
+  <section class="add-item-card">
+    <app-manual-item-form (submitted)="onAddItem($event)" />
+  </section>
+</div>
