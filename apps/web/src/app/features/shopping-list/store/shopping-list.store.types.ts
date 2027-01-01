@@ -45,7 +45,18 @@ export interface ShoppingListMethodSources {
 /** Narrow, typed dependencies shared by the `shopping-list.store.methods` factories. */
 export interface ShoppingListMethodsDeps {
   sources: ShoppingListMethodSources;
-  api: Pick<ShoppingListApiService, 'list' | 'listStaples' | 'create' | 'update' | 'remove'>;
+  api: Pick<
+    ShoppingListApiService,
+    | 'list'
+    | 'listStaples'
+    | 'create'
+    | 'update'
+    | 'remove'
+    | 'createStaple'
+    | 'updateStaple'
+    | 'deleteStaple'
+    | 'addStapleToList'
+  >;
   storage: Pick<LocalStorageService, 'setItem'>;
   toast: Pick<ZenToastService, 'error' | 'success'>;
   transloco: Pick<TranslocoService, 'translate'>;
@@ -57,6 +68,14 @@ export interface ManualItemFields {
   quantity: number;
   unit: IngredientUnit;
   aisle: SupermarketAisle;
+}
+
+/** Editable fields shared by the pantry-staple form model and the store's staple params. */
+export interface PantryStapleFields {
+  name: string;
+  aisle: SupermarketAisle;
+  defaultQuantity: number;
+  defaultUnit: IngredientUnit;
 }
 
 /** Parameters of the store's `createManualItem` action. */
@@ -78,6 +97,30 @@ export interface ShoppingListDeleteManualItemParams {
   onSuccess?: () => void;
 }
 
+/** Parameters of the store's `createStaple` action. */
+export interface ShoppingListCreateStapleParams extends PantryStapleFields {
+  onSuccess?: (staple: PantryStaple) => void;
+}
+
+/** Parameters of the store's `updateStaple` action; the staple form always submits every field. */
+export interface ShoppingListUpdateStapleParams extends PantryStapleFields {
+  id: string;
+  onSuccess?: (staple: PantryStaple) => void;
+}
+
+/** Parameters of the store's `deleteStaple` action. */
+export interface ShoppingListDeleteStapleParams {
+  id: string;
+  onSuccess?: () => void;
+}
+
+/** Parameters of the store's `addStapleToList` action. */
+export interface ShoppingListAddStapleToListParams {
+  id: string;
+  anchorDate: string;
+  onSuccess?: (staple: PantryStaple) => void;
+}
+
 /** The store's full `withMethods` surface, assembled from the factories in `shopping-list.store.methods`. */
 export interface ShoppingListMethods {
   hydrate: () => void;
@@ -90,6 +133,10 @@ export interface ShoppingListMethods {
   createManualItem: (params: ShoppingListCreateManualItemParams) => void;
   updateManualItem: (params: ShoppingListUpdateManualItemParams) => void;
   deleteManualItem: (params: ShoppingListDeleteManualItemParams) => void;
+  createStaple: (params: ShoppingListCreateStapleParams) => void;
+  updateStaple: (params: ShoppingListUpdateStapleParams) => void;
+  deleteStaple: (params: ShoppingListDeleteStapleParams) => void;
+  addStapleToList: (params: ShoppingListAddStapleToListParams) => void;
   /** Points the docked quick bar at a manual item for editing. */
   beginEditingManualItem: (id: string) => void;
   /** Returns the docked quick bar to add mode. */

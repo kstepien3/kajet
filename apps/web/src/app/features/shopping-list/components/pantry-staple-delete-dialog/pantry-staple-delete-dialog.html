@@ -1,0 +1,13 @@
+<div class="confirm-dialog-content">
+  <p class="confirm-dialog-message">
+    {{ 'SHOPPING_LIST.PANTRY.DELETE_CONFIRM_BODY' | transloco: { name: name() } }}
+  </p>
+  <div class="confirm-dialog-actions">
+    <button data-testid="pantry-delete-cancel" size="lg" variant="outline" zen-button (click)="cancel()">
+      {{ 'COMMON.CANCEL' | transloco }}
+    </button>
+    <button color="danger" data-testid="pantry-delete-confirm" size="lg" zen-button (click)="confirm()">
+      {{ 'SHOPPING_LIST.PANTRY.DELETE_STAPLE' | transloco }}
+    </button>
+  </div>
+</div>

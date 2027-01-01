@@ -27,7 +27,7 @@
       [attr.aria-label]="rowToggleLabel()"
       (click)="toggleChecked()"
     >
-      <span class="item-name">{{ item().name }}</span>
+      <span class="item-name" data-testid="item-name">{{ item().name }}</span>
     </button>
 
     @if (item().isManual) {

@@ -1,0 +1,68 @@
+<form
+  class="pantry-staple-form"
+  data-testid="pantry-staple-form"
+  novalidate
+  [formRoot]="stapleForm"
+  (submit)="onSubmit(); $event.preventDefault()"
+>
+  <zen-input
+    class="staple-name"
+    data-testid="pantry-staple-name"
+    id="pantry-staple-name"
+    [formField]="nameField"
+    [label]="'SHOPPING_LIST.FIELD_NAME' | transloco"
+    [placeholder]="'SHOPPING_LIST.PANTRY.FIELD_NAME_PLACEHOLDER' | transloco"
+  />
+
+  <div class="staple-grid">
+    <zen-select
+      data-testid="pantry-staple-aisle"
+      id="pantry-staple-aisle"
+      [formField]="aisleField"
+      [label]="'SHOPPING_LIST.FIELD_AISLE' | transloco"
+    >
+      @for (aisle of supermarketAisles; track aisle) {
+        <option [value]="aisle">{{ aisleLabelKeys[aisle] | transloco }}</option>
+      }
+    </zen-select>
+
+    <zen-input
+      data-testid="pantry-staple-quantity"
+      id="pantry-staple-quantity"
+      step="any"
+      type="number"
+      [formField]="quantityField"
+      [label]="'SHOPPING_LIST.PANTRY.FIELD_DEFAULT_QUANTITY' | transloco"
+    />
+
+    <zen-select
+      data-testid="pantry-staple-unit"
+      id="pantry-staple-unit"
+      [formField]="unitField"
+      [label]="'SHOPPING_LIST.FIELD_UNIT' | transloco"
+    >
+      @for (unit of ingredientUnits; track unit) {
+        <option [value]="unit">{{ unitLabelKeys[unit] | transloco }}</option>
+      }
+    </zen-select>
+  </div>
+
+  @for (error of fieldErrors(); track $index) {
+    <zen-alert data-testid="pantry-staple-error" size="sm" variant="danger">{{ error.message }}</zen-alert>
+  }
+
+  <div class="staple-footer">
+    <button data-testid="pantry-staple-cancel" variant="outline" zen-button (click)="close()">
+      {{ 'COMMON.CANCEL' | transloco }}
+    </button>
+    <button
+      color="primary"
+      data-testid="pantry-staple-save"
+      type="submit"
+      zen-button
+      [disabled]="stapleForm().invalid()"
+    >
+      {{ 'COMMON.SAVE' | transloco }}
+    </button>
+  </div>
+</form>

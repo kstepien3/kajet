@@ -1,3 +1,7 @@
+import { TestBed } from '@angular/core/testing';
+import { vi } from 'vitest';
+
+import { ShareShoppingListDialogService } from './services/share-shopping-list-dialog.service';
 import { createMockShoppingListItem, createMockShoppingListResponse, localDate } from './testing/mock-shopping-list';
 import { clearSelectedDatesStorage } from './testing/selection-storage-cleanup';
 import { setupShoppingListView } from './testing/shopping-list-view-harness';
@@ -29,14 +33,22 @@ describe('ShoppingListView', () => {
     expect(count?.textContent).toBe('1');
   });
 
-  it('should render the empty header-actions hook without a Share button', async () => {
-    const { fixture, el } = setupShoppingListView();
+  it('should open the share dialog with the current items from the header Share button', async () => {
+    const { fixture, el } = setupShoppingListView({
+      items: [createMockShoppingListItem({ name: 'Milk', aisle: 'dairy' })],
+    });
     await fixture.whenStable();
 
-    const actions = el.querySelector('[data-testid="shopping-list-header-actions"]');
-    expect(actions).not.toBeNull();
-    expect(actions?.textContent?.trim()).toBe('');
-    expect(el.textContent).not.toMatch(/share/i);
+    const shareDialog = TestBed.inject(ShareShoppingListDialogService);
+    const openSpy = vi.spyOn(shareDialog, 'open');
+
+    const shareButton = el.querySelector<HTMLButtonElement>('[data-testid="shopping-list-share"]');
+    expect(shareButton).not.toBeNull();
+    expect(shareButton?.textContent).toContain('Share');
+    shareButton?.click();
+
+    expect(openSpy).toHaveBeenCalledWith(expect.arrayContaining([expect.objectContaining({ name: 'Milk' })]));
+    openSpy.mockRestore();
   });
 
   it('should render the empty state card when the list has no items', async () => {

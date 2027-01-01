@@ -2,10 +2,15 @@ import { marker } from '@jsverse/transloco-keys-manager/marker';
 import { tapResponse } from '@ngrx/operators';
 import { forkJoin, type Observable } from 'rxjs';
 
-import type { ShoppingListItem } from '@kajet/shared-contracts';
+import type { PantryStaple, ShoppingListItem } from '@kajet/shared-contracts';
 
 import { addDaysToDateString, selectedDatesKey } from './shopping-list.store.selection';
-import type { ShoppingListFetchState, ShoppingListMethods, ShoppingListMethodsDeps } from './shopping-list.store.types';
+import type {
+  PantryStapleFields,
+  ShoppingListFetchState,
+  ShoppingListMethods,
+  ShoppingListMethodsDeps,
+} from './shopping-list.store.types';
 
 const ERROR_KEYS = {
   load: marker('ERRORS.SHOPPING_LIST_LOAD_FAILED'),
@@ -16,6 +21,10 @@ const ERROR_KEYS = {
 const SUCCESS_KEYS = {
   itemAdded: marker('SHOPPING_LIST.ITEM_ADDED'),
   itemUpdated: marker('SHOPPING_LIST.ITEM_UPDATED'),
+  stapleAdded: marker('SHOPPING_LIST.PANTRY.STAPLE_ADDED'),
+  stapleUpdated: marker('SHOPPING_LIST.PANTRY.STAPLE_UPDATED'),
+  stapleDeleted: marker('SHOPPING_LIST.PANTRY.STAPLE_DELETED'),
+  stapleAddedToList: marker('SHOPPING_LIST.PANTRY.STAPLE_ADDED_TO_LIST'),
 } as const;
 
 /** Runs a `saving`-flagged mutation, toasting on failure without blanking the loaded list. */
@@ -107,7 +116,10 @@ export function createShoppingListLoader(
   };
 }
 
-export function createShoppingListCheck(deps: ShoppingListMethodsDeps): Pick<ShoppingListMethods, 'setChecked'> {
+export function createShoppingListCheck(
+  deps: ShoppingListMethodsDeps,
+  refresh: () => void
+): Pick<ShoppingListMethods, 'setChecked'> {
   const { api, sources, toast, transloco } = deps;
 
   return {
@@ -119,7 +131,9 @@ export function createShoppingListCheck(deps: ShoppingListMethodsDeps): Pick<Sho
         .pipe(
           tapResponse({
             next: () => {
-              // the optimistic patch already holds the new checked state
+              // Checking a pantry-linked row flips the staple's lastBoughtAt/isLow server-side,
+              // so the accordion only stays truthful after a silent re-fetch.
+              if (item.pantryStapleId !== null) refresh();
             },
             error: () => {
               sources.patch({ items: sources.items().map(entry => (entry.id === item.id ? item : entry)) });
@@ -188,14 +202,77 @@ export function createShoppingListEditing(
   };
 }
 
+/** The four writable Pantry Staple fields shared by the create and update payloads. */
+function stapleFieldsFrom(params: PantryStapleFields): PantryStapleFields {
+  return {
+    name: params.name,
+    aisle: params.aisle,
+    defaultQuantity: params.defaultQuantity,
+    defaultUnit: params.defaultUnit,
+  };
+}
+
+/**
+ * Pantry Staple CRUD plus one-tap `+ Add to list`. Every mutation silently re-fetches the
+ * Shopping List and Pantry Staples together, because creating or renaming a staple changes
+ * which aggregated rows the list excludes and re-adding flips `isOnList`/`onListQuantity`/`isLow`.
+ */
+export function createShoppingListPantryStaples(
+  deps: ShoppingListMethodsDeps,
+  refresh: () => void
+): Pick<ShoppingListMethods, 'createStaple' | 'updateStaple' | 'deleteStaple' | 'addStapleToList'> {
+  const { api, toast, transloco } = deps;
+
+  /** Runs a staple mutation, toasts its success message, then re-fetches list and pantry state. */
+  const saveStaple = (
+    request$: Observable<PantryStaple>,
+    successMessage: (saved: PantryStaple) => string,
+    onSuccess?: (staple: PantryStaple) => void
+  ): void =>
+    runSave(deps, request$, ERROR_KEYS.save, saved => {
+      toast.success(successMessage(saved));
+      refresh();
+      onSuccess?.(saved);
+    });
+
+  return {
+    createStaple: params =>
+      saveStaple(
+        api.createStaple(stapleFieldsFrom(params)),
+        () => transloco.translate(SUCCESS_KEYS.stapleAdded),
+        params.onSuccess
+      ),
+    updateStaple: params =>
+      saveStaple(
+        api.updateStaple(params.id, stapleFieldsFrom(params)),
+        () => transloco.translate(SUCCESS_KEYS.stapleUpdated),
+        params.onSuccess
+      ),
+    deleteStaple: params =>
+      runSave(deps, api.deleteStaple(params.id), ERROR_KEYS.delete, () => {
+        toast.success(transloco.translate(SUCCESS_KEYS.stapleDeleted));
+        refresh();
+        params.onSuccess?.();
+      }),
+    addStapleToList: params =>
+      saveStaple(
+        api.addStapleToList(params.id, params.anchorDate),
+        saved => transloco.translate(SUCCESS_KEYS.stapleAddedToList, { name: saved.name }),
+        params.onSuccess
+      ),
+  };
+}
+
 /** Assembles every `withMethods` action of `ShoppingListStore` from narrow, typed dependencies. */
 export function createShoppingListMethods(
   deps: ShoppingListMethodsDeps
 ): Omit<ShoppingListMethods, 'beginEditingManualItem' | 'cancelEditingManualItem'> {
   const fetchState = createShoppingListFetch(deps);
+  const loader = createShoppingListLoader(deps, fetchState.fetch, fetchState.hasLoaded);
   return {
-    ...createShoppingListLoader(deps, fetchState.fetch, fetchState.hasLoaded),
-    ...createShoppingListCheck(deps),
+    ...loader,
+    ...createShoppingListCheck(deps, loader.refreshSilently),
     ...createShoppingListManualItems(deps),
+    ...createShoppingListPantryStaples(deps, loader.refreshSilently),
   };
 }

@@ -1,8 +1,7 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 
-import { UNIT_LABEL_KEYS } from '@/features/recipes';
-import { formatShoppingQuantity, type ShoppingQuantityLabels } from '@kajet/nutrition-engine';
+import { formatShoppingQuantity } from '@kajet/nutrition-engine';
 import type { ShoppingListItem } from '@kajet/shared-contracts';
 import { injectActiveLocale } from '@shared/components';
 import { ZenButton } from '@ui/button';
@@ -10,6 +9,7 @@ import { ZenIcon } from '@ui/icon';
 import { CheckIcon, ChevronDownIcon, ChevronUpIcon, PencilIcon, Trash2Icon } from '@ui/icon/icons';
 
 import { formatShortDate } from '../../models/shopping-list-format';
+import { injectUnitLabels } from '../../models/unit-labels';
 import { ShoppingListStore } from '../../store/shopping-list.store';
 
 /**
@@ -38,14 +38,7 @@ export class ShoppingItemRow {
 
   protected readonly store = inject(ShoppingListStore);
   protected readonly locale = injectActiveLocale();
-  protected readonly unitLabels = computed<ShoppingQuantityLabels>(() => {
-    this.locale();
-    const labels: Record<string, string> = {};
-    for (const [unit, key] of Object.entries(UNIT_LABEL_KEYS)) {
-      labels[unit] = this.#transloco.translate(key);
-    }
-    return labels;
-  });
+  protected readonly unitLabels = injectUnitLabels();
 
   protected readonly formattedQuantity = computed(() =>
     formatShoppingQuantity(this.item().quantity, this.item().unit, this.unitLabels())
