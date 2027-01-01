@@ -62,15 +62,15 @@ describe('DayStrip', () => {
     expect(days[1]?.getAttribute('aria-pressed')).toBe('false');
   });
 
-  it('should omit aria-pressed in single mode', async () => {
+  it('should omit aria-pressed only for unselected days, mirroring the pressed state in both modes', async () => {
     const { el } = await setup({
       mode: 'single',
       days: [makeDay({ isSelected: true }), makeDay({ date: '2026-12-29', dayNumber: '29' })],
     });
 
     const days = [...el.querySelectorAll<HTMLButtonElement>('[data-testid="day-strip-day"]')];
-    expect(days[0]?.hasAttribute('aria-pressed')).toBe(false);
-    expect(days[1]?.hasAttribute('aria-pressed')).toBe(false);
+    expect(days[0]?.getAttribute('aria-pressed')).toBe('true');
+    expect(days[1]?.getAttribute('aria-pressed')).toBe('false');
   });
 
   it('should render the selected day as solid primary and deselected days as outline', async () => {
