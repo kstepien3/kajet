@@ -50,6 +50,7 @@ export function createApplySuggestedDay(deps: {
   toast: Pick<ZenToastService, 'success' | 'error'>;
   transloco: Pick<TranslocoService, 'translate'>;
   machine: Pick<EntryPatchMachine, 'dropServer' | 'confirmServer'>;
+  refreshShopping: () => void;
 }): RxMethod<MealPlanApplySuggestedDayParams> {
   return rxMethod<MealPlanApplySuggestedDayParams>(
     pipe(
@@ -65,6 +66,7 @@ export function createApplySuggestedDay(deps: {
               next: appliedEntries => {
                 reconcileDayEntries(deps, params.planDate, appliedEntries);
                 deps.toast.success(deps.transloco.translate(SUGGEST_DAY_MESSAGES.applied));
+                deps.refreshShopping();
                 params.onSuccess?.(appliedEntries);
               },
               error: () => {

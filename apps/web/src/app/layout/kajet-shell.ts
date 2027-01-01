@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, effect, inject, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
@@ -15,7 +15,9 @@ import {
 import { MacroFooter, type MacroFooterGoals, MealPlanPaths, MealPlanStore } from '@/features/meal-plan';
 import { ProfilePaths } from '@/features/profile/profile.paths';
 import { AddRecipeDialogService } from '@/features/recipes';
-import { AppShell } from '@shared/layouts/app-shell';
+import { ManualItemBar, type ManualItemFields, ShoppingListStore } from '@/features/shopping-list';
+import { ShoppingListPaths } from '@/features/shopping-list/shopping-list.paths';
+import { AppShell, type ShellNavItem } from '@shared/layouts/app-shell';
 import { ZenDialogService } from '@ui/dialog';
 import { ZenToastService } from '@ui/toast';
 
@@ -23,12 +25,16 @@ import { DESKTOP_NAV_ITEMS, MOBILE_BOTTOM_NAV_ITEMS } from './kajet-shell.consta
 
 @Component({
   selector: 'app-kajet-shell',
-  imports: [ActiveCookingBanner, AppShell, MacroFooter, TranslocoPipe],
+  imports: [ActiveCookingBanner, AppShell, MacroFooter, ManualItemBar, TranslocoPipe],
   templateUrl: './kajet-shell.html',
 })
 export default class KajetShell {
-  readonly desktopNavItems = DESKTOP_NAV_ITEMS;
-  readonly mobileNavItems = MOBILE_BOTTOM_NAV_ITEMS;
+  readonly desktopNavItems = computed(() =>
+    this.#withShoppingListBadge(DESKTOP_NAV_ITEMS, this.#shoppingListStore.toBuyCount())
+  );
+  readonly mobileNavItems = computed(() =>
+    this.#withShoppingListBadge(MOBILE_BOTTOM_NAV_ITEMS, this.#shoppingListStore.toBuyCount())
+  );
   readonly profilePath = `/${ProfilePaths.ROOT}`;
 
   readonly displayName = computed(() => this.#authStore.displayName());
@@ -39,8 +45,7 @@ export default class KajetShell {
   /** Docked MacroFooter: exact Meal Plan route (ignoring query/hash) in Macro Mode only. */
   readonly showMacroFooter = computed(() => {
     if (!this.isMacroMode()) return false;
-    const path = this.#currentUrl().split(/[?#]/, 1)[0];
-    return path === `/${MealPlanPaths.ROOT}`;
+    return this.#currentPath() === `/${MealPlanPaths.ROOT}`;
   });
 
   readonly macroFooterGoals = computed<MacroFooterGoals>(() => {
@@ -56,6 +61,16 @@ export default class KajetShell {
   readonly selectedDayEntries = computed(() => this.#mealPlanStore.selectedDayEntries());
 
   readonly selectedPlanDate = computed(() => this.#mealPlanStore.selectedDate() ?? '');
+
+  /** Docked quick-add/edit bar: exact Shopping List route (ignoring query/hash). */
+  readonly showShoppingQuickBar = computed(() => this.#currentPath() === `/${ShoppingListPaths.ROOT}`);
+
+  /** The manual item the store points the quick bar at, resolved from the live list. */
+  readonly editingManualItem = computed(() => {
+    const id = this.#shoppingListStore.editingManualItemId();
+    if (!id) return null;
+    return this.#shoppingListStore.items().find(item => item.id === id && item.isManual) ?? null;
+  });
 
   readonly activeCookingBanner = computed<ActiveCookingBannerView | null>(() => {
     if (!this.#cookingSession.hasActiveSession()) return null;
@@ -76,10 +91,15 @@ export default class KajetShell {
   readonly #addRecipeDialog = inject(AddRecipeDialogService);
   readonly #cookingSession = inject(CookingSessionStore);
   readonly #mealPlanStore = inject(MealPlanStore);
+  readonly #shoppingListStore = inject(ShoppingListStore);
   readonly #dialog = inject(ZenDialogService);
   readonly #router = inject(Router);
   readonly #toast = inject(ZenToastService);
   readonly #transloco = inject(TranslocoService);
+  // Kept private rather than #field because Angular's viewChild query analyzer rejects private fields (NG1053).
+  private readonly quickBarForm = viewChild(ManualItemBar);
+
+  #shoppingListHydrated = false;
 
   readonly #currentUrl = toSignal(
     this.#router.events.pipe(
@@ -92,6 +112,11 @@ export default class KajetShell {
 
   constructor() {
     this.#cookingSession.hydratePersistedSession();
+    effect(() => {
+      if (this.#shoppingListHydrated || this.#authStore.user() === null) return;
+      this.#shoppingListHydrated = true;
+      this.#shoppingListStore.hydrate();
+    });
   }
 
   openAddRecipeDialog(): void {
@@ -111,9 +136,50 @@ export default class KajetShell {
     this.#authStore.logout();
   }
 
+  /** Routes the docked quick bar's submit into create or edit mode and refreshes the list. */
+  onQuickBarSubmit(model: ManualItemFields): void {
+    const editing = this.editingManualItem();
+    if (editing) {
+      this.#shoppingListStore.updateManualItem({
+        id: editing.id,
+        name: model.name,
+        quantity: model.quantity,
+        unit: model.unit,
+        aisle: model.aisle,
+        onSuccess: () => {
+          this.#shoppingListStore.cancelEditingManualItem();
+          this.#shoppingListStore.refreshSilently();
+        },
+      });
+      return;
+    }
+    this.#shoppingListStore.createManualItem({
+      anchorDate: this.#shoppingListStore.anchorDate(),
+      ...model,
+      onSuccess: () => {
+        this.quickBarForm()?.reset();
+        this.#shoppingListStore.refreshSilently();
+      },
+    });
+  }
+
+  onQuickBarCancel(): void {
+    this.#shoppingListStore.cancelEditingManualItem();
+  }
+
   async dismissCookingSession(): Promise<void> {
     if (await confirmDiscardCookingSession(this.#dialog, this.#transloco)) {
       this.#cookingSession.clearSession();
     }
+  }
+
+  #currentPath(): string {
+    return this.#currentUrl().split(/[?#]/, 1)[0];
+  }
+
+  /** Spreads the live "to buy" count onto the Shopping List nav entry so both shells show one badge. */
+  #withShoppingListBadge(items: readonly ShellNavItem[], count: number): readonly ShellNavItem[] {
+    const path = `/${ShoppingListPaths.ROOT}`;
+    return items.map(item => (item.path === path ? { ...item, badge: count } : item));
   }
 }

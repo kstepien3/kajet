@@ -1,3 +1,5 @@
+@use 'app/shared/layouts/app-shell/nav-badge' as nav-badge;
+
 :host {
   display: contents;
 }
@@ -101,6 +103,12 @@
     outline: 2px solid var(--ring);
     outline-offset: 2px;
   }
+}
+
+.nav-badge {
+  @include nav-badge.nav-badge;
+
+  margin-inline-start: auto;
 }
 
 .sidebar-add-wrap {

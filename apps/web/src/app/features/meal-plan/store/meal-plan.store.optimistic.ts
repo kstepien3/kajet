@@ -14,6 +14,8 @@ export interface EntryPatchMachineDeps {
   replaceEntry: (id: string, next: MealPlanEntryResponse) => void;
   /** Translated PATCH-failure toast, resolved lazily at rollback time. */
   updateFailedMessage: () => string;
+  /** Runs after a coalesced PATCH settles cleanly on the server. */
+  refreshShopping: () => void;
 }
 
 function payloadsEqual(a: UpdateMealPlanEntryInput, b: UpdateMealPlanEntryInput): boolean {
@@ -40,6 +42,7 @@ function sendQueuedPatch(
     toast: ZenToastService;
     replaceEntry: (id: string, next: MealPlanEntryResponse) => void;
     updateFailedMessage: () => string;
+    refreshShopping: () => void;
     schedulePatch: (id: string) => void;
     rollbackToServer: (id: string) => void;
   },
@@ -64,6 +67,7 @@ function sendQueuedPatch(
       }
       runner.replaceEntry(id, saved);
       runner.pending.delete(id);
+      runner.refreshShopping();
     },
     error: () => {
       runner.pending.delete(id);

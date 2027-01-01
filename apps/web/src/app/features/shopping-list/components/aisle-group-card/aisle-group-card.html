@@ -1,0 +1,21 @@
+<section class="aisle-card" [attr.data-testid]="'aisle-group-' + aisle()" [class.is-collapsed]="collapsed()">
+  <h2 class="aisle-header">
+    <button
+      class="aisle-header-toggle"
+      data-testid="aisle-toggle"
+      type="button"
+      [attr.aria-expanded]="!collapsed()"
+      (click)="toggle()"
+    >
+      <span>{{ aisleLabelKey() | transloco }}</span>
+      <zen-icon aria-hidden="true" class="aisle-chevron" [icon]="chevronIcon" [size]="14" />
+    </button>
+  </h2>
+  @if (!collapsed()) {
+    <ul class="aisle-rows" data-testid="aisle-rows">
+      @for (item of items(); track item.id) {
+        <app-shopping-item-row [item]="item" />
+      }
+    </ul>
+  }
+</section>

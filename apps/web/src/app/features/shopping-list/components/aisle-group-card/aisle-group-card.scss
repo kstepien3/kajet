@@ -1,0 +1,71 @@
+.aisle-card {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-3xl);
+  background: var(--card);
+  box-shadow: var(--shadow-sm);
+}
+
+.aisle-header {
+  margin: 0;
+  border-bottom: 1px solid var(--border);
+  background: var(--background);
+  font-size: var(--text-xs);
+  font-weight: var(--font-extrabold);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+// The header is the disclosure toggle, so it carries the Parents Test 40px floor.
+.aisle-header-toggle {
+  display: flex;
+  width: 100%;
+  min-height: var(--kajet-touch-target, 2.5rem);
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-5);
+  border: none;
+  background: transparent;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+}
+
+.aisle-chevron {
+  flex-shrink: 0;
+  transition: transform 0.15s ease;
+}
+
+.is-collapsed {
+  .aisle-header {
+    border-bottom: none;
+  }
+
+  .aisle-chevron {
+    transform: rotate(-90deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aisle-chevron {
+    transition: none;
+  }
+}
+
+.aisle-rows {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

@@ -15,6 +15,7 @@ export class WeekNavigator {
   /** Formatted Monday-Sunday week range header (Intl `formatRange`). */
   readonly weekLabel = input.required<string>();
   readonly showToday = input(false);
+  readonly disablePrevious = input(false);
 
   readonly previousWeek = output<void>();
   readonly nextWeek = output<void>();

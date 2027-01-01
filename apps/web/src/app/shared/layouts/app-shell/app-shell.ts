@@ -13,6 +13,7 @@ export interface ShellNavItem {
   readonly icon: string;
   readonly isPrimaryAction?: boolean;
   readonly exact?: boolean;
+  readonly badge?: number;
 }
 
 @Component({

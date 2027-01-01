@@ -1,3 +1,5 @@
+@use 'app/shared/layouts/app-shell/nav-badge' as nav-badge;
+
 :host {
   display: contents;
 }
@@ -76,5 +78,25 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  .bottom-nav-icon {
+    position: relative;
+    display: inline-flex;
+  }
+
+  .nav-badge {
+    // Prototype parity: the badge overlays the icon's top-right corner instead of stacking under the label.
+    @include nav-badge.nav-badge;
+
+    position: absolute;
+    top: 0;
+    inset-inline-start: 100%;
+    margin-inline-start: calc(-1 * var(--space-2));
+
+    // The overlay tier stays compact so the 20px icon remains readable (v2 mobile badge is 9px).
+    min-width: 0;
+    padding: 0 var(--space-1);
+    font-size: var(--text-2xs);
   }
 }

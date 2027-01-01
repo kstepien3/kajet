@@ -1,4 +1,5 @@
 export * from './brand-logo';
+export * from './day-strip';
 export * from './eat-unit.meta';
 export * from './equipment-icon';
 export * from './locale-format';
@@ -8,3 +9,4 @@ export * from './meal-slot-picker';
 export * from './meal-slot.meta';
 export * from './placeholder-page';
 export * from './recipe-photo';
+export * from './week-navigator';

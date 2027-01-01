@@ -4,6 +4,7 @@ import { tapResponse } from '@ngrx/operators';
 import { type RxMethod, rxMethod } from '@ngrx/signals/rxjs-interop';
 import { concatMap, EMPTY, mergeMap, pipe, switchMap, tap } from 'rxjs';
 
+import type { ShoppingListStore } from '@/features/shopping-list';
 import { getDirectEatStep, roundTo, roundToHalfStep } from '@kajet/nutrition-engine';
 import type {
   CreateMealPlanEntryInput,
@@ -76,6 +77,7 @@ export function createAddRecipeMeal(deps: {
   toast: Pick<ZenToastService, 'success' | 'error'>;
   transloco: Pick<TranslocoService, 'translate'>;
   machine: Pick<EntryPatchMachine, 'confirmServer'>;
+  refreshShopping: () => void;
 }): RxMethod<MealPlanAddRecipeParams> {
   return rxMethod<MealPlanAddRecipeParams>(
     pipe(
@@ -98,6 +100,7 @@ export function createAddRecipeMeal(deps: {
               deps.toast.success(
                 deps.transloco.translate(MEAL_PLAN_MESSAGES.mealAdded, { title: params.recipe.title })
               );
+              deps.refreshShopping();
               params.onSuccess?.(entry);
             },
             error: () => {
@@ -117,6 +120,7 @@ export function createRemoveEntry(deps: {
   toast: Pick<ZenToastService, 'success' | 'error'>;
   transloco: Pick<TranslocoService, 'translate'>;
   machine: Pick<EntryPatchMachine, 'cancelPending' | 'dropServer'>;
+  refreshShopping: () => void;
 }): RxMethod<string> {
   return rxMethod<string>(
     pipe(
@@ -130,6 +134,7 @@ export function createRemoveEntry(deps: {
             next: () => {
               deps.machine.dropServer(id);
               deps.toast.success(deps.transloco.translate(MEAL_PLAN_MESSAGES.mealRemoved));
+              deps.refreshShopping();
             },
             error: () => {
               deps.sources.patch({ entries: [...deps.sources.entries(), entry] });
@@ -149,6 +154,7 @@ export function createRepeatDay(deps: {
   toast: Pick<ZenToastService, 'success' | 'error'>;
   transloco: Pick<TranslocoService, 'translate'>;
   machine: Pick<EntryPatchMachine, 'dropServer' | 'confirmServer'>;
+  refreshShopping: () => void;
 }): RxMethod<MealPlanRepeatDayParams> {
   return rxMethod<MealPlanRepeatDayParams>(
     pipe(
@@ -160,6 +166,7 @@ export function createRepeatDay(deps: {
               next: targetEntries => {
                 reconcileDayEntries(deps, params.targetDate, targetEntries);
                 deps.toast.success(deps.transloco.translate(MEAL_PLAN_MESSAGES.repeatDone));
+                deps.refreshShopping();
                 params.onSuccess?.();
               },
               error: () => {
@@ -179,6 +186,7 @@ export function createAddCompoundMeal(deps: {
   toast: Pick<ZenToastService, 'success' | 'error'>;
   transloco: Pick<TranslocoService, 'translate'>;
   machine: Pick<EntryPatchMachine, 'confirmServer'>;
+  refreshShopping: () => void;
 }): (params: MealPlanAddCompoundParams) => void {
   return params => {
     const input: CreateMealPlanEntryInput = {
@@ -197,6 +205,7 @@ export function createAddCompoundMeal(deps: {
         deps.sources.patch({ entries: [...deps.sources.entries(), entry] });
         deps.machine.confirmServer(entry);
         deps.toast.success(deps.transloco.translate(MEAL_PLAN_MESSAGES.mealAdded, { title: entry.customLabel ?? '' }));
+        deps.refreshShopping();
         params.onSuccess?.(entry);
       },
       error: () => {
@@ -214,6 +223,7 @@ export function createUpdateCompoundMeal(deps: {
   transloco: Pick<TranslocoService, 'translate'>;
   machine: Pick<EntryPatchMachine, 'cancelPending' | 'confirmServer' | 'rollbackToServer'>;
   replaceEntry: (id: string, next: MealPlanEntryResponse) => void;
+  refreshShopping: () => void;
 }): (params: MealPlanUpdateCompoundParams) => void {
   return params => {
     const entry = deps.sources.entries().find(item => item.id === params.id);
@@ -231,6 +241,7 @@ export function createUpdateCompoundMeal(deps: {
         deps.machine.confirmServer(saved);
         deps.replaceEntry(params.id, saved);
         deps.toast.success(deps.transloco.translate(MEAL_PLAN_MESSAGES.compoundUpdated));
+        deps.refreshShopping();
         params.onSuccess?.(saved);
       },
       error: () => {
@@ -316,10 +327,16 @@ export function createPortionActions(deps: {
 export function createMealPlanMethods(deps: {
   sources: MealPlanMethodSources;
   mealPlansApi: MealPlansApiService;
+  shoppingList: Pick<InstanceType<typeof ShoppingListStore>, 'refreshSilently'>;
   toast: ZenToastService;
   transloco: TranslocoService;
 }): MealPlanMethods {
-  const { sources, mealPlansApi, toast, transloco } = deps;
+  const { sources, mealPlansApi, shoppingList, toast, transloco } = deps;
+
+  /** Fires a silent Shopping List refresh after a successful meal-plan mutation. */
+  const refreshShopping = (): void => {
+    shoppingList.refreshSilently();
+  };
 
   const replaceEntry = (id: string, next: MealPlanEntryResponse): void => {
     sources.patch({ entries: sources.entries().map(entry => (entry.id === id ? next : entry)) });
@@ -331,13 +348,15 @@ export function createMealPlanMethods(deps: {
     toast,
     replaceEntry,
     updateFailedMessage: () => transloco.translate(MEAL_PLAN_ERROR_KEYS.updateFailed),
+    refreshShopping,
   });
 
+  const mutationDeps = { sources, mealPlansApi, toast, transloco, machine, refreshShopping };
   const loadWeek = createLoadWeek({ sources, mealPlansApi, machine });
-  const addRecipeMeal = createAddRecipeMeal({ sources, mealPlansApi, toast, transloco, machine });
-  const removeEntry = createRemoveEntry({ sources, mealPlansApi, toast, transloco, machine });
-  const repeatDay = createRepeatDay({ sources, mealPlansApi, toast, transloco, machine });
-  const applySuggestedDay = createApplySuggestedDay({ sources, mealPlansApi, toast, transloco, machine });
+  const addRecipeMeal = createAddRecipeMeal(mutationDeps);
+  const removeEntry = createRemoveEntry(mutationDeps);
+  const repeatDay = createRepeatDay(mutationDeps);
+  const applySuggestedDay = createApplySuggestedDay(mutationDeps);
   const portionActions = createPortionActions({ sources, machine });
 
   return {
@@ -345,11 +364,11 @@ export function createMealPlanMethods(deps: {
     ...createDayQueries(sources),
     ...portionActions,
     addRecipeMeal: params => addRecipeMeal(params),
-    addCompoundMeal: createAddCompoundMeal({ sources, mealPlansApi, toast, transloco, machine }),
-    addQuickMeal: createAddQuickMeal({ sources, mealPlansApi, toast, transloco, machine }),
-    updateCompoundMeal: createUpdateCompoundMeal({ sources, mealPlansApi, toast, transloco, machine, replaceEntry }),
-    ...createDialogPickActions({ sources, mealPlansApi, toast, transloco, machine, replaceEntry }),
-    updateQuickMacros: createUpdateQuickMacros({ sources, mealPlansApi, toast, transloco, machine, replaceEntry }),
+    addCompoundMeal: createAddCompoundMeal(mutationDeps),
+    addQuickMeal: createAddQuickMeal(mutationDeps),
+    updateCompoundMeal: createUpdateCompoundMeal({ ...mutationDeps, replaceEntry }),
+    ...createDialogPickActions({ ...mutationDeps, replaceEntry }),
+    updateQuickMacros: createUpdateQuickMacros({ ...mutationDeps, replaceEntry }),
     applySuggestedDay: params => applySuggestedDay(params),
     stepComponentGrams: createGramStepper({ sources, machine }),
     removeEntry: id => removeEntry(id),

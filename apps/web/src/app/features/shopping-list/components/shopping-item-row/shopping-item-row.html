@@ -1,0 +1,104 @@
+<li
+  class="shopping-item-row"
+  data-testid="shopping-item-row"
+  [class.is-checked]="item().checked"
+  [class.is-editing]="isEditing()"
+>
+  <div class="row-main">
+    @if (item().sources.length > 1) {
+      <button
+        class="row-chevron sources-toggle"
+        data-testid="item-sources-toggle"
+        shape="square"
+        variant="ghost"
+        zen-button
+        [attr.aria-expanded]="expanded()"
+        [attr.aria-label]="sourcesToggleLabel()"
+        (click)="toggleExpanded()"
+      >
+        <zen-icon [icon]="expanded() ? chevronUpIcon : chevronDownIcon" [size]="14" />
+      </button>
+    }
+
+    <button
+      class="row-toggle"
+      data-testid="item-row-toggle"
+      type="button"
+      [attr.aria-label]="rowToggleLabel()"
+      (click)="toggleChecked()"
+    >
+      <span class="item-name">{{ item().name }}</span>
+    </button>
+
+    @if (item().isManual) {
+      <button
+        class="row-action"
+        data-testid="item-edit"
+        shape="square"
+        zen-button
+        [attr.aria-label]="'SHOPPING_LIST.EDIT_ITEM' | transloco"
+        [color]="isEditing() ? 'primary' : 'neutral'"
+        [variant]="isEditing() ? 'solid' : 'ghost'"
+        (click)="startEdit()"
+      >
+        <zen-icon [icon]="pencilIcon" [size]="16" />
+      </button>
+      <button
+        class="row-action"
+        color="danger"
+        data-testid="item-delete"
+        shape="square"
+        variant="ghost"
+        zen-button
+        [attr.aria-label]="'SHOPPING_LIST.DELETE_ITEM' | transloco"
+        (click)="onDeleteItem()"
+      >
+        <zen-icon [icon]="trashIcon" [size]="16" />
+      </button>
+    }
+
+    <span class="quantity-pill" data-testid="item-quantity">{{ formattedQuantity() }}</span>
+
+    <label class="check-target">
+      <input
+        data-testid="item-check"
+        type="checkbox"
+        [attr.aria-label]="(item().checked ? 'SHOPPING_LIST.MARK_UNCHECKED' : 'SHOPPING_LIST.MARK_CHECKED') | transloco"
+        [checked]="item().checked"
+        (change)="onCheckChange()"
+      />
+      @if (item().checked) {
+        <zen-icon aria-hidden="true" class="check-glyph" [icon]="checkIcon" [size]="14" />
+      }
+    </label>
+  </div>
+
+  @if (expanded()) {
+    <ul class="source-list" data-testid="item-sources">
+      @for (source of sourceRows(); track $index) {
+        <li class="source-row">
+          <span class="source-label">{{ source.label }}</span>
+          <span class="source-quantity" data-testid="source-quantity">{{ source.quantity }}</span>
+          @if (source.planDate) {
+            <span class="source-date">{{ source.planDate }}</span>
+          }
+          @if (source.shoppingListItemId) {
+            <button
+              class="row-action"
+              color="danger"
+              data-testid="source-delete"
+              shape="square"
+              size="sm"
+              variant="ghost"
+              zen-button
+              [attr.aria-label]="'SHOPPING_LIST.DELETE_SOURCE' | transloco"
+              (click)="onDeleteSource(source.shoppingListItemId)"
+            >
+              <zen-icon [icon]="trashIcon" [size]="14" />
+            </button>
+          }
+        </li>
+      }
+    </ul>
+  }
+</li>

@@ -1,0 +1,63 @@
+<div class="shopping-list-page">
+  <header class="page-header-row">
+    <div class="page-heading-wrap">
+      <h1 class="page-title" data-testid="shopping-list-title">{{ 'NAV.SHOPPING_LIST' | transloco }}</h1>
+      @if (daysSelectedChip()) {
+        <zen-badge data-testid="days-selected-chip" size="sm" variant="subtle">
+          {{ 'SHOPPING_LIST.DAYS_SELECTED' | transloco: { count: selectedDates().length } }}
+        </zen-badge>
+      }
+    </div>
+    <!-- Intentionally empty: reserved hook for the Share action. -->
+    <div class="header-actions" data-testid="shopping-list-header-actions"></div>
+  </header>
+
+  <p class="page-summary" data-testid="shopping-list-summary">
+    <span>{{ rangeLabel() }}</span>
+    <span>{{ 'SHOPPING_LIST.PLANNED_MEALS' | transloco: { count: store.plannedMealsCount() } }}</span>
+    <span>
+      {{ 'SHOPPING_LIST.TO_BUY_LABEL' | transloco }}
+      <strong class="to-buy-count" data-testid="shopping-list-to-buy-count">{{ store.toBuyCount() }}</strong>
+    </span>
+  </p>
+
+  <app-week-navigator
+    [disablePrevious]="disablePrevious()"
+    [weekLabel]="windowLabel()"
+    (nextWeek)="nextWeek()"
+    (previousWeek)="previousWeek()"
+  />
+
+  <app-day-strip mode="multi" [days]="dayStripDays()" (dayToggled)="store.toggleDate($event)" />
+
+  @if (store.error()) {
+    <zen-alert data-testid="shopping-list-error-alert" variant="danger">
+      <div class="error-banner-row">
+        <span>{{ store.error() | transloco }}</span>
+        <button color="danger" data-testid="shopping-list-retry" variant="outline" zen-button (click)="retryLoad()">
+          {{ 'SHOPPING_LIST.RETRY' | transloco }}
+        </button>
+      </div>
+    </zen-alert>
+  } @else {
+    <zen-loading
+      class="shopping-list-loading"
+      data-testid="shopping-list-loading"
+      [label]="'SHOPPING_LIST.LOADING' | transloco"
+      [loading]="store.loading()"
+    >
+      <div class="aisle-groups">
+        @for (group of aisleGroups(); track group.aisle) {
+          <app-aisle-group-card [aisle]="group.aisle" [items]="group.items" />
+        } @empty {
+          @if (!store.loading()) {
+            <section class="empty-state" data-testid="shopping-list-empty">
+              <h2 class="empty-title">{{ 'SHOPPING_LIST.EMPTY_TITLE' | transloco }}</h2>
+              <p class="empty-body">{{ 'SHOPPING_LIST.EMPTY_BODY' | transloco }}</p>
+            </section>
+          }
+        }
+      </div>
+    </zen-loading>
+  }
+</div>

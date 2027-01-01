@@ -31,14 +31,17 @@ describe('KajetShell', () => {
     },
   });
 
-  async function setup(options: { waitStable?: boolean; appMode?: 'simple' | 'macro' } = {}) {
+  async function setup(options: { waitStable?: boolean; appMode?: 'simple' | 'macro'; flushShopping?: boolean } = {}) {
     history.replaceState(null, '');
     await TestBed.configureTestingModule({
       imports: [KajetShell],
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
-        provideRouter([{ path: 'cook/:id', component: CookRouteStub }]),
+        provideRouter([
+          { path: 'cook/:id', component: CookRouteStub },
+          { path: 'shopping-list', component: CookRouteStub },
+        ]),
       ],
     }).compileComponents();
 
@@ -49,6 +52,13 @@ describe('KajetShell', () => {
     httpTesting.expectOne('/api/auth/me').flush({ ...sampleUser, appMode: options.appMode ?? sampleUser.appMode });
     await hydratePromise;
 
+    function flushShoppingRequests(): void {
+      httpTesting
+        .match(req => req.url === '/api/shopping-list')
+        .forEach(req => req.flush({ items: [], plannedMealsCount: 0, dayMealCounts: {} }));
+      httpTesting.match(req => req.url === '/api/pantry-staples').forEach(req => req.flush([]));
+    }
+
     const mount = async (): Promise<ComponentFixture<KajetShell>> => {
       const fixture = TestBed.createComponent(KajetShell);
       if (options.waitStable === false) {
@@ -56,6 +66,7 @@ describe('KajetShell', () => {
       } else {
         await fixture.whenStable();
       }
+      if (options.flushShopping !== false) flushShoppingRequests();
       return fixture;
     };
     const fixture = await mount();
@@ -91,6 +102,32 @@ describe('KajetShell', () => {
   function bannerText(el: HTMLElement, testId: string): string {
     return el.querySelector(`[data-testid="${testId}"]`)?.textContent?.trim() ?? '';
   }
+
+  it('should hydrate the authenticated shopping list when the shell boots', async () => {
+    const { httpTesting } = await setup({ flushShopping: false });
+
+    const listReq = httpTesting.expectOne(req => req.method === 'GET' && req.url === '/api/shopping-list');
+    expect(listReq.request.params.get('anchorDate')).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(listReq.request.params.get('dates')).toContain(',');
+    listReq.flush({ items: [], plannedMealsCount: 0, dayMealCounts: {} });
+
+    httpTesting.expectOne(req => req.url === '/api/pantry-staples').flush([]);
+    httpTesting.verify();
+  });
+
+  it('should dock the manual item quick bar only on the Shopping List route', async () => {
+    const { el, fixture, router } = await setup();
+
+    expect(el.querySelector('app-manual-item-bar')).toBeNull();
+
+    await router.navigate(['/shopping-list']);
+    await fixture.whenStable();
+    expect(el.querySelector('app-manual-item-bar')).not.toBeNull();
+
+    await router.navigate(['/cook/1']);
+    await fixture.whenStable();
+    expect(el.querySelector('app-manual-item-bar')).toBeNull();
+  });
 
   it('should hydrate the persisted cooking session and dock the banner when the shell boots', async () => {
     const recipe = createMockCookingRecipe();

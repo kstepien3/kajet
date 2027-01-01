@@ -7,6 +7,7 @@ import { vi } from 'vitest';
 
 import { AuthStore, createMockUserProfile } from '@/core';
 import { createMockRecipe } from '@/features/recipes/testing/mock-recipe';
+import { ShoppingListStore } from '@/features/shopping-list';
 import type { UserProfile } from '@kajet/shared-contracts';
 
 import MealPlanView from './meal-plan';
@@ -163,6 +164,7 @@ describe('MealPlanView', () => {
 
   it('should repeat a past-week day onto an empty today directly in append mode', async () => {
     const { fixture, el, httpTesting, weekReq } = await setup(lastWeek);
+    const refreshSpy = vi.spyOn(TestBed.inject(ShoppingListStore), 'refreshSilently');
     const entry = createMockMealPlanEntry({ planDate: lastWeek, slot: 'breakfast' });
     weekReq.flush([entry]);
     await fixture.whenStable();
@@ -183,6 +185,7 @@ describe('MealPlanView', () => {
     const repeatReq = httpTesting.expectOne('/api/meal-plans/repeat-day');
     expect(repeatReq.request.body).toEqual({ sourceDate: lastWeek, targetDate: today, mode: 'append' });
     repeatReq.flush([]);
+    expect(refreshSpy).toHaveBeenCalledTimes(1);
     httpTesting.verify();
   });
 

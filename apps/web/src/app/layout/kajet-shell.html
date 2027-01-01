@@ -1,10 +1,10 @@
 <zen-app-shell
-  [desktopNavItems]="desktopNavItems"
+  [desktopNavItems]="desktopNavItems()"
   [displayName]="displayName()"
   [householdName]="hasActiveHousehold() ? ('COMMON.HOUSEHOLD' | transloco) : null"
   [isMacroMode]="isMacroMode()"
   [isUpdatingMode]="isUpdatingMode()"
-  [mobileNavItems]="mobileNavItems"
+  [mobileNavItems]="mobileNavItems()"
   [profilePath]="profilePath"
   (addRecipe)="openAddRecipeDialog()"
   (signOut)="logout()"
@@ -27,6 +27,15 @@
       [goals]="macroFooterGoals()"
       [isMacroMode]="isMacroMode()"
       [planDate]="selectedPlanDate()"
+    />
+  }
+  @if (showShoppingQuickBar()) {
+    <app-manual-item-bar
+      data-testid="shopping-quick-bar"
+      shell-dock
+      [item]="editingManualItem()"
+      (cancelled)="onQuickBarCancel()"
+      (submitted)="onQuickBarSubmit($event)"
     />
   }
 </zen-app-shell>

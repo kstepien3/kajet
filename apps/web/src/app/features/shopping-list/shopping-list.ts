@@ -1,23 +1,89 @@
-import { Component } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 
-import { PlaceholderPage } from '@shared/components/placeholder-page';
-import { ShoppingBasketIcon } from '@ui/icon/icons';
+import { formatDayOfMonth, formatWeekdayShort, parseLocalDateString } from '@/features/meal-plan';
+import { SUPERMARKET_AISLES } from '@/features/recipes';
+import { DayStrip, type DayStripDay, injectActiveLocale, WeekNavigator } from '@shared/components';
+import { ZenAlert } from '@ui/alert';
+import { ZenBadge } from '@ui/badge';
+import { ZenButton } from '@ui/button';
+import { ZenLoading } from '@ui/loading';
 
+import { AisleGroupCard } from './components/aisle-group-card/aisle-group-card';
+import { formatDateRange } from './models/shopping-list-format';
+import { groupItemsByAisle } from './models/shopping-list-groups';
+import { ShoppingListStore } from './store/shopping-list.store';
+import { addDaysToDateString, DEFAULT_WINDOW_DAYS, defaultSelectedDates } from './store/shopping-list.store.selection';
+
+/**
+ * Rolling-window Household Shopping List view with date selection, summary counts,
+ * and aisle-grouped item cards. Manual items are managed outside the list cards.
+ */
 @Component({
   selector: 'app-shopping-list',
-  imports: [TranslocoPipe, PlaceholderPage],
-  template: `
-    <app-placeholder-page
-      accent="sage"
-      [cardBody]="'PLACEHOLDERS.SHOPPING_LIST_CARD_BODY' | transloco"
-      [cardTitle]="'PLACEHOLDERS.SHOPPING_LIST_CARD_TITLE' | transloco"
-      [icon]="basketIcon"
-      [subtitle]="'PLACEHOLDERS.SHOPPING_LIST_SUBTITLE' | transloco"
-      [title]="'NAV.SHOPPING_LIST' | transloco"
-    />
-  `,
+  imports: [TranslocoPipe, DayStrip, WeekNavigator, ZenAlert, ZenBadge, ZenButton, ZenLoading, AisleGroupCard],
+  templateUrl: './shopping-list.html',
+  styleUrl: './shopping-list.scss',
 })
 export default class ShoppingListView {
-  protected readonly basketIcon = ShoppingBasketIcon;
+  readonly store = inject(ShoppingListStore);
+
+  protected readonly locale = injectActiveLocale();
+
+  protected readonly aisleGroups = computed(() => groupItemsByAisle(this.store.items(), SUPERMARKET_AISLES));
+
+  protected readonly selectedDates = computed(() => this.store.selectedDates());
+
+  protected readonly daysSelectedChip = computed(() => {
+    const selected = [...this.selectedDates()].sort();
+    return selected.join(',') !== defaultSelectedDates(this.store.anchorDate()).join(',');
+  });
+
+  protected readonly rangeLabel = computed(() => {
+    const dates = [...this.selectedDates()].sort();
+    const start = dates[0];
+    const end = dates[dates.length - 1];
+    return start && end ? formatDateRange(start, end, this.locale()) : '';
+  });
+
+  protected readonly windowLabel = computed(() =>
+    formatDateRange(
+      this.store.visibleWindowStart(),
+      addDaysToDateString(this.store.visibleWindowStart(), DEFAULT_WINDOW_DAYS - 1),
+      this.locale()
+    )
+  );
+
+  protected readonly disablePrevious = computed(() => this.store.visibleWindowStart() <= this.store.anchorDate());
+
+  protected readonly dayStripDays = computed<readonly DayStripDay[]>(() =>
+    Array.from({ length: DEFAULT_WINDOW_DAYS }, (_unused, index) => {
+      const date = addDaysToDateString(this.store.visibleWindowStart(), index);
+      const parsed = parseLocalDateString(date);
+      return {
+        date,
+        weekdayLabel: parsed ? formatWeekdayShort(parsed, this.locale()) : '',
+        dayNumber: parsed ? formatDayOfMonth(parsed, this.locale()) : '',
+        isSelected: this.selectedDates().includes(date),
+        isToday: date === this.store.anchorDate(),
+        mealCount: this.store.dayMealCounts()[date] ?? 0,
+      };
+    })
+  );
+
+  constructor() {
+    this.store.ensureLoaded();
+  }
+
+  protected previousWeek(): void {
+    this.store.shiftWindow(-1);
+  }
+
+  protected nextWeek(): void {
+    this.store.shiftWindow(1);
+  }
+
+  protected retryLoad(): void {
+    this.store.hydrate();
+  }
 }

@@ -1,0 +1,91 @@
+.shopping-list-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-bottom: var(--kajet-bottom-nav-clearance, var(--space-4));
+}
+
+.page-header-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.page-heading-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.page-title {
+  margin: 0;
+  font-size: var(--text-2xl);
+  font-weight: var(--font-extrabold);
+  line-height: 1.2;
+}
+
+.page-summary {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+  color: var(--muted-foreground);
+
+  // Inline flow so the summary wraps like the prototype sentence; the dot stays
+  // spaced against the stat it introduces.
+  span + span::before {
+    content: '·';
+    margin-inline: var(--space-2);
+  }
+}
+
+.to-buy-count {
+  color: var(--sage);
+  font-weight: var(--font-extrabold);
+  font-variant-numeric: tabular-nums;
+}
+
+.error-banner-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.shopping-list-loading {
+  display: block;
+  min-height: 6rem;
+}
+
+.aisle-groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-6) var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-3xl);
+  background: var(--card);
+  text-align: center;
+}
+
+.empty-title {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: var(--font-extrabold);
+}
+
+.empty-body {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--muted-foreground);
+}
