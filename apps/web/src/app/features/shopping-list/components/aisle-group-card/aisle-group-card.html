@@ -7,7 +7,14 @@
       [attr.aria-expanded]="!collapsed()"
       (click)="toggle()"
     >
-      <span>{{ aisleLabelKey() | transloco }}</span>
+      <zen-icon
+        aria-hidden="true"
+        class="aisle-category-icon"
+        data-testid="aisle-category-icon"
+        [icon]="aisleIcon()"
+        [size]="16"
+      />
+      <span class="aisle-title">{{ aisleLabelKey() | transloco }}</span>
       <zen-icon aria-hidden="true" class="aisle-chevron" [icon]="chevronIcon" [size]="14" />
     </button>
   </h2>

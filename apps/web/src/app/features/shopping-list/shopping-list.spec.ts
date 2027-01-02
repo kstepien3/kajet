@@ -73,6 +73,26 @@ describe('ShoppingListView', () => {
     expect(cards).toEqual(['aisle-group-produce', 'aisle-group-dairy']);
   });
 
+  it('should render a category icon in every aisle header', async () => {
+    const { fixture, el } = setupShoppingListView({
+      items: [
+        createMockShoppingListItem({ id: '11111111-1111-4111-8111-111111111111', name: 'Milk', aisle: 'dairy' }),
+        createMockShoppingListItem({
+          id: '22222222-2222-4222-8222-222222222222',
+          name: 'Tomatoes',
+          aisle: 'produce',
+        }),
+      ],
+    });
+    await fixture.whenStable();
+
+    const cards = [...el.querySelectorAll('[data-testid^="aisle-group-"]')];
+    expect(cards.length).toBe(2);
+    for (const card of cards) {
+      expect(card.querySelector('[data-testid="aisle-category-icon"]')).not.toBeNull();
+    }
+  });
+
   it('should collapse and re-expand an aisle card from its header toggle', async () => {
     const { fixture, el } = setupShoppingListView({
       items: [createMockShoppingListItem({ id: '11111111-1111-4111-8111-111111111111', name: 'Milk', aisle: 'dairy' })],

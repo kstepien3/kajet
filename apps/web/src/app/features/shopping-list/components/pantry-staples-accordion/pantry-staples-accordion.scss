@@ -20,6 +20,11 @@ li {
   margin: 0;
   border-bottom: 1px solid var(--border);
   background: var(--background);
+  font-size: var(--text-xs);
+  font-weight: var(--font-extrabold);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
 }
 
 // When collapsed there is no body below, so the header's bottom border would dangle.
@@ -39,6 +44,8 @@ li {
   border: none;
   background: transparent;
   font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
   color: inherit;
   text-align: start;
   cursor: pointer;
@@ -56,15 +63,12 @@ li {
 
 .pantry-package-icon {
   flex-shrink: 0;
-  color: var(--sage);
+  color: var(--muted-foreground);
 }
 
 .pantry-title {
   flex: 1;
   min-width: 0;
-  font-size: var(--text-sm);
-  font-weight: var(--font-extrabold);
-  color: var(--card-foreground);
 }
 
 .pantry-chevron {
@@ -73,8 +77,8 @@ li {
   transition: transform 0.15s ease;
 }
 
-.is-expanded .pantry-chevron {
-  transform: rotate(180deg);
+.pantry-card:not(.is-expanded) .pantry-chevron {
+  transform: rotate(-90deg);
 }
 
 @media (prefers-reduced-motion: reduce) {

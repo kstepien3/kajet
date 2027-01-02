@@ -23,7 +23,6 @@
   width: 100%;
   min-height: var(--kajet-touch-target, 2.5rem);
   align-items: center;
-  justify-content: space-between;
   gap: var(--space-2);
   padding: var(--space-3) var(--space-5);
   border: none;
@@ -39,6 +38,16 @@
     outline: 2px solid var(--ring);
     outline-offset: -2px;
   }
+}
+
+.aisle-category-icon {
+  flex-shrink: 0;
+  color: var(--muted-foreground);
+}
+
+.aisle-title {
+  flex: 1;
+  min-width: 0;
 }
 
 .aisle-chevron {
