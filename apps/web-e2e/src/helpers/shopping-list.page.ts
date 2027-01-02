@@ -5,15 +5,18 @@ export interface ShoppingItemRowLocators {
   readonly rows: Locator;
   readonly sourcesToggle: Locator;
   readonly rowToggle: Locator;
+  readonly sourceEdits: Locator;
   readonly sourceDeletes: Locator;
 }
 
 /** The rolling Shopping List page: row locators and manual-item seeding at the API layer. */
 export class ShoppingListPage {
+  readonly shareButton: Locator;
   readonly #page: Page;
 
   constructor(page: Page) {
     this.#page = page;
+    this.shareButton = page.getByTestId('shopping-list-share');
   }
 
   async goto(): Promise<void> {
@@ -26,6 +29,7 @@ export class ShoppingListPage {
       rows,
       sourcesToggle: rows.getByTestId('item-sources-toggle'),
       rowToggle: rows.getByTestId('item-row-toggle'),
+      sourceEdits: rows.getByTestId('source-edit'),
       sourceDeletes: rows.getByTestId('source-delete'),
     };
   }

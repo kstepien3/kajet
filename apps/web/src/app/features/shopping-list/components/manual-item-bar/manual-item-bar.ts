@@ -3,7 +3,7 @@ import { type FieldTree, form, FormField, FormRoot, submit } from '@angular/form
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 
 import { AISLE_LABEL_KEYS, INGREDIENT_UNITS, SUPERMARKET_AISLES, UNIT_LABEL_KEYS } from '@/features/recipes';
-import type { IngredientUnit, ShoppingListItem, SupermarketAisle } from '@kajet/shared-contracts';
+import type { IngredientUnit, SupermarketAisle } from '@kajet/shared-contracts';
 import { injectActiveLocale } from '@shared/components';
 import { applyZodSchema } from '@shared/forms';
 import { ZenButton } from '@ui/button';
@@ -13,6 +13,7 @@ import { ZenInput } from '@ui/input';
 import { ZenSelect } from '@ui/select';
 
 import { createManualItemFormSchema, manualItemModelFromItem } from '../../models/manual-item.form';
+import type { QuickBarEditTarget } from '../../models/shopping-list-edit-target';
 import type { ManualItemFields } from '../../store/shopping-list.store.types';
 
 /**
@@ -27,7 +28,7 @@ import type { ManualItemFields } from '../../store/shopping-list.store.types';
 })
 export class ManualItemBar {
   /** When provided, the bar edits this manual item instead of adding a new one. */
-  readonly item = input<ShoppingListItem | null>(null);
+  readonly item = input<QuickBarEditTarget | null>(null);
 
   readonly submitted = output<ManualItemFields>();
   readonly cancelled = output<void>();

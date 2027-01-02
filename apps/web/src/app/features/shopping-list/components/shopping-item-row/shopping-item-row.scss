@@ -136,10 +136,15 @@ li {
 }
 
 // The quick bar edits this row: tinted wash plus a hairline ring, matching the prototype.
+// The expanded source panel turns transparent so the wash covers the whole row uniformly.
 .is-editing {
   border-radius: var(--radius-lg);
   background: color-mix(in srgb, var(--primary) 5%, var(--card));
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary) 35%, transparent);
+
+  .source-list {
+    background: transparent;
+  }
 }
 
 .source-list {

@@ -547,6 +547,9 @@
     "OPTIONS_TOGGLE_LABEL": "Zmień ilość, jednostkę lub alejkę",
     "PLANNED_MEALS": "Zaplanowane posiłki: {{count}}",
     "RETRY": "Spróbuj ponownie",
+    "SHARE": "Udostępnij listę",
+    "SHARE_COPIED": "Skopiowano listę zakupów do schowka",
+    "SHARE_TEXT_TITLE": "Lista zakupów",
     "SHOW_SOURCES": "Pokaż źródła",
     "SOURCE_COUNT": "Źródła: {{count}}",
     "TO_BUY_LABEL": "do kupienia:"

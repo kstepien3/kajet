@@ -18,9 +18,11 @@ test.describe('Shopping List manual item grouping', () => {
     await shopping.goto();
     const row = shopping.itemRow('Test');
     await expect(row.rows).toHaveCount(1);
+    await expect(shopping.shareButton).toBeVisible();
 
     await expect(row.sourcesToggle).toBeVisible();
     await row.sourcesToggle.click();
+    await expect(row.sourceEdits).toHaveCount(2);
     await expect(row.sourceDeletes).toHaveCount(2);
 
     await row.sourceDeletes.first().click();

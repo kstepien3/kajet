@@ -1,3 +1,8 @@
+import { TestBed } from '@angular/core/testing';
+import { vi } from 'vitest';
+
+import { ZenToastService } from '@ui/toast';
+
 import { createMockShoppingListItem, createMockShoppingListResponse, localDate } from './testing/mock-shopping-list';
 import { clearSelectedDatesStorage } from './testing/selection-storage-cleanup';
 import { setupShoppingListView } from './testing/shopping-list-view-harness';
@@ -29,14 +34,32 @@ describe('ShoppingListView', () => {
     expect(count?.textContent).toBe('1');
   });
 
-  it('should render the empty header-actions hook without a Share button', async () => {
+  it('should render an always-visible Share button disabled while nothing is to buy', async () => {
     const { fixture, el } = setupShoppingListView();
     await fixture.whenStable();
 
-    const actions = el.querySelector('[data-testid="shopping-list-header-actions"]');
-    expect(actions).not.toBeNull();
-    expect(actions?.textContent?.trim()).toBe('');
-    expect(el.textContent).not.toMatch(/share/i);
+    const button = el.querySelector<HTMLButtonElement>('[data-testid="shopping-list-share"]');
+    expect(button).not.toBeNull();
+    expect(button?.disabled).toBe(true);
+  });
+
+  it('should copy the share text to the clipboard and toast when Share is tapped', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    const originalClipboard = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    const { fixture, el } = setupShoppingListView({ items: [createMockShoppingListItem({ name: 'Milk' })] });
+    const successSpy = vi.spyOn(TestBed.inject(ZenToastService), 'success');
+    await fixture.whenStable();
+
+    const button = el.querySelector<HTMLButtonElement>('[data-testid="shopping-list-share"]');
+    expect(button?.disabled).toBe(false);
+    button?.click();
+    await fixture.whenStable();
+
+    expect(writeText).toHaveBeenCalledWith(expect.stringContaining('• Milk — 2 ml'));
+    expect(successSpy).toHaveBeenCalledWith('Shopping list copied to the clipboard');
+    if (originalClipboard) Object.defineProperty(navigator, 'clipboard', originalClipboard);
+    else delete (navigator as { clipboard?: unknown }).clipboard;
   });
 
   it('should render the empty state card when the list has no items', async () => {

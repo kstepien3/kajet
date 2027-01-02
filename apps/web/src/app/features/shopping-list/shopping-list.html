@@ -8,8 +8,18 @@
         </zen-badge>
       }
     </div>
-    <!-- Intentionally empty: reserved hook for the Share action. -->
-    <div class="header-actions" data-testid="shopping-list-header-actions"></div>
+    <div class="header-actions" data-testid="shopping-list-header-actions">
+      <button
+        data-testid="shopping-list-share"
+        variant="outline"
+        zen-button
+        [disabled]="!canShare()"
+        (click)="shareList()"
+      >
+        <zen-icon [icon]="shareIcon" [size]="16" />
+        {{ 'SHOPPING_LIST.SHARE' | transloco }}
+      </button>
+    </div>
   </header>
 
   <p class="page-summary" data-testid="shopping-list-summary">

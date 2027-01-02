@@ -547,6 +547,9 @@
     "OPTIONS_TOGGLE_LABEL": "Change quantity, unit, or aisle",
     "PLANNED_MEALS": "{{count}} planned meals",
     "RETRY": "Try again",
+    "SHARE": "Share list",
+    "SHARE_COPIED": "Shopping list copied to the clipboard",
+    "SHARE_TEXT_TITLE": "Shopping list",
     "SHOW_SOURCES": "Show sources",
     "SOURCE_COUNT": "{{count}} sources",
     "TO_BUY_LABEL": "to buy:"

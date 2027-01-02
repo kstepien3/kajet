@@ -1,7 +1,6 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 
-import { UNIT_LABEL_KEYS } from '@/features/recipes';
 import { formatShoppingQuantity, type ShoppingQuantityLabels } from '@kajet/nutrition-engine';
 import type { ShoppingListItem } from '@kajet/shared-contracts';
 import { injectActiveLocale } from '@shared/components';
@@ -9,6 +8,7 @@ import { ZenButton } from '@ui/button';
 import { ZenIcon } from '@ui/icon';
 import { CheckIcon, ChevronDownIcon, ChevronUpIcon, PencilIcon, Trash2Icon } from '@ui/icon/icons';
 
+import { buildUnitLabels } from '../../models/quantity-labels';
 import { formatShortDate } from '../../models/shopping-list-format';
 import { ShoppingListStore } from '../../store/shopping-list.store';
 
@@ -27,8 +27,12 @@ export class ShoppingItemRow {
 
   protected readonly expanded = signal(false);
 
-  /** The quick bar edits this row's manual item while the store points at its id. */
-  protected readonly isEditing = computed(() => this.store.editingManualItemId() === this.item().id);
+  /** The quick bar edits this row's manual item, or one of its merged manual sources. */
+  protected readonly isEditing = computed(() => {
+    const editingId = this.store.editingManualItemId();
+    if (editingId === null) return false;
+    return editingId === this.item().id || this.item().sources.some(source => source.shoppingListItemId === editingId);
+  });
 
   protected readonly chevronDownIcon = ChevronDownIcon;
   protected readonly chevronUpIcon = ChevronUpIcon;
@@ -40,11 +44,7 @@ export class ShoppingItemRow {
   protected readonly locale = injectActiveLocale();
   protected readonly unitLabels = computed<ShoppingQuantityLabels>(() => {
     this.locale();
-    const labels: Record<string, string> = {};
-    for (const [unit, key] of Object.entries(UNIT_LABEL_KEYS)) {
-      labels[unit] = this.#transloco.translate(key);
-    }
-    return labels;
+    return buildUnitLabels(this.#transloco);
   });
 
   protected readonly formattedQuantity = computed(() =>
@@ -107,5 +107,9 @@ export class ShoppingItemRow {
 
   protected onDeleteSource(shoppingListItemId: string): void {
     this.store.deleteManualItem({ id: shoppingListItemId, onSuccess: () => this.store.refreshSilently() });
+  }
+
+  protected onEditSource(shoppingListItemId: string): void {
+    this.store.beginEditingManualItem(shoppingListItemId);
   }
 }
