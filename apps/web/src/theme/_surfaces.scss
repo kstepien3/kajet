@@ -33,6 +33,12 @@ zen-details {
   background: var(--card);
 }
 
+// Header-embedded ghost action: the surrounding surface already reads as one, so the ghost
+// hover wash would make the button look pasted on — opt out via the button's hover token.
+.header-inline-action {
+  --zen-button-hover-bg: transparent;
+}
+
 .section-heading {
   margin: 0;
   font-size: var(--text-xs);

@@ -214,7 +214,7 @@ $colors: (
   }
 
   &:hover {
-    background-color: color-mix(in srgb, var(--zen-button-bg-color) 12%, transparent);
+    background-color: var(--zen-button-hover-bg, color-mix(in srgb, var(--zen-button-bg-color) 12%, transparent));
   }
 }
 
