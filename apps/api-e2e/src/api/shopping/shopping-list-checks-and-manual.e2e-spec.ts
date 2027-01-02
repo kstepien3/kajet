@@ -182,6 +182,59 @@ describe('Shopping List checkmarks, pruning and manual items (E2E)', () => {
     }
   });
 
+  it('should group identical manual items into one expandable row and check them together', async () => {
+    const context = await setup();
+
+    try {
+      const { http, prisma } = context;
+      const alice = await context.registerUser('Alice');
+      const token = alice.accessToken;
+
+      await http
+        .post('/api/shopping-list/items')
+        .set('Authorization', `Bearer ${token}`)
+        .send({ anchorDate: '2027-01-10', name: 'Test', quantity: 1, unit: 'pcs', aisle: 'other' })
+        .expect(201);
+      await http
+        .post('/api/shopping-list/items')
+        .set('Authorization', `Bearer ${token}`)
+        .send({ anchorDate: '2027-01-10', name: 'Test', quantity: 2, unit: 'pcs', aisle: 'other' })
+        .expect(201);
+
+      const res = await getShoppingList(http, token, { anchorDate: '2027-01-10' }).expect(200);
+      const body = parseShoppingList(res.body);
+
+      expect(body.items.filter(item => item.name === 'Test')).toHaveLength(1);
+      const grouped = findItem(body, 'Test');
+      expect(grouped.isManual).toBe(true);
+      expect(grouped.quantity).toBe(3);
+      expect(grouped.sources).toHaveLength(2);
+
+      for (const source of grouped.sources) {
+        await http
+          .patch(`/api/shopping-list/items/${source.shoppingListItemId}`)
+          .set('Authorization', `Bearer ${token}`)
+          .send({ checked: true })
+          .expect(200);
+      }
+      const uncheckedCount = await prisma.shoppingListItem.count({ where: { name: 'Test', checked: false } });
+      expect(uncheckedCount).toBe(0);
+
+      const secondId = grouped.sources[1].shoppingListItemId;
+      await http.delete(`/api/shopping-list/items/${secondId}`).set('Authorization', `Bearer ${token}`).expect(204);
+
+      const shrunkBody = parseShoppingList(
+        (await getShoppingList(http, token, { anchorDate: '2027-01-10' }).expect(200)).body
+      );
+      const shrunk = findItem(shrunkBody, 'Test');
+      expect(shrunk.quantity).toBe(1);
+      expect(shrunk.checked).toBe(true);
+      expect(shrunk.sources).toHaveLength(1);
+    } finally {
+      await context.cleanup();
+    }
+  });
+
   it('should merge manual volume contributions into an auto item and normalize the unit', async () => {
     const context = await setup();
 

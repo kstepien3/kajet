@@ -114,8 +114,13 @@ export function createShoppingListCheck(deps: ShoppingListMethodsDeps): Pick<Sho
     setChecked: (item: ShoppingListItem, checked: boolean): void => {
       const updated = { ...item, checked };
       sources.patch({ items: sources.items().map(entry => (entry.id === item.id ? updated : entry)) });
-      api
-        .update(item.id, { checked })
+      // Grouped manual rows fold several adds under one checkbox, so every member is PATCHed;
+      // the whole optimistic flip rolls back together if any request fails.
+      const memberIds =
+        item.isManual && item.sources.length > 1
+          ? item.sources.map(source => source.shoppingListItemId).filter((id): id is string => Boolean(id))
+          : [];
+      forkJoin((memberIds.length ? memberIds : [item.id]).map(id => api.update(id, { checked })))
         .pipe(
           tapResponse({
             next: () => {

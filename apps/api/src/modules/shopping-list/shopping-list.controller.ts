@@ -46,8 +46,9 @@ export class ShoppingListController {
       'Aggregates the active Household\u2019s Meal Plan Entries across the requested rolling `dates[]` window ' +
       '(defaulting to the 7 days starting at `anchorDate`) into Shopping List items: Compound Meal components ' +
       'expand, `tbsp`/`tsp`/`ml` merge into `ml`, Pantry Staple matches are excluded, and manual items are ' +
-      'visually merged into matching auto items with per-source provenance. Re-aggregation updates quantities ' +
-      'without resetting `checked`, checked items are never pruned, and stale unchecked auto items are removed. ' +
+      'visually merged into matching auto items — and identical manual items into each other — with ' +
+      'per-source provenance. Re-aggregation updates quantities without resetting `checked`, checked items ' +
+      'are never pruned, and stale unchecked auto items are removed. ' +
       'Unchecked items sort first within each Supermarket Aisle.',
   })
   @ZodResponse({ status: 200, description: 'Rolling Shopping List', type: ShoppingListResponseDto })
