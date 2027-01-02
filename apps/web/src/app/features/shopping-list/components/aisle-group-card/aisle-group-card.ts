@@ -29,6 +29,7 @@ export class AisleGroupCard {
 
   protected readonly aisleLabelKey = computed(() => AISLE_LABEL_KEYS[this.aisle()]);
   protected readonly aisleIcon = computed(() => AISLE_ICONS[this.aisle()]);
+  protected readonly aisleIconColor = computed(() => `var(--aisle-icon-${this.aisle()})`);
 
   protected toggle(): void {
     this.collapsed.update(value => !value);
