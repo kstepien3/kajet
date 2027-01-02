@@ -1,0 +1,24 @@
+.share-dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.share-preview {
+  margin: 0;
+  max-height: 18rem;
+  overflow-y: auto;
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-2xl);
+  background: var(--background);
+  font-family: inherit;
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  white-space: pre-line;
+}
+
+.share-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+}

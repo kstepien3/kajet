@@ -549,7 +549,12 @@
     "RETRY": "Try again",
     "SHARE": "Share list",
     "SHARE_COPIED": "Shopping list copied to the clipboard",
-    "SHARE_TEXT_TITLE": "Shopping list",
+    "SHARE_DIALOG": {
+      "COPY_FAILED": "Could not copy the shopping list",
+      "COPY_TEXT": "Copy text",
+      "INCLUDE_CHECKED": "Include checked items",
+      "TITLE": "Share shopping list"
+    },
     "SHOW_SOURCES": "Show sources",
     "SOURCE_COUNT": "{{count}} sources",
     "TO_BUY_LABEL": "to buy:"

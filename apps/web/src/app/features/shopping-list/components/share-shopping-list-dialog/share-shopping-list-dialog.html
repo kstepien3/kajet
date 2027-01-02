@@ -1,0 +1,17 @@
+<div class="share-dialog-body">
+  <pre class="share-preview" data-testid="share-dialog-preview">{{ previewText() }}</pre>
+
+  <zen-switch
+    data-testid="share-dialog-include-checked"
+    [label]="'SHOPPING_LIST.SHARE_DIALOG.INCLUDE_CHECKED' | transloco"
+    [value]="includeChecked()"
+    (valueChange)="includeChecked.set($event)"
+  />
+
+  <div class="share-dialog-actions">
+    <button data-testid="share-dialog-copy" variant="outline" zen-button (click)="copyPreview()">
+      <zen-icon [icon]="copyIcon" [size]="16" />
+      {{ 'SHOPPING_LIST.SHARE_DIALOG.COPY_TEXT' | transloco }}
+    </button>
+  </div>
+</div>

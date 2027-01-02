@@ -549,7 +549,12 @@
     "RETRY": "Spróbuj ponownie",
     "SHARE": "Udostępnij listę",
     "SHARE_COPIED": "Skopiowano listę zakupów do schowka",
-    "SHARE_TEXT_TITLE": "Lista zakupów",
+    "SHARE_DIALOG": {
+      "COPY_FAILED": "Nie udało się skopiować listy zakupów",
+      "COPY_TEXT": "Kopiuj tekst",
+      "INCLUDE_CHECKED": "Uwzględnij kupione pozycje",
+      "TITLE": "Udostępnij listę zakupów"
+    },
     "SHOW_SOURCES": "Pokaż źródła",
     "SOURCE_COUNT": "Źródła: {{count}}",
     "TO_BUY_LABEL": "do kupienia:"

@@ -1,8 +1,3 @@
-import { TestBed } from '@angular/core/testing';
-import { vi } from 'vitest';
-
-import { ZenToastService } from '@ui/toast';
-
 import { createMockShoppingListItem, createMockShoppingListResponse, localDate } from './testing/mock-shopping-list';
 import { clearSelectedDatesStorage } from './testing/selection-storage-cleanup';
 import { setupShoppingListView } from './testing/shopping-list-view-harness';
@@ -43,12 +38,8 @@ describe('ShoppingListView', () => {
     expect(button?.disabled).toBe(true);
   });
 
-  it('should copy the share text to the clipboard and toast when Share is tapped', async () => {
-    const writeText = vi.fn().mockResolvedValue(undefined);
-    const originalClipboard = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
-    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+  it('should open the share dialog with the to-buy preview when Share is tapped', async () => {
     const { fixture, el } = setupShoppingListView({ items: [createMockShoppingListItem({ name: 'Milk' })] });
-    const successSpy = vi.spyOn(TestBed.inject(ZenToastService), 'success');
     await fixture.whenStable();
 
     const button = el.querySelector<HTMLButtonElement>('[data-testid="shopping-list-share"]');
@@ -56,10 +47,9 @@ describe('ShoppingListView', () => {
     button?.click();
     await fixture.whenStable();
 
-    expect(writeText).toHaveBeenCalledWith(expect.stringContaining('• Milk — 2 ml'));
-    expect(successSpy).toHaveBeenCalledWith('Shopping list copied to the clipboard');
-    if (originalClipboard) Object.defineProperty(navigator, 'clipboard', originalClipboard);
-    else delete (navigator as { clipboard?: unknown }).clipboard;
+    expect(document.body.querySelector('.zen-dialog-header h2')?.textContent).toBe('Share shopping list');
+    expect(document.body.querySelector('[data-testid="share-dialog-preview"]')?.textContent).toContain('- Milk — 2 ml');
+    document.body.querySelector<HTMLButtonElement>('.zen-dialog-close')?.click();
   });
 
   it('should render the empty state card when the list has no items', async () => {

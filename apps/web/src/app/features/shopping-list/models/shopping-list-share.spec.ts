@@ -23,13 +23,12 @@ function makeItem(overrides: Partial<ShoppingListItem> = {}): ShoppingListItem {
 }
 
 const labels = {
-  header: 'Shopping list — Jan 2 – 8',
   aisleLabel: (aisle: string) => aisle.toUpperCase(),
   formatQuantity: (quantity: number, unit: string) => `${quantity} ${unit}`,
 };
 
 describe('buildShoppingListShareText', () => {
-  it('should render only unchecked items grouped by aisle in the given order under the header', () => {
+  it('should render only unchecked items as dash bullets grouped by aisle in the given order', () => {
     const text = buildShoppingListShareText(
       [
         makeItem({ name: 'Milk', aisle: 'dairy' }),
@@ -46,18 +45,22 @@ describe('buildShoppingListShareText', () => {
       labels
     );
 
-    expect(text).toBe(
-      [
-        'Shopping list — Jan 2 – 8',
-        'PRODUCE\n• Tomatoes — 2 ml',
-        'DAIRY\n• Milk — 2 ml',
-        'BAKERY\n• Bread — 2 pcs',
-      ].join('\n\n')
-    );
+    expect(text).toBe(['PRODUCE\n- Tomatoes — 2 ml', 'DAIRY\n- Milk — 2 ml', 'BAKERY\n- Bread — 2 pcs'].join('\n\n'));
   });
 
-  it('should return only the header when every item is checked', () => {
+  it('should include checked items when includeChecked is set', () => {
+    const text = buildShoppingListShareText(
+      [makeItem({ name: 'Milk', aisle: 'dairy' }), makeItem({ name: 'Checked Milk', aisle: 'dairy', checked: true })],
+      AISLES,
+      labels,
+      true
+    );
+
+    expect(text).toBe('DAIRY\n- Milk — 2 ml\n- Checked Milk — 2 ml');
+  });
+
+  it('should return an empty string when every item is checked', () => {
     const text = buildShoppingListShareText([makeItem({ checked: true })], AISLES, labels);
-    expect(text).toBe('Shopping list — Jan 2 – 8');
+    expect(text).toBe('');
   });
 });
