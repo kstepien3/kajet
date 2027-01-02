@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.3.0](https://github.com/kstepien3/kajet/compare/v0.2.0...v0.3.0) (2027-01-02)
+
+
+### Features
+
+* **shopping:** add rolling shopping list and pantry staple APIs (Slice 6.1) ([#99](https://github.com/kstepien3/kajet/issues/99)) ([8efa34c](https://github.com/kstepien3/kajet/commit/8efa34ca6e7b857b3489697bbc9c580d4a77d25c))
+* **shopping:** add shopping list page with aisle grouping & manual items (Slice 6.2) ([#103](https://github.com/kstepien3/kajet/issues/103)) ([bf355e6](https://github.com/kstepien3/kajet/commit/bf355e63ad034e27e51c2df9c5973689bf3e3196))
+* **shopping:** pantry accordion, share dialog, manual-item grouping & E2E (Slice 6.3) ([#104](https://github.com/kstepien3/kajet/issues/104)) ([2c6f493](https://github.com/kstepien3/kajet/commit/2c6f493ee4bb0be426a5b6c4a0deb69830446afd))
+
 ## [0.2.0](https://github.com/kstepien3/kajet/compare/v0.1.3...v0.2.0) (2026-12-28)
 
 
