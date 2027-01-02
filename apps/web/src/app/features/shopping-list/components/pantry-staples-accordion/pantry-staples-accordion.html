@@ -1,6 +1,16 @@
 <section class="pantry-card" data-testid="pantry-accordion" [class.is-expanded]="expanded()">
   <h2 class="pantry-header">
     <button
+      class="pantry-header-toggle"
+      data-testid="pantry-toggle"
+      type="button"
+      [attr.aria-expanded]="expanded()"
+      (click)="toggle()"
+    >
+      <zen-icon aria-hidden="true" class="pantry-package-icon" [icon]="packageIcon" [size]="18" />
+      <span class="pantry-title">{{ 'SHOPPING_LIST.PANTRY.HEADER' | transloco: { count: stapleCount() } }}</span>
+    </button>
+    <button
       class="pantry-add-staple"
       color="success"
       data-testid="pantry-add-staple"
@@ -12,14 +22,13 @@
       <span>{{ 'SHOPPING_LIST.PANTRY.ADD_STAPLE' | transloco }}</span>
     </button>
     <button
-      class="pantry-header-toggle"
-      data-testid="pantry-toggle"
+      aria-hidden="true"
+      class="pantry-chevron-toggle"
+      data-testid="pantry-chevron-toggle"
+      tabindex="-1"
       type="button"
-      [attr.aria-expanded]="expanded()"
       (click)="toggle()"
     >
-      <zen-icon aria-hidden="true" class="pantry-package-icon" [icon]="packageIcon" [size]="18" />
-      <span class="pantry-title">{{ 'SHOPPING_LIST.PANTRY.HEADER' | transloco: { count: stapleCount() } }}</span>
       <zen-icon aria-hidden="true" class="pantry-chevron" [icon]="chevronIcon" [size]="16" />
     </button>
   </h2>
