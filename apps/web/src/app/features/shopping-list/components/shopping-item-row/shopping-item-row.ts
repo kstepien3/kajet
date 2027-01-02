@@ -27,8 +27,12 @@ export class ShoppingItemRow {
 
   protected readonly expanded = signal(false);
 
-  /** The quick bar edits this row's manual item while the store points at its id. */
-  protected readonly isEditing = computed(() => this.store.editingManualItemId() === this.item().id);
+  /** The quick bar edits this row's manual item, or one of its merged manual sources. */
+  protected readonly isEditing = computed(() => {
+    const editingId = this.store.editingManualItemId();
+    if (editingId === null) return false;
+    return editingId === this.item().id || this.item().sources.some(source => source.shoppingListItemId === editingId);
+  });
 
   protected readonly chevronDownIcon = ChevronDownIcon;
   protected readonly chevronUpIcon = ChevronUpIcon;
@@ -100,5 +104,9 @@ export class ShoppingItemRow {
 
   protected onDeleteSource(shoppingListItemId: string): void {
     this.store.deleteManualItem({ id: shoppingListItemId, onSuccess: () => this.store.refreshSilently() });
+  }
+
+  protected onEditSource(shoppingListItemId: string): void {
+    this.store.beginEditingManualItem(shoppingListItemId);
   }
 }

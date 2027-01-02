@@ -15,7 +15,12 @@ import {
 import { MacroFooter, type MacroFooterGoals, MealPlanPaths, MealPlanStore } from '@/features/meal-plan';
 import { ProfilePaths } from '@/features/profile/profile.paths';
 import { AddRecipeDialogService } from '@/features/recipes';
-import { ManualItemBar, type ManualItemFields, ShoppingListStore } from '@/features/shopping-list';
+import {
+  ManualItemBar,
+  type ManualItemFields,
+  resolveQuickBarEditTarget,
+  ShoppingListStore,
+} from '@/features/shopping-list';
 import { ShoppingListPaths } from '@/features/shopping-list/shopping-list.paths';
 import { AppShell, type ShellNavItem } from '@shared/layouts/app-shell';
 import { ZenDialogService } from '@ui/dialog';
@@ -66,11 +71,9 @@ export default class KajetShell {
   readonly showShoppingQuickBar = computed(() => this.#currentPath() === `/${ShoppingListPaths.ROOT}`);
 
   /** The manual item the store points the quick bar at, resolved from the live list. */
-  readonly editingManualItem = computed(() => {
-    const id = this.#shoppingListStore.editingManualItemId();
-    if (!id) return null;
-    return this.#shoppingListStore.items().find(item => item.id === id && item.isManual) ?? null;
-  });
+  readonly editingManualItem = computed(() =>
+    resolveQuickBarEditTarget(this.#shoppingListStore.items(), this.#shoppingListStore.editingManualItemId())
+  );
 
   readonly activeCookingBanner = computed<ActiveCookingBannerView | null>(() => {
     if (!this.#cookingSession.hasActiveSession()) return null;

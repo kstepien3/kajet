@@ -2,6 +2,15 @@ import type { Locator, Page } from '@playwright/test';
 
 import type { SupermarketAisle } from '@kajet/shared-contracts';
 
+/** Locator bundle for one Shopping List row, addressed by its name text. */
+export interface ShoppingItemRowLocators {
+  readonly rows: Locator;
+  readonly sourcesToggle: Locator;
+  readonly rowToggle: Locator;
+  readonly sourceEdits: Locator;
+  readonly sourceDeletes: Locator;
+}
+
 /**
  * Shopping List page object: the rolling-window header and summary, week navigator and multi-day
  * strip, aisle-grouped item cards, the docked manual-item quick bar, the collapsed Pantry Staples
@@ -96,6 +105,32 @@ export class ShoppingListPage {
   /** The item row whose name contains `name` (row testids are per-instance). */
   itemRow(name: string): Locator {
     return this.itemRows.filter({ hasText: name });
+  }
+
+  /** The item row's named locators for grouped-row assertions (sources toggle, per-source actions). */
+  itemRowLocators(name: string): ShoppingItemRowLocators {
+    const rows = this.itemRow(name);
+    return {
+      rows,
+      sourcesToggle: rows.getByTestId('item-sources-toggle'),
+      rowToggle: rows.getByTestId('item-row-toggle'),
+      sourceEdits: rows.getByTestId('source-edit'),
+      sourceDeletes: rows.getByTestId('source-delete'),
+    };
+  }
+
+  /** Seeds a manual Shopping List item through the API so several identical adds group into one row. */
+  async seedManualItem(params: {
+    anchorDate: string;
+    name: string;
+    quantity: number;
+    unit: string;
+    aisle: string;
+  }): Promise<void> {
+    const response = await this.#page.request.post('/api/shopping-list/items', { data: params });
+    if (!response.ok()) {
+      throw new Error(`Failed to seed manual Shopping List item (${response.status()}): ${await response.text()}`);
+    }
   }
 
   /**

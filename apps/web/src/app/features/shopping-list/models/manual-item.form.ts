@@ -1,9 +1,9 @@
 import { z } from 'zod';
 
-import type { ShoppingListItem } from '@kajet/shared-contracts';
 import { CreateManualShoppingItemSchema } from '@kajet/shared-contracts';
 
 import type { ManualItemFields } from '../store/shopping-list.store.types';
+import type { QuickBarEditTarget } from './shopping-list-edit-target';
 
 const ManualItemFieldsSchema = CreateManualShoppingItemSchema.omit({ anchorDate: true });
 
@@ -16,6 +16,6 @@ export function createManualItemFormSchema(): z.ZodType<ManualItemFields, Manual
 }
 
 /** Seeds the edit form's model from an existing manual item's stored values. */
-export function manualItemModelFromItem(item: ShoppingListItem): ManualItemFields {
+export function manualItemModelFromItem(item: QuickBarEditTarget): ManualItemFields {
   return { name: item.name, quantity: item.quantity, unit: item.unit, aisle: item.aisle };
 }
