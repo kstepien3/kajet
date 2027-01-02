@@ -77,6 +77,10 @@ export class ShareShoppingListDialog {
   }
 
   protected copyText(): void {
+    if (!navigator.clipboard?.writeText) {
+      this.#toast.error(this.#transloco.translate('SHOPPING_LIST.SHARE.COPY_FAILED'));
+      return;
+    }
     navigator.clipboard.writeText(this.previewText()).then(
       () => this.#toast.success(this.#transloco.translate('SHOPPING_LIST.SHARE.COPIED')),
       () => this.#toast.error(this.#transloco.translate('SHOPPING_LIST.SHARE.COPY_FAILED'))

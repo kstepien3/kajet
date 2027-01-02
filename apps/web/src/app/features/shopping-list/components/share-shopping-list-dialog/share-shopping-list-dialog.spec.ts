@@ -24,7 +24,20 @@ function previewOf(el: HTMLElement): string {
   return el.querySelector('[data-testid="share-preview"]')?.textContent ?? '';
 }
 
+const originalClipboard = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
+const originalShare = Object.getOwnPropertyDescriptor(navigator, 'share');
+
+function restoreNavigatorProperty(name: 'clipboard' | 'share', descriptor: PropertyDescriptor | undefined): void {
+  if (descriptor) {
+    Object.defineProperty(navigator, name, descriptor);
+  } else {
+    Reflect.deleteProperty(navigator, name);
+  }
+}
+
 afterEach(() => {
+  restoreNavigatorProperty('clipboard', originalClipboard);
+  restoreNavigatorProperty('share', originalShare);
   TestBed.resetTestingModule();
 });
 
@@ -99,6 +112,23 @@ describe('ShareShoppingListDialog', () => {
   it('should toast the copy failure when the clipboard rejects', async () => {
     const writeText = vi.fn().mockRejectedValue(new Error('denied'));
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+
+    const { fixture, el } = setup();
+    const toast = TestBed.inject(ZenToastService);
+    const errorSpy = vi.spyOn(toast, 'error');
+
+    fixture.componentRef.setInput('items', [createMockShoppingListItem({ name: 'Milk', aisle: 'dairy' })]);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    el.querySelector<HTMLButtonElement>('[data-testid="share-copy"]')?.click();
+    await fixture.whenStable();
+
+    expect(errorSpy).toHaveBeenCalledWith('Could not copy the shopping list');
+  });
+
+  it('should toast the copy failure when navigator.clipboard is unavailable', async () => {
+    Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true });
 
     const { fixture, el } = setup();
     const toast = TestBed.inject(ZenToastService);

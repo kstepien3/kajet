@@ -78,16 +78,16 @@ test.describe('Shopping List aggregation, merged sources & manual contributions'
     await expect(list.itemRow('Taco seasoning')).toHaveCount(0);
 
     // tbsp + ml merge into one litre-formatted row; grams promote to kg.
-    await expect(list.itemRow('Olive oil').getByTestId('item-quantity')).toHaveText('1.2 l');
-    await expect(list.itemRow('Milk').getByTestId('item-quantity')).toHaveText('1.2 kg');
-    await expect(list.itemRow('Spaghetti').getByTestId('item-quantity')).toHaveText('200 g');
-    await expect(list.itemRow('Butter').getByTestId('item-quantity')).toHaveText('50 g');
-    await expect(list.itemRow('Lemon').getByTestId('item-quantity')).toHaveText('2 pcs');
-    await expect(list.itemRow('Cucumber').getByTestId('item-quantity')).toHaveText('1 pcs');
-    await expect(list.itemRow('Banana').getByTestId('item-quantity')).toHaveText('2 pcs');
-    await expect(list.itemRow('Turmeric').getByTestId('item-quantity')).toHaveText('5 ml');
+    await expect(list.itemRowLocators('Olive oil').quantity).toHaveText('1.2 l');
+    await expect(list.itemRowLocators('Milk').quantity).toHaveText('1.2 kg');
+    await expect(list.itemRowLocators('Spaghetti').quantity).toHaveText('200 g');
+    await expect(list.itemRowLocators('Butter').quantity).toHaveText('50 g');
+    await expect(list.itemRowLocators('Lemon').quantity).toHaveText('2 pcs');
+    await expect(list.itemRowLocators('Cucumber').quantity).toHaveText('1 pcs');
+    await expect(list.itemRowLocators('Banana').quantity).toHaveText('2 pcs');
+    await expect(list.itemRowLocators('Turmeric').quantity).toHaveText('5 ml');
     // The Compound Meal component contributes its grams fallback (eatGrams * cookPortions).
-    await expect(list.itemRow('Hummus dip').getByTestId('item-quantity')).toHaveText('400 g');
+    await expect(list.itemRowLocators('Hummus dip').quantity).toHaveText('400 g');
 
     // The isStaple ingredient is excluded from aggregation and only lives in the pantry.
     await expect(list.itemRow('Sea salt')).toHaveCount(0);
@@ -102,33 +102,30 @@ test.describe('Shopping List aggregation, merged sources & manual contributions'
     const list = new ShoppingListPage(page);
     await list.goto();
 
-    const oliveOil = list.itemRow('Olive oil');
-    const sourcesToggle = oliveOil.getByTestId('item-sources-toggle');
-    await sourcesToggle.click();
+    const oliveOil = list.itemRowLocators('Olive oil');
+    await oliveOil.sourcesToggle.click();
 
     // Two recipe sources with per-source formatted quantities; recipe sources are not deletable.
-    const sources = oliveOil.getByTestId('item-sources');
-    await expect(sources).toBeVisible();
-    await expect(sources.getByTestId('source-quantity')).toHaveText(['2 tbsp', '1.2 l']);
-    await expect(sources).toContainText('Pasta al Limone');
-    await expect(sources).toContainText('Mediterranean Vinaigrette');
-    await expect(sources.getByTestId('source-delete')).toHaveCount(0);
+    await expect(oliveOil.sources).toBeVisible();
+    await expect(oliveOil.sourceQuantities).toHaveText(['2 tbsp', '1.2 l']);
+    await expect(oliveOil.sources).toContainText('Pasta al Limone');
+    await expect(oliveOil.sources).toContainText('Mediterranean Vinaigrette');
+    await expect(oliveOil.sourceDeletes).toHaveCount(0);
 
     // A manual item with a compatible name and unit visually merges into the auto row.
     await list.addManualItem({ name: 'Olive oil', quantity: '770', unit: 'ml', aisle: 'dry_goods' });
     await expect(list.toastWith('Added to your shopping list')).toBeVisible();
-    await expect(oliveOil.getByTestId('item-quantity')).toHaveText('2 l');
+    await expect(oliveOil.quantity).toHaveText('2 l');
     await expect(list.itemRows).toHaveCount(9);
 
     // The manual contribution deletes independently while the recipe item survives.
-    await expect(sources.getByTestId('source-quantity')).toHaveText(['2 tbsp', '1.2 l', '770 ml']);
-    const manualDelete = sources.getByTestId('source-delete');
-    await expect(manualDelete).toHaveCount(1);
-    await manualDelete.click();
+    await expect(oliveOil.sourceQuantities).toHaveText(['2 tbsp', '1.2 l', '770 ml']);
+    await expect(oliveOil.sourceDeletes).toHaveCount(1);
+    await oliveOil.sourceDeletes.click();
 
-    await expect(oliveOil.getByTestId('item-quantity')).toHaveText('1.2 l');
-    await expect(sources.getByTestId('source-quantity')).toHaveText(['2 tbsp', '1.2 l']);
-    await expect(sources.getByTestId('source-delete')).toHaveCount(0);
-    await expect(oliveOil).toBeVisible();
+    await expect(oliveOil.quantity).toHaveText('1.2 l');
+    await expect(oliveOil.sourceQuantities).toHaveText(['2 tbsp', '1.2 l']);
+    await expect(oliveOil.sourceDeletes).toHaveCount(0);
+    await expect(oliveOil.rows).toBeVisible();
   });
 });

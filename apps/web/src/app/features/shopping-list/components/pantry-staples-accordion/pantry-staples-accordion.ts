@@ -100,7 +100,11 @@ export class PantryStaplesAccordion {
   #onListLabel(staple: PantryStaple): string | null {
     if (!staple.isOnList) return null;
     if (staple.onListQuantity === null) return this.#transloco.translate('SHOPPING_LIST.PANTRY.ON_LIST');
-    const quantity = formatShoppingQuantity(staple.onListQuantity, staple.defaultUnit, this.unitLabels());
+    const quantity = formatShoppingQuantity(
+      staple.onListQuantity,
+      staple.onListUnit ?? staple.defaultUnit,
+      this.unitLabels()
+    );
     return this.#transloco.translate('SHOPPING_LIST.PANTRY.ON_LIST_QUANTITY', { quantity });
   }
 }

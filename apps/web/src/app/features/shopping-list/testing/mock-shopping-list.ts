@@ -57,6 +57,7 @@ export function createMockPantryStaple(overrides: Partial<PantryStaple> = {}): P
     isLow: false,
     isOnList: false,
     onListQuantity: null,
+    onListUnit: null,
     ...overrides,
   };
 }

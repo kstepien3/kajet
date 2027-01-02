@@ -84,8 +84,10 @@ describe('PantryStaplesAccordion', () => {
     expect(el.querySelector('[data-testid="pantry-on-list"]')).toBeNull();
   });
 
-  it('should show the on-list badge with the current quantity when the staple is on the list', async () => {
-    const { fixture, el } = setup([createMockPantryStaple({ isOnList: true, onListQuantity: 2 })]);
+  it('should show the on-list badge with the current quantity and summed unit when the staple is on the list', async () => {
+    const { fixture, el } = setup([
+      createMockPantryStaple({ defaultUnit: 'tbsp', isOnList: true, onListQuantity: 115, onListUnit: 'ml' }),
+    ]);
     fixture.detectChanges();
     await fixture.whenStable();
 
@@ -93,7 +95,7 @@ describe('PantryStaplesAccordion', () => {
     fixture.detectChanges();
     await fixture.whenStable();
 
-    expect(el.querySelector('[data-testid="pantry-on-list"]')?.textContent).toContain('On list · 2 ml');
+    expect(el.querySelector('[data-testid="pantry-on-list"]')?.textContent).toContain('On list · 115 ml');
   });
 
   it('should keep the add-staple action visible in the collapsed header', async () => {

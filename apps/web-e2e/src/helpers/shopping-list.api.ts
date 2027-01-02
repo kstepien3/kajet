@@ -1,4 +1,4 @@
-import { type APIResponse, type Page } from '@playwright/test';
+import { type Page } from '@playwright/test';
 
 import {
   type CreateMealPlanEntryInput,
@@ -18,13 +18,6 @@ import { createMealPlanEntry, createPlannerRecipe } from './meal-plan.api';
  * HTTP seam with the signed-in browser session cookie, so specs start from a known planner
  * state without driving every setup click through the UI.
  */
-
-async function expectOk(response: APIResponse, what: string): Promise<void> {
-  if (!response.ok()) {
-    const body = await response.text();
-    throw new Error(`Failed to ${what} (${response.status()}): ${body}`);
-  }
-}
 
 /** One Shopping List recipe ingredient seed; `isStaple` ingredients also seed a Pantry Staple. */
 export interface ShoppingIngredientSeed {

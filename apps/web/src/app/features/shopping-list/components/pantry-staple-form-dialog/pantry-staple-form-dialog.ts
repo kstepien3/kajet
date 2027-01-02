@@ -32,8 +32,6 @@ export class PantryStapleFormDialog {
 
   protected readonly model = signal<PantryStapleFields>(this.#createEmpty());
 
-  protected readonly isEditing = computed(() => this.staple() !== null);
-
   protected readonly stapleForm = form(this.model, schemaPath => {
     applyZodSchema(schemaPath, createPantryStapleFormSchema());
   });

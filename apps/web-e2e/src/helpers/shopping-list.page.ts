@@ -1,14 +1,34 @@
 import type { Locator, Page } from '@playwright/test';
 
-import type { SupermarketAisle } from '@kajet/shared-contracts';
+import type { CreateManualShoppingItemInput, SupermarketAisle } from '@kajet/shared-contracts';
 
 /** Locator bundle for one Shopping List row, addressed by its name text. */
 export interface ShoppingItemRowLocators {
   readonly rows: Locator;
+  readonly name: Locator;
+  readonly quantity: Locator;
+  readonly check: Locator;
+  readonly edit: Locator;
+  readonly delete: Locator;
   readonly sourcesToggle: Locator;
+  readonly sources: Locator;
   readonly rowToggle: Locator;
+  readonly sourceQuantities: Locator;
   readonly sourceEdits: Locator;
   readonly sourceDeletes: Locator;
+}
+
+/** Locator bundle for one Pantry Staple row, addressed by its name text. */
+export interface PantryStapleRowLocators {
+  readonly row: Locator;
+  readonly aisle: Locator;
+  readonly quantity: Locator;
+  readonly lastBought: Locator;
+  readonly lowStock: Locator;
+  readonly onList: Locator;
+  readonly addToList: Locator;
+  readonly edit: Locator;
+  readonly delete: Locator;
 }
 
 /**
@@ -49,6 +69,8 @@ export class ShoppingListPage {
   readonly quickAisleSelect: Locator;
   readonly quickSubmitButton: Locator;
   readonly quickCancelButton: Locator;
+  readonly dialog: Locator;
+  readonly navMealPlan: Locator;
   readonly toasts: Locator;
   readonly #page: Page;
 
@@ -87,6 +109,8 @@ export class ShoppingListPage {
     this.quickAisleSelect = page.getByTestId('manual-item-aisle').getByRole('combobox');
     this.quickSubmitButton = page.getByTestId('manual-item-submit');
     this.quickCancelButton = page.getByTestId('manual-item-cancel');
+    this.dialog = page.getByRole('dialog');
+    this.navMealPlan = page.getByTestId('desktop-nav-meal-plan');
     this.toasts = page.getByTestId('zen-toast-item');
   }
 
@@ -102,31 +126,37 @@ export class ShoppingListPage {
     return this.aisleCard(aisle).getByTestId('aisle-rows');
   }
 
+  aisleItemRows(aisle: SupermarketAisle): Locator {
+    return this.aisleRows(aisle).getByTestId('shopping-item-row');
+  }
+
   /** The item row whose name contains `name` (row testids are per-instance). */
   itemRow(name: string): Locator {
     return this.itemRows.filter({ hasText: name });
   }
 
-  /** The item row's named locators for grouped-row assertions (sources toggle, per-source actions). */
+  /** The item row's named locators for row and grouped-source assertions. */
   itemRowLocators(name: string): ShoppingItemRowLocators {
     const rows = this.itemRow(name);
+    const sources = rows.getByTestId('item-sources');
     return {
       rows,
+      name: rows.getByTestId('item-name'),
+      quantity: rows.getByTestId('item-quantity'),
+      check: rows.getByTestId('item-check'),
+      edit: rows.getByTestId('item-edit'),
+      delete: rows.getByTestId('item-delete'),
       sourcesToggle: rows.getByTestId('item-sources-toggle'),
+      sources,
       rowToggle: rows.getByTestId('item-row-toggle'),
-      sourceEdits: rows.getByTestId('source-edit'),
-      sourceDeletes: rows.getByTestId('source-delete'),
+      sourceQuantities: sources.getByTestId('source-quantity'),
+      sourceEdits: sources.getByTestId('source-edit'),
+      sourceDeletes: sources.getByTestId('source-delete'),
     };
   }
 
   /** Seeds a manual Shopping List item through the API so several identical adds group into one row. */
-  async seedManualItem(params: {
-    anchorDate: string;
-    name: string;
-    quantity: number;
-    unit: string;
-    aisle: string;
-  }): Promise<void> {
+  async seedManualItem(params: CreateManualShoppingItemInput): Promise<void> {
     const response = await this.#page.request.post('/api/shopping-list/items', { data: params });
     if (!response.ok()) {
       throw new Error(`Failed to seed manual Shopping List item (${response.status()}): ${await response.text()}`);
@@ -146,6 +176,22 @@ export class ShoppingListPage {
     return this.pantryStapleRows.filter({
       has: this.#page.getByTestId('pantry-staple-name').filter({ hasText: name }),
     });
+  }
+
+  /** Named locators for one Pantry Staple row's metadata, state badges, and actions. */
+  stapleRowLocators(name: string): PantryStapleRowLocators {
+    const row = this.stapleRow(name);
+    return {
+      row,
+      aisle: row.getByTestId('pantry-staple-aisle'),
+      quantity: row.getByTestId('pantry-staple-quantity'),
+      lastBought: row.getByTestId('pantry-last-bought'),
+      lowStock: row.getByTestId('pantry-low-stock'),
+      onList: row.getByTestId('pantry-on-list'),
+      addToList: row.getByTestId('pantry-add-to-list'),
+      edit: row.getByTestId('pantry-edit-staple'),
+      delete: row.getByTestId('pantry-delete-staple'),
+    };
   }
 
   /** Fills the docked quick bar with a manual item and submits it. */

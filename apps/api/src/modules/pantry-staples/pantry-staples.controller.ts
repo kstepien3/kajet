@@ -43,8 +43,8 @@ export class PantryStaplesController {
   @ApiOperation({
     summary: 'List Pantry Staples',
     description:
-      'Returns the active Household\u2019s Pantry Staples ordered by name, with `isOnList` and `onListQuantity` ' +
-      'populated from the staple\u2019s unchecked Shopping List rows anchored on `anchorDate`. Deleted staples ' +
+      'Returns the active Household\u2019s Pantry Staples ordered by name, with `isOnList`, `onListQuantity`, ' +
+      'and `onListUnit` populated from the staple\u2019s unchecked Shopping List rows anchored on `anchorDate`. Deleted staples ' +
       'are never re-seeded here — staples only reappear when a recipe write flags an ingredient as a staple ' +
       'again or the staple is created manually.',
   })

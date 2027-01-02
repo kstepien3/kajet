@@ -63,19 +63,11 @@ li {
   margin-inline-end: var(--space-2);
 }
 
-// Decorative duplicate of the title toggle so the chevron stays a right-edge hit target;
-// the title button carries aria-expanded for assistive tech.
 .pantry-chevron-toggle {
-  display: flex;
   flex-shrink: 0;
   min-width: var(--kajet-touch-target, 2.5rem);
   min-height: var(--kajet-touch-target, 2.5rem);
-  align-items: center;
-  justify-content: center;
   margin-inline-end: var(--space-3);
-  border: none;
-  background: transparent;
-  cursor: pointer;
 }
 
 .pantry-package-icon {

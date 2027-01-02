@@ -1,7 +1,13 @@
 import type { TranslocoService } from '@jsverse/transloco';
 
 import type { LocalStorageService } from '@/core/storage';
-import type { IngredientUnit, PantryStaple, ShoppingListItem, SupermarketAisle } from '@kajet/shared-contracts';
+import type {
+  CreatePantryStapleInput,
+  IngredientUnit,
+  PantryStaple,
+  ShoppingListItem,
+  SupermarketAisle,
+} from '@kajet/shared-contracts';
 import type { ZenToastService } from '@ui/toast';
 
 import type { ShoppingListApiService } from '../services/shopping-list-api.service';
@@ -71,12 +77,7 @@ export interface ManualItemFields {
 }
 
 /** Editable fields shared by the pantry-staple form model and the store's staple params. */
-export interface PantryStapleFields {
-  name: string;
-  aisle: SupermarketAisle;
-  defaultQuantity: number;
-  defaultUnit: IngredientUnit;
-}
+export type PantryStapleFields = Omit<CreatePantryStapleInput, 'productId'>;
 
 /** Parameters of the store's `createManualItem` action. */
 export interface ShoppingListCreateManualItemParams extends ManualItemFields {

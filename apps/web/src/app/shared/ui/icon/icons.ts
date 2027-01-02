@@ -7,7 +7,6 @@ export { default as AppleIcon } from 'lucide-static/icons/apple.svg';
 export { default as ArrowDownIcon } from 'lucide-static/icons/arrow-down.svg';
 export { default as ArrowLeftIcon } from 'lucide-static/icons/arrow-left.svg';
 export { default as ArrowUpIcon } from 'lucide-static/icons/arrow-up.svg';
-export { default as BeefIcon } from 'lucide-static/icons/beef.svg';
 export { default as BellRingIcon } from 'lucide-static/icons/bell-ring.svg';
 export { default as BookOpenIcon } from 'lucide-static/icons/book-open.svg';
 export { default as CalendarDaysIcon } from 'lucide-static/icons/calendar-days.svg';

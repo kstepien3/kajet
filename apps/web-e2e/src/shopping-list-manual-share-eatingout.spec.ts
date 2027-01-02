@@ -35,22 +35,22 @@ test.describe('Shopping List manual items, Share dialog & Eating Out badge sync'
     await list.addManualItem({ name: 'Dish soap', aisle: 'household' });
     await expect(list.toastWith('Added to your shopping list')).toBeVisible();
     await expect(list.aisleCard('household')).toBeVisible();
-    const dishSoap = list.itemRow('Dish soap');
-    await expect(dishSoap.getByTestId('item-quantity')).toHaveText('1 pcs');
+    const dishSoap = list.itemRowLocators('Dish soap');
+    await expect(dishSoap.quantity).toHaveText('1 pcs');
     await expect(list.itemRows).toHaveCount(5);
 
     // Inline edit: the quick bar switches to edit mode with a cancel affordance prefilled.
-    await dishSoap.getByTestId('item-edit').click();
+    await dishSoap.edit.click();
     await expect(list.quickCancelButton).toBeVisible();
     await expect(list.quickNameInput).toHaveValue('Dish soap');
     await list.quickQuantityInput.fill('2');
     await list.quickSubmitButton.click();
     await expect(list.toastWith('Item updated')).toBeVisible();
-    await expect(list.itemRow('Dish soap').getByTestId('item-quantity')).toHaveText('2 pcs');
+    await expect(dishSoap.quantity).toHaveText('2 pcs');
 
     // Delete removes the row and its aisle card.
-    await list.itemRow('Dish soap').getByTestId('item-delete').click();
-    await expect(list.itemRow('Dish soap')).toHaveCount(0);
+    await dishSoap.delete.click();
+    await expect(dishSoap.rows).toHaveCount(0);
     await expect(list.aisleCard('household')).toHaveCount(0);
     await expect(list.itemRows).toHaveCount(4);
   });
@@ -65,7 +65,7 @@ test.describe('Shopping List manual items, Share dialog & Eating Out badge sync'
     await list.goto();
 
     // Check one item so the default exclusion has something to drop.
-    await list.itemRow('Cucumber').getByTestId('item-check').click();
+    await list.itemRowLocators('Cucumber').check.click();
     await expect(list.shoppingBadge).toHaveText('3');
 
     await list.shareButton.click();
@@ -111,14 +111,13 @@ test.describe('Shopping List manual items, Share dialog & Eating Out badge sync'
     await expect(list.shoppingBadge).toHaveText('4');
 
     // Jump to the planner without touching the Shopping List route.
-    await page.getByTestId('desktop-nav-meal-plan').click();
+    await list.navMealPlan.click();
     const planner = new MealPlanPage(page);
     const pastaCard = planner.mealCardByTitle('Pasta al Limone');
     await expect(pastaCard).toBeVisible();
 
-    await pastaCard.getByTestId('meal-more-button').click();
-    await pastaCard.getByTestId('meal-more-eating-out').click();
-    await expect(pastaCard.getByTestId('meal-card-eating-out-note')).toBeVisible();
+    await planner.markEatingOut(pastaCard);
+    await expect(planner.mealEatingOutNote(pastaCard)).toBeVisible();
 
     // The dropped pasta ingredients leave the list and the AppShell badge follows silently.
     await expect(list.shoppingBadge).toHaveText('2');

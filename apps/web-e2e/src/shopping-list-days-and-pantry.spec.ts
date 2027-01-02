@@ -50,35 +50,42 @@ test.describe('Shopping List day selection, week paging & Pantry Staples', () =>
     const today = todayLocalString();
     await list.goto();
 
+    const oliveOil = list.itemRowLocators('Olive oil');
+    const spaghetti = list.itemRowLocators('Spaghetti');
+
     // The default window starts at today: `<` is disabled and all 7 days are selected.
     await expect(list.dayCells).toHaveCount(7);
     await expect(list.weekPrevious).toBeDisabled();
     await expect(list.daysSelectedChip).toHaveCount(0);
-    await expect(list.itemRow('Olive oil').getByTestId('item-quantity')).toHaveText('60 ml');
+    await expect(oliveOil.quantity).toHaveText('60 ml');
     await expect(list.itemRow('Baguette')).toHaveCount(1);
     await expect(list.shoppingBadge).toHaveText('4');
     // Day 8 is outside the default window.
     await expect(list.itemRow('Avocado')).toHaveCount(0);
 
     // Checking an item drops the to-buy count; unchecked day-8 leftovers stay out.
-    await list.itemRow('Spaghetti').getByTestId('item-check').click();
-    await expect(list.itemRow('Spaghetti').getByTestId('item-check')).toBeChecked();
-    await expect(list.itemRow('Spaghetti').getByTestId('item-name')).toHaveCSS('text-decoration-line', 'line-through');
+    const uncheckedColor = await oliveOil.name.evaluate(el => getComputedStyle(el).color);
+    await spaghetti.check.click();
+    await expect(spaghetti.check).toBeChecked();
+    await expect(spaghetti.name).toHaveCSS('text-decoration-line', 'line-through');
+    await expect(spaghetti.name).not.toHaveCSS('color', uncheckedColor);
     await expect(list.shoppingBadge).toHaveText('3');
 
-    // Toggling off today's card prunes its unchecked leftovers while the checked row stays.
+    // Toggling off today's card prunes its unchecked leftovers while the checked row stays dimmed & struck through.
     await list.dayCell(today).click();
     await expect(list.daysSelectedChip).toHaveText('6 days selected');
     await expect(list.toBuyCount).toHaveText('2');
     await expect(list.shoppingBadge).toHaveText('2');
     await expect(list.itemRow('Baguette')).toHaveCount(0);
     await expect(list.aisleCard('bakery')).toHaveCount(0);
-    await expect(list.itemRow('Olive oil').getByTestId('item-quantity')).toHaveText('30 ml');
-    await expect(list.itemRow('Spaghetti')).toBeVisible();
-    await expect(list.itemRow('Spaghetti').getByTestId('item-check')).toBeChecked();
+    await expect(oliveOil.quantity).toHaveText('30 ml');
+    await expect(spaghetti.rows).toBeVisible();
+    await expect(spaghetti.check).toBeChecked();
+    await expect(spaghetti.name).toHaveCSS('text-decoration-line', 'line-through');
+    await expect(spaghetti.name).not.toHaveCSS('color', uncheckedColor);
 
     // Checked rows sink to the bottom of their aisle card.
-    const dryGoodsRows = list.aisleRows('dry_goods').getByTestId('shopping-item-row');
+    const dryGoodsRows = list.aisleItemRows('dry_goods');
     await expect(dryGoodsRows).toHaveCount(2);
     await expect(dryGoodsRows.nth(0)).toContainText('Olive oil');
     await expect(dryGoodsRows.nth(1)).toContainText('Spaghetti');
@@ -92,12 +99,12 @@ test.describe('Shopping List day selection, week paging & Pantry Staples', () =>
     await list.dayCell(day8).click();
     await expect(list.dayCell(day8)).toHaveAttribute('aria-pressed', 'true');
     await expect(list.daysSelectedChip).toHaveText('7 days selected');
-    await expect(list.itemRow('Avocado').getByTestId('item-quantity')).toHaveText('2 pcs');
+    await expect(list.itemRowLocators('Avocado').quantity).toHaveText('2 pcs');
 
     await list.dayCell(day9).click();
     await expect(list.daysSelectedChip).toHaveText('8 days selected');
     await expect(list.aisleCard('frozen')).toBeVisible();
-    await expect(list.itemRow('Berries').getByTestId('item-quantity')).toHaveText('150 g');
+    await expect(list.itemRowLocators('Berries').quantity).toHaveText('150 g');
   });
 
   test('should manage Pantry Staples with add-to-list increments and last-bought/low states', async ({
@@ -119,16 +126,16 @@ test.describe('Shopping List day selection, week paging & Pantry Staples', () =>
     await expect(list.pantryToggle).toHaveAttribute('aria-expanded', 'true');
 
     // The recipe-seeded Sea Salt staple: default re-add quantity, never bought, no badges.
-    const seaSalt = list.stapleRow('Sea salt');
-    await expect(seaSalt.getByTestId('pantry-staple-aisle')).toHaveText('Spices');
-    await expect(seaSalt.getByTestId('pantry-staple-quantity')).toHaveText('1 pcs');
-    await expect(seaSalt.getByTestId('pantry-last-bought')).toHaveText('Never bought');
-    await expect(seaSalt.getByTestId('pantry-low-stock')).toHaveCount(0);
-    await expect(seaSalt.getByTestId('pantry-on-list')).toHaveCount(0);
+    const seaSalt = list.stapleRowLocators('Sea salt');
+    await expect(seaSalt.aisle).toHaveText('Spices');
+    await expect(seaSalt.quantity).toHaveText('1 pcs');
+    await expect(seaSalt.lastBought).toHaveText('Never bought');
+    await expect(seaSalt.lowStock).toHaveCount(0);
+    await expect(seaSalt.onList).toHaveCount(0);
 
     // Add a staple through the Signal Forms dialog.
     await list.pantryAddStaple.click();
-    await expect(page.getByRole('dialog')).toContainText('Add pantry staple');
+    await expect(list.dialog).toContainText('Add pantry staple');
     await list.stapleNameInput.fill('Breadcrumbs');
     await list.stapleAisleSelect.selectOption('dry_goods');
     await list.stapleQuantityInput.fill('2');
@@ -137,50 +144,51 @@ test.describe('Shopping List day selection, week paging & Pantry Staples', () =>
     await expect(list.toastWith('Pantry staple added')).toBeVisible();
     await expect(list.stapleForm).toBeHidden();
 
-    const breadcrumbs = list.stapleRow('Breadcrumbs');
-    await expect(breadcrumbs.getByTestId('pantry-staple-aisle')).toHaveText('Dry goods');
-    await expect(breadcrumbs.getByTestId('pantry-staple-quantity')).toHaveText('2 g');
+    const breadcrumbs = list.stapleRowLocators('Breadcrumbs');
+    await expect(breadcrumbs.aisle).toHaveText('Dry goods');
+    await expect(breadcrumbs.quantity).toHaveText('2 g');
 
     // Edit it: the form prefills, the new default quantity lands on the row.
-    await breadcrumbs.getByTestId('pantry-edit-staple').click();
+    await breadcrumbs.edit.click();
     await expect(list.stapleNameInput).toHaveValue('Breadcrumbs');
     await list.stapleQuantityInput.fill('3');
     await list.stapleSaveButton.click();
     await expect(list.toastWith('Pantry staple updated')).toBeVisible();
-    await expect(list.stapleRow('Breadcrumbs').getByTestId('pantry-staple-quantity')).toHaveText('3 g');
+    await expect(breadcrumbs.quantity).toHaveText('3 g');
 
     // Delete it behind the confirmation dialog.
-    await list.stapleRow('Breadcrumbs').getByTestId('pantry-delete-staple').click();
-    await expect(page.getByRole('dialog')).toContainText('Breadcrumbs');
+    await breadcrumbs.delete.click();
+    await expect(list.dialog).toContainText('Breadcrumbs');
     await list.deleteConfirmButton.click();
     await expect(list.toastWith('Pantry staple deleted')).toBeVisible();
-    await expect(list.stapleRow('Breadcrumbs')).toHaveCount(0);
+    await expect(breadcrumbs.row).toHaveCount(0);
 
     // + Add to list creates the manual row and flags the staple low with an on-list badge.
-    await seaSalt.getByTestId('pantry-add-to-list').click();
+    const seaSaltItem = list.itemRowLocators('Sea salt');
+    await seaSalt.addToList.click();
     await expect(list.toastWith('Added “Sea salt” to your shopping list')).toBeVisible();
     await expect(list.aisleCard('spices')).toBeVisible();
-    await expect(list.itemRow('Sea salt').getByTestId('item-quantity')).toHaveText('1 pcs');
-    await expect(seaSalt.getByTestId('pantry-low-stock')).toHaveText('Low');
-    await expect(seaSalt.getByTestId('pantry-on-list')).toHaveText('On list · 1 pcs');
+    await expect(seaSaltItem.quantity).toHaveText('1 pcs');
+    await expect(seaSalt.lowStock).toHaveText('Low');
+    await expect(seaSalt.onList).toHaveText('On list · 1 pcs');
 
     // A second tap increments the same row instead of duplicating it.
-    await seaSalt.getByTestId('pantry-add-to-list').click();
-    await expect(list.itemRow('Sea salt')).toHaveCount(1);
-    await expect(list.itemRow('Sea salt').getByTestId('item-quantity')).toHaveText('2 pcs');
-    await expect(seaSalt.getByTestId('pantry-on-list')).toHaveText('On list · 2 pcs');
+    await seaSalt.addToList.click();
+    await expect(seaSaltItem.rows).toHaveCount(1);
+    await expect(seaSaltItem.quantity).toHaveText('2 pcs');
+    await expect(seaSalt.onList).toHaveText('On list · 2 pcs');
 
     // Checking the row records last-bought and clears the low + on-list state.
     const boughtLabel = `Last bought: ${new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric' }).format(new Date())}`;
-    await list.itemRow('Sea salt').getByTestId('item-check').click();
-    await expect(list.itemRow('Sea salt').getByTestId('item-check')).toBeChecked();
-    await expect(seaSalt.getByTestId('pantry-low-stock')).toHaveCount(0);
-    await expect(seaSalt.getByTestId('pantry-on-list')).toHaveCount(0);
-    await expect(seaSalt.getByTestId('pantry-last-bought')).toHaveText(boughtLabel);
+    await seaSaltItem.check.click();
+    await expect(seaSaltItem.check).toBeChecked();
+    await expect(seaSalt.lowStock).toHaveCount(0);
+    await expect(seaSalt.onList).toHaveCount(0);
+    await expect(seaSalt.lastBought).toHaveText(boughtLabel);
 
     // Unchecking flags the staple low again without touching the timestamp.
-    await list.itemRow('Sea salt').getByTestId('item-check').click();
-    await expect(seaSalt.getByTestId('pantry-low-stock')).toHaveText('Low');
-    await expect(seaSalt.getByTestId('pantry-last-bought')).toHaveText(boughtLabel);
+    await seaSaltItem.check.click();
+    await expect(seaSalt.lowStock).toHaveText('Low');
+    await expect(seaSalt.lastBought).toHaveText(boughtLabel);
   });
 });

@@ -22,11 +22,13 @@
       <span>{{ 'SHOPPING_LIST.PANTRY.ADD_STAPLE' | transloco }}</span>
     </button>
     <button
-      aria-hidden="true"
-      class="pantry-chevron-toggle"
+      class="header-inline-action pantry-chevron-toggle"
       data-testid="pantry-chevron-toggle"
-      tabindex="-1"
-      type="button"
+      shape="square"
+      variant="ghost"
+      zen-button
+      [attr.aria-expanded]="expanded()"
+      [attr.aria-label]="'SHOPPING_LIST.PANTRY.HEADER' | transloco: { count: stapleCount() }"
       (click)="toggle()"
     >
       <zen-icon aria-hidden="true" class="pantry-chevron" [icon]="chevronIcon" [size]="16" />

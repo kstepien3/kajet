@@ -263,11 +263,15 @@ describe('pantry staple contracts', () => {
     isLow: true,
     isOnList: true,
     onListQuantity: 2,
+    onListUnit: 'ml',
   };
 
   it('should validate a pantry staple with list state and default quantity fields', () => {
     expect(PantryStapleSchema.parse(stapleRow).onListQuantity).toBe(2);
-    expect(PantryStapleSchema.safeParse({ ...stapleRow, isOnList: false, onListQuantity: null }).success).toBe(true);
+    expect(PantryStapleSchema.parse(stapleRow).onListUnit).toBe('ml');
+    expect(
+      PantryStapleSchema.safeParse({ ...stapleRow, isOnList: false, onListQuantity: null, onListUnit: null }).success
+    ).toBe(true);
     expect(PantryStapleSchema.safeParse({ ...stapleRow, lastBoughtAt: '2026-12-01T08:00:00.000Z' }).success).toBe(true);
   });
 
