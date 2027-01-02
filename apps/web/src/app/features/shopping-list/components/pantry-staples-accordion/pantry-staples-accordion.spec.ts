@@ -96,6 +96,21 @@ describe('PantryStaplesAccordion', () => {
     expect(el.querySelector('[data-testid="pantry-on-list"]')?.textContent).toContain('On list · 2 ml');
   });
 
+  it('should keep the add-staple action visible in the collapsed header', async () => {
+    const { fixture, el, openFormSpy } = setup([]);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const header = el.querySelector('[data-testid="pantry-accordion"]');
+    const add = el.querySelector<HTMLButtonElement>('[data-testid="pantry-add-staple"]');
+    expect(add).not.toBeNull();
+    expect(header?.contains(add)).toBe(true);
+    expect(el.querySelector('[data-testid="pantry-body"]')).toBeNull();
+
+    add?.click();
+    expect(openFormSpy).toHaveBeenCalledWith(null);
+  });
+
   it('should open the add form and the edit form from their row actions', async () => {
     const staple = createMockPantryStaple();
     const { fixture, el, openFormSpy } = setup([staple]);

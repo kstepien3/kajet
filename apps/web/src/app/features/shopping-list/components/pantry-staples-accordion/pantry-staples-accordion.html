@@ -11,23 +11,21 @@
       <span class="pantry-title">{{ 'SHOPPING_LIST.PANTRY.HEADER' | transloco: { count: stapleCount() } }}</span>
       <zen-icon aria-hidden="true" class="pantry-chevron" [icon]="chevronIcon" [size]="16" />
     </button>
+    <button
+      class="pantry-add-staple"
+      color="success"
+      data-testid="pantry-add-staple"
+      variant="ghost"
+      zen-button
+      (click)="openAddForm()"
+    >
+      <zen-icon aria-hidden="true" [icon]="plusIcon" [size]="16" />
+      <span>{{ 'SHOPPING_LIST.PANTRY.ADD_STAPLE' | transloco }}</span>
+    </button>
   </h2>
 
   @if (expanded()) {
     <div class="pantry-body" data-testid="pantry-body">
-      <div class="pantry-toolbar">
-        <button
-          class="pantry-add-staple"
-          data-testid="pantry-add-staple"
-          variant="outline"
-          zen-button
-          (click)="openAddForm()"
-        >
-          <zen-icon aria-hidden="true" [icon]="plusIcon" [size]="16" />
-          <span>{{ 'SHOPPING_LIST.PANTRY.ADD_STAPLE' | transloco }}</span>
-        </button>
-      </div>
-
       <ul class="pantry-rows" data-testid="pantry-rows">
         @for (row of rows(); track row.staple.id) {
           <li class="pantry-row" data-testid="pantry-staple-row">
