@@ -13,12 +13,14 @@ import type {
 import { requireActiveHouseholdId } from '../households';
 import { parsePlanDate } from '../meal-plans/meal-plan.mapper';
 import { CONTRACT_TO_INGREDIENT_UNIT, CONTRACT_TO_SUPERMARKET_AISLE } from '../products/product.mapper';
+import { INGREDIENT_UNIT_TO_CONTRACT } from '../shopping-list/shopping-list.mapper';
 import {
   mapPantryStapleToResponse,
   OPEN_ITEM_SELECT,
   type OpenItemRecord,
   PANTRY_STAPLE_NOT_FOUND_MESSAGE,
   PANTRY_STAPLE_SELECT,
+  type PantryOnListSummary,
   type PantryStapleRecord,
 } from './pantry-staples.mapper';
 
@@ -146,16 +148,30 @@ export class PantryStaplesService {
   /**
    * Sums the unchecked anchor-date rows that denote the staple, using the same matching the
    * re-add uses to pick its increment target. Normalizes mixed compatible volume/spoon units
-   * to `ml` before summing; null when the staple is not on the list.
+   * to `ml` before summing; returns the summed unit so badges never format with a mismatched
+   * `defaultUnit`. Null when the staple is not on the list.
    */
-  #sumOpenQuantity(openItems: readonly OpenItemRecord[], staple: PantryStapleRecord): number | null {
+  #sumOpenQuantity(openItems: readonly OpenItemRecord[], staple: PantryStapleRecord): PantryOnListSummary | null {
     const matching = openItems.filter(item => this.#denotesStaple(item, staple));
     if (matching.length === 0) return null;
     const uniformUnit = matching.every(item => item.unit === matching[0].unit);
-    const total = uniformUnit
-      ? matching.reduce((sum, item) => sum + item.quantity, 0)
-      : matching.reduce((sum, item) => sum + normalizeCompatibleShoppingUnit(item.quantity, item.unit).quantity, 0);
-    return roundTo(total, 2);
+    if (uniformUnit) {
+      return {
+        quantity: roundTo(
+          matching.reduce((sum, item) => sum + item.quantity, 0),
+          2
+        ),
+        unit: INGREDIENT_UNIT_TO_CONTRACT[matching[0].unit],
+      };
+    }
+    const normalized = matching.map(item => normalizeCompatibleShoppingUnit(item.quantity, item.unit));
+    return {
+      quantity: roundTo(
+        normalized.reduce((sum, item) => sum + item.quantity, 0),
+        2
+      ),
+      unit: normalized[0].unit,
+    };
   }
 
   #nextIncrementPayload(

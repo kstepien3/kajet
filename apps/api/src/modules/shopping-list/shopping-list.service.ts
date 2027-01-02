@@ -24,7 +24,6 @@ import { formatPlanDate, parsePlanDate } from '../meal-plans/meal-plan.mapper';
 import { CONTRACT_TO_INGREDIENT_UNIT, CONTRACT_TO_SUPERMARKET_AISLE } from '../products/product.mapper';
 import {
   AISLE_ORDER,
-  INGREDIENT_UNIT_TO_CONTRACT,
   mapShoppingListItemToResponse,
   SHOPPING_ENTRY_SELECT,
   SHOPPING_LIST_ITEM_NOT_FOUND_MESSAGE,
@@ -32,6 +31,7 @@ import {
   type ShoppingListItemRecord,
   type ShoppingSourceEntryRecord,
 } from './shopping-list.mapper';
+import { groupManualRows, manualRowToSource } from './shopping-manual-grouping';
 import { ShoppingSourceBuilder } from './shopping-source-builder';
 
 @Injectable()
@@ -47,8 +47,8 @@ export class ShoppingListService {
   /**
    * Builds the rolling Shopping List for `anchorDate` across `dates`: aggregates the
    * Household Meal Plan Entries, syncs non-manual rows without resetting `checked`,
-   * prunes stale unchecked rows, visually merges manual rows into matching auto items,
-   * and sorts unchecked items first within each aisle.
+   * prunes stale unchecked rows, visually merges manual rows into matching auto items and into
+   * each other, and sorts unchecked items first within each aisle.
    */
   async get(userId: string, query: ShoppingListQuery): Promise<ShoppingListResponse> {
     const householdId = await requireActiveHouseholdId(this.#prisma, userId);
@@ -265,9 +265,7 @@ export class ShoppingListService {
         items.push({ ...mapShoppingListItemToResponse(row), sources: aggregatedItem?.sources ?? [] });
       }
     }
-    for (const row of manualRows) {
-      if (!mergedManualIds.has(row.id)) items.push(mapShoppingListItemToResponse(row));
-    }
+    for (const item of groupManualRows(manualRows, mergedManualIds)) items.push(item);
 
     return this.#sortItems(items);
   }
@@ -286,13 +284,7 @@ export class ShoppingListService {
       if (!this.#manualMatchesAutoItem(manual, aggregatedItem)) continue;
       mergedManualIds.add(manual.id);
       quantity += normalizeCompatibleShoppingUnit(manual.quantity, manual.unit).quantity;
-      sources.push({
-        kind: manual.pantryStapleId ? 'pantry' : 'manual',
-        label: manual.name,
-        quantity: manual.quantity,
-        unit: INGREDIENT_UNIT_TO_CONTRACT[manual.unit],
-        shoppingListItemId: manual.id,
-      });
+      sources.push(manualRowToSource(manual));
     }
 
     return { ...mapShoppingListItemToResponse(row), quantity: roundTo(quantity, 2), sources };

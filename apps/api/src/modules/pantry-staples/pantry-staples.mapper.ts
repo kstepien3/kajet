@@ -1,7 +1,12 @@
-import type { PantryStaple } from '@kajet/shared-contracts';
+import type { IngredientUnit, PantryStaple } from '@kajet/shared-contracts';
 
 import { Prisma } from '../../generated/prisma/client';
 import { INGREDIENT_UNIT_TO_CONTRACT, SUPERMARKET_AISLE_TO_CONTRACT } from '../shopping-list/shopping-list.mapper';
+
+export interface PantryOnListSummary {
+  quantity: number;
+  unit: IngredientUnit;
+}
 
 export const PANTRY_STAPLE_SELECT = {
   id: true,
@@ -35,10 +40,13 @@ export type OpenItemRecord = Prisma.ShoppingListItemGetPayload<{ select: typeof 
 export const PANTRY_STAPLE_NOT_FOUND_MESSAGE = 'Pantry staple not found';
 
 /**
- * Maps a persisted Pantry Staple to its response. `onListQuantity` is the summed quantity
+ * Maps a persisted Pantry Staple to its response. `onList` carries the summed quantity and unit
  * of the staple's unchecked Shopping List rows for the anchor date (null when not on the list).
  */
-export function mapPantryStapleToResponse(record: PantryStapleRecord, onListQuantity: number | null): PantryStaple {
+export function mapPantryStapleToResponse(
+  record: PantryStapleRecord,
+  onList: PantryOnListSummary | null
+): PantryStaple {
   return {
     id: record.id,
     householdId: record.householdId,
@@ -48,7 +56,8 @@ export function mapPantryStapleToResponse(record: PantryStapleRecord, onListQuan
     defaultUnit: INGREDIENT_UNIT_TO_CONTRACT[record.defaultUnit],
     lastBoughtAt: record.lastBoughtAt?.toISOString() ?? null,
     isLow: record.isLow,
-    isOnList: onListQuantity !== null,
-    onListQuantity,
+    isOnList: onList !== null,
+    onListQuantity: onList?.quantity ?? null,
+    onListUnit: onList?.unit ?? null,
   };
 }

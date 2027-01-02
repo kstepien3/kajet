@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
 
 import { LocalStorageService } from '@/core/storage';
-import type { PantryStaple } from '@kajet/shared-contracts';
+import type { PantryStaple, ShoppingItemSource, ShoppingListItem } from '@kajet/shared-contracts';
 import { ZenToastService } from '@ui/toast';
 
 import {
@@ -215,6 +215,20 @@ describe('ShoppingListStore', () => {
   });
 
   describe('setChecked', () => {
+    function manualSource(id: string, quantity: number): ShoppingItemSource {
+      return { kind: 'manual', label: 'test', quantity, unit: 'pcs', shoppingListItemId: id };
+    }
+
+    function createGroupedManualItem(): ShoppingListItem {
+      return createMockShoppingListItem({
+        isManual: true,
+        sources: [
+          manualSource('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1', 1),
+          manualSource('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa2', 2),
+        ],
+      });
+    }
+
     it('should flip checked optimistically and PATCH the item', () => {
       const { store, httpTesting } = setup();
       const item = createMockShoppingListItem();
@@ -246,6 +260,68 @@ describe('ShoppingListStore', () => {
 
       expect(store.items()[0]?.checked).toBe(false);
       expect(errorSpy).toHaveBeenCalledTimes(1);
+      httpTesting.verify();
+    });
+
+    it('should PATCH every manual source when checking a grouped manual row', () => {
+      const { store, httpTesting } = setup();
+      const grouped = createGroupedManualItem();
+      hydrateWith(httpTesting, createMockShoppingListResponse({ items: [grouped] }));
+
+      store.setChecked(grouped, true);
+      expect(store.items()[0]?.checked).toBe(true);
+
+      const requests = httpTesting.match(request => request.method === 'PATCH');
+      expect(requests).toHaveLength(2);
+      for (const request of requests) {
+        expect(request.request.body).toEqual({ checked: true });
+        request.flush(createMockShoppingListItem({ checked: true }));
+      }
+      httpTesting.verify();
+    });
+
+    it('should roll back the whole group when one member check fails', () => {
+      const { store, httpTesting, errorSpy } = setup();
+      const grouped = createGroupedManualItem();
+      hydrateWith(httpTesting, createMockShoppingListResponse({ items: [grouped] }));
+
+      store.setChecked(grouped, true);
+
+      const requests = httpTesting.match(request => request.method === 'PATCH');
+      // forkJoin short-circuits on the first error; the other requests are unsubscribed.
+      requests[0].flush({ message: 'boom' }, { status: 500, statusText: 'Server Error' });
+
+      expect(store.items()[0]?.checked).toBe(false);
+      expect(errorSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should keep the single-PATCH path for single-source manual and multi-source auto rows', () => {
+      const { store, httpTesting } = setup();
+      const manualSingle = createMockShoppingListItem({
+        isManual: true,
+        sources: [manualSource('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1', 2)],
+      });
+      const autoMerged = createMockShoppingListItem({
+        id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa9',
+        isManual: false,
+        sources: [
+          { kind: 'recipe', label: 'Overnight Oats', quantity: 50, unit: 'g' },
+          manualSource('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa2', 2),
+        ],
+      });
+      hydrateWith(httpTesting, createMockShoppingListResponse({ items: [manualSingle, autoMerged] }));
+
+      store.setChecked(manualSingle, true);
+      store.setChecked(autoMerged, true);
+
+      const requests = httpTesting.match(request => request.method === 'PATCH');
+      expect(requests.map(request => request.request.url)).toEqual([
+        `/api/shopping-list/items/${manualSingle.id}`,
+        `/api/shopping-list/items/${autoMerged.id}`,
+      ]);
+      for (const request of requests) {
+        request.flush(createMockShoppingListItem({ checked: true }));
+      }
       httpTesting.verify();
     });
   });

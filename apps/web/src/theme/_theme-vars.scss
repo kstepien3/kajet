@@ -130,6 +130,19 @@ $space-scale: (
   // Switch off-state contrast track
   --switch-track-off: light-dark(var(--stone-200), var(--stone-700));
 
+  // Shopping List aisle icon accents — one tint per supermarket aisle, reusing the palette
+  // ladders with the meal-slot methodology (deep step on paper, lighter step on ink)
+  --aisle-icon-produce: light-dark(var(--sage-600), var(--sage-400));
+  --aisle-icon-dairy: light-dark(var(--gold-600), var(--gold-400));
+  --aisle-icon-meat_fish: light-dark(var(--sky-600), var(--sky-400));
+  --aisle-icon-bakery: light-dark(var(--amber-600), var(--amber-400));
+  --aisle-icon-dry_goods: light-dark(var(--note-500), var(--note-400));
+  --aisle-icon-frozen: light-dark(var(--indigo-600), var(--indigo-400));
+  --aisle-icon-spices: light-dark(var(--crimson-600), var(--crimson-400));
+  --aisle-icon-beverages: light-dark(var(--terracotta-500), var(--terracotta-400));
+  --aisle-icon-household: light-dark(var(--stone-600), var(--stone-400));
+  --aisle-icon-other: var(--stone-500);
+
   // Parents Test minimum touch target (40px)
   --kajet-touch-target: 2.5rem;
 

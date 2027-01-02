@@ -298,6 +298,15 @@ export class MealPlanPage {
     await card.getByTestId('meal-card-cook').click();
   }
 
+  mealEatingOutNote(card: Locator): Locator {
+    return card.getByTestId('meal-card-eating-out-note');
+  }
+
+  async markEatingOut(card: Locator): Promise<void> {
+    await card.getByTestId('meal-more-button').click();
+    await card.getByTestId('meal-more-eating-out').click();
+  }
+
   savedProductRow(name: string): Locator {
     return this.savedProductRows.filter({ hasText: name });
   }

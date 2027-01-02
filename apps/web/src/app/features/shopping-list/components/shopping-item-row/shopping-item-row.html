@@ -27,10 +27,10 @@
       [attr.aria-label]="rowToggleLabel()"
       (click)="toggleChecked()"
     >
-      <span class="item-name">{{ item().name }}</span>
+      <span class="item-name" data-testid="item-name">{{ item().name }}</span>
     </button>
 
-    @if (item().isManual) {
+    @if (item().isManual && item().sources.length <= 1) {
       <button
         class="row-action"
         data-testid="item-edit"
@@ -78,11 +78,22 @@
       @for (source of sourceRows(); track $index) {
         <li class="source-row">
           <span class="source-label">{{ source.label }}</span>
-          <span class="source-quantity" data-testid="source-quantity">{{ source.quantity }}</span>
           @if (source.planDate) {
             <span class="source-date">{{ source.planDate }}</span>
           }
           @if (source.shoppingListItemId) {
+            <button
+              class="row-action"
+              data-testid="source-edit"
+              shape="square"
+              size="sm"
+              variant="ghost"
+              zen-button
+              [attr.aria-label]="'SHOPPING_LIST.EDIT_ITEM' | transloco"
+              (click)="onEditSource(source.shoppingListItemId)"
+            >
+              <zen-icon [icon]="pencilIcon" [size]="14" />
+            </button>
             <button
               class="row-action"
               color="danger"
@@ -97,6 +108,7 @@
               <zen-icon [icon]="trashIcon" [size]="14" />
             </button>
           }
+          <span class="source-quantity" data-testid="source-quantity">{{ source.quantity }}</span>
         </li>
       }
     </ul>

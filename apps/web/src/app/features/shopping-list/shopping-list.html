@@ -8,8 +8,19 @@
         </zen-badge>
       }
     </div>
-    <!-- Intentionally empty: reserved hook for the Share action. -->
-    <div class="header-actions" data-testid="shopping-list-header-actions"></div>
+    <!-- Share opens the plain-text / Web Share export dialog for the current list. -->
+    <div class="header-actions" data-testid="shopping-list-header-actions">
+      <button
+        class="share-button"
+        data-testid="shopping-list-share"
+        variant="outline"
+        zen-button
+        (click)="openShareDialog()"
+      >
+        <zen-icon aria-hidden="true" [icon]="shareIcon" [size]="16" />
+        <span>{{ 'SHOPPING_LIST.SHARE.BUTTON' | transloco }}</span>
+      </button>
+    </div>
   </header>
 
   <p class="page-summary" data-testid="shopping-list-summary">
@@ -59,5 +70,7 @@
         }
       </div>
     </zen-loading>
+
+    <app-pantry-staples-accordion />
   }
 </div>

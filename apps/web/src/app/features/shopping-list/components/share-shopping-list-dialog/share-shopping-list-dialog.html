@@ -1,0 +1,47 @@
+<div class="share-dialog" data-testid="share-shopping-list-dialog">
+  @if (hasContent()) {
+    <pre
+      class="share-preview"
+      data-testid="share-preview"
+      [attr.aria-label]="'SHOPPING_LIST.SHARE.PREVIEW_LABEL' | transloco"
+      >{{ previewText() }}</pre>
+  } @else {
+    <p class="share-empty" data-testid="share-empty">{{ 'SHOPPING_LIST.SHARE.EMPTY' | transloco }}</p>
+  }
+
+  <zen-switch
+    class="share-include-switch"
+    data-testid="share-include-checked"
+    id="share-include-checked"
+    [label]="'SHOPPING_LIST.SHARE.INCLUDE_CHECKED' | transloco"
+    [value]="includeChecked()"
+    (valueChange)="onIncludeCheckedChange($event)"
+  />
+
+  <div class="share-actions">
+    <button
+      class="share-action"
+      data-testid="share-copy"
+      variant="outline"
+      zen-button
+      [disabled]="!hasContent()"
+      (click)="copyText()"
+    >
+      <zen-icon aria-hidden="true" [icon]="copyIcon" [size]="16" />
+      <span>{{ 'SHOPPING_LIST.SHARE.COPY' | transloco }}</span>
+    </button>
+    @if (canShare) {
+      <button
+        class="share-action"
+        color="primary"
+        data-testid="share-send"
+        zen-button
+        [disabled]="!hasContent()"
+        (click)="send()"
+      >
+        <zen-icon aria-hidden="true" [icon]="shareIcon" [size]="16" />
+        <span>{{ 'SHOPPING_LIST.SHARE.SEND' | transloco }}</span>
+      </button>
+    }
+  </div>
+</div>

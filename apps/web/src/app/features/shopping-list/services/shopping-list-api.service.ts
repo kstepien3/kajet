@@ -5,10 +5,12 @@ import type { Observable } from 'rxjs';
 import { environment } from '@env/environment';
 import type {
   CreateManualShoppingItemInput,
+  CreatePantryStapleInput,
   PantryStaple,
   ShoppingListItem,
   ShoppingListResponse,
   UpdateManualShoppingItemInput,
+  UpdatePantryStapleInput,
 } from '@kajet/shared-contracts';
 
 @Service()
@@ -38,5 +40,21 @@ export class ShoppingListApiService {
     return this.#http.get<PantryStaple[]>(`${this.#apiBase}/pantry-staples`, {
       params: { anchorDate },
     });
+  }
+
+  createStaple(input: CreatePantryStapleInput): Observable<PantryStaple> {
+    return this.#http.post<PantryStaple>(`${this.#apiBase}/pantry-staples`, input);
+  }
+
+  updateStaple(id: string, input: UpdatePantryStapleInput): Observable<PantryStaple> {
+    return this.#http.patch<PantryStaple>(`${this.#apiBase}/pantry-staples/${id}`, input);
+  }
+
+  deleteStaple(id: string): Observable<void> {
+    return this.#http.delete<void>(`${this.#apiBase}/pantry-staples/${id}`);
+  }
+
+  addStapleToList(id: string, anchorDate: string): Observable<PantryStaple> {
+    return this.#http.post<PantryStaple>(`${this.#apiBase}/pantry-staples/${id}/add-to-list`, { anchorDate });
   }
 }

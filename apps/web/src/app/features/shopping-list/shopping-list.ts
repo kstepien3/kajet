@@ -7,11 +7,15 @@ import { DayStrip, type DayStripDay, injectActiveLocale, WeekNavigator } from '@
 import { ZenAlert } from '@ui/alert';
 import { ZenBadge } from '@ui/badge';
 import { ZenButton } from '@ui/button';
+import { ZenIcon } from '@ui/icon';
+import { ShareIcon } from '@ui/icon/icons';
 import { ZenLoading } from '@ui/loading';
 
 import { AisleGroupCard } from './components/aisle-group-card/aisle-group-card';
+import { PantryStaplesAccordion } from './components/pantry-staples-accordion/pantry-staples-accordion';
 import { formatDateRange } from './models/shopping-list-format';
 import { groupItemsByAisle } from './models/shopping-list-groups';
+import { ShareShoppingListDialogService } from './services/share-shopping-list-dialog.service';
 import { ShoppingListStore } from './store/shopping-list.store';
 import { addDaysToDateString, DEFAULT_WINDOW_DAYS, defaultSelectedDates } from './store/shopping-list.store.selection';
 
@@ -21,12 +25,26 @@ import { addDaysToDateString, DEFAULT_WINDOW_DAYS, defaultSelectedDates } from '
  */
 @Component({
   selector: 'app-shopping-list',
-  imports: [TranslocoPipe, DayStrip, WeekNavigator, ZenAlert, ZenBadge, ZenButton, ZenLoading, AisleGroupCard],
+  imports: [
+    TranslocoPipe,
+    DayStrip,
+    WeekNavigator,
+    ZenAlert,
+    ZenBadge,
+    ZenButton,
+    ZenIcon,
+    ZenLoading,
+    AisleGroupCard,
+    PantryStaplesAccordion,
+  ],
   templateUrl: './shopping-list.html',
   styleUrl: './shopping-list.scss',
 })
 export default class ShoppingListView {
   readonly store = inject(ShoppingListStore);
+
+  protected readonly shareIcon = ShareIcon;
+  protected readonly shareDialog = inject(ShareShoppingListDialogService);
 
   protected readonly locale = injectActiveLocale();
 
@@ -85,5 +103,9 @@ export default class ShoppingListView {
 
   protected retryLoad(): void {
     this.store.hydrate();
+  }
+
+  protected openShareDialog(): void {
+    this.shareDialog.open(this.store.items());
   }
 }

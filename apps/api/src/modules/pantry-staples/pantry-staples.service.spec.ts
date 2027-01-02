@@ -107,8 +107,8 @@ describe('PantryStaplesService list', () => {
       })
     );
     expect(result).toEqual([
-      expect.objectContaining({ id: STAPLE_ID, isOnList: true, onListQuantity: 24.5 }),
-      expect.objectContaining({ id: salt.id, isOnList: true, onListQuantity: 0.5 }),
+      expect.objectContaining({ id: STAPLE_ID, isOnList: true, onListQuantity: 24.5, onListUnit: 'ml' }),
+      expect.objectContaining({ id: salt.id, isOnList: true, onListQuantity: 0.5, onListUnit: 'tbsp' }),
     ]);
   });
 
@@ -148,7 +148,7 @@ describe('PantryStaplesService create and update', () => {
         }),
       })
     );
-    expect(created).toMatchObject({ isOnList: false, onListQuantity: null });
+    expect(created).toMatchObject({ isOnList: false, onListQuantity: null, onListUnit: null });
   });
 
   it('should 404 when referencing a Product the caller cannot use', async () => {
@@ -228,7 +228,7 @@ describe('PantryStaplesService addToList', () => {
     });
     expect(itemMocks.create).not.toHaveBeenCalled();
     expect(stapleMocks.update).toHaveBeenCalledWith({ where: { id: STAPLE_ID }, data: { isLow: true } });
-    expect(result).toMatchObject({ isLow: true, isOnList: true, onListQuantity: 102 });
+    expect(result).toMatchObject({ isLow: true, isOnList: true, onListQuantity: 102, onListUnit: 'ml' });
   });
 
   it('should match a fallback row by trimmed lowercase name with a compatible unit, normalize to ml, and link it', async () => {
@@ -264,7 +264,7 @@ describe('PantryStaplesService addToList', () => {
       })
     );
     expect(itemMocks.create).not.toHaveBeenCalled();
-    expect(result).toMatchObject({ isOnList: true, onListQuantity: 32 });
+    expect(result).toMatchObject({ isOnList: true, onListQuantity: 32, onListUnit: 'ml' });
   });
 
   it('should insert a manual item when no unchecked row has a compatible unit', async () => {
@@ -308,7 +308,7 @@ describe('PantryStaplesService addToList', () => {
         }),
       })
     );
-    expect(result).toMatchObject({ isOnList: true, onListQuantity: 2 });
+    expect(result).toMatchObject({ isOnList: true, onListQuantity: 2, onListUnit: 'ml' });
   });
 
   it('should 404 when the staple is missing or foreign to the Household', async () => {

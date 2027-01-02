@@ -1,0 +1,123 @@
+<section class="pantry-card" data-testid="pantry-accordion" [class.is-expanded]="expanded()">
+  <h2 class="pantry-header">
+    <button
+      class="pantry-header-toggle"
+      data-testid="pantry-toggle"
+      type="button"
+      [attr.aria-expanded]="expanded()"
+      (click)="toggle()"
+    >
+      <zen-icon aria-hidden="true" class="pantry-package-icon" [icon]="packageIcon" [size]="18" />
+      <span class="pantry-title">{{ 'SHOPPING_LIST.PANTRY.HEADER' | transloco: { count: stapleCount() } }}</span>
+    </button>
+    <button
+      class="header-inline-action pantry-add-staple"
+      color="success"
+      data-testid="pantry-add-staple"
+      variant="ghost"
+      zen-button
+      (click)="openAddForm()"
+    >
+      <zen-icon aria-hidden="true" [icon]="plusIcon" [size]="16" />
+      <span>{{ 'SHOPPING_LIST.PANTRY.ADD_STAPLE' | transloco }}</span>
+    </button>
+    <button
+      class="header-inline-action pantry-chevron-toggle"
+      data-testid="pantry-chevron-toggle"
+      shape="square"
+      variant="ghost"
+      zen-button
+      [attr.aria-expanded]="expanded()"
+      [attr.aria-label]="'SHOPPING_LIST.PANTRY.HEADER' | transloco: { count: stapleCount() }"
+      (click)="toggle()"
+    >
+      <zen-icon aria-hidden="true" class="pantry-chevron" [icon]="chevronIcon" [size]="16" />
+    </button>
+  </h2>
+
+  @if (expanded()) {
+    <div class="pantry-body" data-testid="pantry-body">
+      <ul class="pantry-rows" data-testid="pantry-rows">
+        @for (row of rows(); track row.staple.id) {
+          <li class="pantry-row" data-testid="pantry-staple-row">
+            <div class="pantry-row-info">
+              <div class="pantry-name-line">
+                <span class="pantry-name" data-testid="pantry-staple-name">{{ row.staple.name }}</span>
+                <zen-badge class="pantry-aisle-badge" data-testid="pantry-staple-aisle" size="sm" variant="subtle">
+                  {{ row.aisleLabelKey | transloco }}
+                </zen-badge>
+                @if (row.staple.isLow) {
+                  <zen-badge
+                    class="pantry-low-badge"
+                    color="warning"
+                    data-testid="pantry-low-stock"
+                    size="sm"
+                    variant="subtle"
+                  >
+                    {{ 'SHOPPING_LIST.PANTRY.LOW_STOCK' | transloco }}
+                  </zen-badge>
+                }
+                @if (row.onListLabel) {
+                  <zen-badge
+                    class="pantry-onlist-badge"
+                    color="success"
+                    data-testid="pantry-on-list"
+                    size="sm"
+                    variant="subtle"
+                  >
+                    {{ row.onListLabel }}
+                  </zen-badge>
+                }
+              </div>
+              <div class="pantry-meta-line">
+                <span class="pantry-quantity" data-testid="pantry-staple-quantity">{{ row.quantityLabel }}</span>
+                <span class="pantry-last-bought" data-testid="pantry-last-bought">{{ row.lastBoughtLabel }}</span>
+              </div>
+            </div>
+
+            <div class="pantry-row-actions">
+              <button
+                class="pantry-add-to-list"
+                color="success"
+                data-testid="pantry-add-to-list"
+                variant="soft"
+                zen-button
+                (click)="addToList(row.staple)"
+              >
+                <zen-icon aria-hidden="true" [icon]="plusIcon" [size]="16" />
+                <span>{{ 'SHOPPING_LIST.PANTRY.ADD_TO_LIST' | transloco }}</span>
+              </button>
+              <button
+                class="pantry-row-action"
+                data-testid="pantry-edit-staple"
+                shape="square"
+                variant="ghost"
+                zen-button
+                [attr.aria-label]="'SHOPPING_LIST.PANTRY.EDIT_STAPLE' | transloco"
+                (click)="openEditForm(row.staple)"
+              >
+                <zen-icon [icon]="pencilIcon" [size]="16" />
+              </button>
+              <button
+                class="pantry-row-action"
+                color="danger"
+                data-testid="pantry-delete-staple"
+                shape="square"
+                variant="ghost"
+                zen-button
+                [attr.aria-label]="'SHOPPING_LIST.PANTRY.DELETE_STAPLE' | transloco"
+                (click)="onDelete(row.staple)"
+              >
+                <zen-icon [icon]="trashIcon" [size]="16" />
+              </button>
+            </div>
+          </li>
+        } @empty {
+          <li class="pantry-empty" data-testid="pantry-empty">
+            {{ 'SHOPPING_LIST.PANTRY.EMPTY' | transloco }}
+          </li>
+        }
+      </ul>
+    </div>
+  }
+</section>

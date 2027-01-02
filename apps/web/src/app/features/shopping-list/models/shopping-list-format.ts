@@ -13,3 +13,11 @@ export function formatShortDate(dateString: string, locale: string): string {
   const date = parseLocalDateString(dateString);
   return date ? new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric' }).format(date) : '';
 }
+
+/** Localized short date for a Pantry Staple's `lastBoughtAt` ISO timestamp. */
+export function formatLastBoughtDate(isoTimestamp: string, locale: string): string {
+  const date = new Date(isoTimestamp);
+  return Number.isNaN(date.getTime())
+    ? ''
+    : new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric' }).format(date);
+}

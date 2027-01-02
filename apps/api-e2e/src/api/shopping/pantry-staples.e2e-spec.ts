@@ -64,6 +64,7 @@ describe('Pantry Staples auto-seed, re-add and low-flag transitions (E2E)', () =
         isLow: false,
         isOnList: false,
         onListQuantity: null,
+        onListUnit: null,
         lastBoughtAt: null,
       });
 
@@ -151,7 +152,7 @@ describe('Pantry Staples auto-seed, re-add and low-flag transitions (E2E)', () =
         .set('Authorization', `Bearer ${token}`)
         .send({ anchorDate: '2027-01-10' })
         .expect(200);
-      expect(firstAdd.body).toMatchObject({ isLow: true, isOnList: true, onListQuantity: 1 });
+      expect(firstAdd.body).toMatchObject({ isLow: true, isOnList: true, onListQuantity: 1, onListUnit: 'pcs' });
 
       const listRes = await getShoppingList(http, token, { anchorDate: '2027-01-10' }).expect(200);
       const salt = parseShoppingList(listRes.body).items.find(item => item.name === 'Salt');
@@ -165,7 +166,7 @@ describe('Pantry Staples auto-seed, re-add and low-flag transitions (E2E)', () =
         .set('Authorization', `Bearer ${token}`)
         .send({ anchorDate: '2027-01-10' })
         .expect(200);
-      expect(secondAdd.body).toMatchObject({ isOnList: true, onListQuantity: 2 });
+      expect(secondAdd.body).toMatchObject({ isOnList: true, onListQuantity: 2, onListUnit: 'pcs' });
 
       const secondListRes = await getShoppingList(http, token, { anchorDate: '2027-01-10' }).expect(200);
       const saltRows = parseShoppingList(secondListRes.body).items.filter(item => item.name === 'Salt');
@@ -173,7 +174,7 @@ describe('Pantry Staples auto-seed, re-add and low-flag transitions (E2E)', () =
       expect(saltRows[0].quantity).toBe(2);
 
       const otherAnchor = await listStaples(http, token, '2027-01-17');
-      expect(otherAnchor[0]).toMatchObject({ isOnList: false, onListQuantity: null });
+      expect(otherAnchor[0]).toMatchObject({ isOnList: false, onListQuantity: null, onListUnit: null });
 
       await http
         .post(`/api/pantry-staples/${staple.id}/add-to-list`)

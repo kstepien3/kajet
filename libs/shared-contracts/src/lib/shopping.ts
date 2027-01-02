@@ -112,6 +112,7 @@ export const PantryStapleSchema = z.object({
   isLow: z.boolean(),
   isOnList: z.boolean(),
   onListQuantity: z.number().positive().nullable(),
+  onListUnit: IngredientUnitSchema.nullable(),
 });
 export type PantryStaple = z.infer<typeof PantryStapleSchema>;
 

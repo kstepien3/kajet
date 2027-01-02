@@ -6,6 +6,7 @@ import type { ShoppingListItem, SupermarketAisle } from '@kajet/shared-contracts
 import { ZenIcon } from '@ui/icon';
 import { ChevronDownIcon } from '@ui/icon/icons';
 
+import { AISLE_ICONS } from '../../models/aisle-icons';
 import { ShoppingItemRow } from '../shopping-item-row/shopping-item-row';
 
 /**
@@ -27,6 +28,8 @@ export class AisleGroupCard {
   protected readonly chevronIcon = ChevronDownIcon;
 
   protected readonly aisleLabelKey = computed(() => AISLE_LABEL_KEYS[this.aisle()]);
+  protected readonly aisleIcon = computed(() => AISLE_ICONS[this.aisle()]);
+  protected readonly aisleIconColor = computed(() => `var(--aisle-icon-${this.aisle()})`);
 
   protected toggle(): void {
     this.collapsed.update(value => !value);

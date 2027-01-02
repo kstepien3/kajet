@@ -4,6 +4,7 @@ import { makeSource, setupShoppingListView, SOURCE_ITEM_ID } from '../../testing
 
 const MERGED_ITEM_ID = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const MANUAL_ITEM_ID = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+const SECOND_SOURCE_ID = 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee';
 
 describe('ShoppingItemRow', () => {
   afterEach(clearSelectedDatesStorage);
@@ -45,6 +46,40 @@ describe('ShoppingItemRow', () => {
     toggle?.click();
     await fixture.whenStable();
     expect(el.querySelector('[data-testid="item-sources"]')).toBeNull();
+  });
+
+  it('should edit a manual source from its nested row on multi-source rows', async () => {
+    const { fixture, el, store } = setupShoppingListView({
+      items: [
+        createMockShoppingListItem({
+          id: MERGED_ITEM_ID,
+          name: 'Flour',
+          isManual: true,
+          aisle: 'dry_goods',
+          sources: [
+            makeSource({ kind: 'manual', label: 'Flour', shoppingListItemId: SOURCE_ITEM_ID }),
+            makeSource({ kind: 'manual', label: 'Flour', quantity: 2, shoppingListItemId: SECOND_SOURCE_ID }),
+          ],
+        }),
+      ],
+    });
+    await fixture.whenStable();
+
+    expect(el.querySelector('[data-testid="item-edit"]')).toBeNull();
+    expect(el.querySelector('[data-testid="item-delete"]')).toBeNull();
+
+    el.querySelector<HTMLButtonElement>('[data-testid="item-sources-toggle"]')?.click();
+    await fixture.whenStable();
+
+    const sourceRow = el.querySelector('.source-row');
+    if (!sourceRow) throw new Error('Expected a source row');
+    const testIds = [...sourceRow.querySelectorAll('[data-testid]')].map(node => node.getAttribute('data-testid'));
+    expect(testIds).toEqual(['source-edit', 'source-delete', 'source-quantity']);
+
+    el.querySelector<HTMLButtonElement>('[data-testid="source-edit"]')?.click();
+    await fixture.whenStable();
+    expect(store.editingManualItemId()).toBe(SOURCE_ITEM_ID);
+    expect(el.querySelector('.shopping-item-row.is-editing')).not.toBeNull();
   });
 
   it('should delete an individual manual source contribution with a DELETE request', async () => {
