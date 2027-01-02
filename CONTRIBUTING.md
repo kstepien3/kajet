@@ -17,7 +17,7 @@ Follow [`DEVELOPMENT.md`](DEVELOPMENT.md) for prerequisites, local setup, and th
 ## Workflow
 
 - **Trunk-based development:** branch off `main` (`feat/*`, `fix/*`, `docs/*`), open a PR, squash merge.
-- **Conventional Commits** in PR titles (`feat:`, `fix:`, `docs:`, …) — enforced by commitlint; `release-please` turns them into versions and the changelog automatically (see [`docs/releasing.md`](docs/releasing.md)).
+- **Conventional Commits** in PR titles (`feat:`, `fix:`, `docs:`, …) — enforced by commitlint locally and by the "Lint PR title" CI check; `release-please` turns them into versions and the changelog automatically (see [`docs/releasing.md`](docs/releasing.md)).
 - **CI must be green:** lint, stylelint, typecheck, Prettier, i18n key check, unit tests, API e2e, and Playwright web e2e all run on every PR.
 - **Architecture boundaries are enforced:** Nx module tags in `eslint.config.mjs`; cloud-only code stays isolated behind the edition flag and never leaks into self-hosted behavior.
 - **Tests are part of the change:** unit tests for logic, API e2e for contracts, Playwright for journeys — conventions in [`docs/architecture/testing.md`](docs/architecture/testing.md).

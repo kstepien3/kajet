@@ -4,7 +4,7 @@ Kajet uses a **Trunk-Based Development** release pipeline (`main <- feat/*`) orc
 
 ## How a Release Happens
 
-1. **Merge changes to `main`** via Squash Merge using [Conventional Commits](https://www.conventionalcommits.org/) in PR titles (enforced by `.commitlintrc`).
+1. **Merge changes to `main`** via Squash Merge using [Conventional Commits](https://www.conventionalcommits.org/) in PR titles (enforced by `.commitlintrc` and the `conventional-commits` workflow, which gates merges through `required_status_checks`).
    - Pre-1.0 versioning rules (`bump-minor-pre-major: true`, `bump-patch-for-minor-pre-major: false`):
      - `fix:` / `perf:` / `revert:` → patch bump (`0.1.3` → `0.1.4`)
      - `feat:` / `feat!:` / `BREAKING CHANGE:` → minor bump (`0.1.3` → `0.2.0`); breaking changes stay below `1.0.0` while pre-1.0
